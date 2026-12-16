@@ -68,6 +68,9 @@ class Users::SmsSessionsController < ApplicationController
       when :rate_limited
         flash.now[:alert] = t("sms_sign_in.errors.rate_limited")
         render_step(failure_template, :too_many_requests)
+      when :limit_reached
+        flash.now[:alert] = t("sms_sign_in.errors.unavailable")
+        render_step(failure_template, :service_unavailable)
       else
         flash.now[:alert] = t("sms_sign_in.errors.delivery_failed")
         render_step(failure_template, :unprocessable_entity)

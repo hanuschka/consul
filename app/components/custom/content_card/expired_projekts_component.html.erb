@@ -1,12 +1,14 @@
-<%= render Resources::List::BaseComponent.new(
-  title: @content_card.title || t("custom.content_cards.expired_projekts.title"),
-  empty_text: t("custom.projekts.empty_list_text")
-) do |c| %>
-  <% c.with_toolbar %>
-
-  <% if @expired_projekts.present? %>
+<%= render ContentCard::SectionComponent.new(
+  title: @content_card.title.presence || t("custom.content_cards.expired_projekts.title"),
+  more_url: more_url,
+  kind: :projekts
+) do %>
+  <%= render Resources::List::BaseComponent.new(
+    empty_text: t("custom.projekts.empty_list_text"),
+    view_cookie: ContentCard::SectionComponent::VIEW_COOKIE
+  ) do |c| %>
     <% c.with_items do %>
-      <% @expired_projekts.each do |projekt| %>
+      <% expired_projekts.each do |projekt| %>
         <%= render Projekts::ListItemComponent.new(projekt: projekt) %>
       <% end %>
     <% end %>

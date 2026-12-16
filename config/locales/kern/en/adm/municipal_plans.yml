@@ -113,6 +113,7 @@ en:
             administration: Administration
           links: Links and documents
           map_label: Map position
+          image: Image
           further_information: Further information
           last_resolution: Last resolution
           processing_status: Current processing status
@@ -172,6 +173,11 @@ en:
             contact: "Contact & responsibility"
           errors_title: The plan could not be saved
           add_link: Add link
+          link_actions: Move or remove link
+          move_link_up: Move link up
+          move_link_down: Move link down
+          remove_link: Remove link
+          link_moved: "Link moved to position %{position} of %{total}"
           officer_groups: Officer groups
           officers: Officers
           no_responsible: "-- No responsible officer --"
@@ -206,6 +212,7 @@ en:
             contact_phone: Phone
             contact_email: Email
             map_location: Map position
+            image: Image
             responsible: Responsible officer
             system_mailbox_email: System mailbox for notices
           hints:
@@ -223,12 +230,13 @@ en:
             formal_participation_reason: Briefly explain which formal participation is planned — or why none takes place.
             informal_participation: Informal citizen participation is voluntary, for example workshops, surveys or participation processes on this platform.
             informal_participation_reason: Briefly explain which informal participation is planned — or why none takes place.
-            links: Link to further pages and documents, for example resolutions, plans or the council information system. Each entry needs a label and a full address.
+            links: Link to further pages and documents, for example resolutions, plans or the council information system. Each entry needs a label and a full address. New entries appear at the top, the arrows set the order on the public page.
             contact_name: Name of the contact person citizens can reach with questions about this plan.
             contact_role: Role or job title of the contact person, for example "Project lead urban development".
             contact_phone: Phone number of the contact person. Prefer a direct line that is reachable during absences.
             contact_email: Email address of the contact person. A functional address is preferable to a personal one.
             map_location: Set the map position of the plan by clicking on the map. The position is required and is shown in the public map view.
+            image: The image is shown on the card in the public list of plans and at the head of the detail page. This field is optional. Without an image a pattern is shown there.
             responsible: Define who maintains the plan inside the administration. You can pick a single officer or a whole officer group.
             system_mailbox_email: Notices from citizens about this plan are forwarded to this mailbox. Use a functional address so notices are handled during absences.
           placeholders:

@@ -31,7 +31,9 @@ class InvestmentsController < ApplicationController
     filter_by_searched
 
     @investment_coordinates = MapLocation.with_investment_associations.where(mappable: @investments).map(&:features_json_data)
-    @investments = @investments.perform_sort_by(@current_order, session[:random_seed]).page(params[:page]).per(12)
+    @investments = @investments.perform_sort_by(@current_order, session[:random_seed])
+                               .preload(map_location: { card_image_attachment: :blob })
+                               .page(params[:page]).per(12)
   end
 
   private

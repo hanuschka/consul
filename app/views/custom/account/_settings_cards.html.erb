@@ -1,0 +1,154 @@
+<%# The view "Einstellungen" of "Mein Konto": everything that is set once, a card each.
+    The cards stay open on a phone; after saving the citizen is back in this view. %>
+<%# Rows with an arrow; deleting the account stands apart and in red. %>
+<%= render Shared::SidebarCardComponent.new(title: t("custom.users.settings"), icon_name: "cog", opened_on_mobile: true) do |c| %>
+  <% unless current_user.phone_account? %>
+    <ul class="account-rows">
+      <li>
+        <%= link_to edit_user_registration_path, class: "account-row" do %>
+          <span><%= t("custom.account.show.change_credentials_link") %></span>
+          <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        <% end %>
+      </li>
+    </ul>
+  <% end %>
+  <%= link_to users_registrations_delete_form_path, class: "account-row -danger #{"-apart" unless current_user.phone_account?}" do %>
+    <i class="fas fa-trash-alt" aria-hidden="true"></i>
+    <span><%= t("custom.account.show.erase_account_link") %></span>
+  <% end %>
+<% end %>
+
+<%# Where the account stands comes first, then one sentence and the way on. %>
+<%= render Shared::SidebarCardComponent.new(title: t("custom.account.show.verification_title"), icon_name: "id-card", opened_on_mobile: true) do |c| %>
+  <div class="account-verification">
+    <% if current_user.level_three_verified? %>
+      <p class="account-state -ok">
+        <i class="fas fa-check" aria-hidden="true"></i>
+        <span><%= t("custom.account.show.verification_state.verified") %></span>
+      </p>
+      <p class="account-note"><%= t("custom.account.show.verification_state.since", date: l(current_user.verified_at.to_date, format: "%-d. %B %Y")) %></p>
+    <% else %>
+      <p class="account-state"><span><%= t("custom.account.show.verification_state.not_verified") %></span></p>
+      <p class="account-note"><%= t("custom.account.show.verification_note") %></p>
+    <% end %>
+
+    <%# Verified: nothing is left to do, the way to the data stays as a quiet row. %>
+    <% if current_user.level_three_verified? %>
+      <%= link_to verification_path, class: "account-row" do %>
+        <span><%= t("custom.account.show.edit_details_link") %></span>
+        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+      <% end %>
+    <% elsif current_user.level_two_verified? %>
+      <%= link_to t("account.show.finish_verification"), verification_path, class: "button expanded" %>
+    <% else %>
+      <%= link_to t("account.show.verify_my_account"), verification_path, class: "button expanded" %>
+    <% end %>
+  </div>
+<% end %>
+
+<% if current_user.identities.any? %>
+  <%= render Shared::SidebarCardComponent.new(title: t("custom.account.connected_accounts.title"), icon_name: "link", opened_on_mobile: true) do |c| %>
+    <ul class="account-settings-actions">
+      <% current_user.identities.each do |identity| %>
+        <li>
+          <strong><%= t("custom.account.connected_accounts.#{identity.provider}", default: identity.provider.to_s.titleize) %></strong>
+          <%= button_to t("custom.account.connected_accounts.disconnect"),
+                disconnect_identity_account_path(provider: identity.provider),
+                method: :delete,
+                class: "button hollow expanded alert",
+                data: { confirm: t("custom.account.connected_accounts.disconnect_confirm") } %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>
+
+<%# Switches that save at once, the same as for the newsletter on the home page: who sees
+    what of the account, then what is sent by e-mail. %>
+<%= render Shared::SidebarCardComponent.new(title: t("custom.account.show.personal_settings"), icon_name: "cog", opened_on_mobile: true) do |c| %>
+  <%= render "account/switches", account: @account,
+             attributes: %i[public_activity public_interests show_in_users_overview] %>
+<% end %>
+
+<%= render Shared::SidebarCardComponent.new(title: t("custom.account.show.notifications"), icon_name: "bell", opened_on_mobile: true) do |c| %>
+  <%= render "account/switches", account: @account,
+             attributes: %i[email_on_comment email_on_comment_reply email_on_direct_message newsletter] %>
+<% end %>
+
+<% if Whatsapp.enabled? %>
+  <%= render Shared::SidebarCardComponent.new(
+    title: t("whatsapp.account.title"),
+    icon_name: "comment-dots", opened_on_mobile: true
+  ) do %>
+    <% whatsapp_account = @account.whatsapp_account %>
+
+    <% if whatsapp_account.blank? %>
+      <p><%= t("whatsapp.account.not_linked") %></p>
+    <% elsif !whatsapp_account.subscribed? %>
+      <p><%= t("whatsapp.account.opted_out", phone: whatsapp_account.phone) %></p>
+      <%= button_to t("whatsapp.account.opt_in"),
+        whatsapp_subscription_path,
+        method: :post,
+        class: "button margin-top" %>
+    <% else %>
+      <p><%= t("whatsapp.account.subscribed", phone: whatsapp_account.phone) %></p>
+      <%= button_to t("whatsapp.account.opt_out"),
+        whatsapp_subscription_path,
+        method: :delete,
+        class: "button hollow margin-top" %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<% if @account&.administrator? || @account&.moderator? || @account&.projekt_manager? %>
+  <%= render Shared::SidebarCardComponent.new(title: t("custom.account.show.admin_notifications"), icon_name: "user-cog", opened_on_mobile: true) do |c| %>
+    <% admin_attributes = %i[adm_email_on_new_comment adm_email_on_new_proposal adm_email_on_new_budget_investment
+                             adm_email_on_new_debate adm_email_on_new_deficiency_report
+                             adm_email_on_new_manual_verification adm_email_on_new_topic] %>
+    <% admin_attributes << :official_position_badge if @account.official_level == 1 %>
+    <%= render "account/switches", account: @account, attributes: admin_attributes %>
+  <% end %>
+<% end %>
+
+<%# The Mitmachbox mails of an administrator of a connected instance. %>
+<% if @mitmachbox_notifications_shown %>
+  <%= render "account/mitmachbox_notifications", settings: @mitmachbox_notification_settings %>
+<% end %>
+
+<%# The groups are several boxes of one field: they keep their button. %>
+<% if @account_individial_groups_soft.any? %>
+  <%= render Shared::SidebarCardComponent.new(title: t("custom.account.show.soft_user_groups_title"), icon_name: "user-friends", opened_on_mobile: true) do |c| %>
+    <%= form_for @account, as: :account, url: account_path do |f| %>
+    <%= hidden_field_tag :view, "settings", id: nil %>
+      <% @account_individial_groups_soft.map do |individual_group| %>
+        <div class="options-group">
+          <label><%= individual_group.name %></label>
+          <%= f.collection_check_boxes :individual_group_value_ids, individual_group.individual_group_values, :id, :name do |cb| %>
+            <%= cb.label(class: "checkbox-label checkbox-label--inline") { cb.check_box + cb.text } %>
+          <% end %>
+        </div>
+      <% end %>
+      <%= f.submit t("custom.account.show.save_settings"), class: "button expanded margin-top" %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<%# The groups the team has put the account into: shown only where there is one. %>
+<% hard_groups = @account_individial_groups_hard.select { |group| (group.individual_group_values & @account.individual_group_values).any? } %>
+<% if hard_groups.any? %>
+  <%= render Shared::SidebarCardComponent.new(title: t("custom.account.show.hard_user_groups_title"), icon_name: "users", opened_on_mobile: true) do |c| %>
+    <%= form_for @account, as: :account, url: account_path do |f| %>
+    <%= hidden_field_tag :view, "settings", id: nil %>
+      <% hard_groups.each do |individual_group| %>
+        <div class="options-group">
+          <label><%= individual_group.name %></label>
+          <%= f.collection_check_boxes :individual_group_value_ids, individual_group.individual_group_values, :id, :name do |cb| %>
+            <% if cb.object.in?(@account.individual_group_values) %>
+              <%= cb.label(class: "checkbox-label checkbox-label--inline") { cb.check_box(disabled: true) + cb.text } %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -132,7 +132,7 @@ RSpec.describe 'Ideas API', type: :request, openapi_spec: 'v1/swagger.yaml' do
               idea_category_id: { type: :integer, nullable: true },
               resource_terms: { type: :boolean },
               accepted: { type: :boolean, nullable: true, description: 'Set to true to accept the idea, which publishes it in the ideas list and starts its timeframe. Ideas created without it stay pending and are not listed.' },
-              official_answer: { type: :string, nullable: true, description: 'Official answer of the administration in the current language (HTML). Admin-only; not shown on the public site.' },
+              official_answer: { type: :string, nullable: true, description: 'Official answer of the administration in the current language (HTML), shown on the public idea page. Creating an idea with an answer emails nobody.' },
               timeframe: { type: :integer, description: 'Days the idea collects supports after acceptance' },
               votes_needed_for_success: { type: :integer, description: 'Supports the idea needs to succeed' },
               translations: Schemas::Miscellaneous.translations_schema(%w[title description official_answer]),
@@ -308,7 +308,7 @@ RSpec.describe 'Ideas API', type: :request, openapi_spec: 'v1/swagger.yaml' do
         run_test!
       end
 
-      response '200', 'idea found with public_data access, without the official answer' do
+      response '200', 'idea found with public_data access, with the official answer' do
         before { api_client.update!(access_level: :public_data) }
 
         let(:idea) do
@@ -318,7 +318,7 @@ RSpec.describe 'Ideas API', type: :request, openapi_spec: 'v1/swagger.yaml' do
             admin_accepted_at: Time.current,
             title: 'Test Idea',
             description: 'Test Description',
-            official_answer: 'Internal answer'
+            official_answer: '<p>We will build it.</p>'
           )
         end
         let(:id) { idea.id }
@@ -326,8 +326,8 @@ RSpec.describe 'Ideas API', type: :request, openapi_spec: 'v1/swagger.yaml' do
         run_test! do |response|
           idea_data = JSON.parse(response.body)['data']['idea']
 
-          expect(idea_data).not_to have_key('official_answer')
-          expect(idea_data['translations']['en']).not_to have_key('official_answer')
+          expect(idea_data['official_answer']).to eq('<p>We will build it.</p>')
+          expect(idea_data['translations']['en']['official_answer']).to eq('<p>We will build it.</p>')
         end
       end
 
@@ -369,7 +369,7 @@ RSpec.describe 'Ideas API', type: :request, openapi_spec: 'v1/swagger.yaml' do
               on_behalf_of: { type: :string, nullable: true },
               idea_category_id: { type: :integer, nullable: true },
               accepted: { type: :boolean, nullable: true, description: 'true accepts the idea, so it appears in the ideas list and its timeframe starts; accepting an already accepted idea keeps the original acceptance date. false moves it back to pending, which removes it from the list.' },
-              official_answer: { type: :string, nullable: true, description: 'Official answer of the administration in the current language (HTML). Admin-only; not shown on the public site.' },
+              official_answer: { type: :string, nullable: true, description: 'Official answer of the administration in the current language (HTML), shown on the public idea page. The first answer an idea gets, in any language, emails its author while the setting ideas.email_on_official_answer is on; later changes email nobody.' },
               timeframe: { type: :integer, description: 'Days the idea collects supports after acceptance' },
               votes_needed_for_success: { type: :integer, description: 'Supports the idea needs to succeed' },
               translations: Schemas::Miscellaneous.translations_schema(%w[title description official_answer]),

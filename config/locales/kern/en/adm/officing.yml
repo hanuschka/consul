@@ -76,6 +76,10 @@ en:
           update: Update
           saved: Saved
       voting_phases:
+        test_mode:
+          notice_title: "Test mode: votes are deleted on release"
+          notice_text: This poll has not been released yet. All votes recorded here are test data and will be permanently deleted when the poll is released. Record paper ballots only after the release.
+          badge: Test mode
         officing_desk:
           title: Vote
           voting_for: "Voting for offline user #%{user}"

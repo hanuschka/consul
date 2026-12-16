@@ -31,6 +31,10 @@ module SettingsHelper
     setting["offers.images"].present?
   end
 
+  def municipal_plans_images?
+    setting["municipal_plans.images"].present?
+  end
+
   # form permissions
 
   # Single source of truth for "may this user submit this resource in somebody else's name?".

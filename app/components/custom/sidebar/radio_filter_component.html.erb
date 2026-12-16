@@ -1,25 +1,30 @@
-<%= render Shared::SidebarCardComponent.new(title: @title, icon_name: @icon) do %>
+<fieldset id="sidebar_radio_filter_<%= @identifier %>" class="sidebar-radio-filter" aria-describedby="filter-box-hint">
+  <legend class="show-for-sr"><%= @title %></legend>
 
-  <div id="sidebar_radio_filter_<%= @identifier %>" class='sidebar-filter-radio'>
-    <ul data-identifier="<%= @identifier %>">
-      <li class="<%= "selected-option" if selection == "all" %>">
-        <%= label_tag "#{@identifier}_all" do %>
-          <%= radio_button_tag @identifier, "all", selection == "all", { class: "js-sidebar-radio-filter" } %>
-          <%= "Alle" %>
-          <span class="checkmark"></span>
+  <%= tag.ul data: { identifier: @identifier, all_value: @all_value, clear: @clear.join(",").presence } do %>
+    <% rows.each do |label, value| %>
+      <li class="<%= "label-selected" if selection == value.to_s %>">
+        <%= label_tag "#{@identifier}_#{value}", class: "label_class" do %>
+          <%= radio_button_tag @identifier, value, selection == value.to_s, class: "js-sidebar-radio-filter" %>
+          <%= label %>
+          <span class="checkmark" aria-hidden="true"></span>
         <% end %>
       </li>
+    <% end %>
 
-      <% @options.each do |option| %>
-        <li class="<%= "selected-option" if selection == option[1].to_s %>">
-          <%= label_tag "#{@identifier}_#{option[1]}" do %>
-            <%= radio_button_tag @identifier, option[1], selection == option[1].to_s, { class: "js-sidebar-radio-filter" } %>
-            <%= option[0] %>
-            <span class="checkmark"></span>
-          <% end %>
-        </li>
-      <% end %>
-    </ul>
-  </div>
+    <% if @extra_label.present? %>
+      <li class="<%= "label-selected" if @extra_open %>">
+        <%= label_tag extra_id, class: "label_class" do %>
+          <%= radio_button_tag @identifier, "", @extra_open,
+                id: extra_id, class: "js-sidebar-radio-reveal", "aria-controls": "#{extra_id}_panel" %>
+          <%= @extra_label %>
+          <span class="checkmark" aria-hidden="true"></span>
+        <% end %>
 
-<% end %>
+        <%= tag.div id: "#{extra_id}_panel", class: "filter-box--extra", hidden: !@extra_open do %>
+          <%= content %>
+        <% end %>
+      </li>
+    <% end %>
+  <% end %>
+</fieldset>

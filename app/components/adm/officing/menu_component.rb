@@ -35,15 +35,24 @@ class Adm::Officing::MenuComponent < Adm::BaseMenuComponent
         }
       end
 
-      officing_manager.officing_voting_phases.each do |voting_phase|
+      officing_manager.officing_voting_phases.includes(:projekt, :polls).each do |voting_phase|
         items << {
           label: voting_phase.projekt.name,
           icon: "ballot",
-          path: verify_user_adm_officing_voting_phase_path(voting_phase)
+          path: verify_user_adm_officing_voting_phase_path(voting_phase),
+          badge: test_mode_badge(voting_phase)
         }
       end
     end
 
     items
   end
+
+  private
+
+    def test_mode_badge(voting_phase)
+      if voting_phase.poll&.test_mode?
+        t("adm.officing.voting_phases.test_mode.badge")
+      end
+    end
 end

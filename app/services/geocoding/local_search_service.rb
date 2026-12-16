@@ -12,6 +12,10 @@ class Geocoding::LocalSearchService < ApplicationService
   def call
     return [] if @query.blank?
 
+    if Geocoding::AddressLookup.available?
+      return Geocoding::AddressLookup.search(@query, limit: @limit || Geocoding::AddressLookup::DEFAULT_LIMIT)
+    end
+
     results = Geocoder.search(@query, params: extra_query_params)
 
     @limit.present? ? results.first(@limit) : results

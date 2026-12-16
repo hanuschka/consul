@@ -304,6 +304,17 @@ App.Studio.ContentBlocks.SimpleEditMode.LinkEdit = {
   //   }
   // },
 
+  // Unlocking a toolbar enables all of its buttons, whatever the selection.
+  resetButtonStates(contentBlockWrapper) {
+    contentBlockWrapper
+      .querySelectorAll(".js-content-block-add-link, .js-content-block-insert-file-link")
+      .forEach((button) => {
+        button.disabled = true
+      })
+
+    this.handleTextSelectionChange()
+  },
+
   handleTextSelectionChange() {
     const selection = window.getSelection();
 

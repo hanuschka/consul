@@ -408,7 +408,7 @@ class Api::BaseController < ActionController::API
     def publicly_visible_phase?(projekt_phase)
       projekt_phase.frontend_visibility &&
         projekt_phase.active? &&
-        Projekt.visible_projekt_ids_for(nil).include?(projekt_phase.projekt_id)
+        projekt_phase.projekt.visible_for?(nil)
     end
 
     def phase_hidden_from_client?(projekt_phase)

@@ -1,0 +1,27 @@
+<div class="dt-comment-votes">
+  <%= button_to vote_comment_path(comment, value: "yes"),
+        method: "post",
+        remote: true,
+        class: pill_classes(:up),
+        disabled: cannot?(:vote, comment),
+        title: t("votes.agree"),
+        aria: { pressed: chosen?(:up) } do %>
+    <i class="far fa-thumbs-up" aria-hidden="true"></i>
+    <span class="show-for-sr"><%= t("votes.agree") %></span>
+    <span class="dt-comment-vote--count"><%= comment.total_likes %></span>
+  <% end %>
+
+  <% if allow_downvoting? %>
+    <%= button_to vote_comment_path(comment, value: "no"),
+          method: "post",
+          remote: true,
+          class: pill_classes(:down),
+          disabled: cannot?(:vote, comment),
+          title: t("votes.disagree"),
+          aria: { pressed: chosen?(:down) } do %>
+      <i class="far fa-thumbs-down" aria-hidden="true"></i>
+      <span class="show-for-sr"><%= t("votes.disagree") %></span>
+      <span class="dt-comment-vote--count"><%= comment.total_dislikes %></span>
+    <% end %>
+  <% end %>
+</div>

@@ -619,14 +619,19 @@ describe "Angebote provider form", type: :request do
     context "while the module is switched on" do
       before { enable_module }
 
-      it "renders the intro and the sidebar information as editable content blocks" do
+      it "renders the intro as an editable content block and the card Information only with a text of the editors" do
         get offers_path
 
         expect(response.body).to include(I18n.t("custom.offers.index.intro_text"))
-        expect(Nokogiri::HTML(response.body).at_css("#offers-sidebar").text)
-          .to include(I18n.t("custom.offers.index.sidebar_information"))
-        expect(SiteCustomization::ContentBlock.where(key: %w[offers_index_welcome
-                                                           offers_index_sidebar]).count).to eq 2
+        expect(SiteCustomization::ContentBlock.where(key: "offers_index_welcome").count).to eq 1
+        expect(Nokogiri::HTML(response.body).at_css("#offers-sidebar .sidebar-card:not(.filter-box)")).to be_nil
+
+        SiteCustomization::ContentBlock.custom_block_for("offers_index_sidebar")
+                                       .update!(body: "<p>Neue Angebote meldet die Freiwilligenagentur.</p>")
+        get offers_path
+
+        expect(Nokogiri::HTML(response.body).at_css("#offers-sidebar .sidebar-card").text)
+          .to include("Neue Angebote meldet die Freiwilligenagentur.")
       end
 
       it "says when no offer matches the filters" do
@@ -634,21 +639,22 @@ describe "Angebote provider form", type: :request do
 
         get offers_path, params: { search: "schwimmen" }
 
-        expect(response.body).to include(I18n.t("custom.offers.index.no_matches_text"))
-        expect(response.body).not_to include(I18n.t("custom.offers.index.empty_list_text"))
+        expect(response.body).to include(I18n.t("custom.empty_states.no_matches_text"))
+        expect(response.body).not_to include(I18n.t("custom.empty_states.kinds.offers.text"))
 
-        empty_state = Nokogiri::HTML(response.body).at_css(".js-offers-empty-state")
-        expect(empty_state.at_css("h2").text).to eq I18n.t("custom.offers.index.no_matches_title")
-        expect(empty_state.at_css("a.js-offers-empty-state-reset")["href"]).to eq offers_path
+        empty_state = Nokogiri::HTML(response.body).at_css(".js-list-empty")
+        expect(empty_state.at_css(".list-empty--title").text)
+          .to eq I18n.t("custom.empty_states.kinds.offers.no_matches_title")
+        expect(empty_state.at_css("a.js-list-empty-reset")["href"]).to eq offers_path
       end
 
       it "says when there are no offers at all, without a reset button" do
         get offers_path
 
-        empty_state = Nokogiri::HTML(response.body).at_css(".js-offers-empty-state")
-        expect(empty_state.at_css("h2").text).to eq I18n.t("custom.offers.index.empty_list_title")
-        expect(empty_state.text).to include(I18n.t("custom.offers.index.empty_list_text"))
-        expect(empty_state.at_css("a.js-offers-empty-state-reset")).to be_nil
+        empty_state = Nokogiri::HTML(response.body).at_css(".js-list-empty")
+        expect(empty_state.at_css(".list-empty--title").text).to eq I18n.t("custom.empty_states.kinds.offers.title")
+        expect(empty_state.text).to include(I18n.t("custom.empty_states.kinds.offers.text"))
+        expect(empty_state.at_css("a.js-list-empty-reset")).to be_nil
       end
 
       it "shows no empty state while offers are listed" do
@@ -656,115 +662,219 @@ describe "Angebote provider form", type: :request do
 
         get offers_path
 
-        expect(Nokogiri::HTML(response.body).at_css(".js-offers-empty-state")).to be_nil
+        expect(Nokogiri::HTML(response.body).at_css(".js-list-empty")).to be_nil
       end
 
       describe "list view" do
         let(:document) { Nokogiri::HTML(response.body) }
 
         def table_titles
-          document.css(".offers-table tbody th a").map { |link| link.text.strip }
+          document.css(".resources-table tbody th a.resources-table--title").map { |link| link.text.strip }
         end
 
         def card_titles
           document.css(".resources-list--inner .resource-item--title").map { |title| title.text.strip }
         end
 
-        it "opens the cards on the first visit and renders the list next to them for CSS to switch" do
+        def switch_buttons
+          document.css(".list-head .js-resource-list-switch-view .js-resource-list-view-option")
+        end
+
+        def pressed_view
+          switch_buttons.find { |button| button["aria-pressed"] == "true" }["data-view-mode"]
+        end
+
+        def list
+          document.at_css(".resources-list.js-resources-list")
+        end
+
+        def list_classes
+          list[:class].split
+        end
+
+        it "opens the tiles on the first visit and renders only them" do
           create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
 
           get offers_path
 
-          expect(document.at_css(".offers-list .resources-list")["data-view-cookie"]).to eq "offers_wide"
-          expect(document.at_css(".resources-list.-wide")).to be_nil
-          expect(document.at_css(".resources-list .offers-table + .resources-list--body")).to be_present
-          expect(table_titles).to eq ["Lesecafé"]
+          expect(document.at_css(".list-head.js-list-head")["data-view-cookie"]).to eq "offers_view"
+          expect(list_classes).to include("-view-tiles")
+          expect(list_classes).not_to include("-wide")
+          expect(pressed_view).to eq "tiles"
           expect(card_titles).to eq ["Lesecafé"]
+          expect(document.at_css(".resources-table")).to be_nil
         end
 
-        it "offers the switch to the list in the card view" do
+        it "offers the switch between tiles, rows and the table" do
           create(:offer, categories: [offer_type, social_area])
 
           get offers_path
 
-          button = document.at_css(".resources-list .js-resource-list-switch-view-button")
-          expect(button["aria-label"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-list")
+          group = document.at_css(".list-head .resources-list--switch-view-button[role='group']")
+          expect(group["aria-label"]).to eq I18n.t("custom.list_views.switch")
+          expect(switch_buttons.map { |button| button["data-view-mode"] }).to eq %w[tiles rows table]
+          expect(switch_buttons.map { |button| button["data-view-markup"] }).to eq %w[items items table]
+          expect(list["data-views"]).to eq "tiles rows table"
+          expect(list["data-view-cookie"]).to eq "offers_view"
+          expect(document.at_css(".list-head")["data-views"]).to eq "tiles rows table"
         end
 
-        it "keeps the list view chosen by the visitor while filtering and sorting" do
-          cookies["offers_wide"] = "true"
+        it "shows the switch on a phone too" do
+          create(:offer, categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(document.at_css(".list-head")[:class].split).not_to include("-view-switch-wide-only")
+        end
+
+        it "renders only the table where the visitor chose it" do
+          cookies["offers_view"] = "table"
+          create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(list_classes).to include("-view-table")
+          expect(list_classes).not_to include("-wide")
+          expect(pressed_view).to eq "table"
+          expect(table_titles).to eq ["Lesecafé"]
+          expect(document.at_css(".resources-list .resources-list--body .resources-table")).to be_present
+          expect(document.at_css(".resources-list--inner")).to be_nil
+        end
+
+        it "renders only the rows, the tiles with the class wide, where the visitor chose them" do
+          cookies["offers_view"] = "rows"
+          create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(list_classes).to include("-view-rows", "-wide")
+          expect(document.at_css(".list-head")[:class].split).to include("-view-rows", "-wide")
+          expect(pressed_view).to eq "rows"
+          expect(card_titles).to eq ["Lesecafé"]
+          expect(document.at_css(".resources-table")).to be_nil
+        end
+
+        it "keeps the view chosen by the visitor while filtering and sorting" do
+          cookies["offers_view"] = "table"
           create(:offer, title: "Schwimmen", categories: [offer_type, social_area])
 
           get offers_path, params: { search: "schwimmen", social_area: [social_area.id], order: "title_desc" }
 
-          expect(document.at_css(".resources-list.-wide")).to be_present
-          button = document.at_css(".resources-list .js-resource-list-switch-view-button")
-          expect(button["aria-label"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-tile")
+          expect(list_classes).to include("-view-table")
+          expect(pressed_view).to eq "table"
+          expect(table_titles).to eq ["Schwimmen"]
         end
 
-        it "ignores the view cookie shared by the other lists" do
-          cookies["wide_resources"] = "true"
-          create(:offer, categories: [offer_type, social_area])
-
-          get offers_path
-
-          expect(document.at_css(".resources-list.-wide")).to be_nil
-        end
-
-        it "opens the list on the first visit while the setting says list" do
-          Setting["offers.default_view"] = "list"
-          create(:offer, categories: [offer_type, social_area])
-
-          get offers_path
-
-          expect(document.at_css(".resources-list.-wide")).to be_present
-          button = document.at_css(".resources-list .js-resource-list-switch-view-button")
-          expect(button["aria-label"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-tile")
-        end
-
-        it "keeps the cards for a visitor who chose them, although the setting says list" do
-          Setting["offers.default_view"] = "list"
-          cookies["offers_wide"] = "false"
-          create(:offer, categories: [offer_type, social_area])
-
-          get offers_path
-
-          expect(document.at_css(".resources-list.-wide")).to be_nil
-        end
-
-        it "keeps the list for a visitor who chose it, although the setting says cards" do
-          Setting["offers.default_view"] = "tiles"
+        it "ignores the cookies of the old two views and of the other lists" do
           cookies["offers_wide"] = "true"
+          cookies["wide_resources"] = "true"
+          cookies["resources_view"] = "table"
           create(:offer, categories: [offer_type, social_area])
 
           get offers_path
 
-          expect(document.at_css(".resources-list.-wide")).to be_present
+          expect(list_classes).to include("-view-tiles")
+          expect(list_classes).not_to include("-wide")
+          expect(document.at_css(".resources-table")).to be_nil
         end
 
-        it "shows the same offers in list and cards for a search and a filter, in the chosen order" do
+        it "sorts the table by its title and marks the sorted head" do
+          cookies["offers_view"] = "table"
+          create(:offer, title: "Schwimmen", categories: [offer_type, social_area])
+
+          get offers_path, params: { order: "title_desc" }
+
+          head = document.at_css(".resources-table thead th.-title")
+          expect(head["aria-sort"]).to eq "descending"
+          expect(head.at_css("a.resources-table--sort i.fa-sort-down")).to be_present
+          expect(head.at_css("a.resources-table--sort")["href"]).to include("order=title")
+        end
+
+        it "opens the table on the first visit while the setting says table" do
+          Setting["offers.default_view"] = "table"
+          create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(list_classes).to include("-view-table")
+          expect(pressed_view).to eq "table"
+          expect(table_titles).to eq ["Lesecafé"]
+        end
+
+        it "reads a setting saved as list as the table" do
+          Setting["offers.default_view"] = "list"
+          create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(list_classes).to include("-view-table")
+          expect(pressed_view).to eq "table"
+          expect(table_titles).to eq ["Lesecafé"]
+        end
+
+        it "opens the rows on the first visit while the setting says rows" do
+          Setting["offers.default_view"] = "rows"
+          create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(list_classes).to include("-view-rows", "-wide")
+          expect(card_titles).to eq ["Lesecafé"]
+        end
+
+        it "keeps the tiles for a visitor who chose them, although the setting says table" do
+          Setting["offers.default_view"] = "table"
+          cookies["offers_view"] = "tiles"
+          create(:offer, categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(list_classes).to include("-view-tiles")
+          expect(document.at_css(".resources-table")).to be_nil
+        end
+
+        it "keeps the table for a visitor who chose it, although the setting says tiles" do
+          Setting["offers.default_view"] = "tiles"
+          cookies["offers_view"] = "table"
+          create(:offer, categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(list_classes).to include("-view-table")
+          expect(document.at_css(".resources-list--inner")).to be_nil
+        end
+
+        it "shows the same offers in table and tiles for a search and a filter, in the chosen order" do
           north = create(:offer_category, :social_area, name: "Nord")
           south = create(:offer_category, :social_area, name: "Süd")
           create(:offer, title: "Schwimmen A", categories: [offer_type, north])
           create(:offer, title: "Schwimmen B", categories: [offer_type, north])
           create(:offer, title: "Schwimmen im Süden", categories: [offer_type, south])
           create(:offer, title: "Lesecafé", categories: [offer_type, north])
+          params = { search: "schwimmen", social_area: [north.id], order: "title_desc" }
 
-          get offers_path, params: { search: "schwimmen", social_area: [north.id], order: "title_desc" }
+          cookies["offers_view"] = "table"
+          get offers_path, params: params
+          shown_in_table = table_titles
 
-          expect(table_titles).to eq ["Schwimmen B", "Schwimmen A"]
-          expect(card_titles).to eq table_titles
+          cookies["offers_view"] = "tiles"
+          get offers_path, params: params
+
+          tiles = Nokogiri::HTML(response.body).css(".resources-list--inner .resource-item--title")
+
+          expect(shown_in_table).to eq ["Schwimmen B", "Schwimmen A"]
+          expect(tiles.map { |title| title.text.strip }).to eq shown_in_table
         end
 
-        it "shows the no-results message and no list when nothing matches" do
-          cookies["offers_wide"] = "true"
+        it "shows the no-results message and no table when nothing matches" do
+          cookies["offers_view"] = "table"
           create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
 
           get offers_path, params: { search: "schwimmen" }
 
-          expect(document.at_css(".offers-table")).to be_nil
-          expect(document.at_css(".js-offers-empty-state h2").text)
-            .to eq I18n.t("custom.offers.index.no_matches_title")
+          expect(document.at_css(".resources-table")).to be_nil
+          expect(document.at_css(".js-list-empty .list-empty--title").text)
+            .to eq I18n.t("custom.empty_states.kinds.offers.no_matches_title")
         end
       end
 
@@ -832,7 +942,7 @@ describe "Angebote provider form", type: :request do
 
         get offers_path, params: { search: "schwimmen" }
 
-        expect(response.body).to include(I18n.t("custom.offers.index.no_matches_text"))
+        expect(response.body).to include(I18n.t("custom.empty_states.no_matches_text"))
         container = Nokogiri::HTML(response.body).at_css(".js-offers-map-container")
         expect(container).to be_present
         expect(JSON.parse(container["data-markers"])["features"]).to be_empty
@@ -848,8 +958,8 @@ describe "Angebote provider form", type: :request do
 
       describe "collapsible map" do
         let(:document) { Nokogiri::HTML(response.body) }
-        let(:button) { document.at_css(".js-offers-map .js-offers-map-toggle") }
-        let(:panel) { document.at_css(".js-offers-map .js-offers-map-panel") }
+        let(:button) { document.at_css(".list-head .js-list-map-switch") }
+        let(:panel) { document.at_css(".js-offers-map .js-list-map-panel") }
 
         before do
           pinned = create(:offer, title: "Lesecafé")
@@ -862,23 +972,22 @@ describe "Angebote provider form", type: :request do
         end
 
         def expect_expanded
-          expect(document.at_css(".js-offers-map.-collapsed")).to be_nil
-          expect(button.text.strip).to eq I18n.t("custom.offers.index.overview_map.hide")
+          expect(button["aria-pressed"]).to eq "true"
           expect(panel["hidden"]).to be_nil
         end
 
         def expect_collapsed
-          expect(document.at_css(".js-offers-map.-collapsed")).to be_present
-          expect(button.text.strip).to eq I18n.t("custom.offers.index.overview_map.show")
+          expect(button["aria-pressed"]).to eq "false"
           expect(panel).to have_attribute("hidden")
         end
 
-        it "shows the map with a button to hide it on the first visit" do
+        it "shows the map with the switch in the bar of the list on the first visit" do
           get offers_path
 
           expect_expanded
+          expect(button.text.strip).to eq I18n.t("custom.list_toolbar.map")
           expect(button["aria-controls"]).to eq panel["id"]
-          expect(document.at_css(".js-offers-map")["data-cookie"]).to eq "offers_map_collapsed"
+          expect(button["data-cookie"]).to eq "offers_map_collapsed"
           expect(panel.at_css(".js-offers-map-container")).to be_present
         end
 
@@ -918,18 +1027,22 @@ describe "Angebote provider form", type: :request do
         end
       end
 
-      it "offers to reset the filters only while a filter or a search term is active" do
+      it "offers to reset the filters only while a filter is chosen and keeps order and search term" do
         create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
-        reset_link = -> { Nokogiri::HTML(response.body).at_css("a.js-offers-reset-filters") }
+        reset_link = -> { Nokogiri::HTML(response.body).at_css("a.filter-box--reset") }
 
         get offers_path
 
         expect(reset_link.call).to be_nil
 
-        get offers_path, params: { search: "lesen", order: "title_desc" }
+        get offers_path, params: { search: "lese", order: "title_desc" }
 
-        expect(reset_link.call.text.squish).to eq I18n.t("custom.offers.index.reset_filters")
-        expect(reset_link.call["href"]).to eq offers_path(order: "title_desc")
+        expect(reset_link.call).to be_nil
+
+        get offers_path, params: { social_area: [social_area.id], search: "lese", order: "title_desc" }
+
+        expect(reset_link.call.text.squish).to eq I18n.t("custom.sidebar_filter.box.reset")
+        expect(reset_link.call["href"]).to eq offers_path(order: "title_desc", search: "lese")
 
         get offers_path, params: { social_area: [social_area.id] }
 
@@ -950,6 +1063,17 @@ describe "Angebote provider form", type: :request do
 
         expect(Nokogiri::HTML(response.body).at_css(".offer-provider").text.squish)
           .to eq "#{Offer.human_attribute_name(:provider)}: Jugendzentrum Nord"
+      end
+
+      it "names the list in the way back from the page of an offer" do
+        offer = create(:offer, title: "Lesecafé")
+
+        get offer_path(offer)
+
+        back = Nokogiri::HTML(response.body).at_css("a.back.dt-back-link")
+        expect(back["href"]).to eq offers_path
+        expect(back.text.squish).to eq I18n.t("custom.user_resources.sheet.back_to_list",
+                                             name: I18n.t("custom.offers.index.title"))
       end
 
       it "shows no provider label for an offer without a provider" do
@@ -1012,10 +1136,13 @@ describe "Angebote provider form", type: :request do
 
           get offers_path
 
-          expect(marker_properties["Lesecafé"]["image_url"]).to start_with("/rails/active_storage/")
-          expect(marker_properties["Lesecafé"]["image_credit_html"]).to include("Foto: Stadt Jena")
-          expect(marker_properties["Lesecafé"]).not_to have_key("image_ai_label_html")
-          expect(marker_properties["Malkurs"]).not_to have_key("image_url")
+          image = marker_properties["Lesecafé"]["card"]["image"]
+
+          expect(image["url"]).to start_with("/rails/active_storage/")
+          expect(image["credit_html"]).to include("Foto: Stadt Jena")
+          expect(image).not_to have_key("ai_label_html")
+          expect(marker_properties["Malkurs"]["card"]).not_to have_key("image")
+          expect(marker_properties["Malkurs"]["card"]).not_to have_key("image_area")
         end
 
         it "keeps the image out of the map popup while images are switched off" do
@@ -1024,8 +1151,8 @@ describe "Angebote provider form", type: :request do
 
           get offers_path
 
-          expect(marker_properties["Lesecafé"]).not_to have_key("image_url")
-          expect(marker_properties["Lesecafé"]).not_to have_key("image_credit_html")
+          expect(marker_properties["Lesecafé"]["card"]).to include("title" => "Lesecafé", "image_area" => "none")
+          expect(marker_properties["Lesecafé"]["card"]).not_to have_key("image")
         end
 
         it "shows the image or a placeholder area while images are switched on" do
@@ -1040,9 +1167,9 @@ describe "Angebote provider form", type: :request do
 
           get offer_path(offer)
 
-          header = Nokogiri::HTML(response.body).at_css("main .municipal-plan-hero")
-          expect(header.at_css("a.offer-hero--image img")).to be_present
-          expect(header.at_css("h1").text).to eq offer.title
+          sheet = Nokogiri::HTML(response.body).at_css("main .dt-detail-sheet")
+          expect(sheet.at_css(".dt-detail-hero a.glightbox img")).to be_present
+          expect(sheet.at_css(".dt-detail-hero + .dt-detail-body h1").text).to eq offer.title
         end
 
         it "shows neither image nor placeholder area while images are switched off" do
@@ -1070,8 +1197,8 @@ describe "Angebote provider form", type: :request do
 
         get offers_path, params: { search: "schwimmen", social_area: [social_area.id] }
 
-        expect(Nokogiri::HTML(response.body).at_css(".resources--info-count").text.squish)
-          .to eq "#{I18n.t("custom.offers.index.count")} 2"
+        expect(Nokogiri::HTML(response.body).at_css(".list-toolbar--count").text.squish)
+          .to eq I18n.t("custom.list_toolbar.count.offers", count: 2)
         link = Nokogiri::HTML(response.body).css(".pagination a").find { |a| a["href"].include?("page=2") }
         query = Rack::Utils.parse_nested_query(URI.parse(link["href"]).query)
         expect(query).to include("search" => "schwimmen", "social_area" => [social_area.id.to_s], "page" => "2")
@@ -1139,11 +1266,15 @@ describe "Angebote provider form", type: :request do
         get offer_path(offer)
 
         page = Nokogiri::HTML(response.body)
-        expect(page.at_css("main .offer-about").text).to include("Im Hallenbad")
-        expect(page.at_css(".offer-about .municipal-plan-block--heading h2.municipal-plan-block--title").text.strip)
-          .to eq I18n.t("custom.offers.show.intro.title")
-        expect(page.css(".offer-about .municipal-plan-block--heading [aria-hidden='true'] > i").size).to eq 1
-        expect(page.at_css(".municipal-plan-hero .offer-hero--fact.-target-group").text.squish)
+        text = page.at_css("main .dt-detail-sheet .dt-detail-text")
+        expect(text.text).to include("Im Hallenbad")
+        # The heading of the text is there for who does not see that it is the summary.
+        expect(text.at_css("h2.dt-sr").text.strip).to eq I18n.t("custom.offers.show.intro.title")
+        expect(page.at_css(".dt-detail-chips .dt-sr").text.squish)
+          .to eq "#{I18n.t("activerecord.attributes.offer/category.kinds.offer_type")}:"
+        expect(page.css(".dt-detail-chips .dt-detail-chip").map { |chip| chip.text.squish })
+          .to eq [offer_type.name]
+        expect(page.at_css(".dt-detail-meta .offer-hero--fact.-target-group").text.squish)
           .to eq "#{I18n.t("activerecord.attributes.offer/category.kinds.target_group")}: Kinder"
         expect(page.css("aside .offer-details dt").map { |label| label.text.squish }).to eq [
           "#{Offer.human_attribute_name(:times)}:",
@@ -1153,22 +1284,26 @@ describe "Angebote provider form", type: :request do
           .to eq ["dienstags 15–17 Uhr", "ohne Anmeldung"]
       end
 
-      it "puts the facts before the contact and offers the e-mail address as a button" do
+      it "puts the contact before the facts and offers the e-mail address as a row" do
         provider = create(:offer_provider, name: "Volkshochschule")
         offer = create(:offer, provider: provider, contact_email: "kurse@vhs.example", times: "dienstags")
 
         get offer_path(offer)
 
         page = Nokogiri::HTML(response.body)
-        cards = page.css("aside .sidebar-card").map { |card| card["class"] }
-        expect(cards.index { |names| names.include?("offer-details") })
-          .to be < cards.index { |names| names.include?("sidebar-contact-person") }
+        cards = page.css("aside > section").map { |card| card["class"] }
+        expect(cards.index { |names| names.include?("sidebar-contact-person") })
+          .to be < cards.index { |names| names.include?("offer-details") }
+        expect(page.at_css("aside .offer-details h2.dt-detail-card--title").text.squish)
+          .to eq I18n.t("custom.offers.show.details.title")
 
         contact = page.at_css("aside .sidebar-contact-person")
         expect(contact.at_css(".sidebar-contact-person--initials i.fa-building")).to be_present
         expect(contact.at_css(".sidebar-contact-person--name").text.squish).to eq "Volkshochschule"
         expect(contact.at_css(".sidebar-contact-person--role").text.squish).to eq Offer.human_attribute_name(:provider)
-        expect(contact.at_css("a.button[href='mailto:kurse@vhs.example']")).to be_present
+        expect(contact.at_css("a.dt-detail-row[href='mailto:kurse@vhs.example']")).to be_present
+        # The provider stands above the title, as the project does above a proposal.
+        expect(page.at_css(".dt-detail-kicker .offer-provider")).to be_present
       end
 
       it "names a contact person by initials with the provider below" do
@@ -1193,9 +1328,12 @@ describe "Angebote provider form", type: :request do
 
         get offer_path(offer)
 
-        blocks = Nokogiri::HTML(response.body).css(".municipal-plan-location--card > div").map { |block| block["class"] }
-        expect(blocks.first).to include "municipal-plan-location--head"
-        expect(blocks.last).to include "municipal-plan-location--map"
+        place = Nokogiri::HTML(response.body).at_css(".dt-detail-sheet > .dt-detail-place")
+        blocks = place.css("> div").map { |block| block["class"].split.first }
+        expect(blocks).to eq %w[dt-detail-place-head dt-detail-place-map]
+        expect(place.at_css(".dt-detail-place-head--title").text.squish).to eq Offer.human_attribute_name(:address)
+        expect(place.at_css(".dt-detail-place-head--address").text.squish).to eq "Paradiespark, 07743 Jena"
+        expect(place.at_css(".dt-detail-place-map .map_location")).to be_present
       end
 
       it "names offers that take place online on the card and among the facts" do
@@ -1220,7 +1358,7 @@ describe "Angebote provider form", type: :request do
         page = Nokogiri::HTML(response.body)
         expect(page.css("aside .offer-details dd").map { |value| value.text.squish })
           .to include I18n.t("custom.offers.location_types.online")
-        expect(page.at_css(".municipal-plan-location--map")).to be_nil
+        expect(page.at_css(".dt-detail-place")).to be_nil
       end
 
       it "shows no facts for an offer without any" do
@@ -1229,7 +1367,7 @@ describe "Angebote provider form", type: :request do
         get offer_path(offer)
 
         page = Nokogiri::HTML(response.body)
-        expect(page.at_css(".offer-about")).to be_present
+        expect(page.at_css(".dt-detail-sheet .dt-detail-text")).to be_present
         expect(page.at_css(".offer-details")).to be_nil
       end
 
@@ -1431,9 +1569,16 @@ describe "Angebote provider form", type: :request do
 
       get offer_path(offer)
       expect(response.body).to include(I18n.t("custom.offers.show.deactivated_notice"))
-      expect(response.body).to include(%(action="#{activate_offer_path(offer)}"))
-      expect(response.body).to include(I18n.t("custom.offers.show.activate"))
-      expect(response.body).not_to include(%(action="#{deactivate_offer_path(offer)}"))
+      own = Nokogiri::HTML(response.body).at_css("aside .dt-detail-own")
+      expect(own.at_css("h2").text.squish).to eq I18n.t("custom.offers.show.own_title")
+      activate = own.at_css("a.dt-detail-row[href='#{activate_offer_path(offer)}'][data-method='patch']")
+      expect(activate.at_css(".dt-detail-row--text").text.squish)
+        .to eq "#{I18n.t("custom.offers.show.activate")}: #{I18n.t("custom.offers.show.own_title")}"
+      expect(activate["aria-describedby"]).to eq "offer-activation-hint"
+      expect(own.at_css(".dt-detail-card--note #offer-activation-hint").text.squish)
+        .to eq I18n.t("custom.offers.show.activate_hint")
+      expect(own.at_css("a[href='#{edit_offer_path(offer)}']")).to be_present
+      expect(response.body).not_to include(deactivate_offer_path(offer))
     end
 
     it "does not let other accounts take an offer offline" do

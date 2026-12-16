@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_14_120000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_15_152610) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -1265,6 +1265,22 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_120000) do
     t.index ["projekt_phase_id"], name: "index_formulars_on_projekt_phase_id"
   end
 
+  create_table "geocoding_addresses", force: :cascade do |t|
+    t.string "oid", null: false
+    t.string "street", null: false
+    t.string "house_number", null: false
+    t.string "postcode"
+    t.string "place"
+    t.decimal "latitude", precision: 10, scale: 7, null: false
+    t.decimal "longitude", precision: 10, scale: 7, null: false
+    t.string "search_text", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["latitude", "longitude"], name: "index_geocoding_addresses_on_latitude_and_longitude"
+    t.index ["oid"], name: "index_geocoding_addresses_on_oid", unique: true
+    t.index ["search_text"], name: "index_geocoding_addresses_on_search_text", opclass: :gin_trgm_ops, using: :gin
+  end
+
   create_table "geozones", id: :serial, force: :cascade do |t|
     t.string "name"
     t.string "html_map_coordinates"
@@ -2305,12 +2321,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_120000) do
     t.integer "answer_weight", default: 1
     t.bigint "officing_manager_id"
     t.integer "question_answer_id"
+    t.bigint "row_id"
     t.index ["author_id"], name: "index_poll_answers_on_author_id"
     t.index ["officing_manager_id"], name: "index_poll_answers_on_officing_manager_id"
     t.index ["question_answer_id"], name: "index_poll_answers_on_question_answer_id"
     t.index ["question_id", "answer"], name: "index_poll_answers_on_question_id_and_answer"
+    t.index ["question_id", "author_id", "row_id", "question_answer_id"], name: "index_poll_answers_unique_matrix_vote", unique: true, where: "(row_id IS NOT NULL)"
     t.index ["question_id", "author_id"], name: "index_poll_answers_unique_map_point_answer", unique: true, where: "(answer IS NULL)"
     t.index ["question_id"], name: "index_poll_answers_on_question_id"
+    t.index ["row_id"], name: "index_poll_answers_on_row_id"
   end
 
   create_table "poll_ballot_sheets", id: :serial, force: :cascade do |t|
@@ -2376,12 +2395,14 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_120000) do
     t.text "officer_assignment_id_log", default: ""
     t.text "author_id_log", default: ""
     t.integer "question_answer_id"
+    t.bigint "row_id"
     t.index ["answer"], name: "index_poll_partial_results_on_answer"
     t.index ["author_id"], name: "index_poll_partial_results_on_author_id"
     t.index ["booth_assignment_id", "date"], name: "index_poll_partial_results_on_booth_assignment_id_and_date"
     t.index ["origin"], name: "index_poll_partial_results_on_origin"
     t.index ["question_answer_id"], name: "index_poll_partial_results_on_question_answer_id"
     t.index ["question_id"], name: "index_poll_partial_results_on_question_id"
+    t.index ["row_id"], name: "index_poll_partial_results_on_row_id"
   end
 
   create_table "poll_question_answer_translations", id: :serial, force: :cascade do |t|
@@ -2445,6 +2466,24 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_120000) do
     t.index ["poll_question_id"], name: "index_poll_question_translations_on_poll_question_id"
   end
 
+  create_table "poll_question_row_translations", force: :cascade do |t|
+    t.bigint "poll_question_row_id", null: false
+    t.string "locale", null: false
+    t.string "title"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["locale"], name: "index_poll_question_row_translations_on_locale"
+    t.index ["poll_question_row_id"], name: "index_poll_question_row_translations_on_poll_question_row_id"
+  end
+
+  create_table "poll_question_rows", force: :cascade do |t|
+    t.integer "question_id", null: false
+    t.integer "given_order", default: 1, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["question_id"], name: "index_poll_question_rows_on_question_id"
+  end
+
   create_table "poll_questions", id: :serial, force: :cascade do |t|
     t.integer "proposal_id"
     t.integer "poll_id"
@@ -2470,7 +2509,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_120000) do
     t.boolean "randomize_position", default: false, null: false
     t.boolean "answers_in_columns", default: false, null: false
     t.text "search_text"
-    t.boolean "matrix", default: false, null: false
     t.index ["author_id"], name: "index_poll_questions_on_author_id"
     t.index ["context_id"], name: "index_poll_questions_on_context_id"
     t.index ["contexted_clone_of_poll_question_id"], name: "index_poll_questions_on_contexted_clone_of_poll_question_id"
@@ -2552,7 +2590,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_120000) do
     t.index ["officer_assignment_id"], name: "index_poll_voters_on_officer_assignment_id"
     t.index ["officing_manager_id"], name: "index_poll_voters_on_officing_manager_id"
     t.index ["poll_id", "document_number", "document_type"], name: "doc_by_poll"
-    t.index ["poll_id"], name: "index_poll_voters_on_poll_id"
+    t.index ["poll_id", "origin"], name: "index_poll_voters_on_poll_id_and_origin"
     t.index ["user_id"], name: "index_poll_voters_on_user_id"
   end
 
@@ -3757,12 +3795,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_120000) do
     t.boolean "landing", default: false
     t.integer "landing_nav_position"
     t.boolean "landing_site_logo_follow_to_landing_page", default: false
-    t.string "landing_navigation_link_color", default: "#000000"
+    t.string "landing_navigation_link_color", default: "#1b1f24"
     t.string "brand_color"
     t.datetime "published_at"
     t.string "footer_key"
     t.integer "footer_position"
     t.text "landing_ai_context"
+    t.string "landing_navigation_over_header", default: "veil", null: false
     t.index ["footer_key"], name: "index_site_customization_pages_on_footer_key", unique: true
     t.index ["landing_show_in_top_nav"], name: "pages_landing_show_in_top_nav"
     t.index ["projekt_id"], name: "index_site_customization_pages_on_projekt_id"
@@ -3773,6 +3812,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_site_customization_videos_on_name", unique: true
+  end
+
+  create_table "sms_delivery_counts", force: :cascade do |t|
+    t.date "day", null: false
+    t.integer "deliveries", default: 0, null: false
+    t.datetime "limit_reported_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["day"], name: "index_sms_delivery_counts_on_day", unique: true
   end
 
   create_table "stats_versions", id: :serial, force: :cascade do |t|
@@ -4326,16 +4374,19 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_120000) do
   add_foreign_key "poll_answer_map_points", "poll_answers", on_delete: :cascade
   add_foreign_key "poll_answers", "officing_managers"
   add_foreign_key "poll_answers", "poll_question_answers", column: "question_answer_id", on_delete: :nullify
+  add_foreign_key "poll_answers", "poll_question_rows", column: "row_id"
   add_foreign_key "poll_answers", "poll_questions", column: "question_id"
   add_foreign_key "poll_booth_assignments", "polls"
   add_foreign_key "poll_officer_assignments", "poll_booth_assignments", column: "booth_assignment_id"
   add_foreign_key "poll_partial_results", "poll_booth_assignments", column: "booth_assignment_id"
   add_foreign_key "poll_partial_results", "poll_officer_assignments", column: "officer_assignment_id"
   add_foreign_key "poll_partial_results", "poll_question_answers", column: "question_answer_id", on_delete: :nullify
+  add_foreign_key "poll_partial_results", "poll_question_rows", column: "row_id"
   add_foreign_key "poll_partial_results", "poll_questions", column: "question_id"
   add_foreign_key "poll_partial_results", "users", column: "author_id"
   add_foreign_key "poll_question_answer_videos", "poll_question_answers", column: "answer_id"
   add_foreign_key "poll_question_answers", "poll_questions", column: "question_id"
+  add_foreign_key "poll_question_rows", "poll_questions", column: "question_id"
   add_foreign_key "poll_questions", "poll_question_answers", column: "context_id"
   add_foreign_key "poll_questions", "poll_questions", column: "contexted_clone_of_poll_question_id"
   add_foreign_key "poll_questions", "poll_questions", column: "contextualize_by_poll_question_id"

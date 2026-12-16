@@ -7,7 +7,6 @@ describe MachineTranslation::SettingText do
 
   def write_setting(setting_key, value)
     Setting[setting_key] = value
-    Current.settings = nil
   end
 
   before do

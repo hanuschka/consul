@@ -456,6 +456,10 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
           { name: @projekt_phase.title },
           { name: t(".title") }
         ]
+
+        if @poll.test_mode?
+          @booth_voters_count = @poll.booth_voters_count
+        end
       end
       format.csv do
         send_data CsvServices::PollIndividualAnswersExporter.call(@poll),

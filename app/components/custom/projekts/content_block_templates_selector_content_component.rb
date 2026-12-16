@@ -10,6 +10,7 @@ class Projekts::ContentBlockTemplatesSelectorContentComponent < ApplicationCompo
   end
 
   EMAIL_DEFAULTS_ID = "emailDefaults".freeze
+  NEWSLETTER_PROJEKTS_ID = "newsletterProjekts".freeze
   GLOBAL_BLOCKS_ID = "globalContentBlocks".freeze
   USER_BLOCKS_ID = "userContentBlocks".freeze
 
@@ -36,6 +37,17 @@ class Projekts::ContentBlockTemplatesSelectorContentComponent < ApplicationCompo
 
   def newsletter_email_template_dir
     Newsletters::ContentBlockTemplatesSelectorComponent::TEMPLATE_DIR
+  end
+
+  # Projekts a newsletter may advertise: the ones any visitor can open, so
+  # no group-restricted or deactivated projekt ends up in an email.
+  def newsletter_projekts
+    @newsletter_projekts ||=
+      Projekt
+        .visible_for(nil)
+        .includes(page: [:translations, { image: { attachment_attachment: :blob } }])
+        .order(created_at: :desc)
+        .to_a
   end
 
   def global_content_blocks
@@ -65,6 +77,14 @@ class Projekts::ContentBlockTemplatesSelectorContentComponent < ApplicationCompo
         category = category_data["category"]
         tabs << Tab.new(id: category_id(category), name: category_name(category),
                         count: (category_data["templates"] || []).size)
+      end
+
+      if newsletter_context?
+        tabs << Tab.new(
+          id: NEWSLETTER_PROJEKTS_ID,
+          name: newsletter_text("tabs.projekts"),
+          count: newsletter_projekts.size
+        )
       end
 
       tabs.first&.active = true

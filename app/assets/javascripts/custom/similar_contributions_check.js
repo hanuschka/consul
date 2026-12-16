@@ -515,7 +515,7 @@
     handlePublishClick: function(publishButton) {
       publishButton.disabled = true;
 
-      this.publish(publishButton.dataset.publishUrl);
+      this.publish(this.publishUrl);
     },
 
     publish: function(publishUrl) {

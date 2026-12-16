@@ -76,6 +76,10 @@ de:
           update: Aktualisieren
           saved: Gespeichert
       voting_phases:
+        test_mode:
+          notice_title: "Testmodus: Stimmen werden beim Freischalten gelöscht"
+          notice_text: Diese Abstimmung ist noch nicht freigeschaltet. Alle hier erfassten Stimmen sind Testdaten und werden beim Freischalten unwiderruflich gelöscht. Erfassen Sie Papierstimmzettel erst nach der Freischaltung.
+          badge: Testmodus
         officing_desk:
           title: Abstimmung
           voting_for: "Abstimmung für Offline-Nutzer #%{user}"

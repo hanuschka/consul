@@ -64,6 +64,16 @@
   </div>
 <% end %>
 
+<%# Labels for the image controls the studio JS builds %>
+<div
+  class="js-content-block-image-control-labels"
+  hidden
+  data-insert-title="<%= t("custom.projekts.page.content_block_image_controls.insert_title") %>"
+  data-insert-text="<%= t("custom.projekts.page.content_block_image_controls.insert_text") %>"
+  data-remove-title="<%= t("custom.projekts.page.content_block_image_controls.remove_title") %>"
+  data-remove-text="<%= t("custom.projekts.page.content_block_image_controls.remove_text") %>"
+></div>
+
 <%= render Projekts::ContentBlockIconPickerComponent.new %>
 
 <%= render Projekts::StudioEditPopupComponent.new(

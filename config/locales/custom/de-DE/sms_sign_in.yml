@@ -10,6 +10,7 @@ de:
       invalid_phone: Bitte geben Sie eine deutsche Mobilfunknummer ein, zum Beispiel 0171 1234567.
       rate_limited: Sie haben zu viele Codes angefordert. Bitte warten Sie einen Moment und versuchen Sie es dann erneut.
       delivery_failed: Die SMS konnte nicht versendet werden. Bitte versuchen Sie es später erneut.
+      unavailable: Die Anmeldung per SMS-Code ist im Moment nicht verfügbar. Bitte versuchen Sie es später erneut.
       invalid_code: Der Code ist nicht korrekt.
       expired_code: Der Code ist nicht mehr gültig. Bitte fordern Sie einen neuen Code an.
       account_blocked: Dieses Konto ist gesperrt.

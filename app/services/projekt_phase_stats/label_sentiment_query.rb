@@ -55,7 +55,7 @@ class ProjektPhaseStats::LabelSentimentQuery < ApplicationService
       @resources ||=
         case @projekt_phase
         when ProjektPhase::ProposalPhase
-          @projekt_phase.proposals
+          @projekt_phase.proposals.published.admin_accepted
         when ProjektPhase::BudgetPhase
           @projekt_phase.budget&.investments || Budget::Investment.none
         else

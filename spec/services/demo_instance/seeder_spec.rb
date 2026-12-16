@@ -5,7 +5,6 @@ describe DemoInstance::Seeder do
 
   def use_url(url)
     Setting["url"] = url
-    Current.settings = nil
   end
 
   before do

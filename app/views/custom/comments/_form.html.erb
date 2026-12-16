@@ -18,7 +18,7 @@
       <%= f.submit comment_button_text(parent_id, commentable), class: "button", id: "publish_comment_#{css_id}" %>
 
       <% if can?(:comment_as_moderator, commentable) || can?(:comment_as_administrator, commentable) %>
-        <div class="comment-form-actions--roles">
+        <div class="comment-form-actions--roles js-studio-hide-on-preview">
           <% if can? :comment_as_moderator, commentable %>
             <div>
               <%= f.check_box :as_moderator,

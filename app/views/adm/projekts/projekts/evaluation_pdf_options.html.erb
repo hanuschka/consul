@@ -16,6 +16,9 @@
   <div class="pdf-options-form-region">
     <h2 class="h3 mb-4"><%= t(".heading") %></h2>
     <p class="text-muted mb-4"><%= t(".description") %></p>
+    <% if @preselected_public %>
+      <p class="text-muted mb-4"><%= t(".preselected_public") %></p>
+    <% end %>
 
     <%= form_with(
       url: evaluation_pdf_adm_projekts_projekt_path(@projekt),
@@ -59,7 +62,9 @@
       <% phases.each do |phase| %>
         <%
           phase_id = phase["phase_id"].to_i
-          available_sections = PdfServices::EvaluationPdfSelection.pdf_available_sections(phase["phase_type"])
+          available_sections = PdfServices::EvaluationPdfSelection.pdf_available_sections(
+            phase["phase_type"], phase: ProjektPhase.find_by(id: phase_id)
+          )
         %>
         <div class="pdf-options-phase" data-controller="check-all">
           <label class="pdf-options-phase__toggle">
@@ -87,7 +92,7 @@
                   id: "pdf_options_section_#{phase_id}_#{section_key}",
                   data: { check_all_target: "checkbox" }
                 ) %>
-                <%= t("adm.projekts.projekts.evaluation.pdf_options.sections.#{section_key}") %>
+                <%= evaluation_section_label(section_key, phase["phase_type"]) %>
               </label>
             <% end %>
           </div>

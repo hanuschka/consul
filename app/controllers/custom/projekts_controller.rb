@@ -37,6 +37,7 @@ class ProjektsController < ApplicationController
   include ProposalsHelper
   include Search
   include LandingPageResolvable
+  include HiddenSDGFilters
 
   skip_authorization_check
   before_action :raise_flag_feature_disabled, except: [:map_html]
@@ -53,7 +54,7 @@ class ProjektsController < ApplicationController
         Projekt.all
       end
 
-    @projekts = base_projekts.regular
+    @projekts = base_projekts.regular.visible_for(overview_viewer)
     @projekts = @projekts.search(@search_terms) if @search_terms.present?
 
     @all_projekts = @projekts.index_order_all
@@ -71,22 +72,32 @@ class ProjektsController < ApplicationController
     @selected_geozone_affiliation = params[:geozone_affiliation] || "all_resources"
     @affiliated_districts = (params[:affiliated_districts] || "").split(",").map(&:to_i)
     @affiliated_geozones = (params[:affiliated_geozones] || "").split(",").map(&:to_i)
-    take_by_geozone_affiliations if @search_terms.blank?
+    # Search term and filters narrow together.
+    take_by_geozone_affiliations
 
+    # What is chosen stays on offer, also when no project matches it any more:
+    # a choice that left the side column could not be taken back there.
     @categories = ProjektIndexFacetsQuery.category_tags(@projekts)
-    take_only_by_tag_names if @search_terms.blank?
+    @categories = (@categories | Tag.category.where(name: params[:tags].to_s.split(",")).to_a).sort_by(&:id)
+    take_only_by_tag_names
 
     @used_phases = ProjektIndexFacetsQuery.phase_types(@projekts)
+    @used_phases |= [params[:phase_type]] if params[:phase_type].in?(ProjektPhase::PROJEKT_PHASES_TYPES)
     @phases = ProjektPhase.where(type: @used_phases).group_by(&:type).map { |type, phases| phases.first }.reject { |p| p.type == "ProjektPhase::DebatePhase" }.sort_by { |p| ProjektPhase::PROJEKT_PHASES_TYPES.index(p.type) || 999 }
     @selected_phase_type = params[:phase_type] || 'all_phases'
-    take_by_phase_type if @search_terms.blank?
+    take_by_phase_type
 
-    sdg_facet_projekts = @projekts.preload(SDG_FACET_PRELOADS).to_a
-    @sdgs = (sdg_facet_projekts.map(&:sdg_goals).flatten.uniq.compact + SDG::Goal.where(code: @filtered_goals).to_a).uniq
-    @sdg_targets = (sdg_facet_projekts.map(&:sdg_targets).flatten.uniq.compact + SDG::Target.where(code: @filtered_targets).to_a).uniq
     @filtered_goals = params[:sdg_goals].present? ? params[:sdg_goals].split(',').map{ |code| code.to_i } : nil
     @filtered_targets = params[:sdg_targets].present? ? params[:sdg_targets].split(',')[0] : nil
-    take_by_sdgs if @search_terms.blank?
+    sdg_facet_projekts = @projekts.preload(SDG_FACET_PRELOADS).to_a
+    @sdgs = (sdg_facet_projekts.map(&:sdg_goals).flatten.uniq.compact + SDG::Goal.active.where(code: @filtered_goals).to_a).uniq
+    @sdg_targets = (sdg_facet_projekts.map(&:sdg_targets).flatten.uniq.compact + SDG::Target.active.where(code: @filtered_targets).to_a).uniq
+    # Below chosen goals only their targets are on offer: a target of another goal would
+    # replace the choice of goals.
+    if @filtered_goals.present?
+      @sdg_targets = @sdg_targets.select { |target| @filtered_goals.include?(target.code.to_s.split(".").first.to_i) }
+    end
+    take_by_sdgs
 
     @show_comments = Setting["extended_feature.projekts_overview_page_footer.show_in_#{@current_projekts_filter}"].present?
 
@@ -98,7 +109,7 @@ class ProjektsController < ApplicationController
       set_variables_for_footer_comments
     end
 
-    @projekts = @projekts.visible_for(current_user).reorder("projekts.created_at DESC").sort_by_order_number
+    @projekts = @projekts.reorder("projekts.created_at DESC").sort_by_order_number
     @map_coordinates = all_projekts_map_locations(@projekts.pluck(:id).uniq)
     @projekts = @projekts.distinct.page(params[:page]).per(24).preload(LIST_ITEM_PRELOADS)
 
@@ -127,6 +138,7 @@ class ProjektsController < ApplicationController
 
   def json_data
     @projekt = Projekt.find(params[:id])
+    return head(:not_found) unless @projekt.visible_for?(current_user)
 
     image_url = url_for @projekt.image.attachment_variant(
                   resize_to_fill: MapLocation::MAP_POPUP_STANDARD_IMAGE_SIZE,
@@ -142,7 +154,8 @@ class ProjektsController < ApplicationController
       image_ai_label_html: helpers.ai_image_label_html(@projekt.image),
       image_credit_html: helpers.image_credit_html(@projekt.image),
       tags: @projekt.tags.pluck(:name),
-      sdg_goals: @projekt.sdg_goals.map { |goal| { code: goal.code, title: goal.title, image: "sdg/goal_#{goal.code}.png"} }
+      sdg_goals: @projekt.sdg_goals.sorted.with_presentation.map { |goal| sdg_goal_json(goal) },
+      card: helpers.map_popup_card(@projekt)
     }.to_json
 
     respond_to do |format|
@@ -157,15 +170,31 @@ class ProjektsController < ApplicationController
   private
 
   def available_index_filters
-    return INDEX_FILTERS.merge(DRAFTS_INDEX_FILTER) if current_user&.administrator? || current_user&.projekt_manager?
+    if overview_viewer&.administrator? || overview_viewer&.projekt_manager?
+      INDEX_FILTERS.merge(DRAFTS_INDEX_FILTER)
+    else
+      INDEX_FILTERS
+    end
+  end
 
-    INDEX_FILTERS
+  # In the user view of the admin topbar the overview lists, counts and maps
+  # what a citizen without user groups gets: no drafts, no projekts of groups.
+  def overview_viewer
+    helpers.listing_user
   end
 
   def take_only_by_tag_names
     if params[:tags].present?
       @projekts = @projekts.tagged_with(params[:tags].split(","), all: true)
     end
+  end
+
+  def sdg_goal_json(goal)
+    {
+      code: goal.own? ? goal.display_code : goal.code,
+      title: goal.title,
+      image: goal.own? ? goal.icon_path : "sdg/goal_#{goal.code}.png"
+    }
   end
 
   def take_by_sdgs

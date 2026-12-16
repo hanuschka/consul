@@ -17,9 +17,8 @@ de:
       other: "%{count} Unterstützungen"
     index:
       title: Ideenplattform
-      welcome_default_text_html: "Die Ideenplattform bietet Ihnen die Möglichkeit, aktiv an der Gestaltung Ihres Lebensumfelds mitzuwirken. Reichen Sie Ihre Idee ein und sammeln Sie Unterstützende. Wird ein festgelegtes Quorum innerhalb einer bestimmten Frist erreicht, nimmt die Verwaltung den Vorschlag offiziell auf und prüft ihn weiter."
+      welcome_default_text_html: "Die Ideenplattform bietet Ihnen die Möglichkeit, aktiv an der Gestaltung Ihres Lebensumfelds mitzuwirken. Reichen Sie Ihre Idee ein und sammeln Sie Unterstützende. Wird ein festgelegtes Quorum innerhalb einer bestimmten Frist erreicht, nimmt die Verwaltung den Vorschlag offiziell auf und prüft ihn weiter. Über die Suche, die Sortierung und die Filter finden Sie Ideen zu einem Thema oder Ortsteil."
       sidebar:
-        information_default_text: "Sie haben eine Idee, wie das Leben vor Ort verbessert werden kann? Mit einem Klick auf die Schaltfläche können Sie sie einreichen."
         count: Ideen
         button_new: "Neue Idee"
         category_filter:
@@ -54,9 +53,9 @@ de:
         search_form:
           placeholder: Beiträge durchsuchen...
         orders:
-          most_supported: "Meist unterstützt"
-          most_commented: "Meist kommentiert"
-          newest: "Neueste"
+          most_supported: Meiste Unterstützung
+          most_commented: Meiste Kommentare
+          newest: Neueste zuerst
       form:
         title_placeholder: 'Geben Sie Ihrer Idee einen plakativen Titel, zum Beispiel "Sicherer Radweg entlang der Bahnhofstraße" oder "Spielplatz für alle Generationen'
         description_placeholder: "

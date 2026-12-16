@@ -28,6 +28,7 @@ en:
           individual_groups: User groups
           brevo_member_sync: Member sync
           age_ranges: Age groups
+          sdg_goals: Sustainability goals
           email_templates: System emails
           features: Features
         pages: Pages

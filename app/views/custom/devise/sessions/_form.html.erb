@@ -1,0 +1,61 @@
+<%# The sign-in form of the new design, on its page and in the window over another page
+    (auth_window.js). In the window the heading is an h2, the ids carry a prefix because
+    the page below may have fields of its own, and the form answers with JavaScript. %>
+<%= content_tag(remote ? :h2 : :h1, t("devise_views.sessions.new.title"), id: ("auth-window-title" if remote)) %>
+<% unless Brevo::Settings.member_instance? %>
+  <p class="auth-page-template--hint">
+    <%= sanitize t("custom.devise_views.users.sessions.new.registration_hint") %>
+  </p>
+
+  <div class="auth-page-template--divider"></div>
+<% end %>
+
+<% if SiteCustomization::ContentBlock.custom_block_for("sign_in_hint")&.body&.present? %>
+  <%= render_custom_block "sign_in_hint" %>
+  <div class="auth-page-template--divider"></div>
+<% end %>
+
+<% if remote %>
+  <div class="callout alert js-auth-window-errors" role="alert" tabindex="-1" hidden></div>
+<% end %>
+
+<%= form_for(resource, as: resource_name, url: session_path(resource_name),
+             remote: remote, namespace: ("auth-window" if remote),
+             html: { class: "sign-in--form" }) do |f| %>
+  <%= f.text_field :login,
+                   autofocus: !remote,
+                   autocomplete: "email",
+                   label: t("devise_views.sessions.new.login_label"),
+                   label_options: { class: "auth-page-template--field-label" } %>
+
+  <%= f.password_field :password,
+                       autocomplete: "current-password",
+                       label: t("devise_views.sessions.new.password_label"),
+                       label_options: { class: "auth-page-template--field-label" } %>
+
+  <div class="sign-in--options">
+    <% if devise_mapping.rememberable? -%>
+      <div class="sign-in--rember-me">
+        <%= f.check_box :remember_me, label: t("devise_views.sessions.new.remember_me") %>
+      </div>
+    <% end %>
+    <%= link_to t("devise_views.shared.links.new_password"), new_password_path(resource_name), class: "sign-in--forgot" %>
+  </div>
+
+  <%= f.submit(t("devise_views.sessions.new.submit"), class: "button expanded") %>
+<% end %>
+
+<%= render "devise/shared/links" %>
+
+<% if oauth_logins.any? || feature?("bund_id_login") %>
+  <div class="auth-page-template--oauth">
+    <%= render "devise/omniauth_form", action: "sign_in" %>
+  </div>
+<% end %>
+
+<% if remote %>
+  <% other_ways = auth_window_other_ways(@auth_window_phase, intended_path: session[:auth_window_intended_path]) %>
+  <% if other_ways.any? %>
+    <p class="dt-poll-gate--other"><%= safe_join(other_ways, " · ") %></p>
+  <% end %>
+<% end %>

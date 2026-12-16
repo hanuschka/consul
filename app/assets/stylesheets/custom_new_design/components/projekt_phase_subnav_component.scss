@@ -1,18 +1,17 @@
 .custom-new-design {
+  // The sections of a phase (overview, evaluation) stand in the head of the phase, on the
+  // left or above its line (_phase_head.scss): no line of their own, the opened one underlined.
   .projekt-phase-subnav {
-    --custom-tabs-text: #{$medium-gray-1};
+    $subnav-item-padding: 10px 14px;
+    $subnav-item-size: 14px;
+    --custom-tabs-text: #4b5563;
     --custom-tabs-text-strong: #{$main-text-color};
-    --custom-tabs-border: #{$border-color};
-    --custom-tabs-border-hover: #{$medium-gray-2};
-    --custom-tabs-accent: var(--effective-brand-color, #{$dt-base});
+    --custom-tabs-border: transparent;
+    --custom-tabs-border-hover: #{$dt-band-line};
+    --custom-tabs-accent: #{$dt-band-ink};
     --custom-tabs-focus: var(--focus-outline-color);
-    margin-top: 0px;
-    margin-bottom: 20px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
+    display: block;
+    margin: 0;
 
     .projekt-phase-subnav--items {
       display: flex;
@@ -20,16 +19,31 @@
       width: 100%;
       overflow-x: auto;
       overflow-y: hidden;
-      border-bottom: 1px solid var(--custom-tabs-border);
+      // On a phone the sections are swiped, without a bar below them.
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    custom-tab {
+      margin-bottom: 0;
+      padding: $subnav-item-padding;
+      font-size: $subnav-item-size;
+
+      &:focus-visible {
+        outline-offset: -3px;
+      }
     }
 
     .projekt-phase-subnav-item.-disabled {
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      margin: 0 0 -1px;
-      padding: 12px 25px;
-      font-size: 15px;
+      margin: 0;
+      padding: $subnav-item-padding;
+      font-size: $subnav-item-size;
       font-weight: 500;
       line-height: 1;
       color: $blue-gray-1;

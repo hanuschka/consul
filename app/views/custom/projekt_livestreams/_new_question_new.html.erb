@@ -1,0 +1,16 @@
+<%# A question came in while the stream runs, in the new design: a hint in the form of the
+    other hints of a page. Following one of its links puts it away (custom/dt_livestream.js). %>
+<div class="dt-notice -info dt-livestream--news js-dt-livestream-news">
+  <p class="dt-notice--title">
+    <%= t("custom.projekts.projekt_questions.new_question_notification", question_title: question.title) %>
+  </p>
+  <p class="dt-livestream--news-links">
+    <%= link_to t("custom.projekts.projekt_questions.go_to_question"),
+                projekt_projekt_question_path(question.projekt, question.id, format: :js), remote: true %>
+    <% if question.projekt_phase.question_list_enabled? %>
+      <%= link_to t("custom.projekts.projekt_questions.all_questions"),
+                  projekt_projekt_questions_path(question.projekt, current_projekt_question_id: question.id, format: :js),
+                  remote: true %>
+    <% end %>
+  </p>
+</div>

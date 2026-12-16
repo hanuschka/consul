@@ -66,7 +66,11 @@
             <%= t("#{scope}.triggers.#{management_report.trigger}") %>
           </td>
           <td class="kern-table__cell" data-field="status">
-            <span class="kern-badge kern-badge--<%= status_badges[management_report.status] %> kern-badge--small"><%= t("#{scope}.statuses.#{management_report.status}") %></span>
+            <%= kern_badge(
+              t("#{scope}.statuses.#{management_report.status}"),
+              style: status_badges[management_report.status],
+              size: :small
+            ) %>
           </td>
           <td class="kern-table__cell" data-field="sent_at">
             <%= management_report.sent_at ? l(management_report.sent_at, format: "%d.%m.%Y %H:%M") : t(".table.not_sent") %>

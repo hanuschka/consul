@@ -2,12 +2,27 @@ de:
   custom:
     newsletters:
       content_block_templates_selector:
-        title: Wählen Sie eine E-Mail-Inhaltsblockvorlage aus
+        title: E-Mail-Vorlage auswählen
         tabs:
           email_defaults: Standard
+          projekts: Projekte
+        projekts:
+          explanation: Fügt einen Block mit Bild, Kurzbeschreibung, Laufzeit, aktueller Phase und einem Button zur Projektseite ein.
+          empty: Es gibt noch keine veröffentlichten Projekte.
+          load_error: Der Projektblock konnte nicht geladen werden. Bitte versuchen Sie es erneut.
         saved_content_blocks:
           global_explanation: Interne Inhaltsblockvorlagen für Newsletter, die für alle Administratoren sichtbar sind.
           user_explanation: Eigene Inhaltsblockvorlagen für Newsletter, die nur für Sie sichtbar sind.
+      projekt_block:
+        runtime_label: Laufzeit
+        runtime:
+          range: "%{start} bis %{end}"
+          from: "ab %{start}"
+          until: "bis %{end}"
+        current_phases:
+          one: Aktuelle Phase
+          other: Aktuelle Phasen
+        button: Zum Projekt
       content_block_editor:
         add_with_ai_title: Inhaltsblock mit KI erstellen
         add_at_top_title: Neuen Inhaltsblock am Anfang hinzufügen

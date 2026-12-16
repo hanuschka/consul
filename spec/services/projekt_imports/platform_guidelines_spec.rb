@@ -10,7 +10,6 @@ describe ProjektImports::PlatformGuidelines do
       guidelines: "  Sprich die Bürgerinnen und Bürger mit „Sie“ an.  ",
       include_evaluation_context: false
     )
-    Current.settings = nil
 
     guidelines = ProjektImports::PlatformGuidelines.current
 
@@ -20,7 +19,6 @@ describe ProjektImports::PlatformGuidelines do
 
   it "has nothing to add when the field is empty" do
     ProjektImports::PlatformGuidelines.save(guidelines: "", include_evaluation_context: false)
-    Current.settings = nil
 
     guidelines = ProjektImports::PlatformGuidelines.current
 
@@ -30,7 +28,6 @@ describe ProjektImports::PlatformGuidelines do
 
   it "hands over the global AI context only when the checkbox is set" do
     ProjektImports::PlatformGuidelines.save(guidelines: "", include_evaluation_context: true)
-    Current.settings = nil
 
     expect(ProjektImports::PlatformGuidelines.current.municipality_context)
       .to eq "Musterstadt, 48.000 Einwohner"

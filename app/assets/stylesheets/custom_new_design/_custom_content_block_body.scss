@@ -7,6 +7,38 @@
     margin-bottom: 20px;
   }
 
+  // One text size inside every content block: paragraphs and list items
+  // match, and each heading level keeps its size on every screen width.
+  // Projekt-page blocks carry .custom-content-block; homepage, sidebar and
+  // footer blocks carry .custom-content-block-body, which is a bare <p> when
+  // the body holds only inline text.
+  .custom-content-block p,
+  .custom-content-block li,
+  .custom-content-block-body p,
+  .custom-content-block-body li,
+  p.custom-content-block-body {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .custom-content-block h2,
+  .custom-content-block-body h2 {
+    font-size: 1.875rem;
+    line-height: 1.2;
+  }
+
+  .custom-content-block h3,
+  .custom-content-block-body h3 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .custom-content-block h4,
+  .custom-content-block-body h4 {
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
   .welcome-page .main-column, .projekt-page .main-column {
     .custom-content-block-body, #page-content {
 

@@ -208,13 +208,21 @@ class Budget < ApplicationRecord
     heading.price || -1
   end
 
+  # Money reads "40.000 Euro" wherever the budget names it; another currency keeps its sign.
   def formatted_amount(amount)
     ActionController::Base.helpers.number_to_currency(amount,
                                                       precision: 0,
                                                       locale: I18n.locale,
-                                                      unit: currency_symbol,
+                                                      unit: currency_symbol == "€" ? "Euro" : currency_symbol,
+                                                      format: "%n %u",
                                                       delimiter: ( I18n.locale == :de ? '.' : ',' )
                                                      )
+  end
+
+  # The bare number of an amount, for a sentence that names the currency once.
+  def formatted_number(amount)
+    ActionController::Base.helpers.number_with_delimiter(amount.to_i,
+                                                         delimiter: (I18n.locale == :de ? "." : ","))
   end
 
   def formatted_heading_price(heading)

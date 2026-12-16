@@ -169,9 +169,10 @@ class ApplicationController < ActionController::Base
     end
 
     def set_projekts_for_overview_page_navigation
-      @projekts_for_overview_page_navigation = Projekt.for_overview_page_navigation(current_user)
+      @projekts_for_overview_page_navigation = Projekt.for_overview_page_navigation(helpers.listing_user)
                                                       .includes([page: :translations])
-      @draft_projekts_for_navigation = Projekt.not_activated.visible_for(current_user).includes([page: :translations])
+      @draft_projekts_for_navigation = Projekt.not_activated.visible_for(helpers.listing_user)
+                                              .includes([page: :translations])
     end
 
     def set_default_social_media_images

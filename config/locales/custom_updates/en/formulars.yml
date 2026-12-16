@@ -14,3 +14,41 @@ en:
           minimum: Minimum %{minimum} letters
           maximum: Maximum %{maximum} letters
         format: Wrong format
+      sheet:
+        required_note: "Entries without “optional” are required."
+        errors_title:
+          one: Please check one entry
+          other: "Please check %{count} entries"
+        checklist:
+          title: Before you send
+          note_open: You can send as soon as all required entries are filled in.
+          note_complete: Everything is there. You can send.
+      upload:
+        image_button: Choose image
+        document_button: Choose document
+        remove_image: Remove image
+        remove_document: Remove document
+        limits: "%{formats}, %{size} MB at most."
+      done:
+        answers: Show your answers
+      gate:
+        login:
+          title: Please sign in
+          text: You can fill in this form as soon as you are signed in.
+          sign_in: Sign in
+          sign_up: Register
+          guest: Take part as a guest
+        done:
+          title: You have already taken part
+        other:
+          title: Taking part is not possible right now
+  formular_answer_images:
+    errors:
+      messages:
+        in_between: The file size must be between %{min} and %{max}
+        wrong_content_type: "The file type %{content_type} is not allowed. Allowed types are: %{accepted_content_types}"
+  formular_answer_documents:
+    errors:
+      messages:
+        in_between: The file size must be between %{min} and %{max}
+        wrong_content_type: "The file type %{content_type} is not allowed. Allowed types are: %{accepted_content_types}"

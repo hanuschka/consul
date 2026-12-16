@@ -65,3 +65,7 @@
 .projekt-event-tab-title {
   margin-bottom: 20px;
 }
+
+body.custom-new-design .dt-event-card:not(.-past) .dt-event-card--title {
+  color: #44297a;
+}

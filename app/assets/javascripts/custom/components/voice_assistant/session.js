@@ -9,10 +9,30 @@
     running: "running"
   };
 
+  // Why an attempt ended without a conversation: the widget shows one message
+  // for the microphone and one for everything else.
+  const FAILURES = {
+    connection: "connection",
+    microphone: "microphone"
+  };
+
+  // Any refusal of getUserMedia (denied, no device, device busy, insecure page)
+  // is a microphone failure, whatever error the browser chose for it.
+  class MicrophoneUnavailableError extends Error {
+    constructor(cause) {
+      super(cause && cause.message);
+      this.name = "MicrophoneUnavailableError";
+      this.cause = cause;
+    }
+  }
+
   class VoiceAssistantSession {
     constructor(options) {
       this.options = options;
       this.status = STATUSES.initialized;
+      this.ended = false;
+      this.connectTimer = null;
+      this.abortController = new AbortController();
       this.rtcPeerConnection = null;
       this.currentMicrophoneTrack = null;
       this.mediaStream = null;
@@ -39,19 +59,23 @@
         // request concurrently — they don't depend on each other — to cut the
         // time-to-connect roughly to the slower of the two instead of their sum.
         const results = await Promise.all([this.setupConnection(), this.requestSession()]);
+
+        if (this.ended) return;
+
         const session = results[1];
 
         await this.connectToOpenai(session.ephemeral_key, session.model);
       } catch (error) {
+        if (this.ended) return;
+
         console.error("Failed to initialize connection:", error);
-        this.cleanupConnection();
-        this.setStatus(STATUSES.initialized);
-        this.showError(this.errorMessageFor(error));
+        this.fail(this.failureFor(error));
       }
     }
 
     async setupConnection() {
       this.rtcPeerConnection = new RTCPeerConnection();
+      this.rtcPeerConnection.onconnectionstatechange = this.handleConnectionStateChange.bind(this);
 
       this.audioEl = document.createElement("audio");
       this.audioEl.autoplay = true;
@@ -59,6 +83,12 @@
       this.rtcPeerConnection.ontrack = this.handleRtcPeerConnectionTrack.bind(this);
 
       await this.startAudioRecordingAndAttachToRtcConnection(this.rtcPeerConnection);
+
+      if (this.ended) return;
+
+      // The wait for the connection starts once the microphone is allowed, so
+      // time spent on the browser's permission prompt never counts against it.
+      this.startConnectTimer();
 
       this.dataChannel = this.rtcPeerConnection.createDataChannel("oai-events");
       this.dataChannel.addEventListener("message", this.handleRtcDataChannelMessage.bind(this));
@@ -82,6 +112,8 @@
     async connectToOpenai(ephemeralKey, model) {
       const answer = await this.startOpenaiVoiceSession(ephemeralKey, model);
 
+      if (this.ended) return;
+
       await this.rtcPeerConnection.setRemoteDescription(answer);
     }
 
@@ -95,7 +127,8 @@
         body: body,
         headers: {
           Authorization: `Bearer ${ephemeralKey}`
-        }
+        },
+        signal: this.abortController.signal
       });
 
       if (!sdpResponse.ok) {
@@ -110,15 +143,31 @@
     }
 
     async startAudioRecordingAndAttachToRtcConnection(rtcPeerConnection) {
-      this.mediaStream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true
-        }
-      });
+      this.mediaStream = await this.requestMicrophone();
+
+      // The attempt ended while the browser asked for permission: release the
+      // microphone it has just granted.
+      if (this.ended) {
+        this.stopMicrophone();
+        return;
+      }
+
       this.currentMicrophoneTrack = this.mediaStream.getTracks()[0];
       rtcPeerConnection.addTrack(this.currentMicrophoneTrack);
+    }
+
+    async requestMicrophone() {
+      try {
+        return await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
+      } catch (error) {
+        throw new MicrophoneUnavailableError(error);
+      }
     }
 
     pauseToggle() {
@@ -148,6 +197,7 @@
         this.dataChannel.send(JSON.stringify(doneMessage));
       }
 
+      this.endAttempt();
       this.stopRtcConnection();
       this.stopMicrophone();
       this.teardownWave();
@@ -165,21 +215,47 @@
       setTimeout(() => {
         if (this.dataChannel) {
           this.dataChannel.close();
+        }
+
+        if (this.rtcPeerConnection) {
           this.rtcPeerConnection.close();
         }
+
         this.setStatus(STATUSES.initialized);
       }, 100);
     }
 
     handleDataChannelOpen() {
+      if (this.ended) return;
+
+      this.clearConnectTimer();
       this.setStatus(STATUSES.running);
       this.setupWave();
       this.sendGreeting();
     }
 
     handleDataChannelClose() {
-      this.setStatus(STATUSES.initialized);
-      this.dataChannel = null;
+      if (this.ended) return;
+
+      this.handleConnectionLost();
+    }
+
+    handleConnectionStateChange() {
+      if (this.ended) return;
+      if (this.rtcPeerConnection.connectionState !== "failed") return;
+
+      this.handleConnectionLost();
+    }
+
+    // Before the conversation ran, a lost connection is a failed attempt with a
+    // message; once it ran, the conversation ends quietly.
+    handleConnectionLost() {
+      if (this.status === STATUSES.starting) {
+        this.fail(FAILURES.connection);
+        return;
+      }
+
+      this.endConnection();
     }
 
     sendGreeting() {
@@ -325,6 +401,44 @@
       }
     }
 
+    startConnectTimer() {
+      this.connectTimer = setTimeout(() => {
+        this.fail(FAILURES.connection);
+      }, this.options.connectTimeoutMs);
+    }
+
+    clearConnectTimer() {
+      clearTimeout(this.connectTimer);
+      this.connectTimer = null;
+    }
+
+    // Marks the attempt as over, so the steps still running for it (a pending
+    // request, a late permission, a channel event) leave the widget alone.
+    endAttempt() {
+      this.ended = true;
+      this.clearConnectTimer();
+      this.abortController.abort();
+    }
+
+    fail(failure) {
+      if (this.ended) return;
+
+      this.endConnection();
+
+      if (this.options.onFailure) {
+        this.options.onFailure(failure);
+      }
+    }
+
+    // Releases the microphone and the connection for good; the widget returns
+    // to idle.
+    endConnection() {
+      this.endAttempt();
+      this.cleanupConnection();
+      this.teardownWave();
+      this.setStatus(STATUSES.initialized);
+    }
+
     cleanupConnection() {
       this.stopMicrophone();
 
@@ -339,20 +453,12 @@
       }
     }
 
-    errorMessageFor(error) {
-      const micErrorNames = ["NotAllowedError", "NotFoundError", "SecurityError"];
-
-      if (error && micErrorNames.indexOf(error.name) !== -1) {
-        return "Mikrofon-Zugriff nicht möglich. Bitte Browser-Berechtigungen prüfen.";
+    failureFor(error) {
+      if (error instanceof MicrophoneUnavailableError) {
+        return FAILURES.microphone;
       }
 
-      return "Verbindung zum Sprachassistenten fehlgeschlagen. Bitte erneut versuchen.";
-    }
-
-    showError(message) {
-      if (this.options.onError) {
-        this.options.onError(message);
-      }
+      return FAILURES.connection;
     }
   }
 

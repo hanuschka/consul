@@ -54,6 +54,25 @@ describe AdminImage do
     end
   end
 
+  describe "credits" do
+    it "is empty for a stored image and is saved without surrounding spaces" do
+      image = create(:admin_image)
+
+      expect(image.credits).to eq ""
+
+      image.update!(credits: "  ©Stadt Jena ")
+
+      expect(image.reload.credits).to eq "©Stadt Jena"
+    end
+
+    it "is limited to 255 characters" do
+      image = build(:admin_image, credits: "a" * 256)
+
+      expect(image).not_to be_valid
+      expect(image.errors[:credits]).to be_present
+    end
+  end
+
   it "rejects an upload whose content is not an allowed image type" do
     image = AdminImage.new(title: "photo.png")
     image.storage_data.attach(io: StringIO.new(xml_error_body), filename: "photo.png", content_type: "image/png")

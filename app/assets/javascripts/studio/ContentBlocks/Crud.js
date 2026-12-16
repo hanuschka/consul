@@ -372,6 +372,7 @@ App.Studio.ContentBlocks.Crud = {
     })
       .then((response) => {
         this.syncDomFromServer(contentBlock, response);
+        App.Studio.utils.restoreImageCreditsLater(contentBlock);
 
         if (removedUnsafeContent || (response && response.stripped)) {
           this.showSanitizationNotice();
@@ -382,6 +383,7 @@ App.Studio.ContentBlocks.Crud = {
         }
       })
       .catch(() => {
+        App.Studio.utils.restoreImageCreditsLater(contentBlock);
         App.Studio.ContentBlocks.DomHelpers.showBlockStatus(contentBlockWrapper, "error");
       })
 

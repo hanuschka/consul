@@ -5,6 +5,9 @@
   data-title="<%= asset.title %>"
   data-description="<%= asset.description %>"
   data-alt-text="<%= asset.alt_text %>"
+  <% if picture? %>
+    data-credits="<%= credits %>"
+  <% end %>
   data-filename="<%= filename %>"
 >
   <div class="files-asset-card--thumb">
@@ -190,6 +193,14 @@
         >
           <dt><%= t("files.card.alt_text") %></dt>
           <dd class="js-files-alt-text-value"><%= alt_text %></dd>
+        </div>
+
+        <div
+          class="files-asset-card--detail-row js-files-credits-row"
+          <%= "hidden" if credits.blank? %>
+        >
+          <dt><%= t("files.card.credits") %></dt>
+          <dd class="js-files-credits-value"><%= credits %></dd>
         </div>
       <% end %>
 

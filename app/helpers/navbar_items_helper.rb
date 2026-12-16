@@ -39,7 +39,8 @@ module NavbarItemsHelper
     vote: '<path d="m9 12 2 2 4-4"/><path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z"/><path d="M22 19H2"/>',
     message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
     page: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8M16 13H8M16 17H8"/>',
-    external: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'
+    external: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    map_pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>'
   }.freeze
 
   NAVBAR_PRESET_ICONS = {
@@ -47,6 +48,7 @@ module NavbarItemsHelper
     "deficiency_reports" => :warning,
     "events" => :calendar,
     "municipal_plans" => :clipboard,
+    "offers" => :map_pin,
     "ideas" => :lightbulb,
     "investments" => :wallet,
     "polls" => :vote,
@@ -58,6 +60,7 @@ module NavbarItemsHelper
     "/deficiency_reports" => :warning,
     "/projekt_events" => :calendar,
     "/municipal_plans" => :clipboard,
+    "/offers" => :map_pin,
     "/ideas" => :lightbulb,
     "/investments" => :wallet,
     "/polls" => :vote,
@@ -101,7 +104,7 @@ module NavbarItemsHelper
     navbar_item_url(item) == request.path
   end
 
-  def navbar_item_visible?(item, user = current_user)
+  def navbar_item_visible?(item, user = listing_user)
     return false if item.resource_missing?
 
     if item.kind == "landing_pages" && !item.linked_page.published?
@@ -116,14 +119,15 @@ module NavbarItemsHelper
 
   def landing_pages_for_top_nav
     pages = SiteCustomization::Page.landing.landing_show_in_top_nav
+    user = listing_user
 
     scope =
-      if current_user&.administrator? ||
-          current_user&.landing_page_manager&.manage_all_landing_pages?
+      if user&.administrator? ||
+          user&.landing_page_manager&.manage_all_landing_pages?
         pages
-      elsif current_user&.landing_page_manager.present?
+      elsif user&.landing_page_manager.present?
         pages.published.or(
-          pages.where(id: current_user.landing_page_manager.landing_page_manager_assignments.select(:page_id))
+          pages.where(id: user.landing_page_manager.landing_page_manager_assignments.select(:page_id))
         )
       else
         pages.published
@@ -164,6 +168,8 @@ module NavbarItemsHelper
     when "polls" then polls_path
     when "deficiency_reports" then deficiency_reports_path
     when "ideas" then ideas_path
+    when "municipal_plans" then municipal_plans_path
+    when "offers" then offers_path
     end
   end
 

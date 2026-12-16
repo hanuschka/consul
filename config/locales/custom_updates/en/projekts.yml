@@ -130,6 +130,11 @@ en:
           alt_text: Alt text
           description: The alt text describes the image for people who use screen readers and is shown when the image cannot load. It improves accessibility and search engine visibility.
           placeholder: e.g. People discussing at a round table
+        content_block_image_controls:
+          insert_title: Insert image
+          insert_text: Inserts an image from the media library at the cursor position. Place the cursor in the text first.
+          remove_title: Remove image
+          remove_text: Removes the image from this block. The file stays in the media library.
         content_block_visibility_period_popup:
           description: Visitors only see the block within this period. Without a start it is visible right away, without an end it stays visible. All times are German local time.
           hidden_note: The block is switched off via the eye and stays hidden regardless of its period.
@@ -155,10 +160,10 @@ en:
           native_label: Choose any color
           hex_label: Color as hex code
           apply: Apply
-          hex_error: "Please enter a color value such as #1a2e44."
+          hex_error: "Please enter a color value such as #1b1f24."
           colors:
             brand: Brand color
-            navy: Navy
+            ink: Charcoal
             blue: Blue
             teal: Teal
             green: Green

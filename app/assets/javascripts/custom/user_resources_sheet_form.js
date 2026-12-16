@@ -1284,16 +1284,25 @@
     // place or no map to take the picture from.
     previewPlace: function() {
       const center = this.placeMap ? this.placeCenter() : null;
-      const layer = center ? this.placeLayer() : null;
+      const picture = center ? this.mapboxPlaceUrl(center) : null;
+      const layer = center && !picture ? this.placeLayer() : null;
 
-      if (!layer) {
+      if (!picture && !layer) {
         return null;
       }
 
-      const key = ["map", center.longitude.toFixed(6), center.latitude.toFixed(6), layer._url].join(":");
+      const source = picture ? "mapbox" : layer._url;
+      const key = ["map", center.longitude.toFixed(6), center.latitude.toFixed(6), source].join(":");
 
       if (key === this.failedPlaceKey) {
         return null;
+      }
+
+      if (picture) {
+        return {
+          key: key,
+          parts: [{ url: picture, left: 0, top: 0, width: this.MAP_WIDTH, height: this.MAP_HEIGHT }]
+        };
       }
 
       try {
@@ -1301,6 +1310,29 @@
       } catch (error) {
         return null;
       }
+    },
+
+    // A Mapbox map is drawn from a style, not from tiles: Mapbox hands out one
+    // picture of the whole crop, the one the image of the saved card is built
+    // from (MapLocations::CardImageService#mapbox_parts). Mapbox counts its
+    // zoom in tiles of 512 pixels, one level less shows the same piece.
+    mapboxPlaceUrl: function(center) {
+      if (!this.placeMap.classList.contains("mapbox")) {
+        return null;
+      }
+
+      const style = /^mapbox:\/\/styles\/([\w.-]+\/[\w.-]+)$/.exec(this.placeMap.dataset.mapboxStyleId || "");
+      const token = this.placeMap.dataset.mapboxPublicToken;
+
+      if (!style || !token) {
+        return null;
+      }
+
+      const place = [center.longitude, center.latitude].map((value) => Number(value.toFixed(6))).join(",");
+
+      return "https://api.mapbox.com/styles/v1/" + style[1] + "/static/" + place + "," +
+        (this.MAP_ZOOM - 1) + ",0,0/" + this.MAP_WIDTH + "x" + this.MAP_HEIGHT +
+        "?access_token=" + encodeURIComponent(token) + "&attribution=false";
     },
 
     // The middle of everything drawn on the map; a single pin is its own middle.

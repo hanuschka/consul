@@ -32,7 +32,32 @@
         <% else %>
           <div class="formular-field <%= "-invalid" if errors[field.key].present? %>" id="<%= block_id(field) %>"
                data-formular-field="<%= field.key %>" data-kind="<%= field.kind %>">
-            <% if upload?(field) %>
+            <% if field.multiple_choice? %>
+              <%= tag.fieldset class: "formular-choices", aria: { describedby: describedby(field) } do %>
+                <legend class="dt-label" id="<%= label_id(field) %>">
+                  <%= field.name %>
+                  <% if field.required? %>
+                    <span class="show-for-sr"><%= t("custom.shared.required") %></span>
+                  <% else %>
+                    <span class="dt-optional"><%= t("custom.user_resources.sheet.optional") %></span>
+                  <% end %>
+                </legend>
+
+                <% if field.description.present? %>
+                  <div class="dt-help" id="<%= hint_id(field) %>"><%= AdminWYSIWYGSanitizer.new.sanitize(field.description) %></div>
+                <% end %>
+
+                <% field.choices.each_with_index do |choice, index| %>
+                  <div class="formular-choice">
+                    <%= check_box_tag "#{input_name(field)}[]", choice, ticked?(field, choice),
+                                      id: choice_id(field, index), class: "formular-choice--input",
+                                      aria: { invalid: (true if errors[field.key].present?) },
+                                      data: { formular_input: true } %>
+                    <%= label_tag choice_id(field, index), choice, class: "formular-choice--label" %>
+                  </div>
+                <% end %>
+              <% end %>
+            <% elsif upload?(field) %>
               <span class="dt-label" id="<%= label_id(field) %>">
                 <%= field.name %>
                 <% unless field.required? %>
@@ -48,7 +73,7 @@
               <% end %>
             <% end %>
 
-            <% if field.description.present? %>
+            <% if field.description.present? && !field.multiple_choice? %>
               <div class="dt-help" id="<%= hint_id(field) %>"><%= AdminWYSIWYGSanitizer.new.sanitize(field.description) %></div>
             <% end %>
 

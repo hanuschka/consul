@@ -1,5 +1,14 @@
 <%= @form.fields_for :image, image do |image_builder| %>
-  <%= render Kern::Form::ImageComponent.new(form: image_builder, attribute: :attachment, auto_submit: @auto_submit, show_actions: @show_actions, crop: @crop, crop_aspect_ratio: @crop_aspect_ratio) %>
+  <%= render Kern::Form::ImageComponent.new(form: image_builder, attribute: :attachment, auto_submit: @auto_submit, show_actions: @show_actions, crop: @crop, crop_aspect_ratio: @crop_aspect_ratio) do %>
+    <% if @credits %>
+      <div class="mt-3">
+        <%= image_builder.text_field :credits,
+              label: t(".credits_label"),
+              hint: t(".credits_hint"),
+              data: { kern__form__image_target: "creditsInput" } %>
+      </div>
+    <% end %>
+  <% end %>
 
   <div class="mt-3">
     <%= render Images::AiGeneratedFieldComponent.new(image_builder) %>

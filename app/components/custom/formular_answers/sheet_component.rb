@@ -114,7 +114,16 @@ class FormularAnswers::SheetComponent < ApplicationComponent
     end
 
     def dropdown_options(field)
-      (field.drop_down_options&.split(",") || []).map(&:strip)
+      field.choices
+    end
+
+    # One id per choice of a checkbox field, so each box has a label of its own.
+    def choice_id(field, index)
+      "#{input_id(field)}_#{index}"
+    end
+
+    def ticked?(field, choice)
+      Array(answers[field.key]).include?(choice)
     end
 
     def filled?(field)

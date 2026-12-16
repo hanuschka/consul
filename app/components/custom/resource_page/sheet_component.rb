@@ -39,6 +39,10 @@ class ResourcePage::SheetComponent < ApplicationComponent
   renders_many :facts
   # Sections of the sheet below the text (ResourcePage::SectionComponent), above the map.
   renders_one :sections
+  # The band right below the image where a page hands in its own (ResourcePage::OfficialAnswerComponent
+  # with the result of a review): it says where the review stands, so the pill that says the
+  # same leaves the image. Without it the sheet shows the official answer of the entry there.
+  renders_one :band
 
   attr_reader :resource, :date, :map_options, :chips_label, :text_title
 
@@ -98,19 +102,20 @@ class ResourcePage::SheetComponent < ApplicationComponent
   end
 
   def pills
-    @pills ||= Resources::PillsComponent.new(resource: resource)
+    @pills ||= Resources::PillsComponent.new(resource: resource, status: !band?)
   end
 
   def image?
     @image && resource.respond_to?(:image) && show_image_thumbnail?(resource) && image_url.present?
   end
 
-  # What opens the sheet: the photo of the entry, else the picture of its project, else a
-  # band with the pattern of its module. Nothing where the module shows no images
-  # (image: false). The crop of the map, which the card shows, has no place here: the map
-  # itself closes the sheet.
+  # What opens the sheet: the video the author uploaded, once it plays, else the photo of the
+  # entry, else the picture of its project, else a band with the pattern of its module.
+  # Nothing where the module shows no images (image: false). The crop of the map, which the
+  # card shows, has no place here: the map itself closes the sheet.
   def hero
     @hero ||= if !@image then :none
+              elsif cover_video_display == :player then :video
               elsif image? then :image
               elsif projekt_image_url.present? then :projekt
               else :band
@@ -119,6 +124,19 @@ class ResourcePage::SheetComponent < ApplicationComponent
 
   def hero?
     hero != :none
+  end
+
+  # Where the uploaded video stands: :player, or a note while it is converted (:processing)
+  # or, to its author, that converting failed (:failed). Nil without a video.
+  def cover_video_display
+    return @cover_video_display if defined?(@cover_video_display)
+
+    @cover_video_display = helpers.cover_video_display(resource)
+  end
+
+  # While the video is not ready the head shows the photo as before, with a note below it.
+  def cover_video_note?
+    @image && cover_video_display.in?([:processing, :failed])
   end
 
   # The class of the sheet names the module: the band wears its pattern (list_item_placeholder.scss).

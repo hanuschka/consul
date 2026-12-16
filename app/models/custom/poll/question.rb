@@ -11,6 +11,8 @@ class Poll::Question < ApplicationRecord
   include MachineTranslatable
   has_many :nested_questions, -> { order "given_order asc" },
     class_name: "Poll::Question", dependent: :destroy, foreign_key: :parent_question_id
+  has_many :rows, -> { order "given_order asc" },
+    class_name: "Poll::Question::Row", inverse_of: :question, dependent: :destroy
 
   belongs_to :parent_question, class_name: "Poll::Question", optional: true
   belongs_to :contextualize_by_question, class_name: "Poll::Question",
@@ -102,6 +104,13 @@ class Poll::Question < ApplicationRecord
 
   def show_answers_in_columns?
     answers_in_columns? && answers_in_columns_possible? && !show_images?
+  end
+
+  # From this many answers the table no longer fits: the rows stand one below the other.
+  MATRIX_STACKED_FROM = 8
+
+  def matrix_question?
+    votation_type&.matrix? || false
   end
 
   def randomize_answers_possible?
@@ -246,6 +255,10 @@ class Poll::Question < ApplicationRecord
         new_question_answer.title = question_answer.title
         new_question_answer.description = question_answer.description
         new_question.question_answers << new_question_answer
+      end
+
+      rows.each do |row|
+        new_question.rows.build(title: row.title, given_order: row.given_order)
       end
 
       new_votation_type = votation_type.dup

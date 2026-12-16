@@ -645,6 +645,50 @@ RSpec.describe 'Polls API', type: :request, openapi_spec: 'v1/swagger.yaml' do
         end
       end
 
+      response '200', 'results of a matrix question, row by row' do
+        let(:projekt) { Projekt.create!(name: 'Projekt') }
+        let(:voting_phase) { projekt.projekt_phases.create!(type: 'ProjektPhase::VotingPhase', active: true) }
+        let(:results_poll) { voting_phase.polls.create!(name: 'Poll name') }
+        let(:id) { results_poll.id }
+
+        before do
+          question = results_poll.questions.create!(
+            title: 'How satisfied are you?',
+            author: api_client.content_author,
+            votation_type: VotationType.new(vote_type: :matrix, max_votes: 1)
+          )
+          Polls::MatrixBuilder.new(question, rows: "Parking\nCycle paths", answers: "satisfied\nunsatisfied",
+                                             vote_type: 'unique').call
+          parking = question.rows.first
+          satisfied = question.question_answers.find { |answer| answer.title == 'satisfied' }
+          question.answers.create!(author: api_client.content_author, row: parking, question_answer: satisfied)
+        end
+
+        schema type: :object,
+               properties: {
+                 data: {
+                   type: :object,
+                   properties: {
+                     results: { '$ref' => '#/components/schemas/PollResults' }
+                   },
+                   required: ['results']
+                 }
+               },
+               required: ['data']
+
+        run_test! do |response|
+          question_data = JSON.parse(response.body)['data']['results']['questions'].first
+          parking, cycle_paths = question_data['rows']
+
+          expect(question_data['vote_type']).to eq('matrix')
+          expect(question_data['answers']).to eq([])
+          expect(parking['title']).to eq('Parking')
+          expect(parking['answers'].map { |answer| [answer['title'], answer['total_votes'], answer['percentage']] })
+            .to eq([['satisfied', 1, 100.0], ['unsatisfied', 0, 0]])
+          expect(cycle_paths['total_votes']).to eq(0)
+        end
+      end
+
       response '403', 'results not public for read-only clients' do
         before { api_client.update!(access_level: :public_data) }
 

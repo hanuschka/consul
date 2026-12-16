@@ -632,6 +632,7 @@ en:
             email: Email
             date: Date
             dropdown: Dropdown
+            checkbox: Multiple choice (checkboxes)
             image: Image
             document: Document
           update_field_button: Update Formular field

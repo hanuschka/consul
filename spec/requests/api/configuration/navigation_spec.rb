@@ -119,10 +119,16 @@ RSpec.describe 'Configuration Navigation API', type: :request, openapi_spec: 'v1
       active: { type: :boolean, nullable: true },
       position: { type: :integer, nullable: true },
       settings: { type: :object, additionalProperties: { type: :integer } },
+      item_order: {
+        type: :array,
+        items: { type: :integer },
+        description: 'Manual order of the entries inside the card: ids of its projects, polls or ' \
+                     'events, first to last. Empty while the card sorts on its own.'
+      },
       translations: Schemas::Configuration.translations_object(title: { type: :string }),
       updated_at: { type: :string, format: :date_time }
     },
-    required: %w[id kind settings translations]
+    required: %w[id kind settings item_order translations]
   }
 
   banner_schema = {
@@ -591,8 +597,9 @@ RSpec.describe 'Configuration Navigation API', type: :request, openapi_spec: 'v1
       consumes 'application/json'
       produces 'application/json'
       security [bearer_auth: []]
-      description "Switches a card on or off, moves it, renames it per language or changes its " \
-                  "limits. Only the limits of the card's kind can be set." \
+      description "Switches a card on or off, moves it, renames it per language, changes its " \
+                  "limits or puts its entries in a manual order. Only the limits of the card's " \
+                  "kind can be set." \
                   "#{ApiAccessRequirements::CONFIGURATION_REQUIRED}"
       parameter name: :body, in: :body, required: true, schema: {
         type: :object,
@@ -607,12 +614,80 @@ RSpec.describe 'Configuration Navigation API', type: :request, openapi_spec: 'v1
                 description: "Limits per kind: #{content_card_limits_description}",
                 additionalProperties: { type: :integer, minimum: 0 }
               },
+              item_order: {
+                type: :array,
+                items: { type: :integer, minimum: 1 },
+                description: "Ids of the card's entries (projects, polls or events, depending on " \
+                             "the kind), first to last. Entries the list leaves out, such as new " \
+                             "projects, come before them in the card's own order; an empty list " \
+                             "hands the order back to the card. " \
+                             "Kinds with an order: " \
+                             "#{SiteCustomization::ContentCard::ITEM_ORDER_KINDS.join(", ")}."
+              },
               translations: Schemas::Configuration.translations_object(title: { type: :string })
             }
           }
         },
         required: ['content_card']
       }
+
+      context 'with a manual order of the entries' do
+        def homepage_card(kind)
+          SiteCustomization::ContentCard.get_or_create_for_homepage.find { |card| card.kind == kind }
+        end
+
+        response '200', 'entries put in order' do
+          let(:content_card) { homepage_card('current_projekts') }
+          let(:id) { content_card.id }
+          let(:body) { { content_card: { item_order: [7, 3, 7], settings: { limit: 5 } } } }
+
+          run_test! do |response|
+            content_card_data = JSON.parse(response.body)['data']['content_card']
+
+            expect(content_card_data['item_order']).to eq([7, 3])
+            expect(content_card_data['settings']).to eq('limit' => 5)
+            expect(content_card.reload.item_order).to eq([7, 3])
+          end
+        end
+
+        response '200', 'order kept when only a limit changes' do
+          let(:content_card) { homepage_card('events').tap { |card| card.update!(item_order: [4, 2]) } }
+          let(:id) { content_card.id }
+          let(:body) { { content_card: { settings: { limit: 6 } } } }
+
+          run_test! do |response|
+            expect(JSON.parse(response.body)['data']['content_card']['item_order']).to eq([4, 2])
+          end
+        end
+
+        response '200', 'order handed back to the card' do
+          let(:content_card) { homepage_card('events').tap { |card| card.update!(item_order: [4, 2]) } }
+          let(:id) { content_card.id }
+          let(:body) { { content_card: { item_order: [] } } }
+
+          run_test! do |response|
+            expect(JSON.parse(response.body)['data']['content_card']['item_order']).to eq([])
+          end
+        end
+
+        response '422', 'order that is no list of ids' do
+          let(:id) { homepage_card('events').id }
+          let(:body) { { content_card: { item_order: [3, 'first', 0] } } }
+
+          run_test! do |response|
+            expect(JSON.parse(response.body)['error']['details'].keys).to eq(%w[item_order])
+          end
+        end
+
+        response '422', 'order for a kind without one' do
+          let(:id) { homepage_card('latest_resources').id }
+          let(:body) { { content_card: { item_order: [3] } } }
+
+          run_test! do |response|
+            expect(JSON.parse(response.body)['error']['details'].keys).to eq(%w[item_order])
+          end
+        end
+      end
 
       response '200', 'card changed' do
         let(:content_card) do

@@ -7,6 +7,11 @@ export default class extends Controller {
     if (this.hasInputTarget) { this.placeCursorAtEnd() }
   }
 
+  // A choice from a list saves at once; typed values keep their button.
+  submit(event) {
+    event.target.form?.requestSubmit()
+  }
+
   placeCursorAtEnd() {
     if (this.hasErrorMessageTarget) {
       const input = this.inputTarget;

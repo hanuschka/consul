@@ -158,6 +158,12 @@ body.custom-new-design main.dt-poll {
     display: inline-block;
     min-height: 24px;
     white-space: nowrap;
+
+    // Sign in and register: two steps, clearly apart; where the second wraps, it begins
+    // at the start of the line.
+    &:not(:last-child) {
+      margin-right: 10px;
+    }
   }
 
   // The window that opens from the line and when an answer is tapped is shared with
@@ -1356,7 +1362,8 @@ body.custom-new-design main.dt-poll {
     list-style: none;
   }
 
-  .dt-poll-manage--download {
+  .dt-poll-manage--download,
+  .dt-poll-manage--link {
     display: flex;
     gap: 10px;
     align-items: center;
@@ -1472,7 +1479,8 @@ body.custom-new-design main.dt-poll {
       background: #fff;
     }
 
-    .dt-poll-manage--download {
+    .dt-poll-manage--download,
+    .dt-poll-manage--link {
       min-height: 44px;
     }
 

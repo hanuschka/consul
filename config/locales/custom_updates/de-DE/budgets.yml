@@ -20,10 +20,10 @@ de:
       index:
         orders:
           random: Zufällig
-          ballot_line_weight: Aktuelle Stimmenverteilung
-          total_votes: Aktuelles Ranking
+          ballot_line_weight: Meiste Stimmen
+          total_votes: Meiste Unterstützung
           newest: Neueste zuerst
-          comments_count: Meist kommentiert
+          comments_count: Meiste Kommentare
         sidebar:
           voted_info:
             distributed: Sie können jederzeit Ihre Stimme ändern bis zum Ende dieser Phase. Es besteht keine Notwendigkeit, das gesamte verfügbare Budget auszugeben.
@@ -121,10 +121,10 @@ de:
             placeholder: Suchen...
           orders:
             random: Zufällig
-            ballot_line_weight: Aktuelle Stimmenverteilung
-            total_votes: Aktuelles Ranking
+            ballot_line_weight: Meiste Stimmen
+            total_votes: Meiste Unterstützung
             newest: Neueste zuerst
-            comments_count: Meist kommentiert
+            comments_count: Meiste Kommentare
           filters:
             budget:
               title: Budgets
@@ -200,6 +200,7 @@ de:
             Sie können den Beitrag an der rechten Seitenleiste unterstützen, indem Sie ihm Ihre Stimme geben. Außerdem können Sie dem Beitrag folgen, um auf dem Laufenden zu bleiben.
             Die Karte hilft Ihnen dabei, den Beitrag in der Stadt zu verorten, des Weiteren haben Sie die Möglichkeit, den Beitrag zu kommentieren."
           feasibility_explanation: Einschätzung der Verwaltung
+          read_feasibility_explanation: Einschätzung der Verwaltung lesen
           changes_explanation: Änderungen der Verwaltung
           implementation_city_text: "Umsetzung: Soll von Stadtverwaltung umgesetzt werden"
           implementation_user_text: "Umsetzung: %{author} unterstützt bei der Durchführung"

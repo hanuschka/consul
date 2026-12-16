@@ -28,6 +28,9 @@ application.register("adm--ai-question-row", AdmAiQuestionRowController)
 import AdmMenuPopoverController from "./adm/menu_popover_controller"
 application.register("adm--menu-popover", AdmMenuPopoverController)
 
+import AdmBreadcrumbController from "./adm/breadcrumb_controller"
+application.register("adm--breadcrumb", AdmBreadcrumbController)
+
 import AdmSimilarContributionsPopupController from "./adm/similar_contributions_popup_controller"
 application.register("adm--similar-contributions-popup", AdmSimilarContributionsPopupController)
 
@@ -309,6 +312,9 @@ application.register("adm--mitmachbox-box", AdmMitmachboxBoxController)
 
 import AdmMitmachboxCheckController from "./adm/mitmachbox_check_controller"
 application.register("adm--mitmachbox-check", AdmMitmachboxCheckController)
+
+import AdmMitmachboxBackdropController from "./adm/mitmachbox_backdrop_controller"
+application.register("adm--mitmachbox-backdrop", AdmMitmachboxBackdropController)
 
 import AdmMitmachboxQuestionTypeController from "./adm/mitmachbox_question_type_controller"
 application.register("adm--mitmachbox-question-type", AdmMitmachboxQuestionTypeController)

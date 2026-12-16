@@ -82,6 +82,15 @@ module ProjektPhaseSettingsHelper
     end
   end
 
+  # The AI questions section holds only tools for viewers who may ask, so
+  # everyone else would get its bare heading.
+  def footer_hidden_evaluation_sections(projekt_phase)
+    hidden_sections = projekt_phase.footer_hidden_evaluation_sections
+    return hidden_sections if can?(:refresh_stats, projekt_phase)
+
+    hidden_sections + ["ai_questions"]
+  end
+
   def footer_live_stats_phase?(projekt_phase)
     projekt_phase.is_a?(ProjektPhase::ProposalPhase) ||
       projekt_phase.is_a?(ProjektPhase::BudgetPhase)

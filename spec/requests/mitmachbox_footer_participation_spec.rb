@@ -933,20 +933,32 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
       expect(views.css("button").map { |button| button["type"] }).to eq(%w[button button])
     end
 
-    it "draws the box inside the form, hidden until the script starts it" do
+    it "puts the scene inside the form, hidden until the script starts it" do
       page = footer_page
 
       expect(page.at_css(".js-mitmachbox-survey-form .js-mitmachbox-tafel")).to be_present
       expect(tafel(page)["hidden"]).not_to be_nil
       expect(tafel(page)["data-fonts-url"]).to end_with(".json")
       expect(tafel(page).at_css("canvas.adm-mitmachbox-box__screen")["aria-hidden"]).to eq("true")
-      expect(tafel(page).css("button.js-mitmachbox-key").map { |key| key["data-key"] }).to eq(%w[1 2 3 4 5 6])
-      expect(tafel(page).css("button.js-mitmachbox-key").map { |key| key["tabindex"] }.uniq).to eq(["-1"])
+      expect(tafel(page).css("button.js-mitmachbox-window-open").size).to eq(2)
+      expect(tafel(page).css(".js-mitmachbox-key")).to be_empty
       expect(page.at_css("script[type=module][src*='mitmachbox_public']")).to be_present
     end
 
+    it "draws the box to answer on in a window of the form" do
+      window = footer_page.at_css(".js-mitmachbox-survey-form dialog.js-mitmachbox-window.js-dt-window")
+      keys = window.css("button.js-mitmachbox-key")
+
+      expect(window.at_css("##{window["aria-labelledby"]}")).to be_present
+      expect(keys.map { |key| key["data-key"] }).to eq(%w[1 2 3 4 5 6])
+      expect(keys.first(5).map { |key| [key["tabindex"], key["aria-hidden"]] }.uniq).to eq([["-1", "true"]])
+      expect(keys.last["tabindex"]).to be_nil
+      expect(keys.last["aria-label"]).to eq(phase_t("window_start"))
+      expect(window.at_css("button.js-mitmachbox-restart").text.strip).to eq(phase_t("window_restart"))
+    end
+
     it "offers a full-screen button, shown by the script where the browser can do it" do
-      button = tafel(footer_page).at_css("button.js-mitmachbox-fullscreen")
+      button = footer_page.at_css(".js-mitmachbox-window button.js-mitmachbox-fullscreen")
 
       expect(button["type"]).to eq("button")
       expect(button["hidden"]).not_to be_nil

@@ -34,6 +34,7 @@ resources :projekt_phases, only: [] do
   member do
     get :map_html
     post :mitmachbox_response, to: "mitmachbox_responses#create"
+    get :mitmachbox_tafel_image, to: "mitmachbox_scenes#tafel_image"
     post :marked_areas_check, to: "marked_areas_checks#create"
     post :create_stat_question
     get :stat_question_status

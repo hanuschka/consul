@@ -109,9 +109,21 @@ body.custom-new-design {
     gap: 10px;
     margin-top: 18px;
 
+    // A link and a button side by side: the text sits in the middle of both. A link put
+    // it at the top of its padding, a button in the middle, 3.5 px apart.
     .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       min-height: 44px;
       margin: 0;
+    }
+
+    // Two steps share the row in equal parts; a single one keeps its own width.
+    @media (min-width: 640px) {
+      .button:not(:only-child) {
+        flex: 1 1 0;
+      }
     }
 
     @media (max-width: 639px) {
@@ -319,19 +331,28 @@ body.custom-new-design {
     }
   }
 
-  // The sign-in by SMS: the forms keep the look of the sign-in pages, without their card.
-  .dt-poll-gate.-sms {
+  // The sign-in by SMS and the sign-in window (auth_window.js): the forms keep the look of
+  // the sign-in pages, without their card.
+  .dt-poll-gate.-sms,
+  .dt-poll-gate.-auth {
     .auth-page-template--form-card {
       padding: 0;
     }
 
-    #sms-sign-in-title {
+    #sms-sign-in-title,
+    #auth-window-title {
       margin: 0 0 8px;
       padding-right: 48px;
       color: #1b1f24;
       font-size: 20px;
       font-weight: 700;
       line-height: 1.3;
+    }
+
+    // The card of the sign-in pages hides its labels; the fields of missing account data
+    // keep theirs, as in the window of a poll.
+    .dt-poll-gate--field label {
+      display: block;
     }
   }
 

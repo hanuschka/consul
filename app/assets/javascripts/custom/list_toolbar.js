@@ -2,7 +2,7 @@
   "use strict";
 
   // The head of a list (Resources::List::ToolbarComponent): the switch of the map above
-  // the list, the chosen filters below the bar and, on a phone, the filter box of the page
+  // the list, the chosen filters in the bar and, on a phone, the filter box of the page
   // as a sheet from the bottom. What is chosen stays in the filter box
   // (Sidebar::FilterBoxComponent): the head only shows it and presses its controls.
   var PHONE = "(max-width: 750px)";
@@ -12,6 +12,8 @@
   var STUCK_GAP = 8;
   var STUCK = "-stuck";
   var BOX_ID = "list-filter-box";
+  var MORE_ITEM = "js-list-filter-more-item";
+  var CHOSEN = ".js-sidebar-checkbox-filter:checked, .js-sidebar-radio-filter:checked";
 
   App.ListToolbar = {
     initialized: false,
@@ -21,11 +23,13 @@
     changedInSheet: false,
     chipFocus: null,
     stuckFrame: null,
+    fitFrame: null,
 
     initialize: function() {
       if (!this.initialized) {
         $(document).on("click", ".js-list-map-switch", this.switchMap.bind(this));
         $(document).on("click", ".js-list-filter-chip", this.removeFilter.bind(this));
+        $(document).on("click", ".js-list-filter-more", this.showFilters.bind(this));
         $(document).on("click", ".js-list-filter-reset", this.resetFilters.bind(this));
         $(document).on("click", ".js-list-filter-button", this.openSheet.bind(this));
         $(document).on("click", ".js-list-filter-sheet-close, .js-list-filter-backdrop", this.closeSheet.bind(this));
@@ -43,6 +47,12 @@
 
         window.addEventListener("scroll", this.markStuckSoon.bind(this), { passive: true });
         window.addEventListener("resize", this.markStuckSoon.bind(this));
+        window.addEventListener("resize", this.fitChipsSoon.bind(this));
+
+        // The chips are measured in the font of the page, which may come after them.
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(this.fitChipsSoon.bind(this));
+        }
 
         this.initialized = true;
       }
@@ -110,7 +120,7 @@
     chosen: function(box) {
       var choices = [];
 
-      box.querySelectorAll(".js-sidebar-checkbox-filter:checked, .js-sidebar-radio-filter:checked")
+      box.querySelectorAll(CHOSEN)
         .forEach(function(input) {
           if (input.type !== "radio") {
             choices.push({ name: App.ListToolbar.nameOf(input), control: input });
@@ -182,6 +192,7 @@
 
       list.hidden = choices.length === 0;
       reset.hidden = !(box && box.querySelector(".filter-box--reset"));
+      this.fitChips(head);
 
       if (this.chipFocus !== null) {
         this.focusAfterChip(head, this.chipFocus);
@@ -189,12 +200,139 @@
       }
     },
 
+    fitChipsSoon: function() {
+      if (!this.fitFrame) {
+        this.fitFrame = window.requestAnimationFrame(this.fitAllChips.bind(this));
+      }
+    },
+
+    fitAllChips: function() {
+      this.fitFrame = null;
+      document.querySelectorAll(".js-list-head").forEach(this.fitChips.bind(this));
+    },
+
+    // The chosen filters share one line with the search: the chips that fit there as a
+    // whole are shown, a last chip says how many more are chosen and leads to the filter
+    // box. On a phone the chips have a line of their own and wrap, all of them stay.
+    fitChips: function(head) {
+      var list = head.querySelector(".js-list-filter-chips");
+
+      if (!list) {
+        return;
+      }
+
+      var more = list.querySelector("." + MORE_ITEM);
+
+      if (more) {
+        more.remove();
+      }
+
+      var items = Array.prototype.slice.call(list.children);
+
+      items.forEach(function(item) {
+        item.hidden = false;
+      });
+
+      // A list without a size stands in a part of the page that is not shown.
+      if (!items.length || this.phone.matches || !list.clientWidth || this.chipsFit(list)) {
+        return;
+      }
+
+      more = this.moreChip(list);
+      list.appendChild(more);
+
+      for (var shown = items.length - 1; shown >= 0; shown--) {
+        items[shown].hidden = true;
+        this.writeMoreChip(list, more.firstChild, items.length - shown, shown === 0);
+
+        if (this.chipsFit(list)) {
+          break;
+        }
+      }
+    },
+
+    chipsFit: function(list) {
+      return list.scrollWidth <= list.clientWidth + 1;
+    },
+
+    moreChip: function(list) {
+      var item = document.createElement("li");
+      var chip = document.createElement("button");
+      var box = this.filterBox(list.closest(".js-list-head"));
+
+      item.className = MORE_ITEM;
+      chip.type = "button";
+      chip.className = "list-toolbar--chip list-toolbar--more js-list-filter-more";
+
+      if (box && box.id) {
+        chip.setAttribute("aria-controls", box.id);
+      }
+
+      item.appendChild(chip);
+
+      return item;
+    },
+
+    // "+2 weitere" after the chips that are shown, "5 Filter" where not one of them fits.
+    writeMoreChip: function(list, chip, count, alone) {
+      var text = list.getAttribute(alone ? "data-all-label" : (count === 1 ? "data-more-label-one" : "data-more-label"));
+      var hint = list.getAttribute(alone ? "data-all-hint" : (count === 1 ? "data-more-hint-one" : "data-more-hint"));
+
+      chip.textContent = (text || "").replace("{count}", count);
+      chip.setAttribute("aria-label", (hint || "").replace("{count}", count));
+    },
+
+    // The chip "+2 weitere": to the filter box of the page, where everything chosen is
+    // ticked. The box opens where its card is folded, comes into view below the menu and
+    // takes the keyboard on its first chosen filter.
+    showFilters: function(event) {
+      var head = event.currentTarget.closest(".js-list-head");
+      var box = this.filterBox(head);
+
+      if (!box) {
+        return;
+      }
+
+      if (this.phone.matches) {
+        this.openSheet(event);
+        return;
+      }
+
+      var title = box.querySelector(".js-sidebar-card--title");
+
+      if (title && title.getAttribute("aria-expanded") === "false") {
+        title.click();
+      }
+
+      var menu = parseFloat(window.getComputedStyle(document.body).getPropertyValue("--dt-menu-height")) || 0;
+      var top = box.getBoundingClientRect().top;
+
+      if (top < menu || top > window.innerHeight / 2) {
+        var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        window.scrollTo({
+          top: Math.max(top + window.pageYOffset - menu - STUCK_GAP, 0),
+          behavior: calm ? "auto" : "smooth"
+        });
+      }
+
+      var target = box.querySelector(CHOSEN);
+
+      if (!target) {
+        target = box;
+        box.setAttribute("tabindex", "-1");
+      }
+
+      target.focus({ preventScroll: true });
+    },
+
     // The keyboard stays with the chosen filters after one of them went: on the chip that
     // took its place, or on the line with the number of entries. After the scripts that
     // exchange the list, which return the keyboard to the control that asked.
     focusAfterChip: function(head, index) {
       window.setTimeout(function() {
-        var chips = head.querySelectorAll(".js-list-filter-chip");
+        // The chips that are shown, then the chip that stands for the others.
+        var chips = head.querySelectorAll(".js-list-filter-chips li:not([hidden]) > button");
         var target = chips[Math.min(index, chips.length - 1)] || head.querySelector(".list-toolbar--meta");
 
         if (!target || !target.isConnected) {

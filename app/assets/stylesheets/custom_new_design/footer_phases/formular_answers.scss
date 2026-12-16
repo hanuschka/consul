@@ -182,6 +182,60 @@ body.custom-new-design {
     }
   }
 
+  // A multiple choice: the title of the field is the legend of the group, each box has its
+  // own label beside it.
+  .formular-choices {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+      float: left;
+      width: 100%;
+      padding: 0;
+    }
+
+    .dt-help {
+      clear: both;
+    }
+  }
+
+  .formular-choice {
+    display: flex;
+    clear: both;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 6px 0;
+
+    .formular-choice--input {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      margin: 2px 0 0;
+      accent-color: var(--dt-brand);
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid var(--dt-brand);
+        outline-offset: 2px;
+      }
+    }
+
+    .formular-choice--label {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--dt-ink);
+      cursor: pointer;
+    }
+  }
+
+  .formular-field.-invalid .formular-choice--input {
+    outline: 2px solid var(--dt-error);
+    outline-offset: 1px;
+  }
+
   .formular-error-text {
     display: flex;
     align-items: flex-start;

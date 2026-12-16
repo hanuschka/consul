@@ -1,40 +1,29 @@
-<!-- BlockID: N09 Termin - einzelne Veranstaltung mit Datumsfeld, Ort und Anmeldung -->
+<!-- BlockID: N09 Termin - einzelne Veranstaltung mit Datumsblatt, Ort und Anmeldung -->
 <!-- Geeignet für: Tag der offenen Tür, Bürgerversammlung, Workshop, Ortsbegehung, direkt unter dem Einstieg der Projektseite -->
 <!-- Befristet: nach dem 12.09.2026 entfernen oder durch einen Rückblick ersetzen. -->
-<!-- Editor: Wochentag, Tag, Monat, Uhrzeit, Ort und Text ersetzen. Läuft die Anmeldung über eine Projektphase, als Ziel des Buttons ?projekt_phase_id=123#projekt-footer eintragen und die Zahl durch die Nummer der Phase ersetzen. Der Kalender-Button zeigt auf eine ics-Datei oder wird gelöscht. -->
-<!-- Umbruch: das Datumsfeld steht ab etwa 460 px Blockbreite links neben dem Text, darunter steht es über dem Text. Beide Buttons stehen nebeneinander und rutschen am Handy untereinander. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
-<!-- Typo v3: Titel = Theme-H3, Tageszahl im Datumsfeld = Zahl-Ausnahme, aller Text 1rem -->
-
-<div style="position: relative; overflow: hidden; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-
-  <div style="position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px;">
-
-    <div style="flex: 0 0 auto; min-width: 96px; background: var(--brand-color, #1779ba); color: #ffffff; border-radius: 14px; padding: 12px 18px; text-align: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 10px 24px -10px rgba(16,24,40,0.45);">
-      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff;">Samstag</span>
-      <span style="display: block; font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; color: #ffffff; white-space: nowrap;">12.</span>
-      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff;">September</span>
+<!-- Editor: Wochentag, Tag, Monat, Jahr, Uhrzeit, Ort und Text ersetzen. Uhrzeit und Ort sind Listenelemente, „Weiteres Element hinzufügen“ kopiert das letzte (etwa für Barrierefreiheit oder Anreise). Läuft die Anmeldung über eine Projektphase, als Ziel des Buttons ?projekt_phase_id=123#projekt-footer eintragen und die Zahl durch die Nummer der Phase ersetzen. Der Kalender-Button zeigt auf eine ics-Datei oder wird gelöscht. -->
+<!-- Umbruch: die farbige Datumsfläche steht breit links neben dem Text, am Handy darüber in voller Breite. Uhrzeit und Ort stehen breit nebeneinander, am Handy untereinander; beide Buttons ebenso. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Typo v3: Titel = Theme-H3, Tageszahl im Datumsblatt = Zahl-Ausnahme, aller Text 1rem -->
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); overflow: hidden; display: flex; flex-wrap: wrap;">
+  <div style="flex: 1 1 13rem; min-width: 0; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(165deg, oklch(from var(--brand-color, #1779ba) min(l, 0.5) min(c, 0.19) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.27) min(c, 0.11) h) 100%); color: #ffffff; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center;">
+    <div style="background: #ffffff; border-radius: 12px; color: #1b1f24; box-shadow: 0 12px 24px -16px rgba(0,0,0,0.55); padding: 18px 26px 16px; min-width: 9rem; text-align: center;">
+      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">Samstag</span>
+      <span style="display: block; font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 4px 0;">12.</span>
+      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">September</span>
     </div>
-
-    <div style="flex: 1 1 16rem; min-width: 0;">
-      <span style="display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 12px; margin: 0 0 8px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #e3eef8; background: color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff);"><i class="fas fa-map-marker-alt" aria-hidden="true" style="font-size: 13px; color: var(--brand-color, #1779ba);"></i> Veranstaltung vor Ort</span>
-      <h3 style="margin: 0 0 12px; hyphens: auto; overflow-wrap: break-word;">Tag der offenen Tür im Alten Rathaus</h3>
-
-      <div style="display: flex; align-items: flex-start; gap: 10px; margin: 0 0 6px;">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: #dce8f4; background: linear-gradient(180deg, #e6eff8 0%, #d3e2f1 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff) 100%); color: var(--brand-color, #1779ba); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(16,24,40,0.08);"><i class="far fa-clock" style="font-size: 14px;"></i></span>
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; padding: 3px 0 0;"><strong>10:00 bis 16:00 Uhr</strong>, Führungen zur vollen Stunde</span>
-      </div>
-      <div style="display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px;">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: #dce8f4; background: linear-gradient(180deg, #e6eff8 0%, #d3e2f1 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff) 100%); color: var(--brand-color, #1779ba); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(16,24,40,0.08);"><i class="fas fa-map-marker-alt" style="font-size: 14px;"></i></span>
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; padding: 3px 0 0; hyphens: auto; overflow-wrap: break-word;"><strong>Altes Rathaus</strong>, Marktplatz 1, 12345&nbsp;Musterstadt</span>
-      </div>
-
-      <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 18px;">Sehen Sie sich das Gebäude vom Keller bis zum Dachstuhl an, bevor Sie eine Idee für die neue Nutzung einreichen. Das Planungsteam beantwortet Ihre Fragen direkt vor Ort.</p>
-
-      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
-        <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="#" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 6px 14px -6px rgba(16,24,40,0.45);">Zur Anmeldung</a></div>
-        <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="#" class="button hollow" style="width: 100%; text-decoration: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700;"><i class="far fa-calendar-plus" aria-hidden="true"></i> Im Kalender speichern</a></div>
-      </div>
+    <p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="far fa-calendar-alt" aria-hidden="true" style="font-size: 13px;"></i> 2026</p>
+  </div>
+  <div style="flex: 2.4 1 20rem; min-width: 0; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+    <p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; margin: 0 0 12px;"><i class="fas fa-map-marker-alt" aria-hidden="true" style="font-size: 13px;"></i> Veranstaltung vor Ort</p>
+    <h3 style="margin: 0 0 16px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Tag der offenen Tür im Alten Rathaus</h3>
+    <ul style="list-style: none; margin: 0; padding: 0; margin: 0 0 18px; display: flex; flex-direction: column; gap: 8px;">
+      <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 10px 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="far fa-clock" style="font-size: 16px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 6px 0 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;"><strong>10:00 bis 16:00 Uhr</strong>, Führungen zur vollen Stunde</span></li>
+      <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 10px 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-map-marker-alt" style="font-size: 16px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 6px 0 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;"><strong>Altes Rathaus</strong>, Marktplatz&nbsp;1, 12345&nbsp;Musterstadt</span></li>
+    </ul>
+    <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 22px;">Sehen Sie sich das Gebäude vom Keller bis zum Dachstuhl an, bevor Sie eine Idee für die neue Nutzung einreichen. Das Planungsteam beantwortet Ihre Fragen direkt vor Ort.</p>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+      <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="#" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700;">Zur Anmeldung <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a></div>
+      <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="#" class="button hollow" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700;"><i class="far fa-calendar-plus" aria-hidden="true"></i> Im Kalender speichern</a></div>
     </div>
-
   </div>
 </div>

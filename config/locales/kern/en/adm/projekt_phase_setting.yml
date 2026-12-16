@@ -259,12 +259,8 @@ en:
           show_on_home_page_description: "Controls whether the vote is shown on the platform's homepage. When enabled, a voting widget appears in the homepage area on the frontend, directly inviting users to participate. Enable this option to maximize visibility and participation in the vote."
           show_on_index_page: Overview page visibility
           show_on_index_page_description: "Controls whether the vote is shown on the general overview page of all votes. Note: the overview page itself must first be enabled by an administrator under Application. Disable this option if the vote should only be reachable via the direct project link."
-          results_enabled: Results
-          results_enabled_description: "Enables the display of voting results after the end of the voting phase. A results area with a graphical analysis of the vote distribution is displayed on the frontend. Enable this option to offer users transparency about the voting result. Disable it when results are only analyzed internally."
           intermediate_poll_results_for_admins: Intermediate results (admins / project managers)
           intermediate_poll_results_for_admins_description: "Allows administrators and project managers to view intermediate results of an ongoing vote before it is officially closed. An additional results area appears for authorized users on the frontend. Enable this option when the administration must follow voting progress in real time."
-          stats_enabled: Statistics
-          stats_enabled_description: "Enables the display of statistics for the vote after its close. A statistics area with metrics such as participation rate and demographic distribution is displayed on the frontend. Enable this option to give users a transparent overview of participation."
           advanced_stats_enabled: Advanced statistics
           advanced_stats_enabled_description: "Enables additional advanced statistics for the vote that go beyond the basic statistics. More detailed analyses such as age distribution and geographic origin are displayed on the frontend. Enable this option for projects where a deeper analysis of participation is desired."
           evaluation_enabled: Show report for citizens
@@ -283,6 +279,19 @@ en:
           ai_open_answers_description: "Groups this phase's free texts into themes and determines their tone. Consul first removes names, contact details, addresses and bank details; the cleaned texts go to this instance's AI provider. Only switch this on if this instance's data processing agreement covers AI analysis of free texts."
           confirmation_level: Who counts as confirmed
           confirmation_level_description: "At the Confirmation level, answers from registered or only from verified accounts count. Empty means registered."
+      selectable_setting:
+        general:
+          start_view: Default view of the online survey
+          start_view_description: "Sets what the survey opens with on the projekt page: the Mitmachbox on its board or the form. Visitors change it with the switch at any time. On a phone the form always opens, as it is easier to use there. Only takes effect when the survey can be answered online."
+          start_view_options:
+            tafel: Mitmachbox on its board
+            formular: Form
+          scene_backdrop: Backdrop behind the board
+          scene_backdrop_description: "The blurred street scene the board stands in front of on the projekt page. Choose one of the supplied pictures or upload a photo of your own below; your own photo replaces the picture."
+          scene_backdrop_options:
+            marktplatz: Market square
+            fussgaengerzone: Pedestrian zone
+            park: Park
     comment_phase:
       feature:
         general:

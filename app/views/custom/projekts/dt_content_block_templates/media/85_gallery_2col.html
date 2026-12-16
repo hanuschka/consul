@@ -1,22 +1,30 @@
-<!-- BlockID: C02 Two Column Gallery - 2-Spalten-Bildgalerie mit Lightbox -->
+<!-- BlockID: C02 Two Column Gallery - 2-Spalten-Bildgalerie mit Lightbox, Fotos in weißen Rahmen auf getönter Fläche -->
 <!-- Geeignet für: Vorher/Nachher, zwei Perspektiven, Planungsvergleich -->
-<!-- Editor: jedes Bild ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert das letzte Bild. Bild über das Bild-Werkzeug austauschen (Maus auf das Bild, Alternativtext setzen); die Lightbox-Adresse im Link zieht der Editor nach. -->
+<!-- Editor: jedes Bild ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert das letzte Bild. Bild über das Bild-Werkzeug austauschen (Maus auf eine freie Bildstelle, Alternativtext setzen); die Lightbox-Adresse im Link zieht der Editor nach. Das Etikett auf dem Foto ist Text und lässt sich ändern oder löschen. -->
 <!-- Umbruch: am Handy untereinander, ab etwa 480 px Kartenbreite nebeneinander; einheitliches Seitenverhältnis 3:2. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
-<!-- Typo v3: kein Text im Block; Lupen-Symbol ist ein Icon -->
+<!-- Typo v3: Etiketten 1rem; Lupen-Symbol ist ein Icon -->
 
-<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; padding: clamp(14px, 3vw, 24px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-<ul class="image-gallery-with-ligthbox" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 12px;">
-  <li style="margin: 0;">
-    <a class="glightbox" href="https://placehold.co/1200x700" data-gallery="gallery-c02" data-glightbox="type: image" target="_blank" title="Bild vergrößern" style="display: block; position: relative; border-radius: 10px; overflow: hidden; text-decoration: none; background: #e3e8ef; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-      <img referrerpolicy="no-referer" data-studio-resize="true" src="https://placehold.co/425x215" alt="" style="display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; margin: 0;">
-      <span aria-hidden="true" style="position: absolute; top: 10px; right: 10px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: rgba(10,20,35,0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);; border: 1px solid rgba(255,255,255,0.35); color: #ffffff; box-shadow: 0 4px 10px -4px rgba(0,0,0,0.5);"><i class="fas fa-search-plus" style="font-size: 16px;"></i></span>
-    </a>
+<div style="background: #f1f5f9; background: linear-gradient(165deg, color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 5%, #ffffff) 100%); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 16px; padding: clamp(14px, 3vw, 24px);">
+<ul class="image-gallery-with-ligthbox" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 16px;">
+  <li style="margin: 0; min-width: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 12px;">
+    <div style="display: grid;">
+      <div style="grid-row: 1; grid-column: 1; min-width: 0;"><a class="glightbox" href="/content_block_samples/old_town.jpg" data-gallery="gallery-c02" data-glightbox="type: image" target="_blank" title="Bild vergrößern" style="display: block; position: relative; border-radius: 10px; overflow: hidden; text-decoration: none; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff);">
+        <img referrerpolicy="no-referer" data-studio-resize="true" src="/content_block_samples/old_town.jpg" alt="Altstadtgasse mit Fachwerkhäusern, Passanten und einer Radfahrerin" style="display: block; width: 100%; object-fit: cover; margin: 0; height: auto; aspect-ratio: 3 / 2; border-radius: 10px;">
+        <span aria-hidden="true" class="js-content-block-element-not-editable" style="position: absolute; top: 12px; right: 12px; z-index: 2; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(10,20,35,0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); color: #ffffff; pointer-events: none;"><i class="fas fa-search-plus" style="font-size: 18px;"></i></span>
+      </a></div>
+      <div style="grid-row: 1; grid-column: 1; align-self: end; justify-self: start; position: relative; z-index: 1; margin: 12px; pointer-events: none;"><p style="pointer-events: auto; margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; background: rgba(10,20,35,0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);"><i class="fas fa-map-marker-alt" aria-hidden="true" style="font-size: 12px;"></i> Altstadtgasse</p>
+      </div>
+    </div>
   </li>
-  <li style="margin: 0;">
-    <a class="glightbox" href="https://placehold.co/1200x700" data-gallery="gallery-c02" data-glightbox="type: image" target="_blank" title="Bild vergrößern" style="display: block; position: relative; border-radius: 10px; overflow: hidden; text-decoration: none; background: #e3e8ef; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-      <img referrerpolicy="no-referer" data-studio-resize="true" src="https://placehold.co/425x215" alt="" style="display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; margin: 0;">
-      <span aria-hidden="true" style="position: absolute; top: 10px; right: 10px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: rgba(10,20,35,0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);; border: 1px solid rgba(255,255,255,0.35); color: #ffffff; box-shadow: 0 4px 10px -4px rgba(0,0,0,0.5);"><i class="fas fa-search-plus" style="font-size: 16px;"></i></span>
-    </a>
+  <li style="margin: 0; min-width: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 12px;">
+    <div style="display: grid;">
+      <div style="grid-row: 1; grid-column: 1; min-width: 0;"><a class="glightbox" href="/content_block_samples/riverside_path.jpg" data-gallery="gallery-c02" data-glightbox="type: image" target="_blank" title="Bild vergrößern" style="display: block; position: relative; border-radius: 10px; overflow: hidden; text-decoration: none; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff);">
+        <img referrerpolicy="no-referer" data-studio-resize="true" src="/content_block_samples/riverside_path.jpg" alt="Beleuchteter Uferweg am Abend mit einer Spaziergängerin und ihrem Hund" style="display: block; width: 100%; object-fit: cover; margin: 0; height: auto; aspect-ratio: 3 / 2; border-radius: 10px;">
+        <span aria-hidden="true" class="js-content-block-element-not-editable" style="position: absolute; top: 12px; right: 12px; z-index: 2; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(10,20,35,0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); color: #ffffff; pointer-events: none;"><i class="fas fa-search-plus" style="font-size: 18px;"></i></span>
+      </a></div>
+      <div style="grid-row: 1; grid-column: 1; align-self: end; justify-self: start; position: relative; z-index: 1; margin: 12px; pointer-events: none;"><p style="pointer-events: auto; margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; background: rgba(10,20,35,0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);"><i class="fas fa-map-marker-alt" aria-hidden="true" style="font-size: 12px;"></i> Uferweg am Abend</p>
+      </div>
+    </div>
   </li>
 </ul>
 </div>

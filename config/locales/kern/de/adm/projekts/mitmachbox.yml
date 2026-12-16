@@ -234,6 +234,11 @@ de:
           edit: Bearbeiten
           delete: Löschen
           delete_confirm: Frage wirklich löschen?
+        mitmachbox_scene:
+          unreadable: Das Foto konnte nicht gelesen werden. Bitte wählen Sie ein Bild im Format JPEG, PNG oder WebP.
+          too_small: Das Foto ist zu klein. Es muss mindestens 800 Pixel breit sein.
+          image_type: muss ein Bild im Format JPEG, PNG oder WebP sein
+          image_size: "darf höchstens %{megabytes} MB groß sein"
         mitmachbox_test_run:
           title: Probedurchlauf
           hint: Klicken Sie sich durch die Umfrage wie an der Mitmachbox. Ihre Antworten werden nicht gespeichert.

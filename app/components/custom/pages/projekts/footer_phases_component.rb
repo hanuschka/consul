@@ -13,9 +13,17 @@ class Pages::Projekts::FooterPhasesComponent < ApplicationComponent
 
   # The phases on the bar: a manager of the project sees the hidden ones as well.
   def self.bar_phases(projekt, admin_controls:)
-    phases = projekt.projekt_phases.includes(:translations, :age_restriction)
+    bar_phases_scope(projekt, admin_controls: admin_controls)
+      .includes(:translations, :age_restriction)
+      .to_a
+  end
 
-    (admin_controls ? phases : phases.active.frontend_visible).to_a
+  # The same phases as a relation, for lookups and the tab positions of the
+  # sidebar and banner links (ApplicationHelper#footer_projekt_phases).
+  def self.bar_phases_scope(projekt, admin_controls:)
+    phases = projekt.projekt_phases
+
+    admin_controls ? phases : phases.active.frontend_visible
   end
 
   # With one phase only there is no bar; the name of the phase stands in its head

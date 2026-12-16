@@ -58,4 +58,14 @@ describe NavbarItemsHelper do
       expect(helper.navbar_entry_icon(:calendar, "desktop")).to be_nil
     end
   end
+
+  describe "#navbar_item_url" do
+    it "links the presets of the planned projects and the offer map" do
+      municipal_plans = NavbarItem.new(kind: :presets, preset: "municipal_plans")
+      offers = NavbarItem.new(kind: :presets, preset: "offers")
+
+      expect(helper.navbar_item_url(municipal_plans)).to eq "/municipal_plans"
+      expect(helper.navbar_item_url(offers)).to eq "/offers"
+    end
+  end
 end

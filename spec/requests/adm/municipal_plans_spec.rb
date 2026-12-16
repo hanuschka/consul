@@ -156,6 +156,41 @@ describe "Vorhaben in /adm", type: :request do
       expect(before.text.strip).to eq(I18n.t("adm.municipal_plans.municipal_plans.show.none"))
       expect(after.at_css("img[alt='clippy.jpg']")).to be_present
     end
+
+    context "while images are switched off" do
+      before { Setting["municipal_plans.images"] = nil }
+
+      it "is no field of the form" do
+        get edit_adm_municipal_plans_municipal_plan_path(plan)
+
+        expect(response).to have_http_status(:ok)
+        expect(page.at_css("input[type=file][name='municipal_plan[image_attributes][attachment]']")).to be_nil
+        image_label = I18n.t("adm.municipal_plans.municipal_plans.form_fields.labels.image")
+        expect(page.text).not_to include(image_label)
+
+        get new_adm_municipal_plans_municipal_plan_path
+
+        expect(page.at_css("input[type=file][name='municipal_plan[image_attributes][attachment]']")).to be_nil
+      end
+
+      it "is not stored when a request sends one anyway" do
+        patch_plan(contact_phone: "03641 123456",
+                   image_attributes: { attachment: fixture_file_upload("clippy.jpg", "image/jpeg"),
+                                       user_id: admin.id })
+
+        expect(plan.reload.contact_phone).to eq "03641 123456"
+        expect(plan.image).to be_nil
+      end
+
+      it "does not show on the detail page" do
+        picture(plan)
+
+        get adm_municipal_plans_municipal_plan_path(plan)
+
+        labels = page.css(".adm-detail-table__label").map { |label| label.text.strip }
+        expect(labels).not_to include(I18n.t("adm.municipal_plans.municipal_plans.show.image"))
+      end
+    end
   end
 
   describe "an Entwurf that is still incomplete" do

@@ -8,14 +8,20 @@ class Adm::AttributeEditors::StringComponent < Adm::AttributeEditorComponent
   def aria_attributes
     attrs = {}
     attrs[:labelledby] = @options[:labelledby] if @options[:labelledby].present?
-    attrs[:describedby] = @options[:describedby] if @options[:describedby].present?
+    describedby = [@options[:describedby].presence, (max_length_hint_id if max_length)].compact
+    attrs[:describedby] = describedby.join(" ") if describedby.any?
     attrs
   end
 
+  # The form builder replaces an `aria:` hash with its own, so the attributes go
+  # in as plain `aria-*` keys.
   def input_aria_attributes
-    return aria_attributes if !invalid?
+    attrs = aria_attributes
+    if invalid?
+      attrs = attrs.merge(invalid: true, describedby: [error_id, attrs[:describedby]].compact.join(" "))
+    end
 
-    aria_attributes.merge(invalid: true, describedby: error_id)
+    attrs.transform_keys { |key| :"aria-#{key}" }
   end
 
   def invalid?

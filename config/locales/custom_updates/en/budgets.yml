@@ -200,6 +200,7 @@ en:
               unfeasible: This investment proposal was marked as unfeasible.
           price: Cost estimation by the administration
           feasibility_explanation: Assessment of the administration
+          read_feasibility_explanation: Read the assessment of the administration
           changes_explanation: Changes by the administration
           implementation_city_text: "Implementation: Should be implemented by the city administration"
           implementation_user_text: "Implementation: %{author} will assist with the implementation"

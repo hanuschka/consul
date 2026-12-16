@@ -60,8 +60,12 @@
   box-shadow: none;
 }
 
+// A card taller than the map scrolls inside its popup; the script sets the
+// height that is left (App.MapPopupCard.fitMapboxPopup).
 .map-popup-card .mapboxgl-popup-content {
   width: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 // The close button: a plain cross with a round ground on hover, above the link

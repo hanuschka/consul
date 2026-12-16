@@ -23,8 +23,6 @@
     </div>
   <% end %>
 
-  <%= render ResourcePage::OfficialAnswerComponent.new(resource: @deficiency_report) %>
-
   <%= render ResourcePage::SheetComponent.new(
     resource: @deficiency_report,
     date: @deficiency_report.created_at,

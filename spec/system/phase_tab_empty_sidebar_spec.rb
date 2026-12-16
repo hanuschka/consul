@@ -35,14 +35,33 @@ describe "The list of a phase tab where the sidebar shows nothing", type: :syste
     JS
   end
 
-  it "lets the list take the whole width while the sidebar has nothing to show" do
-    open_step("reviewing")
+  it "keeps the list as wide as beside a sidebar card while the sidebar has nothing to show" do
+    open_step("balloting")
     login_as(create(:user, :verified))
+    visit_phase
+    share_beside_card = list_share
 
+    open_step("reviewing")
     visit_phase
 
     expect(page).to have_css("#{layout}.-sidebar-empty")
-    expect(list_share).to be > 0.98
+    expect(list_share).to be < 0.9
+    expect(list_share).to be_within(0.02).of(share_beside_card)
+  end
+
+  context "on a phone" do
+    before { page.driver.browser.manage.window.resize_to(375, 800) }
+    after { page.driver.browser.manage.window.resize_to(1200, 800) }
+
+    it "lets the list take the whole width while the sidebar has nothing to show" do
+      open_step("reviewing")
+      login_as(create(:user, :verified))
+
+      visit_phase
+
+      expect(page).to have_css("#{layout}.-sidebar-empty")
+      expect(list_share).to be > 0.98
+    end
   end
 
   it "keeps the sidebar where it shows a card" do
@@ -56,7 +75,7 @@ describe "The list of a phase tab where the sidebar shows nothing", type: :syste
     expect(list_share).to be < 0.9
   end
 
-  it "keeps the sidebar for the administration and frees the width in the user view of the studio" do
+  it "keeps the sidebar for the administration and the width of the list in the user view of the studio" do
     open_step("reviewing")
     login_as(create(:administrator).user)
 
@@ -69,7 +88,7 @@ describe "The list of a phase tab where the sidebar shows nothing", type: :syste
 
     expect(page).to have_css("body.-preview-mode")
     expect(page).to have_css("#{layout}.-sidebar-empty")
-    expect(list_share).to be > 0.98
+    expect(list_share).to be < 0.9
 
     find(".js-admin-view-button").click
 

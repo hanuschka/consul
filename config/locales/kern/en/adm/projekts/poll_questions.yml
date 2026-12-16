@@ -10,6 +10,45 @@ en:
           title: Edit question
           bundle_title: Edit question bundle
           nested_title: Edit sub-question
+          matrix_title: Edit matrix question
+        matrix:
+          edit: Edit matrix question
+          locked_title: The poll already has participants
+          locked: >
+            You can still add rows and answers. Renaming or removing rows and answers and changing
+            the kind of choice is no longer possible, because the votes given are tied to them.
+          rows_label: Rows
+          rows_hint: >
+            One statement or question per line, e.g. "Groceries". The order here is the order of the
+            rows in the table.
+          answers_label: Answers (columns)
+          answers_hint: >
+            One answer per line, e.g. "very important". Every row gets the same answers in this
+            order. With 8 or more answers the rows are stacked on wide screens as well, because the
+            table would get too wide.
+          vote_type_label: Kind of choice
+          vote_type_hint: >
+            With single choice participants pick exactly one answer per row, with multiple choice up
+            to the maximum set below.
+          max_votes_label: Maximum per row
+          max_votes_hint: >
+            Multiple choice only: how many answers per row can be picked at most, at least 2 and at
+            most as many as there are answers.
+          mandatory_label: Mandatory question
+          mandatory_hint: >
+            Participants must pick an answer in every row before they can finish the poll.
+          errors:
+            rows_blank: Please enter at least one row.
+            rows_duplicate: Every row may appear only once.
+            rows_too_short: "Every row needs at least %{minimum} characters."
+            answers_too_few: Please enter at least two answers.
+            answers_duplicate: Every answer may appear only once.
+            vote_type: Please choose single or multiple choice.
+            max_votes: The maximum must be between 2 and the number of answers.
+            locked: >
+              The poll already has participants. Rows and answers can therefore no longer be renamed
+              or removed, and the kind of choice stays. Only add new rows or answers.
+            invalid: The matrix question could not be saved. Please check rows and answers.
         show:
           edit_question: Edit question
           edit_bundle: Edit question bundle

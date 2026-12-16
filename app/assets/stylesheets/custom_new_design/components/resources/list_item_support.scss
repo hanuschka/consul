@@ -407,28 +407,11 @@ body.custom-new-design :is(li.resource-item, .dt-detail-action, .similar-contrib
 
   .dt-support-note,
   .supports.-counter .participation-not-allowed {
+    @include dt-participation-note;
+
     width: 100%;
     height: auto;
     margin: 0;
-    padding: 10px 12px;
-    background: #fff6e5;
-    border: 0;
-    border-radius: 10px;
-    font-size: 14px;
-    line-height: 1.4;
-    color: var(--dt-ink, #1b1f24);
-    text-align: left;
-
-    a {
-      color: inherit;
-      font-weight: 600;
-      text-decoration: underline;
-    }
-
-    &:focus {
-      outline: 2px solid var(--dt-brand, #004a83);
-      outline-offset: 2px;
-    }
   }
 
   .dt-support-error {

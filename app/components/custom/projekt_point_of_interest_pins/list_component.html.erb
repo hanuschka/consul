@@ -1,0 +1,41 @@
+<section class="dt-places-list js-dt-places-list" aria-labelledby="dt-places-heading"
+         data-rating-labels="<%= rating_labels.to_json %>">
+  <%# What a screen reader hears after the category buttons reloaded the list. %>
+  <span class="show-for-sr js-dt-places-status" role="status"></span>
+
+  <% if pins.any? %>
+    <header class="dt-places-list--head">
+      <h3 class="dt-places-list--heading" id="dt-places-heading"><%= heading %></h3>
+    </header>
+
+    <ul class="dt-places-list--rows">
+      <% first_pins.each do |pin| %>
+        <%= render row(pin) %>
+      <% end %>
+    </ul>
+
+    <% if more_pins.any? %>
+      <details class="dt-places-list--more js-dt-places-more">
+        <summary class="dt-places-list--more-bar">
+          <span class="dt-places-list--more-show"><%= text("show_more", count: more_pins.size) %></span>
+          <span class="dt-places-list--more-hide"><%= text("hide_more") %></span>
+          <i class="fas fa-chevron-down" aria-hidden="true"></i>
+        </summary>
+
+        <ul class="dt-places-list--rows">
+          <% more_pins.each do |pin| %>
+            <%= render row(pin) %>
+          <% end %>
+        </ul>
+      </details>
+    <% end %>
+
+    <% if rating_reason_html.present? %>
+      <template class="js-dt-places-reason"><%= rating_reason_html %></template>
+    <% end %>
+  <% else %>
+    <h3 class="show-for-sr" id="dt-places-heading"><%= text("label") %></h3>
+    <%= render Resources::List::EmptyComponent.new(text: text("empty"), sentence: empty_sentence,
+                                                   icon: "map-marker-alt") %>
+  <% end %>
+</section>

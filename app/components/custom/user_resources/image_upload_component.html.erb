@@ -1,5 +1,19 @@
 <%= render Images::DirectUploadComponent.new(@f, imageable: @imageable) do |c| %>
   <% c.with_placeholder do %>
+    <% if sheet? %>
+      <div class="user-resource-image-upload--placeholder js-sheet-image-drop">
+        <div class="dt-upload">
+          <span class="dt-upload-tile" aria-hidden="true"><i class="fas fa-image"></i></span>
+          <span class="dt-upload-text">
+            <strong><%= t("custom.user_resources.sheet.image_empty_title") %></strong>
+            <%= sheet_limits %>
+          </span>
+          <button type="button" class="dt-upload-button" aria-describedby="sheet_image_label">
+            <%= t("custom.user_resources.sheet.image_button") %>
+          </button>
+        </div>
+      </div>
+    <% else %>
     <div class="user-resource-image-upload--placeholder">
       <div class="user-resource-image-upload--placeholder-inner">
         <div class="user-resource-image-upload--label-title">
@@ -34,6 +48,7 @@
         </div>
       </div>
     </div>
+    <% end %>
   <% end %>
 
   <% c.with_confirmation_step do %>

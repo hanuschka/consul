@@ -471,6 +471,10 @@ class Api::ProjektsController < Api::BaseController
       projekt.touch(:content_updated_at)
     end
 
+    if projekt_written
+      projekt.reindex_search
+    end
+
     projekt_written
   ensure
     Current.content_block_touched_projekt_ids = nil

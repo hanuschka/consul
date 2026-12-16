@@ -1,10 +1,12 @@
-<%= render Resources::List::BaseComponent.new(
-  title: @content_card.title || t("custom.content_cards.current_polls.title"),
-  empty_text: t("custom.polls.index.empty_list_text")
-) do |c| %>
-  <% c.with_toolbar %>
-
-  <% if current_polls.present? %>
+<%= render ContentCard::SectionComponent.new(
+  title: @content_card.title.presence || t("custom.content_cards.current_polls.title"),
+  more_url: more_url,
+  kind: :polls
+) do %>
+  <%= render Resources::List::BaseComponent.new(
+    empty_text: t("custom.polls.index.empty_list_text"),
+    view_cookie: ContentCard::SectionComponent::VIEW_COOKIE
+  ) do |c| %>
     <% c.with_items do %>
       <% current_polls.each do |poll| %>
         <%= render Polls::ListItemComponent.new(poll: poll) %>

@@ -1,0 +1,20 @@
+<%# After a registration or its cancelling: the block of the registration comes again with
+    what happened, and every place that names the state of the event follows. %>
+<% block_id = Projekts::ProjektEvents::RegistrationComponent.dom_id_for(@projekt_event) %>
+<% block = render(Projekts::ProjektEvents::RegistrationComponent.new(
+     projekt_event: @projekt_event, notice: @registration_notice, alert: @registration_alert
+   )) %>
+<% status = render(Projekts::ProjektEvents::StatusComponent.new(projekt_event: @projekt_event)) %>
+(function() {
+  var block = $("#<%= block_id %>");
+
+  if (block.length) {
+    block.replaceWith("<%= j block %>");
+    // Who does not see the block change hears what happened.
+    $("#<%= block_id %> .dt-event-registration--message").first().trigger("focus");
+  }
+
+  $('[data-projekt-event-status="<%= @projekt_event.id %>"]').replaceWith("<%= j status %>");
+  $('[data-projekt-event-spots="<%= @projekt_event.id %>"]')
+    .text("<%= j projekt_event_spots_text(@projekt_event).to_s %>");
+})();

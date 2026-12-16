@@ -1,18 +1,21 @@
-<% has_projekt_labels_error = model.errors.where(:projekt_labels).any? %>
+<%# The sheet form passes sheet_error (its own sentence or false) and gets its wording and error line. %>
+<% sheet = local_assigns.key?(:sheet_error) %>
+<% has_projekt_labels_error = sheet ? sheet_error.present? : model.errors.where(:projekt_labels).any? %>
 <% single_select_labels = projekt_phase.use_masterportal_collections_as_labels? %>
 <% selectable_labels = (projekt_phase.active_projekt_labels.includes(:masterportal_collection).to_a | model.projekt_labels.includes(:masterportal_collection).to_a) %>
 <div
   id="projekt_labels_selector"
-  class="projekt-labels"
+  class="projekt-labels<%= " dt-invalid" if sheet && has_projekt_labels_error %>"
   role="group"
   aria-labelledby="projekt_labels_heading"
   <%= "aria-describedby=\"projekt_labels_error\" aria-invalid=\"true\"".html_safe if has_projekt_labels_error %>
 >
   <h2 class="rich-form-label" id="projekt_labels_heading">
     <i class="fas fa-tag"></i>
-    <%= projekt_phase.labels_name.presence || t("custom.shared.form.projekt_labels_label") %>
+    <%= projekt_phase.labels_name.presence ||
+          t(sheet ? "custom.user_resources.sheet.labels_default_name" : "custom.shared.form.projekt_labels_label") %>
     <span class="small" style="margin-left:0.25rem;margin-right:0.25rem">|</span>
-    <span class="small"><%= t("custom.shared.form.projekt_labels_hint") %></span>
+    <span class="small"><%= t(sheet ? "custom.user_resources.sheet.labels_hint" : "custom.shared.form.projekt_labels_hint") %></span>
   </h2>
 
   <div class="projekt-labels-selector--checkboxes">
@@ -39,9 +42,16 @@
           end %>
     <% end %>
   </div>
+
+  <% if sheet && has_projekt_labels_error %>
+    <p id="projekt_labels_error" class="dt-error-text">
+      <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+      <span><%= sheet_error %></span>
+    </p>
+  <% end %>
 </div>
 
-<% if has_projekt_labels_error %>
+<% if has_projekt_labels_error && !sheet %>
   <small id="projekt_labels_error" class="form-error is-visible" role="alert">
     <%= model.errors.where(:projekt_labels).map(&:message).join(", ") %>
   </small>

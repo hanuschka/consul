@@ -6,6 +6,7 @@ describe Kern::MapComponent, type: :component, controller: Adm::BaseController d
   end
 
   let!(:projekt) { create(:projekt) }
+  let(:map_location) { create(:map_location, mappable: create(:projekt)) }
 
   def layer_names
     render_inline(described_class.new(map_location: projekt.map_location))
@@ -44,5 +45,20 @@ describe Kern::MapComponent, type: :component, controller: Adm::BaseController d
     create(:map_layer, name: "Aerial")
 
     expect(layer_names).to eq ["Own base"]
+  end
+
+  it "asks the own address table where there is one" do
+    create(:geocoding_address)
+
+    render_inline(Kern::MapComponent.new(map_location: map_location))
+
+    expect(page).to have_css("[data-controller='map'][data-map-address-search-url-value='/geocoding/addresses']")
+  end
+
+  it "leaves the search as it is without addresses" do
+    render_inline(Kern::MapComponent.new(map_location: map_location))
+
+    expect(page).to have_css("[data-controller='map']")
+    expect(page).not_to have_css("[data-map-address-search-url-value]")
   end
 end

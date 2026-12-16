@@ -1,12 +1,26 @@
 de:
   custom:
+    list_toolbar:
+      search_placeholder:
+        events: Veranstaltungen durchsuchen
     projekt_events:
+      date_format: "%a., %-d. %B %Y"
+      ical:
+        link: In Kalender eintragen
+        mail_link: Termin in den eigenen Kalender eintragen
+      more:
+        title: Weitere Veranstaltungen im Projekt
+      views:
+        calendar: Kalender
+      card:
+        accessibility: Barrierefreiheit
+        accessibility_long: Mit Angaben zur Barrierefreiheit
       index:
         welcome_default_text_html:
           "<p>Zu vielen Projekten gibt es Veranstaltungen, die dazu dienen, sich
           zu informieren und sich auszutauschen. Sie können die Liste mit dem
           Filter nach vergangenen, nach kommenden oder nach allen
-          Veranstaltungen sortieren. </p> <p>Wir laden Sie herzlich ein, die
+          Veranstaltungen sortieren. Wir laden Sie herzlich ein, die
           Veranstaltungen zu besuchen – entweder online oder vor Ort – und sich
           einzubringen. Denn eine lebendige Stadt lebt vom Engagement ihrer
           BürgerInnen.</p>"
@@ -36,3 +50,57 @@ de:
         confirmation_email_sent: "Eine Bestätigungs-E-Mail wurde gesendet. Bitte prüfen Sie Ihren Posteingang und klicken Sie auf den Link, um Ihre Anmeldung abzuschließen."
         already_confirmed: "Diese Anmeldung wurde bereits bestätigt."
         invalid_token: "Ungültiger oder abgelaufener Bestätigungslink."
+        title: Anmeldung
+        closed: Die Veranstaltung hat begonnen. Eine Anmeldung ist nicht mehr möglich.
+        fully_booked_waitlist: Ausgebucht. Sie können sich auf die Warteliste setzen.
+        own_title: Ihre Anmeldungen
+        add_another: Weitere Person anmelden
+        cancel_for: "Anmeldung von %{name} stornieren"
+        cancel_confirmation: "Die Anmeldung von %{name} wirklich stornieren?"
+        required_legend: Pflichtfeld
+        submit: Verbindlich anmelden
+        privacy_html: "Wir verwenden Ihre Angaben nur für die Anmeldung zu dieser Veranstaltung. Mehr dazu in der %{link}."
+        privacy_link: Datenschutzerklärung
+      show:
+        support_title: Teilnahme
+        text_title: Worum es geht
+        kicker: Veranstaltung
+        register_link: Zur Anmeldung
+        own_registration_link: Ihre Anmeldung
+        facts:
+          title: Wann und wo
+          when: Wann
+          where: Wo
+          spots: Plätze
+          weblink: Im Netz
+        access:
+          title_both: Barrierefreiheit und Sprache
+          title_access: Barrierefreiheit
+          title_language: Sprache
+      status:
+        past: Vorbei
+        own_confirmed: Sie sind angemeldet
+        own_waitlisted: Sie stehen auf der Warteliste
+        own_pending_confirmation: Anmeldung noch bestätigen
+        full: "Ausgebucht · Warteliste"
+        spots:
+          one: Noch 1 Platz
+          other: "Noch %{count} Plätze"
+        registration: Mit Anmeldung
+      short:
+        same_day: "%{weekday}., %{from}–%{to} Uhr"
+        at: "%{weekday}., %{time} Uhr"
+        range: "%{from_weekday}., %{from} – %{to_weekday}., %{to} Uhr"
+      calendar:
+        today: Heute
+        previous: "Vorheriger Monat: %{month}"
+        next: "Nächster Monat: %{month}"
+        day_format: "%A, %-d. %B %Y"
+        day_label:
+          one: "%{date}: 1 Veranstaltung"
+          other: "%{date}: %{count} Veranstaltungen"
+        more:
+          one: "+1 weitere"
+          other: "+%{count} weitere"
+        empty: "Im %{month} gibt es keine Veranstaltungen."
+        next_with_events: "Zu den Veranstaltungen im %{month}"

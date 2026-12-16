@@ -98,8 +98,40 @@
   }
 }
 
+// Removing an image is destructive, so the button reads red at rest
+.image-edit-overlay--action-button.-danger {
+  background-color: #fee2e2;
+  color: #b91c1c;
+
+  &:hover {
+    background-color: #fecaca;
+    color: #991b1b;
+  }
+
+  &:active {
+    background-color: #fdb4b4;
+  }
+}
+
 .image-edit-overlay--action-button.-pan-only {
   display: none;
+}
+
+// Keeps the caret position while the media library is open; spins while the
+// chosen picture loads
+.content-block-image-placeholder.-loading {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 3px solid #bfbfbf;
+  border-bottom-color: transparent;
+  border-radius: 50%;
+  vertical-align: middle;
+  animation: rotation 1s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }
 
 .image-edit-overlay.-pannable .image-edit-overlay--action-button.-pan-only {

@@ -8,6 +8,8 @@
       <%= formular_answer.answers[ff.key].presence || "-" %>
     <% elsif ff.kind == "dropdown" %>
       <%= formular_answer.answers[ff.key].presence || "-" %>
+    <% elsif ff.multiple_choice? %>
+      <%= formular_answer.answer_text(ff).presence || "-" %>
     <% elsif ff.kind == "image" %>
       <% image = formular_answer.formular_answer_images.find_by(formular_field_key: ff.key) %>
       <% if image.present? %>

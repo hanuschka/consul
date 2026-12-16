@@ -9,10 +9,19 @@ class Projekts::CopyService < ApplicationService
   end
 
   def call
-    Projekts::Copying::CopyRunner.call(
+    result = Projekts::Copying::CopyRunner.call(
       bundle: Projekts::SerializeForCopy.call(source: source),
       copy: copy,
       record_copier: record_copier,
+      id_map: id_map
+    )
+    return result if !result.success?
+
+    # The map travels out with the result so a caller can tell which source
+    # record each copied one came from (the job pairs Mitmachbox phases with it).
+    ServiceResult.success(
+      projekt: result.projekt,
+      skipped_blobs: result.skipped_blobs,
       id_map: id_map
     )
   end

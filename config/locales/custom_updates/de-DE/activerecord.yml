@@ -182,6 +182,8 @@ de:
             visible_until:
               before_visible_from: darf nicht vor dem Beginn des Sichtbarkeitszeitraums liegen
     attributes:
+      topic:
+        description: Beschreibung
       site_customization/content_block:
         visible: Sichtbar
         visible_from: Sichtbar ab

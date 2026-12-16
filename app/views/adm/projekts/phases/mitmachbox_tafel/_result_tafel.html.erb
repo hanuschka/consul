@@ -1,0 +1,169 @@
+<% scope = "adm.projekts.phases.mitmachbox_result_tafel" %>
+<% foil = @tafel_project["tafel_source"].to_s == "foil" %>
+<% board = @result_tafel || {} %>
+<% limits = board["limits"].is_a?(Hash) ? board["limits"] : {} %>
+<%# The surveys the board draws on. Listed when there is a choice, and also when the selection left the board without any survey (then it is unavailable): the way back. %>
+<% sources = Array(@project_results.is_a?(Hash) ? @project_results["sources"] : nil)
+             .select { |source| source.is_a?(Hash) && source["selectable"] } %>
+<% show_sources = sources.size > 1 || (sources.any? && sources.none? { |source| source["selected"].present? }) %>
+
+<section class="mb-5" id="mitmachbox-result-tafel" aria-labelledby="result-tafel-title">
+  <h2 id="result-tafel-title" class="kern-title kern-title--small fs-4 mb-3"><%= t("#{scope}.#{foil ? 'title_foil' : 'title'}") %></h2>
+
+  <% if @result_tafel_unreachable %>
+    <p class="kern-body"><%= t("#{scope}.unreachable") %></p>
+  <% elsif !board["available"] %>
+    <% none_selected = sources.any? && sources.none? { |source| source["selected"].present? } %>
+    <p class="kern-body"><%= t("#{scope}.#{none_selected ? 'no_sources' : 'unavailable'}") %></p>
+    <%= render "adm/projekts/phases/mitmachbox_tafel/result_sources", scope: scope, sources: sources if show_sources %>
+  <% else %>
+    <%
+      saved = board["content"].is_a?(Hash) ? board["content"] : {}
+      prefill = board["prefill"].is_a?(Hash) ? board["prefill"] : {}
+      values = board["saved"] ? saved : saved.merge(prefill.select { |_key, value| value.present? })
+      values = @result_tafel_form || values
+      figures = Array(values["kennzahlen"]).select { |figure| figure.is_a?(Hash) }
+                                            .first(Adm::Projekts::MitmachboxResultTafelActions::RESULT_TAFEL_MAX_FIGURES)
+      rows = Adm::Projekts::MitmachboxResultTafelActions::RESULT_TAFEL_MAX_FIGURES
+      shown = [figures.size, 3].max
+      options = Array(board["figure_options"]).select { |option| option.is_a?(Hash) }
+    %>
+
+    <div class="d-flex flex-column gap-3 mb-4">
+      <% if board["stale"] %>
+        <%= kern_alert(title: t("#{scope}.stale"), style: :warning) %>
+      <% end %>
+      <% if @result_tafel_failure.present? %>
+        <%= kern_alert(title: @result_tafel_failure, style: :danger) %>
+      <% end %>
+    </div>
+
+    <%= render "adm/projekts/phases/mitmachbox_tafel/result_sources", scope: scope, sources: sources if show_sources %>
+
+    <div class="kern-row">
+      <div class="kern-col-12 kern-col-md-7 mb-5">
+        <%= form_with url: mitmachbox_result_tafel_adm_projekts_phase_path(@projekt_phase), method: :patch,
+              data: { controller: "adm--mitmachbox-result-tafel" } do %>
+          <% if @result_press_values %>
+            <div class="mb-4">
+              <button type="button" class="kern-btn kern-btn--secondary"
+                      data-press="<%= @result_press_values.to_json %>"
+                      data-action="adm--mitmachbox-result-tafel#fromPress"
+                      aria-describedby="result_tafel_from_press_hint">
+                <span class="kern-label material-symbols-outlined" aria-hidden="true">content_copy</span>
+                <span class="kern-label"><%= t("#{scope}.from_press") %></span>
+              </button>
+              <p class="kern-body kern-body--small mt-2 mb-0" id="result_tafel_from_press_hint">
+                <%= t("#{scope}.from_press_hint") %>
+              </p>
+            </div>
+          <% end %>
+          <% text_fields = foil ? %w[headline dank] : %w[platform_header headline dank] %>
+          <% text_fields.each do |key| %>
+            <div class="kern-form-input mb-4">
+              <%= label_tag "result_tafel_#{key}", t("#{scope}.fields.#{key}"), class: "kern-label" %>
+              <%= text_field_tag "result_tafel[#{key}]", values[key].to_s, id: "result_tafel_#{key}",
+                    maxlength: limits[key], class: "kern-form-input__input" %>
+            </div>
+          <% end %>
+
+          <fieldset class="kern-fieldset mb-4">
+            <legend class="kern-label mb-2"><%= t("#{scope}.fields.kennzahlen") %></legend>
+            <% rows.times do |index| %>
+              <% figure = figures[index] || {} %>
+              <%# hidden sits on a plain wrapper: display utilities would override it. %>
+              <div data-result-tafel-row data-adm--mitmachbox-result-tafel-target="row" <%= "hidden" if index >= shown %>>
+              <div class="kern-card kern-card--hug p-3 mb-3">
+                <div class="d-flex flex-wrap align-items-end gap-3">
+                  <div>
+                    <%= label_tag "result_tafel_value_#{index}", t("#{scope}.fields.value"), class: "kern-label" %>
+                    <%= text_field_tag "result_tafel[kennzahlen][][value]", figure["value"].to_s, id: "result_tafel_value_#{index}",
+                          maxlength: limits["value"], size: 10, class: "kern-form-input__input" %>
+                  </div>
+                  <div class="flex-grow-1">
+                    <%= label_tag "result_tafel_label_#{index}", t("#{scope}.fields.label"), class: "kern-label" %>
+                    <%= text_field_tag "result_tafel[kennzahlen][][label]", figure["label"].to_s, id: "result_tafel_label_#{index}",
+                          maxlength: limits["label"], class: "kern-form-input__input" %>
+                  </div>
+                </div>
+                <% if options.any? %>
+                  <div class="mt-2">
+                    <%= label_tag "result_tafel_take_over_#{index}", t("#{scope}.take_over"), class: "kern-label" %>
+                    <div class="kern-form-input__select-wrapper">
+                      <select id="result_tafel_take_over_<%= index %>" class="kern-form-input__select"
+                              data-action="change->adm--mitmachbox-result-tafel#takeOver">
+                        <option value=""><%= t("#{scope}.take_over") %></option>
+                        <% options.each_with_index do |option, position| %>
+                          <% title = @result_survey_titles.to_h[option["survey_id"].to_s].presence %>
+                          <% title ||= option["survey_title"].presence %>
+                          <%# A long survey title is cut in the list; the whole one shows on hover. %>
+                          <% text = [option["value"], option["label"]].compact_blank.join(" · ") %>
+                          <% text += " (#{title.truncate(40, omission: '…', separator: ' ')})" if title %>
+                          <option value="<%= position %>" title="<%= title %>"
+                                  data-value="<%= option['value'] %>"
+                                  data-label="<%= option['label'] %>"><%= text %></option>
+                        <% end %>
+                      </select>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+              </div>
+            <% end %>
+            <div data-adm--mitmachbox-result-tafel-target="add" <%= "hidden" if shown >= rows %>>
+              <button type="button" class="kern-btn kern-btn--tertiary" data-action="adm--mitmachbox-result-tafel#add">
+                <span class="kern-label material-symbols-outlined" aria-hidden="true">add</span>
+                <span class="kern-label"><%= t("#{scope}.add") %></span>
+              </button>
+            </div>
+          </fieldset>
+
+          <div class="kern-form-input mb-4">
+            <%= label_tag "result_tafel_naechste_schritte", t("#{scope}.fields.naechste_schritte"), class: "kern-label" %>
+            <p class="kern-body kern-body--small mb-2" id="result_tafel_naechste_schritte_hint"><%= t("#{scope}.naechste_schritte_hint") %></p>
+            <%= text_area_tag "result_tafel[naechste_schritte]", values["naechste_schritte"].to_s, id: "result_tafel_naechste_schritte",
+                  maxlength: limits["naechste_schritte"], rows: 4, class: "kern-form-input__input",
+                  aria: { describedby: "result_tafel_naechste_schritte_hint" } %>
+          </div>
+
+          <%= kern_button type: :submit, text: t("#{scope}.save"), icon: "save" %>
+        <% end %>
+      </div>
+
+      <div class="kern-col-12 kern-col-md-5 mb-5">
+        <% if foil %>
+          <p class="kern-body mb-4"><%= t("#{scope}.foil_preview_hint") %></p>
+          <%= kern_link_button mitmachbox_result_tafel_pdf_adm_projekts_phase_path(@projekt_phase, kind: "foil"),
+                text: t("#{scope}.download_foil_pdf"), icon: "download", style: :primary, data: { turbo: false } %>
+        <% else %>
+          <div class="mb-4">
+            <%# The platform renders the picture on request, which takes a while: the note stands until %>
+            <%# it is there. %>
+            <p class="kern-body kern-body--small" data-mitmachbox-preview-loading>
+              <%= t("#{scope}.preview_loading") %>
+            </p>
+            <img src="<%= mitmachbox_result_tafel_preview_adm_projekts_phase_path(@projekt_phase, v: board["updated_at"]) %>"
+                 alt="<%= t("#{scope}.title") %>" style="max-width: 100%; height: auto; display: block;"
+                 onload="this.previousElementSibling.hidden = true;"
+                 onerror="this.previousElementSibling.hidden = true; this.hidden = true;
+                          this.nextElementSibling.hidden = false;
+                          this.nextElementSibling.nextElementSibling.hidden = false;">
+            <p class="kern-body" hidden><%= t("adm.projekts.phases.mitmachbox_tafel.preview.unavailable") %></p>
+            <p class="kern-body kern-body--small" hidden><%= t("#{scope}.preview_overflow_hint") %></p>
+          </div>
+          <%= kern_link_button mitmachbox_result_tafel_pdf_adm_projekts_phase_path(@projekt_phase),
+                text: t("#{scope}.download_pdf"), icon: "download", style: :primary, data: { turbo: false } %>
+        <% end %>
+
+        <%# The orders section above says when ordering is off or unreachable. %>
+        <% if @tafel_order_options.to_h["enabled"] && @tafel_orders_error.blank? %>
+          <div class="mt-3">
+            <%= render "adm/projekts/phases/mitmachbox_tafel/order_dialog", scope: "adm.projekts.phases.mitmachbox_tafel", result: true %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <%= render "adm/projekts/phases/mitmachbox_tafel/photo", foil: foil %>
+  <% end %>
+</section>

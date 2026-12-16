@@ -8,7 +8,8 @@ class Sidebar::ProjektsFilterCheckboxComponent < ApplicationComponent
     scoped_projekt_ids:,
     group:,
     all_resources:,
-    current_projekt: nil
+    current_projekt: nil,
+    boxed: false
   )
     @f = f
     @projekt = projekt
@@ -16,6 +17,7 @@ class Sidebar::ProjektsFilterCheckboxComponent < ApplicationComponent
     @group = group
     @all_resources = all_resources
     @current_projekt = current_projekt
+    @boxed = boxed
   end
 
   private
@@ -40,8 +42,9 @@ class Sidebar::ProjektsFilterCheckboxComponent < ApplicationComponent
       end
     end
 
+    # The chosen projects come as a list of ids or as one text "3,12"; project 1 is not
+    # chosen by "12".
     def checkbox_checked
-      selected_projekts_ids = params[:filter_projekt_ids]
-      selected_projekts_ids && projekt.id.to_s.in?(selected_projekts_ids)
+      Array(params[:filter_projekt_ids]).flat_map { |ids| ids.to_s.split(",") }.include?(projekt.id.to_s)
     end
 end

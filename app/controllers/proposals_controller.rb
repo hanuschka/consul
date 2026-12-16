@@ -38,13 +38,11 @@ class ProposalsController < ApplicationController
   def create
     @proposal = Proposal.new(proposal_params.merge(author: current_user))
     if @proposal.save
-      redirect_to created_proposal_path(@proposal), notice: I18n.t("flash.actions.create.proposal")
+      redirect_to proposal_path(@proposal), notice: I18n.t("flash.actions.create.proposal")
     else
       render :new
     end
   end
-
-  def created; end
 
   def index_customization
     discard_draft
@@ -112,6 +110,7 @@ class ProposalsController < ApplicationController
       image_credit_html: helpers.image_credit_html(@proposal.image),
       labels: @proposal.projekt_labels.map { |pl| pl.attributes.slice("name", "icon") },
       sentiment: @proposal.sentiment.present? ? { name: @proposal.sentiment.name, backgroundColor: @proposal.sentiment.color, color: helpers.pick_text_color(@proposal.sentiment.color) } : {},
+      card: helpers.map_popup_card(@proposal)
     }.to_json
 
     respond_to do |format|

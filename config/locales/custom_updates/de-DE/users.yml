@@ -3,8 +3,11 @@ de:
     users:
       settings: Kontoeinstellungen
       activity: Aktivität
+      activity_of: "Aktivität von %{name}"
       my_activity: Meine Aktivität
       contact: Kontakt
+      show:
+        title: "Profil von %{name}"
       direct_messages:
         own_reception_required: "Um anderen Nutzer*innen private Nachrichten zu schreiben, müssen Sie selbst private Nachrichten zulassen. Sie können das in Ihren %{settings_link} einschalten."
       banner:

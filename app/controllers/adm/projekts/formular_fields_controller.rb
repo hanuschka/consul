@@ -74,7 +74,7 @@ class Adm::Projekts::FormularFieldsController < Adm::Projekts::BaseController
 
     def formular_field_params
       params.require(:formular_field).permit(
-        :name, :description, :required, :kind, :follow_up,
+        :name, :description, :required, :kind, :follow_up, :choices_text,
         *FormularField::CUSTOM_ATTRIBUTES
       )
     end

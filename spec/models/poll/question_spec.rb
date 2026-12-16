@@ -188,6 +188,19 @@ describe Poll::Question do
 
       expect(titles).to include([MachineTranslation.source_locale.to_s, "Source title"])
     end
+
+    it "gives the clone of a matrix question its rows" do
+      matrix = create(:poll_question, :matrix, poll: poll, contextualize_by_poll_question_id: source.id)
+      Polls::MatrixBuilder.new(matrix, rows: "Parken\nRadwege", answers: "gut\nschlecht", vote_type: "unique").call
+      create(:poll_question_answer, question: source)
+
+      matrix.regenerate_contexted_clones
+
+      clone = matrix.contexted_clones.reload.first
+      expect(clone).to be_matrix_question
+      expect(clone.rows.map(&:title)).to eq %w[Parken Radwege]
+      expect(clone.question_answers.map(&:title)).to match_array %w[gut schlecht]
+    end
   end
 
   describe ".in_configured_order" do

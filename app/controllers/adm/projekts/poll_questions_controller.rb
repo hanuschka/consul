@@ -112,14 +112,24 @@ class Adm::Projekts::PollQuestionsController < Adm::Projekts::BaseController
   def destroy
     authorize [:adm, :projekts, @question], :destroy?, policy_class: Adm::Projekts::PollQuestionPolicy
 
-    @question.destroy!
-
     redirect_path =
       if @question.parent_question.present?
         adm_projekts_phase_poll_question_path(@projekt_phase, @question.parent_question)
       else
         poll_questions_adm_projekts_phase_path(@projekt_phase)
       end
+
+    dependents = @question.context_dependents_blocking_deletion.to_a
+
+    if dependents.any?
+      redirect_to redirect_path, flash: { error: context_in_use_message(dependents) }
+      return
+    end
+
+    ActiveRecord::Base.transaction do
+      @question.release_context_references!
+      @question.destroy!
+    end
 
     redirect_to redirect_path, notice: t(".success")
   end
@@ -197,6 +207,14 @@ class Adm::Projekts::PollQuestionsController < Adm::Projekts::BaseController
         raise ActiveRecord::Rollback unless saved
       end
       saved
+    end
+
+    def context_in_use_message(dependents)
+      t("adm.projekts.poll_questions.destroy.context_in_use",
+        count: dependents.size,
+        questions: dependents.map { |question| "„#{question.title}“" }.to_sentence,
+        field: ::Poll::Question.human_attribute_name(:contextualize_by_poll_question_id),
+        none: t("adm.projekts.poll_questions.form.no_contextualization"))
     end
 
     def edit_title

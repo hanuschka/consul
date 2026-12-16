@@ -27,6 +27,7 @@ en:
           tags: Tags
           individual_groups: User groups
           age_ranges: Age groups
+          sdg_goals: Sustainability goals
           email_templates: System emails
           features: Features
         pages: Pages

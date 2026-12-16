@@ -129,6 +129,14 @@ en:
               invalid_content_type: must be SVG, PNG or JPEG
               too_large: is too large (max 512 KB)
               invalid_svg: is not a valid SVG file. Export the icon as SVG again.
+        sdg/goal:
+          attributes:
+            short_code:
+              invalid: can only contain letters and digits
+              taken: is already used for another goal
+            icon:
+              invalid_content_type: must be PNG or JPEG
+              too_large: is too large (max 1 MB)
         projekt_event_registration:
           attributes:
             email:
@@ -322,6 +330,11 @@ en:
         icon: Icon
         color: Farbe
         icon_image: Category icon
+      sdg/goal:
+        short_code: Short code
+        own_title: Title
+        icon: Icon
+        position: Position
   attributes:
     resource_terms: The General Terms of Use and the Privacy Policy
     terms_data_protection: The Privacy Policy

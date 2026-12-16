@@ -17,7 +17,14 @@ de:
         first_name: "Vorname (Hallo Max)"
         full_name: "Vor- und Nachname (Hallo Max Mustermann)"
         formal: "Förmlich (Sehr geehrte Frau Mustermann)"
+    sdg_own_goals:
+      active: "Eigene Ziele statt UN-Nachhaltigkeitsziele"
+      active_description: "Zeigt bei Projekten die eigenen Nachhaltigkeitsziele oder Leitlinien Ihrer Kommune anstelle der 17 UN-Nachhaltigkeitsziele. Im Frontend erscheinen deren Icons auf den Projektkacheln, auf der Projektseite und im Filter der Projektübersicht. Aktivieren Sie diese Funktion, wenn Ihre Kommune mit eigenen Zielen arbeitet, und legen Sie diese vorher an."
+      heading: "Überschrift der eigenen Ziele"
+      heading_description: "Diese Überschrift steht im Frontend über den Icons Ihrer eigenen Ziele, zum Beispiel auf der Projektseite und über dem Filter der Projektübersicht. Tragen Sie hier den Namen ein, unter dem die Ziele in Ihrer Kommune bekannt sind, etwa „Leitlinien der Stadtentwicklung“. Bleibt das Feld leer, lautet die Überschrift „Nachhaltigkeitsziele“. Solange die UN-Nachhaltigkeitsziele angezeigt werden, hat sie keine Wirkung."
     feature:
+      sdg: "Nachhaltigkeitsziele anzeigen"
+      sdg_description: "Blendet die Nachhaltigkeitsziele auf der Plattform ein. Im Frontend erscheinen deren Icons auf den Projektkacheln, auf der Projektseite und als Filter in der Projektübersicht, in der Projektverwaltung lassen sich die Ziele den Projekten zuordnen. Ist die Option ausgeschaltet, sind Icons, Filter und Auswahl nirgends zu sehen. Bereits vorgenommene Zuordnungen bleiben gespeichert."
       bund_id_login: "BundID-Anmeldung aktivieren"
       bund_id_login_description: "Ergänzt die Anmelde- und die Registrierungsseite um eine BundID-Schaltfläche, über die sich Besucherinnen und Besucher mit ihrem BundID-Konto anmelden oder registrieren können. Die Wohnsitz-Verifizierung über BundID ist davon unabhängig und wird getrennt eingeschaltet. Die Anmeldung funktioniert nur, wenn die Zugangsdaten in der Serverkonfiguration hinterlegt sind."
       twitter_login: "Twitter-Anmeldung aktivieren"

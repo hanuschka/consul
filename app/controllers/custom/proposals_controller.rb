@@ -8,6 +8,7 @@ class ProposalsController
   include GuestUsers
   include CustomHelper
   include LandingPageResolvable
+  include HiddenSDGFilters
   include OnBehalfOfAccountLinking
   include SimilarContributionsCheck
 
@@ -48,7 +49,7 @@ class ProposalsController
     load_featured
     remove_archived_from_order_links
 
-    @scoped_projekt_ids = Proposal.scoped_projekt_ids_for_index(current_user)
+    @scoped_projekt_ids = Proposal.scoped_projekt_ids_for_index(helpers.listing_user)
 
     if @landing_page.present?
       @scoped_projekt_ids = @scoped_projekt_ids & landing_page_scoped_projekt_ids

@@ -173,8 +173,10 @@ en:
       goals:
         filter:
           heading: UN SDGs
+        own_heading: Sustainability goals
       related_list_selector:
         goal_list: You can select one or more SDGs or search for specific goals and subgoals in the box below. For more info, visit the %{link}.
+        own_goal_list: Select one or more goals or search for them in the box below.
         title: UN SDGs
       targets:
         label: Filter for targets (%{more_link})

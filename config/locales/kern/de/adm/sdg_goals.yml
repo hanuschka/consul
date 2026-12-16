@@ -1,0 +1,54 @@
+de:
+  adm:
+    sdg_goals:
+      index:
+        title: Nachhaltigkeitsziele
+        intro_text: >
+          Projekte lassen sich mit Nachhaltigkeitszielen kennzeichnen. Voreingestellt sind die 17 Ziele der
+          Vereinten Nationen. Arbeitet Ihre Kommune mit eigenen Zielen oder Leitlinien, legen Sie diese hier an
+          und schalten anschließend um. Es ist immer nur eine der beiden Listen zu sehen. Die Zuordnungen der
+          anderen Liste bleiben gespeichert und sind nach dem Zurückschalten wieder da.
+        list_title: Eigene Ziele
+        list_intro: >
+          Die Reihenfolge gilt auch im Frontend. Ändern Sie sie per Drag & Drop oder über das Feld „Position“
+          beim Bearbeiten eines Ziels.
+        new_goal: Neues Ziel anlegen
+        empty_title: Noch keine eigenen Ziele vorhanden
+        empty_description: Legen Sie das erste Ziel mit Kürzel, Titel und Icon an.
+        table:
+          move: Verschieben
+          icon: Icon
+          short_code: Kürzel
+          title: Titel
+          projekts: Projekte
+          actions: Aktionen
+          delete_confirm:
+            zero: "Möchten Sie das Ziel „%{goal}“ löschen? Es ist keinem Projekt zugeordnet."
+            one: "Möchten Sie das Ziel „%{goal}“ löschen? Es wird bei 1 Projekt entfernt."
+            other: "Möchten Sie das Ziel „%{goal}“ löschen? Es wird bei %{count} Projekten entfernt."
+      new:
+        title: Neues Ziel anlegen
+      edit:
+        title: Ziel bearbeiten
+      create:
+        success: Ziel wurde angelegt.
+      update:
+        success: Ziel wurde gespeichert.
+      destroy:
+        success: Ziel wurde gelöscht.
+      form:
+        submit: Speichern
+        current_icon: Aktuelles Icon
+        hints:
+          short_code: >
+            Kurze Kennung aus Buchstaben und Ziffern, zum Beispiel „K1“ (höchstens 10 Zeichen). Jedes Kürzel
+            kann nur einmal vergeben werden.
+          own_title: >
+            Name des Ziels. Im Frontend erscheint er zusammen mit dem Kürzel, wenn jemand mit der Maus auf das
+            Icon zeigt, und wird von Screenreadern vorgelesen.
+          icon: >
+            PNG oder JPEG, höchstens 1 MB. Am besten eignet sich ein quadratisches Bild mit mindestens
+            200 × 200 Pixeln.
+          position: >
+            Stelle in der Liste, beginnend mit 1. Die übrigen Ziele rücken entsprechend auf. Bleibt das Feld bei
+            einem neuen Ziel leer, kommt es ans Ende.

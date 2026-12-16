@@ -1,0 +1,77 @@
+<%# The publication switches of all given phases, autosaved to update_evaluation_visibility. Locals: projekt, projekt_phases, phase_visibilities (phase id => visibility), phase_id (optional, only passed on to the redirect of a non-JS save), return_to (optional, "press": a non-JS save returns to the press tab), collapsed (optional: the phases start folded, as on the press tab). The save sends the FULL form state, so every phase the page should keep must be listed. %>
+<%= form_with(
+  url: update_evaluation_visibility_adm_projekts_projekt_path(projekt, phase_id: phase_id, return_to: local_assigns[:return_to]),
+  method: :patch,
+  local: true,
+  class: "evaluation-visibility-screen__form",
+  data: { controller: "adm--visibility-autosave" }
+) do %>
+
+  <% projekt_phases.each do |phase| %>
+    <%
+      available_sections = PdfServices::EvaluationPdfSelection.visibility_sections(phase.type, phase: phase)
+      next if available_sections.blank?
+
+      visibility = phase_visibilities[phase.id]
+      phase_type_label = t(
+        "adm.projekts.projekts.evaluation.#{phase.type.to_s.split('::').last.underscore}",
+        default: phase.type.to_s.split("::").last
+      )
+    %>
+    <details
+      class="evaluation-visibility-group"
+      data-controller="adm--visibility-group"
+      <%= "open" unless local_assigns[:collapsed] %>
+    >
+      <summary class="evaluation-visibility-group__header">
+        <span class="evaluation-visibility-group__title">
+          <span class="material-symbols-outlined" aria-hidden="true">
+            <%= ProjektPhase.material_icon_for(phase.type) %>
+          </span>
+          <span><%= phase.title %></span>
+          <span class="evaluation-visibility-group__subtitle"><%= phase_type_label %></span>
+        </span>
+        <button
+          type="button"
+          class="evaluation-visibility-group__bulk"
+          data-action="click->adm--visibility-group#toggleAll"
+          data-adm--visibility-group-target="bulk"
+          data-on-label="<%= t('adm.projekts.projekts.evaluation_visibility.bulk_all_off') %>"
+          data-off-label="<%= t('adm.projekts.projekts.evaluation_visibility.bulk_all_on') %>"
+        ></button>
+      </summary>
+
+      <div class="evaluation-visibility-group__body">
+        <% evaluation_visibility_subgroups(available_sections).each do |subgroup| %>
+          <% next if subgroup[:sections].blank? %>
+          <div class="evaluation-visibility-subgroup">
+            <div class="evaluation-visibility-subgroup__header">
+              <span class="evaluation-visibility-subgroup__title">
+                <span class="material-symbols-outlined" aria-hidden="true">
+                  <%= subgroup[:icon] %>
+                </span>
+                <span><%= t(subgroup[:label_key]) %></span>
+              </span>
+              <button
+                type="button"
+                class="evaluation-visibility-group__bulk"
+                data-action="click->adm--visibility-group#toggleGroup"
+                data-adm--visibility-group-target="groupBulk"
+                data-on-label="<%= t('adm.projekts.projekts.evaluation_visibility.bulk_all_off') %>"
+                data-off-label="<%= t('adm.projekts.projekts.evaluation_visibility.bulk_all_on') %>"
+              ></button>
+            </div>
+            <div class="evaluation-visibility-subgroup__body">
+              <%= render(
+                partial: "adm/projekts/projekts/evaluation_visibility_row",
+                collection: subgroup[:sections],
+                as: :section_key,
+                locals: { phase: phase, visibility: visibility }
+              ) %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </details>
+  <% end %>
+<% end %>

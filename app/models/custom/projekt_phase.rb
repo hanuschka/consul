@@ -67,6 +67,12 @@ class ProjektPhase < ApplicationRecord
 
   FOOTER_HIDDEN_EVALUATION_SECTIONS = %w[kpis heatmap].freeze
 
+  # The evaluation sections the footer of the phase never shows, whatever the
+  # visibility switches say. A phase type may show more (see MitmachboxPhase).
+  def footer_hidden_evaluation_sections
+    FOOTER_HIDDEN_EVALUATION_SECTIONS
+  end
+
   # Every place a citizen can start a submission, and so every place the
   # per-user submission cap has to be enforced. The bot belongs here for the
   # same reason the new-proposal button does: naming only one of them lets the
@@ -385,6 +391,14 @@ class ProjektPhase < ApplicationRecord
     end_date.present? && end_date < Time.zone.today
   end
 
+  # Where the phase stands in time: over after its last day, still to come before its first.
+  def time_state
+    return :finished if expired?
+    return :upcoming if start_date.present? && start_date > Time.zone.today
+
+    :running
+  end
+
   def current?(timestamp = Time.zone.today)
     hidden_at.blank? &&
       active? &&
@@ -400,13 +414,25 @@ class ProjektPhase < ApplicationRecord
   def permission_problem(user, location: nil)
     location = location&.to_sym
     @permission_problem_cache ||= {}
-    cache_key = "#{user&.id}_#{location}"
 
-    unless @permission_problem_cache.key?(cache_key)
-      @permission_problem_cache[cache_key] = uncached_permission_problem(user, location)
+    memoized_permission_problem(@permission_problem_cache, user, location) do
+      uncached_permission_problem(user, location)
     end
+  end
 
-    @permission_problem_cache[cache_key]
+  # What the same account is told once its staff rights are left out: the user
+  # view of the admin topbar shows it where staff may always take part.
+  def permission_problem_without_staff_rights(user, location: nil)
+    location = location&.to_sym
+    @permission_problem_without_staff_rights_cache ||= {}
+
+    memoized_permission_problem(@permission_problem_without_staff_rights_cache, user, location) do
+      participation_problem(user, location)
+    end
+  end
+
+  def staff_participation?(user)
+    user&.administrator? || user&.projekt_manager&.allowed_to?(:manage, projekt) || false
   end
 
   # The cache above is a per-request read cache, and some answers depend on what the user has
@@ -416,6 +442,18 @@ class ProjektPhase < ApplicationRecord
   # answer is cached while the vote row still does not exist.
   def reset_permission_problem_cache!
     @permission_problem_cache = nil
+    @permission_problem_without_staff_rights_cache = nil
+  end
+
+  # What stands behind the permission problem :missing_user_data: the fields of the account
+  # a restriction of this phase asks for and the user has left empty.
+  def missing_user_data_fields(user)
+    return [] if user.blank?
+
+    fields = []
+    fields << :date_of_birth if age_restriction.present? && user.date_of_birth.blank?
+    fields << :plz if geozone_restricted.in?(%w[only_citizens only_geozones]) && user.plz.blank?
+    fields
   end
 
   # Whether this phase accepts submissions from someone with no account. Asked
@@ -519,7 +557,7 @@ class ProjektPhase < ApplicationRecord
     return [] if visibility.blank?
 
     evaluation_data = projekt_phase_evaluation&.data || {}
-    available = ::PdfServices::EvaluationPdfSelection.available_sections(type)
+    available = ::PdfServices::EvaluationPdfSelection.available_sections(type, phase: self)
     visible = visibility.visible_sections & available
     footer_visible = visible - FOOTER_HIDDEN_EVALUATION_SECTIONS
     present = footer_visible.select do |key|
@@ -530,7 +568,8 @@ class ProjektPhase < ApplicationRecord
     tabs = []
     tabs << "poll_stats" if visibility.show_poll_stats
     tabs << "stats" if present.any? { |key| !ai_keys.include?(key) }
-    tabs << "ai" if present.any? { |key| ai_keys.include?(key) }
+    # The public side (footer, WhatsApp results) stays without Mitmachbox AI: its findings are an admin and PDF matter.
+    tabs << "ai" if present.any? { |key| ai_keys.include?(key) } && !is_a?(ProjektPhase::MitmachboxPhase)
 
     tabs
   end
@@ -745,9 +784,23 @@ class ProjektPhase < ApplicationRecord
 
   private
 
-    def uncached_permission_problem(user, location)
-      return if user&.administrator? || user&.projekt_manager&.allowed_to?(:manage, projekt)
+    def memoized_permission_problem(cache, user, location)
+      cache_key = "#{user&.id}_#{location}"
 
+      if !cache.key?(cache_key)
+        cache[cache_key] = yield
+      end
+
+      cache[cache_key]
+    end
+
+    def uncached_permission_problem(user, location)
+      return if staff_participation?(user)
+
+      participation_problem(user, location)
+    end
+
+    def participation_problem(user, location)
       return :phase_not_active if not_active?
 
       unless location == :officing && lock_on.present? && lock_on >= Time.zone.today

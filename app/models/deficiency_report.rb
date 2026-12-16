@@ -132,20 +132,6 @@ class DeficiencyReport < ApplicationRecord
   }
   scope :overdue, -> { overdue_candidates.where(Arel.sql("#{OVERDUE_EFFECTIVE_DATE_SQL} <= #{OVERDUE_THRESHOLD_SQL}")) }
 
-  pg_search_scope :pg_search,
-    against: [:id, :on_behalf_of],
-    associated_against: {
-      translations: [:title, :description, :official_answer],
-      author: :username
-    },
-    using: {
-      trigram: {
-        threshold: 0.03
-      }
-    },
-    ignoring: :accents,
-    ranked_by: ":trigram"
-
   pg_search_scope :address_search,
     associated_against: {
       map_location: :approximated_address
@@ -205,13 +191,15 @@ class DeficiencyReport < ApplicationRecord
     {
       id.to_s               => "A",
       author&.username      => "B",
+      on_behalf_of => "B",
       tag_list.join(" ")    => "B"
     }.merge!(searchable_globalized_values)
   end
 
   def searchable_translations_definitions
     { title       => "A",
-      description => "D" }
+      description => "D",
+      official_answer => "D" }
   end
 
   def to_param
@@ -354,9 +342,11 @@ class DeficiencyReport < ApplicationRecord
     end
   end
 
+  # Switched off, the setting keeps its row with an empty value; a setting that was never stored
+  # means required. Setting[] reads both as nil, so the stored value is asked for directly.
   def map_location_required?
-    setting = Setting["deficiency_reports.map_location_required"]
-    setting.nil? || setting.present?
+    value = Setting.where(key: "deficiency_reports.map_location_required").pick(:value)
+    value.nil? || value.present?
   end
 
   # Staff filing for somebody else have to say how the report reached them; a citizen filing for

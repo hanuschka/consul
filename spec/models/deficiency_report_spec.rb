@@ -5,6 +5,38 @@ describe DeficiencyReport do
     expect(build(:deficiency_report)).to be_valid
   end
 
+  describe "place on the map" do
+    let(:key) { "deficiency_reports.map_location_required" }
+
+    def report_without_place
+      build(:deficiency_report).tap { |report| report.map_location = nil }
+    end
+
+    it "is required while the setting is on" do
+      set_setting(key, true)
+      report = report_without_place
+
+      expect(report.map_location_required?).to be(true)
+      expect(report.save).to be(false)
+      expect(report.errors).to include(:map_location)
+    end
+
+    # Switched off in /adm the setting keeps its row and stores an empty value.
+    it "is optional once the setting is switched off" do
+      Setting.find_by!(key: key).update_column(:value, "")
+      report = report_without_place
+
+      expect(report.map_location_required?).to be(false)
+      expect(report.save).to be(true)
+    end
+
+    it "stays required where the setting was never stored" do
+      Setting.where(key: key).delete_all
+
+      expect(report_without_place.map_location_required?).to be(true)
+    end
+  end
+
   describe "intake channel" do
     describe "#intake_channel_required?" do
       it "is false while the setting is off" do
@@ -313,6 +345,26 @@ describe DeficiencyReport do
         expect(DeficiencyReport.with_hidden).to include(report)
         expect(DeficiencyReport.only_hidden).to include(report)
       end
+    end
+  end
+
+  describe ".search" do
+    it "finds a report by its official answer and by the name it was filed on behalf of" do
+      report = create(:deficiency_report, :on_behalf_of, official_answer: "Der Gehweg wird repariert")
+      create(:deficiency_report)
+
+      expect(DeficiencyReport.search("Mustermann")).to eq [report]
+      expect(DeficiencyReport.search("repariert")).to eq [report]
+    end
+  end
+
+  describe ".address_search" do
+    it "still finds a report by a similar address" do
+      report = create(:deficiency_report)
+      report.map_location.update_column(:approximated_address, "Hauptstraße 1, 49074 Osnabrück")
+      create(:deficiency_report)
+
+      expect(DeficiencyReport.address_search("Hauptstrasse 1")).to eq [report]
     end
   end
 end

@@ -33,16 +33,6 @@ class Offers::OverviewMapService
     }
   end
 
-  # The images of the offers on the map, for popups that show them.
-  def images_by_offer_id
-    offer_ids = markers[:features].map { |feature| feature[:properties][:id] }
-
-    Image.where(imageable_type: "Offer", imageable_id: offer_ids)
-         .includes(attachment_attachment: :blob)
-         .select { |image| image.attachment.attached? }
-         .index_by(&:imageable_id)
-  end
-
   def bounds
     @bounds ||= if positions.uniq.size > 1
                   longitudes, latitudes = positions.transpose

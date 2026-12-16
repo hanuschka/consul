@@ -7,6 +7,7 @@ class PollsController < ApplicationController
   include Takeable
   include GuestUsers
   include LandingPageResolvable
+  include HiddenSDGFilters
 
   before_action :set_geo_limitations, only: [:show, :results, :stats, :report, :evaluation, :ai_analysis]
 
@@ -38,7 +39,7 @@ class PollsController < ApplicationController
     related_projekt_ids = @resources.pluck("projekt_phases.projekt_id").uniq
     related_projekts = Projekt.where(id: related_projekt_ids)
 
-    @scoped_projekt_ids = Projekt.visible_for(current_user).joins(voting_phases: :polls).select(:id)
+    @scoped_projekt_ids = Projekt.visible_for(helpers.listing_user).joins(voting_phases: :polls).select(:id)
 
     if @landing_page.present?
       lp_projekt_ids = landing_page_scoped_projekt_ids
@@ -60,13 +61,12 @@ class PollsController < ApplicationController
     @resources = @resources.by_projekt_id(@scoped_projekt_ids)
     @all_resources = @resources
 
-    unless params[:search].present?
-      take_by_tag_names(related_projekts)
-      take_by_sdgs(related_projekts)
-      take_by_geozone_affiliations
-      take_by_polls_geozone_restrictions
-      take_by_projekts(@scoped_projekt_ids)
-    end
+    # Search term and filters narrow together.
+    take_by_tag_names(related_projekts)
+    take_by_sdgs(related_projekts)
+    take_by_geozone_affiliations
+    take_by_polls_geozone_restrictions
+    take_by_projekts(@scoped_projekt_ids)
 
     @polls = Kaminari.paginate_array(@resources.sort_for_list).page(params[:page])
 
@@ -130,7 +130,7 @@ class PollsController < ApplicationController
 
     if !@poll.projekt.visible_for?(current_user)
       @individual_group_value_names = @poll.projekt.individual_group_values.map(&:name)
-      render "custom/pages/forbidden", layout: false
+      render "custom/pages/forbidden"
     elsif Setting.new_design_enabled?
       render :show_new
     else
@@ -144,7 +144,7 @@ class PollsController < ApplicationController
 
     if !@poll.projekt.visible_for?(current_user)
       @individual_group_value_names = @poll.projekt.individual_group_values.map(&:name)
-      render "custom/pages/forbidden", layout: false
+      render "custom/pages/forbidden"
     elsif Setting.new_design_enabled?
       render :stats_new
     else
@@ -158,7 +158,7 @@ class PollsController < ApplicationController
     if !@poll.projekt.visible_for?(current_user)
       @individual_group_value_names = @poll.projekt.individual_group_values.map(&:name)
 
-      render "custom/pages/forbidden", layout: false
+      render "custom/pages/forbidden"
     elsif Setting.new_design_enabled?
       @results_phase =
         ProjektEvaluations::AggregateStatistics
@@ -182,7 +182,7 @@ class PollsController < ApplicationController
 
     if !can_view_report
       @individual_group_value_names = @poll.projekt.individual_group_values.map(&:name)
-      render "pages/forbidden", layout: false
+      render "pages/forbidden"
     end
   end
 
@@ -194,7 +194,7 @@ class PollsController < ApplicationController
 
     if !can_view_evaluation
       @individual_group_value_names = @poll.projekt.individual_group_values.map(&:name)
-      render "pages/forbidden", layout: false
+      render "pages/forbidden"
     end
   end
 
@@ -204,7 +204,9 @@ class PollsController < ApplicationController
     if !@poll.projekt.visible_for?(current_user)
       @individual_group_value_names = @poll.projekt.individual_group_values.map(&:name)
 
-      render "custom/pages/forbidden", layout: false
+      render "custom/pages/forbidden"
+    elsif Setting.new_design_enabled?
+      render :ai_analysis_new
     end
   end
 

@@ -64,13 +64,13 @@
                   <td class="kern-table__cell">
                     <% case row.status %>
                     <% when :created %>
-                      <span class="kern-badge kern-badge--success kern-badge--small"><%= t(".table.created") %></span>
+                      <%= kern_badge(t("adm.offers.imports.new.table.created"), style: :success, size: :small) %>
                     <% when :updated %>
-                      <span class="kern-badge kern-badge--info kern-badge--small"><%= t(".table.updated") %></span>
+                      <%= kern_badge(t("adm.offers.imports.new.table.updated"), style: :info, size: :small) %>
                     <% when :unchanged %>
                       <%= t(".table.unchanged") %>
                     <% else %>
-                      <span class="kern-badge kern-badge--danger kern-badge--small"><%= t(".table.failed") %></span>
+                      <%= kern_badge(t("adm.offers.imports.new.table.failed"), style: :danger, size: :small) %>
                       <ul class="kern-list kern-list--bullet kern-list--small mt-2">
                         <% row.errors.each do |error| %>
                           <li><%= error %></li>

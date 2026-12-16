@@ -563,4 +563,37 @@ describe MunicipalPlan do
       expect(listed.last_public_change_at).to eq(plan.last_public_change_at)
     end
   end
+
+  describe "Links" do
+    let(:plan) { create(:municipal_plan, responsible: officer) }
+
+    def add_link(title, given_order)
+      plan.links.create!(title: title, url: "https://example.org/#{title}", given_order: given_order)
+    end
+
+    it "lists the links by their position" do
+      add_link("Zweiter", 2)
+      add_link("Erster", 1)
+      add_link("Dritter", 3)
+
+      expect(plan.reload.links.map(&:title)).to eq(%w[Erster Zweiter Dritter])
+    end
+
+    it "lists links that share a position newest first, the same on every load" do
+      add_link("Alt", 0)
+      add_link("Mitte", 0)
+      add_link("Neu", 0)
+
+      expect(plan.reload.links.map(&:title)).to eq(%w[Neu Mitte Alt])
+      expect(MunicipalPlan.find(plan.id).links.map(&:title)).to eq(%w[Neu Mitte Alt])
+    end
+
+    it "puts a link built in the form by its position, ahead of saved links on the same position" do
+      add_link("Alt", 1)
+      add_link("Älter", 1)
+      plan.reload.links.build(title: "Neu", url: "https://example.org/neu", given_order: 1)
+
+      expect(plan.links_in_order.map(&:title)).to eq(%w[Neu Älter Alt])
+    end
+  end
 end

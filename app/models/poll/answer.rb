@@ -5,6 +5,7 @@ class Poll::Answer < ApplicationRecord
 
   belongs_to :question, -> { with_hidden }, inverse_of: :answers
   belongs_to :author, ->   { with_hidden }, class_name: "User", inverse_of: :poll_answers
+  belongs_to :row, class_name: "Poll::Question::Row", optional: true, inverse_of: :answers
 
   has_many :map_points, class_name: "Poll::Answer::MapPoint", foreign_key: :poll_answer_id,
                         inverse_of: :answer, dependent: :destroy
@@ -16,6 +17,7 @@ class Poll::Answer < ApplicationRecord
   validates :author, presence: true
   validates :answer, presence: true, unless: :map_points?
   validates :question_answer, presence: true, unless: :map_points?
+  validate :row_matches_question
   validate :max_votes
 
   scope :by_author, ->(author_id) { where(author_id: author_id) }
@@ -48,6 +50,8 @@ class Poll::Answer < ApplicationRecord
       author.lock!
 
       used_weight = question.answers.by_author(author)
+        .where(row_id: row_id)
+        .where.not(id: id)
         .where.not(question_answer_id: question_answer_id)
         .sum(:answer_weight)
 
@@ -56,6 +60,15 @@ class Poll::Answer < ApplicationRecord
 
       if answer_weight > available_weight
         errors.add(:base, I18n.t("poll_answers.max_votes_exceeded"))
+      end
+    end
+
+    def row_matches_question
+      if question&.votation_type&.matrix?
+        errors.add(:row, :blank) if row.blank?
+        errors.add(:row, :invalid) if row.present? && row.question_id != question_id
+      elsif row_id.present?
+        errors.add(:row, :present)
       end
     end
 

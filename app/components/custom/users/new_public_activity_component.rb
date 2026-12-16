@@ -10,6 +10,11 @@ class Users::NewPublicActivityComponent < ApplicationComponent
     user.public_activity || authorized_current_user?
   end
 
+  # Kept to the person, open only through staff rights: the user view shows what others see.
+  def staff_only_access?
+    !user.public_activity && current_user != user && authorized_current_user?
+  end
+
   def current_filter
     if valid_filters.include?(params[:filter])
       params[:filter]
@@ -69,10 +74,7 @@ class Users::NewPublicActivityComponent < ApplicationComponent
       if authorized_current_user?
         @proposals ||= Proposal.where(author_id: user.id)
       else
-        @proposals ||= Proposal.base_selection
-                               .where(author_id: user.id)
-                               .joins(:projekt_phase)
-                               .merge(ProjektPhase.with_feature("form.anonimize_authors", "off"))
+        @proposals ||= Proposal.listed_on_profile_of(user)
       end
     end
 
@@ -85,12 +87,20 @@ class Users::NewPublicActivityComponent < ApplicationComponent
     end
 
     def comments
-      @comments ||=
-        Comment.not_valuations
-               .not_as_admin_or_moderator
-               .where(user_id: user.id)
-               .where.not(commentable_type: disabled_commentables)
-               .includes(:commentable)
+      @comments ||= begin
+        user_comments =
+          Comment.not_valuations
+                 .not_as_admin_or_moderator
+                 .where(user_id: user.id)
+                 .where.not(commentable_type: disabled_commentables)
+                 .includes(:commentable)
+
+        if own_profile?
+          user_comments
+        else
+          user_comments.where.not(commentable_type: "Proposal", commentable_id: pending_proposal_ids)
+        end
+      end
     end
 
     def budget_investments
@@ -98,7 +108,24 @@ class Users::NewPublicActivityComponent < ApplicationComponent
     end
 
     def follows
-      @follows ||= user.follows.select { |follow| follow.followable.present? }
+      @follows ||= visible_follows.select { |follow| follow.followable.present? }
+    end
+
+    def visible_follows
+      return user.follows if own_profile?
+
+      user.follows.where.not(followable_type: "Proposal", followable_id: pending_proposal_ids)
+    end
+
+    def own_profile?
+      current_user == user
+    end
+
+    # Proposals still waiting for an admin to accept them. Staff find them in
+    # the admin area, so a profile leaves them out for staff too: the user view
+    # of an admin then lists what a citizen sees.
+    def pending_proposal_ids
+      Proposal.where(admin_accepted: false).select(:id)
     end
 
     def count(filter)
@@ -125,8 +152,14 @@ class Users::NewPublicActivityComponent < ApplicationComponent
       ].flatten.compact
     end
 
+    # A profile says whose activity it is: the heading stands alone under the head of the page.
     def title
-      current_user == user ? t("custom.users.my_activity") : t("custom.users.activity")
+      current_user == user ? t("custom.users.my_activity") : t("custom.users.activity_of", name: user.name)
+    end
+
+    # The own account is spoken to, a profile is described.
+    def empty_kind
+      current_user == user ? :activity : :public_activity
     end
 
     def remote_url

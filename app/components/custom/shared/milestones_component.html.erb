@@ -1,27 +1,81 @@
-<% milestones_html = capture do %>
-  <%= render "milestones/progress_bars", milestoneable: @milestoneable %>
-  <section class="milestones-list-timeline">
-    <% ordered_milestones.each do |milestone| %>
-      <%= render Shared::MilestoneItemComponent.new(milestone: milestone) %>
-    <% end %>
-  </section>
+<%# The parts of the progress: one slim line each. %>
+<% parts_html = capture do %>
+  <% secondary_bars.each do |bar| %>
+    <li>
+      <span class="dt-progress--label"><%= bar.title %></span>
+      <div class="dt-progress--track" aria-hidden="true">
+        <span style="width: <%= bar.percentage %>%;"></span>
+      </div>
+      <span class="dt-progress--value"><%= percent(bar) %></span>
+    </li>
+  <% end %>
 <% end %>
 
-<div class="milestones-list">
-  <% if @milestoneable.is_a?(ProjektPhase::MilestonePhase) %>
-    <%= milestones_html %>
+<% items_html = capture do %>
+  <% ordered_milestones.each do |milestone| %>
+    <%= render Shared::MilestoneItemComponent.new(milestone: milestone) %>
+  <% end %>
+<% end %>
 
-  <% else %>
-    <%= render Shared::CollapseComponent.new(opened_by_default: opened_by_default?) do |c| %>
-      <% c.with_head do %>
-        <h3>
-          <%= t("custom.milestones.collapse_title", count: @milestones.count) %>
-        </h3>
-      <% end %>
-      <% c.with_body do %>
-        <%= milestones_html %>
-      <% end %>
+<% if empty? %>
+  <div class="milestones-list">
+    <%= render Resources::List::EmptyComponent.new(text: t("custom.milestones.empty_title"),
+                                                   sentence: t("custom.milestones.empty_text"),
+                                                   icon: "flag") %>
+  </div>
+<% elsif phase? %>
+  <div class="milestones-list">
+    <% if primary_bar %>
+      <section class="dt-progress <%= "-solo" if secondary_bars.none? %>" aria-labelledby="progress_title_<%= dom_suffix %>">
+        <%# The ring only draws the number; the sentence beside it says it. %>
+        <div class="dt-progress--ring" style="--dt-progress: <%= primary_bar.percentage %>;" aria-hidden="true">
+          <span>
+            <b><%= percent(primary_bar) %></b>
+            <small><%= t("custom.milestones.progress_total") %></small>
+          </span>
+        </div>
+        <div class="dt-progress--head">
+          <h3 class="dt-progress--title" id="progress_title_<%= dom_suffix %>"><%= t("custom.milestones.progress_title") %></h3>
+          <p class="dt-progress--total"><%= percent(primary_bar) %> <%= t("custom.milestones.progress_total") %></p>
+        </div>
+
+        <% if secondary_bars.any? %>
+          <ul class="dt-progress--parts"><%= parts_html %></ul>
+        <% end %>
+      </section>
     <% end %>
 
-  <% end %>
-</div>
+    <% if ordered_milestones.any? %>
+      <section class="dt-milestones">
+        <h3 class="<%= timeline_heading_classes %>" id="milestones_title_<%= dom_suffix %>"><%= t("custom.milestones.title") %></h3>
+        <ol class="dt-milestones--list" aria-labelledby="milestones_title_<%= dom_suffix %>"><%= items_html %></ol>
+      </section>
+    <% end %>
+  </div>
+<% else %>
+  <%# On the page of an entry: one card like the comments below it. Its head names the
+      section and carries the progress, so nothing in the body repeats either. %>
+  <div class="milestones-list -entry">
+    <%= render Shared::CollapseComponent.new(opened_by_default: opened_by_default?) do |c| %>
+      <% c.with_head do %>
+        <h3 class="dt-milestones--head-title">
+          <%= t("custom.milestones.collapse_title", count: @milestones.count) %>
+        </h3>
+        <% if primary_bar %>
+          <span class="dt-progress-mini">
+            <span class="dt-progress-mini--ring" style="--dt-progress: <%= primary_bar.percentage %>;" aria-hidden="true"></span>
+            <span class="dt-progress-mini--text"><b><%= percent(primary_bar) %></b> <%= t("custom.milestones.progress_title") %></span>
+          </span>
+        <% end %>
+      <% end %>
+      <% c.with_body do %>
+        <% if secondary_bars.any? %>
+          <ul class="dt-progress--parts" aria-label="<%= t("custom.milestones.progress_title") %>"><%= parts_html %></ul>
+        <% end %>
+        <% if ordered_milestones.any? %>
+          <ol class="dt-milestones--list" aria-label="<%= t("custom.milestones.title") %>"><%= items_html %></ol>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

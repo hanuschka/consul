@@ -1,0 +1,30 @@
+<%# Kopfzeile and Claim of a designed plate, then the one save button for colours, style and texts, as
+    on the Tafel tab of a phase. The fields join the form `design_form`. %>
+<% scope = "adm.mitmachbox_instance.dauertafel" %>
+<% tafel_scope = "adm.projekts.phases.mitmachbox_tafel" %>
+<% form_values = @form %>
+<% counter_template = t("#{tafel_scope}.fields.counter", count: "%{count}", max: "%{max}") %>
+
+<section class="mb-5" aria-labelledby="mmb-instance-dauertafel-texts">
+  <h2 id="mmb-instance-dauertafel-texts" class="kern-title kern-title--small fs-4 mb-3"><%= section_title.call(t("#{scope}.fields.texts")) %></h2>
+  <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.fields.texts_hint") %></p>
+
+  <% %w[kopfzeile claim].each do |key| %>
+    <% value = form_values[key].to_s %>
+    <% max = dauertafel_limit(key) %>
+    <div class="kern-form-input mb-4" data-controller="adm--mitmachbox-counter"
+         data-adm--mitmachbox-counter-max-value="<%= max %>"
+         data-adm--mitmachbox-counter-template-value="<%= counter_template %>">
+      <%= label_tag "dauertafel_#{key}", t("#{scope}.fields.#{key}"), class: "kern-label" %>
+      <%= text_field_tag "dauertafel[#{key}]", value, id: "dauertafel_#{key}", maxlength: max, form: design_form,
+            required: key == "kopfzeile", class: "kern-form-input__input",
+            data: { "adm--mitmachbox-counter-target": "input", action: "input->adm--mitmachbox-counter#update" } %>
+      <% if max %>
+        <p class="kern-body kern-body--small mt-1 mb-0" data-adm--mitmachbox-counter-target="output"><%= t("#{tafel_scope}.fields.counter", count: value.length, max: max) %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= kern_button type: :submit, text: t("#{scope}.save"), icon: "save", form: design_form %>
+  <p class="kern-body kern-body--small kern-body--muted mt-2 mb-0"><%= t("#{scope}.save_hint") %></p>
+</section>

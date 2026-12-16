@@ -1,6 +1,6 @@
 <% if projekt.sdg_goals.any? %>
   <div class="sidebar-divider"></div>
-  <h2 class="sidebar-title"><%= t("custom.sdg.goals.filter.heading") %></h2>
+  <h2 class="sidebar-title"><%= SDG.goals_heading(t("custom.sdg.goals.filter.heading")) %></h2>
 
   <%= render SDG::TagListComponent.new(projekt) %>
 <% end %>

@@ -13,6 +13,17 @@ class AiUsageRecord < ApplicationRecord
     content_blocks.generate_with_prompt
     deficiency_reports.categorization
     deficiency_reports.management_report
+    mitmachbox.easy_language
+    mitmachbox.open_answer_themes
+    mitmachbox.open_answer_tone
+    mitmachbox.phase_key_findings
+    mitmachbox.phase_short_summary
+    mitmachbox.phase_stat_question
+    mitmachbox.tafel_draft
+    mitmachbox.translate
+    press.amtsblatt
+    press.press_release
+    press.social_post
     projekt_evaluations.ai_project_summary
     projekt_evaluations.phase_key_findings
     projekt_evaluations.phase_short_summary

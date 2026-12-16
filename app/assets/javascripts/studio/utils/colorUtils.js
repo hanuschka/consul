@@ -1,11 +1,11 @@
 App.Studio.utils.LIGHT_TEXT_COLOR = "#ffffff";
-App.Studio.utils.DARK_TEXT_COLOR = "#1a2e44";
+App.Studio.utils.DARK_TEXT_COLOR = "#1b1f24";
 
-// White or the templates' near-black text color, whichever contrasts more
+// White or the ink of the platform, whichever contrasts more
 // with a computed color such as getComputedStyle(element).backgroundColor.
 App.Studio.utils.readableTextColor = function(computedColor) {
   const luminance = App.Studio.utils.relativeLuminance(computedColor);
-  const darkLuminance = App.Studio.utils.relativeLuminance("rgb(26, 46, 68)");
+  const darkLuminance = App.Studio.utils.relativeLuminance("rgb(27, 31, 36)");
   const contrastWithLight = 1.05 / (luminance + 0.05);
   const contrastWithDark = (luminance + 0.05) / (darkLuminance + 0.05);
 

@@ -1,0 +1,35 @@
+<% if time? %>
+  <% case time_kind %>
+  <% when :milestone %>
+    <span><i class="far fa-calendar" style="margin-right: 7px;" aria-hidden="true"></i><%= format_date(phase.milestones.last.publication_date.to_date) %></span>
+  <% when :notification %>
+    <span><i class="far fa-calendar" style="margin-right: 7px;" aria-hidden="true"></i><%= format_date(phase.projekt_notifications.last.updated_at.to_date) %></span>
+  <% when :event %>
+    <%# Once its last event is over the phase is finished on that day. %>
+    <% event_date = phase.tab_date %>
+    <% if event_date < Date.current %>
+      <span class="time-icon"><%= t("custom.shared.dates.ends_on", date: l(event_date, format: :long)) %></span>
+    <% else %>
+      <span><i class="far fa-calendar" style="margin-right: 7px;" aria-hidden="true"></i><%= format_date(event_date) %></span>
+    <% end %>
+  <% when :livestream %>
+    <span><i class="far fa-calendar" style="margin-right: 7px;" aria-hidden="true"></i><%= format_date(phase.projekt_livestreams.order(starts_at: :desc).first.starts_at&.to_date) %></span>
+  <% when :budget %>
+    <span class="time-icon"><%= format_budget_phase_duration(phase.budget.current_phase) %></span>
+  <% when :range %>
+    <span class="time-icon"><%= format_date_range(phase.start_date, phase.end_date) %></span>
+  <% else %>
+    <span class="time-icon"><%= t("custom.shared.dates.no_dates") %></span>
+  <% end %>
+<% end %>
+
+<% if restrictions? %>
+  <%= phase_user_status_restriction_name(phase) %>
+
+  <% if phase.user_status != "guest" %>
+    <%= phase_geo_restriction_name(phase) %>
+    <%= phase_extended_geozone_restriction_name(phase) %>
+    <%= phase_age_restriction_name(phase) %>
+    <%= phase_individual_group_value_restriction_name(phase) %>
+  <% end %>
+<% end %>

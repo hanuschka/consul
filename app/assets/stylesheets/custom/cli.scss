@@ -116,3 +116,35 @@ h6.title-accent::before {
     }
   }
 }
+
+// New citizen design: the main action buttons (support, take part) in the
+// client red instead of the orange default.
+body.custom-new-design :is(li.resource-item, .dt-detail-action, .similar-contributions-match--support, .resources-table--action) {
+  .dt-support-button:not(.-voted):not(.-off),
+  .dt-card-action:not(.-done):not(.-results):not(.-preview):not(.municipal-plan-notice-link) {
+    background: #e2001a;
+    color: #fff;
+
+    &:hover,
+    &:focus,
+    &:active {
+      background: #c40218;
+      color: #fff;
+    }
+
+    &:hover {
+      box-shadow: 0 6px 14px -8px rgba(140, 0, 16, 0.75);
+    }
+
+    .dt-support-button--count {
+      background: #f7b8bf;
+      color: #1b1f24;
+    }
+  }
+}
+
+body.custom-new-design .resources-table--button.-main {
+  background: #e2001a;
+  border-color: #e2001a;
+  color: #fff;
+}

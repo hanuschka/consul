@@ -51,3 +51,18 @@
     }
   }
 }
+
+// New citizen design: the footer text stays white and bold on the green area.
+body.custom-new-design div.footer .footer-main {
+  color: #fff;
+
+  p,
+  li,
+  .footer-heading,
+  a:not(.button),
+  a:not(.button):hover,
+  a:not(.button):focus {
+    color: #fff;
+    font-weight: bold;
+  }
+}

@@ -34,6 +34,19 @@ class Shared::NewButtonComponent < ApplicationComponent
       end
     end
 
+    # Staff may always create. In the user view of the admin topbar the button
+    # answers with the note a citizen gets.
+    def user_view_permission_problem_key
+      if @projekt_phase.present? && permission_problem_key.blank?
+        @user_view_permission_problem_key ||=
+          helpers.user_view_permission_problem(@projekt_phase, location: :new_button_component)
+      end
+    end
+
+    def note_permission_problem_key
+      permission_problem_key.presence || user_view_permission_problem_key
+    end
+
     def permission_problem_message(permission_problem_key)
       message = sanitize(
         t(path_to_key(permission_problem_key),
@@ -63,6 +76,10 @@ class Shared::NewButtonComponent < ApplicationComponent
     def not_allowed_message_classes
       classes = %w[new-resource-not-allowed-message]
       classes.unshift("callout", "alert") if !Setting.new_design_enabled?
+
+      if permission_problem_key.blank?
+        classes << "js-studio-show-on-preview"
+      end
 
       classes.join(" ")
     end

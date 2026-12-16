@@ -12,6 +12,7 @@
     </div>
 
     <% @poll.questions.each do |question| %>
+      <% next if question.matrix_question? %>
       <div class="row">
         <div class="small-12 column">
           <h3><%= question.title %></h3>

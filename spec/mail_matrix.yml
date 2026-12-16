@@ -1479,6 +1479,30 @@ mails:
         specs:
           sent:
           not_sent:
+  "IdeaMailer#notify_author_about_official_answer":
+    block: deficiency_reports
+    summary: The author of an idea gets the first official answer staff saved on it.
+    status: active
+    sites:
+      - file: app/services/ideas/official_answer_notifier.rb
+        unit: Ideas::OfficialAnswerNotifier
+        callers:
+          app/controllers/adm/ideas/ideas_controller.rb: spec/requests/adm/ideas/ideas_spec.rb
+          app/controllers/custom/api/ideas_controller.rb: spec/requests/idea_official_answer_emails_spec.rb
+          app/controllers/custom/idea_management/ideas_controller.rb: spec/requests/idea_official_answer_emails_spec.rb
+        trigger: >-
+          An idea gets its first official answer, in any language: saved by staff in /adm (idea page), in
+          the old /idea_management form, or by an API client updating the idea.
+        recipient: The author of the idea.
+        condition: >-
+          Only with the switch "email on official answer" of the idea platform on (on by default). Not when
+          the idea already had an answer in some language (changing it or adding another language sends
+          nothing), when the save fails, when an API client creates an idea with an answer, or when the
+          author has no address. Not delivered to placeholder addresses.
+        timing: immediate
+        specs:
+          sent: spec/services/ideas/official_answer_notifier_spec.rb
+          not_sent: spec/services/ideas/official_answer_notifier_spec.rb
   "IdeaMailer#notify_officer":
     block: deficiency_reports
     summary: An idea officer learns that an idea was assigned to them.

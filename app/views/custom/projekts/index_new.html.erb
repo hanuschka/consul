@@ -41,8 +41,9 @@
 
   <div class="flex-layout padding-on-mobile flex-layout-reverse-on-mobile">
     <div class="main-column">
+      <%# The user view of the admin topbar lists other projekts: switching it loads the page again. %>
       <div
-        class="projekts-overview-page--projekts-list"
+        class="projekts-overview-page--projekts-list js-studio-reload-on-view-switch"
         role="region"
         aria-label="<%= t('custom.accessibility.regions.projekts_list') %>"
       >

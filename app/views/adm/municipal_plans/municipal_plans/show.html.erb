@@ -102,7 +102,7 @@
           <div class="adm-detail-table__value"><%= row[:value] %></div>
         </div>
       <% end %>
-      <% if @municipal_plan.image_signature.present? %>
+      <% if municipal_plans_images? && @municipal_plan.image_signature.present? %>
         <div class="adm-detail-table__row">
           <div class="adm-detail-table__label"><%= t(".image") %></div>
           <div class="adm-detail-table__value">

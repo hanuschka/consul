@@ -154,7 +154,7 @@ describe Mailer do
                                      from: "beteiligung@beispiel.de", body: "<p>Guten Tag Frau Muster</p>",
                                      show_follow_up_button: show_button)
     end
-    let(:recipient) { letter.recipients.create!(formular_answer: answer) }
+    let(:recipient) { letter.recipients.create!(formular_answer: answer, email: "lena@beispiel.de") }
     let(:email) { Mailer.formular_follow_up_letter(letter, recipient) }
 
     it "goes to the address of the recipient" do

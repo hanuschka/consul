@@ -38,7 +38,7 @@ class PollsController < ApplicationController
     related_projekt_ids = @resources.pluck("projekt_phases.projekt_id").uniq
     related_projekts = Projekt.where(id: related_projekt_ids)
 
-    @scoped_projekt_ids = Projekt.visible_for(current_user).joins(voting_phases: :polls).select(:id)
+    @scoped_projekt_ids = Projekt.visible_for(helpers.listing_user).joins(voting_phases: :polls).select(:id)
 
     if @landing_page.present?
       lp_projekt_ids = landing_page_scoped_projekt_ids

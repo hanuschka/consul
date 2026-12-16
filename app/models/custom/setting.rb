@@ -164,18 +164,6 @@ class Setting < ApplicationRecord
   end
 
   class << self
-    def all_settings_hash
-      unless Current.settings.present?
-        Current.settings = Setting.all.pluck(:key, :value).to_h
-      end
-
-      Current.settings
-    end
-
-    def [](key)
-      all_settings_hash[key.to_s]
-    end
-
     def newsletter_brand_color
       self["newsletter_brand_color"].presence || defaults[:newsletter_brand_color]
     end
@@ -285,6 +273,7 @@ class Setting < ApplicationRecord
         "municipal_plans.auto_archive": false,
         "municipal_plans.procedure_steps": false,
         "municipal_plans.default_view": "table",
+        "municipal_plans.images": "active",
         "process.offers": false,
         "offers.reminder_interval": "off",
         "offers.images": "active",
@@ -432,6 +421,7 @@ class Setting < ApplicationRecord
         "ideas.enable_geoman_controls_in_maps": true,
         "ideas.document_upload": true,
         "ideas.external_video": true,
+        "ideas.email_on_official_answer": true,
 
         # "extended_feature.general.elasticsearch": false,
 
@@ -449,6 +439,8 @@ class Setting < ApplicationRecord
         "extended_option.general.launch_date": "",
         "extended_option.general.homepage_button_text": "",
         "extended_option.general.homepage_button_link": "",
+        "extended_option.general.homepage_navigation_over_header": "veil",
+        "extended_option.general.homepage_navigation_link_color": "#1b1f24",
 
         "extended_feature.modulewide.enable_categories": true,
         "extended_feature.modulewide.show_number_of_entries_in_modules": true,

@@ -12,6 +12,9 @@
   <% end %>
 
   <% is_bundle = params[:bundle_question] == "true" || question.bundle_question? %>
+  <% is_matrix = question.matrix_question? && question.persisted? %>
+  <% matrix_offered = question.new_record? && @matrix_setup.present? %>
+  <% matrix_selected = matrix_offered && question.matrix_question? %>
 
   <%= render Kern::FormFieldComponent.new(
     label: Poll::Question.human_attribute_name(:intro),
@@ -36,55 +39,70 @@
     <%= f.rich_text_area :description, label: false %>
   <% end %>
 
-  <% if is_bundle && question.parent_question_id.blank? %>
-    <%= render "matrix_fields", f: f, question: question, setup: @matrix_setup %>
-  <% end %>
-
-  <% unless is_bundle %>
-    <%= render Kern::FormFieldComponent.new(
-      label: Poll::Question.human_attribute_name(:answer_mandatory),
-      hint: t(".answer_mandatory_hint")) do %>
-      <%= f.check_box :answer_mandatory %>
+  <% if is_matrix %>
+    <%= f.fields_for :votation_type, question.votation_type do |vf| %>
+      <%= vf.hidden_field :id if question.votation_type.persisted? %>
+      <%= vf.hidden_field :vote_type, value: "matrix" %>
     <% end %>
+
+    <%= render "matrix_fields", question: question, setup: @matrix_setup %>
   <% end %>
 
-  <% unless is_bundle %>
-    <%= render Kern::FormFieldComponent.new(
-      label: Poll::Question.human_attribute_name(:show_images),
-      hint: t(".show_images_hint")) do %>
-      <%= f.check_box :show_images %>
+  <%= tag.div(data: (is_bundle || is_matrix ? {} : { controller: "adm-poll-questions--votation-type" })) do %>
+    <% unless is_bundle || is_matrix %>
+      <div data-adm-poll-questions--votation-type-target="notMatrix" style="<%= 'display:none' if matrix_selected %>">
+        <%= render Kern::FormFieldComponent.new(
+          label: Poll::Question.human_attribute_name(:answer_mandatory),
+          hint: t(".answer_mandatory_hint")) do %>
+          <%= f.check_box :answer_mandatory %>
+        <% end %>
+
+        <%= render Kern::FormFieldComponent.new(
+          label: Poll::Question.human_attribute_name(:show_images),
+          hint: t(".show_images_hint")) do %>
+          <%= f.check_box :show_images %>
+        <% end %>
+      </div>
     <% end %>
-  <% end %>
 
-  <% unless is_bundle %>
-    <% randomize_position_blocked = question.randomize_position_block_reason %>
-    <%= render Kern::FormFieldComponent.new(
-      label: Poll::Question.human_attribute_name(:randomize_position),
-      hint: randomize_position_blocked ?
-              t(".randomize_position_blocked.#{randomize_position_blocked}") :
-              t(".randomize_position_hint")) do %>
-      <%= f.check_box :randomize_position, disabled: randomize_position_blocked.present? %>
+    <% unless is_bundle %>
+      <% randomize_position_blocked = question.randomize_position_block_reason %>
+      <%= render Kern::FormFieldComponent.new(
+        label: Poll::Question.human_attribute_name(:randomize_position),
+        hint: randomize_position_blocked ?
+                t(".randomize_position_blocked.#{randomize_position_blocked}") :
+                t(".randomize_position_hint")) do %>
+        <%= f.check_box :randomize_position, disabled: randomize_position_blocked.present? %>
+      <% end %>
     <% end %>
-  <% end %>
 
-  <% if @context_sources.any? && question.parent_question.blank? %>
-    <%= render Kern::FormFieldComponent.new(
-      label: Poll::Question.human_attribute_name(:contextualize_by_poll_question_id),
-      hint: t(".contextualize_hint")) do %>
-      <%= f.collection_radio_buttons :contextualize_by_poll_question_id,
-            [["", t(".no_contextualization")]] + @context_sources.map { |q| [q.id, q.title] },
-            :first, :last %>
+    <% if @context_sources.any? && question.parent_question.blank? && !is_matrix %>
+      <div data-adm-poll-questions--votation-type-target="notMatrix" style="<%= 'display:none' if matrix_selected %>">
+        <%= render Kern::FormFieldComponent.new(
+          label: Poll::Question.human_attribute_name(:contextualize_by_poll_question_id),
+          hint: t(".contextualize_hint")) do %>
+          <%= f.collection_radio_buttons :contextualize_by_poll_question_id,
+                [["", t(".no_contextualization")]] + @context_sources.map { |q| [q.id, q.title] },
+                :first, :last %>
+        <% end %>
+      </div>
     <% end %>
-  <% end %>
 
-  <% unless params[:bundle_question] == "true" || question.bundle_question? %>
-    <% votation_type = question.votation_type || question.build_votation_type %>
-    <%= f.fields_for :votation_type, votation_type do |vf| %>
-      <div data-controller="adm-poll-questions--votation-type">
+    <% unless is_bundle || is_matrix %>
+      <% votation_type = question.votation_type || question.build_votation_type %>
+      <% vote_types = matrix_offered ? VotationType.vote_types.keys : VotationType.vote_types.keys.excluding("matrix") %>
+      <%= f.fields_for :votation_type, votation_type do |vf| %>
         <%= render Kern::FormFieldComponent.new(label: VotationType.human_attribute_name(:vote_type), hint: t(".vote_type_hint")) do %>
           <%= vf.select :vote_type,
-                VotationType.vote_types.keys.map { |vt| [I18n.t("activerecord.attributes.votation_type/vote_type.#{vt}"), vt] },
-                {}, { label: false, data: { action: "adm-poll-questions--votation-type#toggle" } } %>
+                vote_types.map { |vt| [I18n.t("activerecord.attributes.votation_type/vote_type.#{vt}"), vt] },
+                {}, { label: false, data: { action: "adm-poll-questions--votation-type#toggle",
+                                            adm_poll_questions__votation_type_target: "select" } } %>
+        <% end %>
+
+        <% if matrix_offered %>
+          <div data-adm-poll-questions--votation-type-target="matrix" style="<%= 'display:none' unless matrix_selected %>">
+            <%= render "matrix_fields", question: question, setup: @matrix_setup %>
+          </div>
         <% end %>
 
         <div data-adm-poll-questions--votation-type-target="maxVotes" style="<%= 'display:none' unless VotationType.allowing_multiple_answers.include?(votation_type.vote_type) %>">
@@ -172,7 +190,7 @@
           <% end %>
         </div>
 
-        <div data-adm-poll-questions--votation-type-target="randomizeAnswers" style="<%= 'display:none' if votation_type.vote_type == 'rating_scale' %>">
+        <div data-adm-poll-questions--votation-type-target="randomizeAnswers" style="<%= 'display:none' if %w[rating_scale matrix].include?(votation_type.vote_type) %>">
           <%= render Kern::FormFieldComponent.new(
             label: Poll::Question.human_attribute_name(:randomize_answers),
             hint: t(".randomize_answers_hint")) do %>
@@ -189,25 +207,27 @@
         </div>
 
         <% unless question.parent_question_id.present? %>
-          <%= render Kern::FormFieldComponent.new(
-            label: VotationType.human_attribute_name(:show_hint_callout),
-            hint: t(".show_hint_callout_hint"),
-            stacked: true) do %>
-            <div class="mb-4">
-              <%= kern_alert(title: t(".votation_type_hint_title"), style: :info) do %>
-                <% VotationType.vote_types.keys.each do |vt| %>
-                  <div data-adm-poll-questions--votation-type-target="hint"
-                       data-vote-type="<%= vt %>"
-                       style="<%= 'display:none' unless votation_type.vote_type == vt %>">
-                    <p class="kern-body"><%= t(".votation_type_hints.#{vt}") %></p>
-                  </div>
+          <div data-adm-poll-questions--votation-type-target="notMatrix" style="<%= 'display:none' if matrix_selected %>">
+            <%= render Kern::FormFieldComponent.new(
+              label: VotationType.human_attribute_name(:show_hint_callout),
+              hint: t(".show_hint_callout_hint"),
+              stacked: true) do %>
+              <div class="mb-4">
+                <%= kern_alert(title: t(".votation_type_hint_title"), style: :info) do %>
+                  <% VotationType.vote_types.keys.excluding("matrix").each do |vt| %>
+                    <div data-adm-poll-questions--votation-type-target="hint"
+                         data-vote-type="<%= vt %>"
+                         style="<%= 'display:none' unless votation_type.vote_type == vt %>">
+                      <p class="kern-body"><%= t(".votation_type_hints.#{vt}") %></p>
+                    </div>
+                  <% end %>
                 <% end %>
-              <% end %>
-            </div>
-            <%= vf.check_box :show_hint_callout %>
-          <% end %>
+              </div>
+              <%= vf.check_box :show_hint_callout %>
+            <% end %>
+          </div>
         <% end %>
-      </div>
+      <% end %>
     <% end %>
   <% end %>
 

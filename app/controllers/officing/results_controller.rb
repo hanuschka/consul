@@ -38,6 +38,7 @@ class Officing::ResultsController < Officing::BaseController
 
       params[:questions].each_pair do |question_id, results|
         question = @poll.questions.find(question_id)
+        next if question.matrix_question?
         go_back_to_new if question.blank?
 
         results.each_pair do |answer_index, count|

@@ -135,6 +135,24 @@ describe Projekts::CopyJob do
       expect(question.reload.poll).to eq poll_of(phase)
     end
 
+    it "copies a matrix question with its rows and answers" do
+      phase = create(:voting_phase, projekt: source)
+      matrix = create(:poll_question, :matrix, poll: poll_of(phase), title: "Wie zufrieden?",
+                                               votation_type: VotationType.new(vote_type: :matrix, max_votes: 2))
+      Polls::MatrixBuilder.new(matrix, rows: "Parken\nRadwege", answers: "gut\nmittel\nschlecht",
+                                       vote_type: "multiple", max_votes: 2).call
+
+      copy = copy_of(source)
+
+      copied = poll_of(copy.projekt_phases.sole).questions.sole
+      expect(copied.id).not_to eq matrix.id
+      expect(copied).to be_matrix_question
+      expect(copied.votation_type.max_votes).to eq 2
+      expect(copied.rows.map(&:title)).to eq %w[Parken Radwege]
+      expect(copied.question_answers.sort_by(&:given_order).map(&:title)).to eq %w[gut mittel schlecht]
+      expect(matrix.reload.rows.size).to eq 2
+    end
+
     it "copies the events of a phase" do
       phase = create(:projekt_phase, projekt: source, type: "ProjektPhase::EventPhase")
       create(:projekt_event, projekt_phase: phase, title: "Ortstermin")

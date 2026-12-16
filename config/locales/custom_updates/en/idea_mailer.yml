@@ -1,0 +1,9 @@
+en:
+  custom:
+    ideas:
+      mailers:
+        closing: Kind regards
+        signature: Idea platform
+        notify_author_about_official_answer:
+          subject: Official answer to your idea
+          p1: "Your idea has received an official answer:"

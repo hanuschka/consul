@@ -440,6 +440,21 @@ describe "Proposal sheet form", type: :request do
       expect(form).not_to have_css(".dt-preview .resource-item--author", visible: :all)
     end
 
+    it "names a guest as guest in the preview tile, never by the key of the session" do
+      guest = create(:user, guest: true, username: "guest_b3cb7d55-73d1-4beb-a2ca-4b896d2600aa")
+      projekt_phase.update!(user_status: "guest")
+      login_as(guest)
+
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      guest_name = User.human_attribute_name(:guest)
+      preview = form.find(".dt-preview", visible: :all)
+      expect(preview).to have_css(".js-sheet-preview-author[data-own='#{guest_name}']",
+                                  exact_text: guest_name, visible: :all)
+      expect(preview).to have_css(".js-sheet-preview-initial[data-own='G']", exact_text: "G", visible: :all)
+      expect(preview.native.to_html).not_to include(guest.username)
+    end
+
     it "shows the author in the preview tile otherwise" do
       get new_proposal_path(projekt_phase_id: projekt_phase.id)
 

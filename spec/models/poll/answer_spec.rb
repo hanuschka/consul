@@ -96,4 +96,53 @@ describe Poll::Answer do
       expect(question.answers.where(author: author).count).to eq 2
     end
   end
+
+  describe "matrix votes" do
+    let(:matrix) do
+      create(:poll_question, :matrix, poll: poll,
+                                      votation_type: VotationType.new(vote_type: :matrix, max_votes: 2))
+    end
+    let!(:first_row) { create(:poll_question_row, question: matrix, given_order: 1) }
+    let!(:second_row) { create(:poll_question_row, question: matrix, given_order: 2) }
+    let!(:options) do
+      %w[Often Sometimes Never].each_with_index.map do |title, index|
+        create(:poll_question_answer, question: matrix, title: title, given_order: index + 1)
+      end
+    end
+
+    def vote(row, option)
+      matrix.answers.new(author: author, row: row, question_answer: option)
+    end
+
+    it "requires a row" do
+      expect(vote(nil, options.first)).not_to be_valid
+    end
+
+    it "refuses a row of another question" do
+      other_row = create(:poll_question_row)
+
+      expect(vote(other_row, options.first)).not_to be_valid
+    end
+
+    it "refuses a row on a question that is not a matrix" do
+      create(:poll_question_answer, question: option_question, title: "Bench")
+
+      expect(option_question.answers.new(author: author, answer: "Bench", row: first_row)).not_to be_valid
+    end
+
+    it "limits the answers per row and leaves the other rows alone" do
+      vote(first_row, options[0]).save!
+      vote(first_row, options[1]).save!
+
+      expect(vote(first_row, options[2])).not_to be_valid
+      expect(vote(second_row, options[2])).to be_valid
+    end
+
+    it "refuses the same answer twice in a row at the database" do
+      vote(first_row, options[0]).save!
+
+      expect { vote(first_row, options[0]).save!(validate: false) }
+        .to raise_error(ActiveRecord::RecordNotUnique)
+    end
+  end
 end

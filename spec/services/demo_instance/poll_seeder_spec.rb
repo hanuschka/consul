@@ -64,32 +64,34 @@ describe DemoInstance::PollSeeder do
     expect(bundle.nested_questions.map(&:title)).to eq ["Zu Fuß", "Mit dem Fahrrad",
                                                         "Mit Kinderwagen oder Rollstuhl"]
     expect(bundle.nested_questions.map { |nested| nested.question_answers.size }).to all(eq 5)
-    expect(bundle).not_to be_matrix
+    expect(bundle).not_to be_matrix_question
   end
 
   it "shows a matrix question, one table of rows that share their answers" do
     questions = seed
     matrix = question_for(questions) { |item| item["matrix"].present? }
 
-    expect(matrix).to be_show_as_matrix
-    expect(matrix.matrix_columns).to eq ["Sehr gut", "Gut", "Weniger gut", "Schlecht"]
-    expect(matrix.nested_questions.map(&:title)).to eq ["Breite für Fuß- und Radverkehr",
-                                                        "Geländer und Sicherheit", "Zugänge ohne Stufen",
-                                                        "Gestaltung und Material"]
+    expect(matrix).to be_matrix_question
+    expect(matrix.votation_type.max_votes).to eq 1
+    expect(matrix.question_answers.sort_by(&:given_order).map(&:title))
+      .to eq ["Sehr gut", "Gut", "Weniger gut", "Schlecht"]
+    expect(matrix.rows.map(&:title)).to eq ["Breite für Fuß- und Radverkehr", "Geländer und Sicherheit",
+                                            "Zugänge ohne Stufen", "Gestaltung und Material"]
+    expect(matrix.nested_questions).to be_empty
 
-    matrix.nested_questions.each do |row|
-      expect(row.votation_type.vote_type).to eq "unique"
-      expect(answers_to(row).group(:author_id).count).to eq citizens.to_h { |citizen| [citizen.id, 1] }
-      expect(answers_to(row).distinct.pluck(:answer).size).to be > 1
+    matrix.rows.each do |row|
+      votes = Poll::Answer.where(question_id: matrix.id, row_id: row.id)
+      expect(votes.group(:author_id).count).to eq citizens.to_h { |citizen| [citizen.id, 1] }
+      expect(votes.distinct.pluck(:answer).size).to be > 1
     end
   end
 
-  it "stops at a matrix whose rows cannot share one table" do
+  it "stops at a matrix with a kind of choice a matrix cannot have" do
     matrix = { "type" => "multiple_with_weight", "max_votes" => 3, "answers" => ["Ja", "Nein"],
                "rows" => [{ "title" => "Erste Zeile" }, { "title" => "Zweite Zeile" }] }
     broken = { "title" => "Matrix mit Punkten", "matrix" => matrix }
 
-    expect { seed([broken]) }.to raise_error(ActiveRecord::RecordInvalid)
+    expect { seed([broken]) }.to raise_error(DemoInstance::Error)
   end
 
   it "shows every switch of an answer option" do

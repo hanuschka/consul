@@ -88,14 +88,12 @@ class DemoInstance::Seeder
 
     def enable_modules
       MODULE_SETTINGS.each { |key| Setting[key] = "active" unless Setting[key].present? }
-      Current.settings = nil
     end
 
     # Every map of the demo shows the same city, close enough that each pin stands on its own.
     # The overview maps (Mängelmelder and the like) read the default map location instead.
     def centre_map
       content["map"].each { |key, value| Setting["map.#{key}"] = value.to_s }
-      Current.settings = nil
       MapLocation.default.update_columns(content["map"].symbolize_keys)
     end
 

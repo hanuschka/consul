@@ -712,33 +712,140 @@ body.custom-new-design main.dt-detail {
     }
   }
 
-  // The answer of the administration above the sheet: green, as it always was.
+  // The answer of the administration: a band right below the image, the same in every module
+  // (ResourcePage::OfficialAnswerComponent), in the tones of the notice (shared/notice.scss).
+  // The head says that it answered, for a budget investment what the review found and the
+  // price; the text opens below.
   .dt-detail-answer {
-    margin-bottom: 20px;
-    padding: 20px 24px;
-    background: #e3fce7;
-    border: 1px solid #b5e3c0;
-    border-radius: 14px;
+    --dt-answer-tone: #1e7b34;
+    --dt-answer-tint: #eef7f0;
+    --dt-answer-edge: #b9dcc2;
+    --dt-answer-icon: #{$dt-notice-icon-success};
+
+    padding: 14px 32px 14px 68px;
+    position: relative;
+    background: var(--dt-answer-tint);
+    border-bottom: 1px solid var(--dt-answer-edge);
+    color: var(--dt-ink, #1b1f24);
     font-size: 16px;
-    line-height: 1.55;
-    color: #1b1f24;
+    line-height: 1.5;
+
+    // The symbol says the result as well, never the colour alone.
+    &::before {
+      content: "";
+      position: absolute;
+      top: 15px;
+      left: 32px;
+      width: 24px;
+      height: 24px;
+      background: var(--dt-answer-tone);
+      -webkit-mask: var(--dt-answer-icon) center / contain no-repeat;
+      mask: var(--dt-answer-icon) center / contain no-repeat;
+
+      @media (forced-colors: active) {
+        background: CanvasText;
+      }
+    }
+
+    &.-error {
+      --dt-answer-tone: var(--dt-error, #b3261e);
+      --dt-answer-tint: var(--dt-error-tint, #fbf4f4);
+      --dt-answer-edge: var(--dt-error-line, #e6bab7);
+      --dt-answer-icon: #{$dt-notice-icon-error};
+    }
+  }
+
+  .dt-detail-answer--title {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: 600;
+    color: var(--dt-answer-tone);
+
+    strong {
+      font-weight: 800;
+    }
+  }
+
+  .dt-detail-answer--more {
+    margin-top: 6px;
+
+    > summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      cursor: pointer;
+      list-style: none;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--dt-answer-tone);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      // The chevron turns when the text is open.
+      &::after {
+        content: "";
+        width: 8px;
+        height: 8px;
+        margin-left: 2px;
+        border-right: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+        transform: translateY(-2px) rotate(45deg);
+        transition: transform 160ms ease;
+
+        @media (prefers-reduced-motion: reduce) {
+          transition: none;
+        }
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--dt-brand, #004a83);
+        outline-offset: 2px;
+        border-radius: 4px;
+      }
+    }
+
+    &[open] > summary::after {
+      transform: translateY(2px) rotate(-135deg);
+    }
+  }
+
+  .dt-detail-answer--text {
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--dt-answer-edge);
     overflow-wrap: anywhere;
 
     > :last-child {
       margin-bottom: 0;
     }
-  }
 
-  .dt-detail-answer--title {
-    margin: 0 0 8px;
-    font-size: 15px;
-    line-height: 1.3;
-    font-weight: 700;
-    color: #1d5a12;
+    p {
+      margin: 0 0 8px;
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
 
   .dt-detail-answer--documents {
-    margin: 10px 0 0 18px;
+    margin: 8px 0 0 18px;
+  }
+
+  .dt-detail-answer--label {
+    font-size: 14px !important;
+    font-weight: 600;
+    color: var(--dt-muted, #5b6470);
   }
 
   // The actions of the administration in the side column, one below the other.
@@ -1554,6 +1661,15 @@ body.custom-new-design main.dt-detail {
 
     .dt-detail-body {
       padding: 20px $mobile-side-padding 24px;
+    }
+
+    .dt-detail-answer {
+      padding: 12px $mobile-side-padding 12px calc($mobile-side-padding + 34px);
+
+      &::before {
+        top: 13px;
+        left: $mobile-side-padding;
+      }
     }
 
     // The project is named by the way back above already.

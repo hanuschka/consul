@@ -5,6 +5,30 @@
   const SEARCH_BIAS_DEGREES = 0.3;
   const ADDRESS_MARKER_MIN_ZOOM = 16;
 
+  class AddressTableProvider {
+    constructor(url) {
+      this.url = url;
+      this.options = { params: {} };
+    }
+
+    search({ query }) {
+      const separator = this.url.indexOf("?") === -1 ? "?" : "&";
+
+      return fetch(this.url + separator + "query=" + encodeURIComponent(query), {
+        credentials: "same-origin",
+        headers: { Accept: "application/json" }
+      })
+        .then((response) => response.ok ? response.json() : [])
+        .then((items) => items.map((item) => ({
+          x: item.lng,
+          y: item.lat,
+          label: item.label,
+          bounds: null,
+          raw: item
+        })));
+    }
+  }
+
   class LeafletMapController {
     constructor(element) {
       this.element = element;
@@ -85,6 +109,7 @@
       this.editableLayers = [];
       this.editableLayersLimit = $element.data("map-features-limit")
       this.markedAreasCheckUrl = $element.data("marked-areas-check-url");
+      this.addressSearchUrl = $element.data("address-search-url");
       this.markedAreasOutsideText = $element.data("marked-areas-outside-text");
       this.centerMarker = null;
       this.defaultFeatureColor = this.adminEditor ? "#ff0000" : App.Utils.getBrandColor();
@@ -785,13 +810,17 @@
         locateButton.querySelector('.fa').setAttribute('aria-hidden', 'true');
       }
 
-      const provider = new GeoSearch.OpenStreetMapProvider({
-        params: { countrycodes: SEARCH_COUNTRY_CODES }
-      });
+      const provider = this.addressSearchUrl ?
+        new AddressTableProvider(this.addressSearchUrl) :
+        new GeoSearch.OpenStreetMapProvider({
+          params: { countrycodes: SEARCH_COUNTRY_CODES }
+        });
 
       this.searchProvider = provider;
-      this.updateSearchViewbox(provider);
-      this.map.on('moveend', () => this.updateSearchViewbox(provider));
+      if (!this.addressSearchUrl) {
+        this.updateSearchViewbox(provider);
+        this.map.on('moveend', () => this.updateSearchViewbox(provider));
+      }
 
       const searchControl = new GeoSearch.GeoSearchControl({
         provider: provider,
@@ -1156,13 +1185,6 @@
       });
     }
 
-    // Opt-in: a text input marked with data-address-input-for="<map id>" places
-    // the marker at the typed address when the field is left or Enter is
-    // pressed. It asks the same search service as the address search on the
-    // map. A list marked with data-address-suggestions-for="<map id>" offers
-    // the matches to choose from when there is more than one. The search runs
-    // once per entered address, never while typing: the public Nominatim
-    // service does not allow suggestions as you type.
     setupAddressInput() {
       if (!this.editable || !this.addressInput || !this.searchProvider) return;
 

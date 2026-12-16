@@ -342,9 +342,11 @@ class DeficiencyReport < ApplicationRecord
     end
   end
 
+  # Switched off, the setting keeps its row with an empty value; a setting that was never stored
+  # means required. Setting[] reads both as nil, so the stored value is asked for directly.
   def map_location_required?
-    setting = Setting["deficiency_reports.map_location_required"]
-    setting.nil? || setting.present?
+    value = Setting.where(key: "deficiency_reports.map_location_required").pick(:value)
+    value.nil? || value.present?
   end
 
   # Staff filing for somebody else have to say how the report reached them; a citizen filing for

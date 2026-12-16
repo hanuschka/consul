@@ -84,6 +84,7 @@ class Projekts::Copying::PollCopier < ApplicationService
       record_copier.copy_attachments(node, copy)
 
       Array(node["answers"]).each { |answer_node| copy_answer(answer_node, copy) }
+      record_copier.copy_all(node["rows"], attributes: { question_id: copy.id })
     end
 
     # Poll::Question validates votation_type presence, so it has to be in place

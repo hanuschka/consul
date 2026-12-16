@@ -23,8 +23,11 @@
     </p>
 
     <% if milestone.image.present? %>
-      <%= image_tag milestone.image.variant(:large), id: "image_#{milestone.id}", alt: milestone.image.title,
-                                                     class: "dt-milestone--image", loading: "lazy" %>
+      <div class="dt-milestone--picture">
+        <%= image_tag milestone.image.variant(:large), id: "image_#{milestone.id}", alt: milestone.image.title,
+                                                       class: "dt-milestone--image", loading: "lazy" %>
+        <%= render Shared::ImageCreditComponent.new(credits: milestone.image.credits) %>
+      </div>
     <% end %>
 
     <% if description? %>

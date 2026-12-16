@@ -170,6 +170,76 @@ describe ResourcePage::SheetComponent, type: :component do
       expect(page).not_to have_css(".dt-detail-video")
     end
   end
+  describe "the uploaded video" do
+    def sign_in(user)
+      allow(vc_test_controller).to receive(:current_user).and_return(user)
+    end
+
+    def add_cover_video(status)
+      cover_video = CoverVideo.create!(
+        cover_videoable: proposal,
+        user: proposal.author,
+        attachment: Rack::Test::UploadedFile.new(file_fixture("cover_video.mp4"), "video/mp4")
+      )
+      cover_video.update_columns(status: status)
+      proposal.reload
+    end
+
+    before { sign_in(nil) }
+
+    it "opens the sheet in place of the photo, as a player that does not start or load on its own" do
+      attach_image(proposal, "Jane")
+      add_cover_video("ready")
+
+      render_inline(described_class.new(resource: proposal.reload)) { "The text" }
+
+      expect(page).to have_css(".dt-detail-hero.-video video.cover-video-player[controls][preload='none']" \
+                               "[poster]:not([autoplay]) source[type='video/mp4']")
+      expect(page).not_to have_css(".dt-detail-hero--link")
+      expect(page).not_to have_css(".dt-detail-hero .resource-image")
+    end
+
+    it "opens the sheet in place of the picture of the project where the entry has no photo" do
+      attach_image(proposal.projekt.page, "City archive")
+      add_cover_video("ready")
+
+      render_inline(described_class.new(resource: proposal.reload))
+
+      expect(page).to have_css(".dt-detail-hero.-video video.cover-video-player")
+      expect(page).not_to have_css(".dt-detail-hero.-projekt")
+    end
+
+    it "keeps the photo and says that the video is being converted" do
+      attach_image(proposal, "Jane")
+      add_cover_video("processing")
+
+      render_inline(described_class.new(resource: proposal.reload))
+
+      expect(page).to have_css(".dt-detail-hero .dt-detail-hero--link")
+      expect(page).not_to have_css("video")
+      expect(page).to have_css(".dt-detail-video-note .cover-video-note.-processing")
+    end
+
+    it "tells only the author that the video could not be converted" do
+      add_cover_video("failed")
+
+      render_inline(described_class.new(resource: proposal))
+      expect(page).not_to have_css(".cover-video-note")
+
+      sign_in(proposal.author)
+      render_inline(described_class.new(resource: proposal))
+      expect(page).to have_css(".dt-detail-video-note .cover-video-note.-failed")
+    end
+
+    it "shows no video where the module shows no images" do
+      add_cover_video("ready")
+
+      render_inline(described_class.new(resource: proposal, image: false))
+
+      expect(page).not_to have_css("video")
+    end
+  end
+
   describe "what a module without an author hands in" do
     it "shows a status and linked chips below the title, named for who does not see them" do
       render_inline(described_class.new(resource: proposal, author: false, chips_label: "Topics")) do |sheet|

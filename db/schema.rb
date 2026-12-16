@@ -10,28 +10,25 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
-  create_schema "shared_extensions"
-
+ActiveRecord::Schema[7.2].define(version: 2026_12_15_152610) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
   enable_extension "unaccent"
-  enable_extension "vector"
 
   create_table "active_poll_translations", id: :serial, force: :cascade do |t|
     t.integer "active_poll_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.text "description"
     t.index ["active_poll_id"], name: "index_active_poll_translations_on_active_poll_id"
     t.index ["locale"], name: "index_active_poll_translations_on_locale"
   end
 
   create_table "active_polls", id: :serial, force: :cascade do |t|
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "active_storage_attachments", force: :cascade do |t|
@@ -39,7 +36,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "record_type", null: false
     t.bigint "record_id", null: false
     t.bigint "blob_id", null: false
-    t.datetime "created_at", precision: nil, null: false
+    t.datetime "created_at", null: false
     t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
     t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
   end
@@ -51,7 +48,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.text "metadata"
     t.bigint "byte_size", null: false
     t.string "checksum", null: false
-    t.datetime "created_at", precision: nil, null: false
+    t.datetime "created_at", null: false
     t.string "service_name", null: false
     t.index "lower((key)::text)", name: "index_active_storage_blobs_on_lower_key"
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
@@ -68,8 +65,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "action"
     t.string "actionable_type"
     t.integer "actionable_id"
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
+    t.datetime "created_at"
+    t.datetime "updated_at"
     t.index ["actionable_id", "actionable_type"], name: "index_activities_on_actionable_id_and_actionable_type"
     t.index ["user_id"], name: "index_activities_on_user_id"
   end
@@ -82,8 +79,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "type", limit: 30
     t.integer "width"
     t.integer "height"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title", default: ""
     t.string "description", default: ""
     t.tsvector "tsv"
@@ -119,8 +116,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "admin_notification_translations", id: :serial, force: :cascade do |t|
     t.integer "admin_notification_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title"
     t.text "body"
     t.index ["admin_notification_id"], name: "index_admin_notification_translations_on_admin_notification_id"
@@ -132,8 +129,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "segment_recipient"
     t.integer "recipients_count"
     t.date "sent_at"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "administrators", id: :serial, force: :cascade do |t|
@@ -155,8 +152,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "age_range_translations", force: :cascade do |t|
     t.bigint "age_range_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "name"
     t.index ["age_range_id"], name: "index_age_range_translations_on_age_range_id"
     t.index ["locale"], name: "index_age_range_translations_on_locale"
@@ -166,8 +163,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "order"
     t.integer "min_age"
     t.integer "max_age"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "only_for_stats", default: false
   end
 
@@ -244,7 +241,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.jsonb "body_params", default: {}, null: false
     t.integer "response_status"
     t.integer "api_client_id"
-    t.boolean "pushed_to_dt", default: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.float "duration_ms"
@@ -252,15 +248,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.float "view_runtime"
     t.index ["api_client_id"], name: "index_api_request_logs_on_api_client_id"
     t.index ["created_at"], name: "index_api_request_logs_on_created_at"
-    t.index ["pushed_to_dt"], name: "index_api_request_logs_on_pushed_to_dt"
     t.index ["request_path"], name: "index_api_request_logs_on_request_path"
-  end
-
-  create_table "apps", force: :cascade do |t|
-    t.integer "status"
-    t.string "codename"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
   end
 
   create_table "audits", id: :serial, force: :cascade do |t|
@@ -277,7 +265,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "comment"
     t.string "remote_address"
     t.string "request_uuid"
-    t.datetime "created_at", precision: nil
+    t.datetime "created_at"
     t.index ["associated_type", "associated_id"], name: "associated_index"
     t.index ["auditable_type", "auditable_id", "version"], name: "auditable_index"
     t.index ["created_at"], name: "index_audits_on_created_at"
@@ -294,21 +282,46 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.index ["name"], name: "index_awesome_icons_on_name", unique: true
   end
 
+  create_table "bam_street_polls", force: :cascade do |t|
+    t.bigint "bam_street_id"
+    t.bigint "poll_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["bam_street_id"], name: "index_bam_street_polls_on_bam_street_id"
+    t.index ["poll_id"], name: "index_bam_street_polls_on_poll_id"
+  end
+
+  create_table "bam_street_projekt_phases", force: :cascade do |t|
+    t.bigint "bam_street_id"
+    t.bigint "projekt_phase_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["bam_street_id"], name: "index_bam_street_projekt_phases_on_bam_street_id"
+    t.index ["projekt_phase_id"], name: "index_bam_street_projekt_phases_on_projekt_phase_id"
+  end
+
+  create_table "bam_streets", force: :cascade do |t|
+    t.string "name"
+    t.integer "plz"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "banner_sections", id: :serial, force: :cascade do |t|
     t.integer "banner_id"
     t.integer "web_section_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "banner_translations", id: :serial, force: :cascade do |t|
     t.integer "banner_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title"
     t.text "description"
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.index ["banner_id"], name: "index_banner_translations_on_banner_id"
     t.index ["hidden_at"], name: "index_banner_translations_on_hidden_at"
     t.index ["locale"], name: "index_banner_translations_on_locale"
@@ -318,19 +331,39 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "target_url"
     t.date "post_started_at"
     t.date "post_ended_at"
-    t.datetime "hidden_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "hidden_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.text "background_color"
     t.text "font_color"
     t.index ["hidden_at"], name: "index_banners_on_hidden_at"
   end
 
+  create_table "brevo_sync_logs", force: :cascade do |t|
+    t.string "source", default: "scheduled", null: false
+    t.string "status", default: "running", null: false
+    t.bigint "triggered_by_id"
+    t.datetime "started_at"
+    t.datetime "finished_at"
+    t.integer "contacts_count", default: 0, null: false
+    t.integer "created_count", default: 0, null: false
+    t.integer "erased_count", default: 0, null: false
+    t.integer "skipped_count", default: 0, null: false
+    t.integer "failed_count", default: 0, null: false
+    t.text "error_message"
+    t.jsonb "details", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_brevo_sync_logs_on_created_at"
+    t.index ["status", "created_at"], name: "index_brevo_sync_logs_on_status_and_created_at"
+    t.index ["triggered_by_id"], name: "index_brevo_sync_logs_on_triggered_by_id"
+  end
+
   create_table "budget_administrators", id: :serial, force: :cascade do |t|
     t.integer "budget_id"
     t.integer "administrator_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["administrator_id"], name: "index_budget_administrators_on_administrator_id"
     t.index ["budget_id"], name: "index_budget_administrators_on_budget_id"
   end
@@ -338,8 +371,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "budget_ballot_lines", id: :serial, force: :cascade do |t|
     t.integer "ballot_id"
     t.integer "investment_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "budget_id"
     t.integer "group_id"
     t.integer "heading_id"
@@ -355,8 +388,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "budget_ballots", id: :serial, force: :cascade do |t|
     t.integer "user_id"
     t.integer "budget_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "ballot_lines_count", default: 0
     t.boolean "physical", default: false
     t.integer "poll_ballot_id"
@@ -368,16 +401,16 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "heading_id"
     t.text "body"
     t.string "locale"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["heading_id"], name: "index_budget_content_blocks_on_heading_id"
   end
 
   create_table "budget_group_translations", id: :serial, force: :cascade do |t|
     t.integer "budget_group_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "name"
     t.index ["budget_group_id"], name: "index_budget_group_translations_on_budget_group_id"
     t.index ["locale"], name: "index_budget_group_translations_on_locale"
@@ -387,16 +420,16 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "budget_id"
     t.string "slug"
     t.integer "max_votable_headings", default: 1
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
+    t.datetime "created_at"
+    t.datetime "updated_at"
     t.index ["budget_id"], name: "index_budget_groups_on_budget_id"
   end
 
   create_table "budget_heading_translations", id: :serial, force: :cascade do |t|
     t.integer "budget_heading_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "name"
     t.index ["budget_heading_id"], name: "index_budget_heading_translations_on_budget_heading_id"
     t.index ["locale"], name: "index_budget_heading_translations_on_locale"
@@ -411,19 +444,19 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.text "latitude"
     t.text "longitude"
     t.integer "max_ballot_lines", default: 1
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
+    t.datetime "created_at"
+    t.datetime "updated_at"
     t.index ["group_id"], name: "index_budget_headings_on_group_id"
   end
 
   create_table "budget_investment_translations", id: :serial, force: :cascade do |t|
     t.integer "budget_investment_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title"
     t.text "description"
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.index ["budget_investment_id"], name: "index_budget_investment_translations_on_budget_investment_id"
     t.index ["hidden_at"], name: "index_budget_investment_translations_on_hidden_at"
     t.index ["locale"], name: "index_budget_investment_translations_on_locale"
@@ -441,14 +474,14 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "valuator_assignments_count", default: 0
     t.bigint "price_first_year"
     t.string "duration"
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.integer "cached_votes_up", default: 0
     t.integer "comments_count", default: 0
     t.integer "confidence_score", default: 0, null: false
     t.integer "physical_votes", default: 0
     t.tsvector "tsv"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "heading_id"
     t.string "responsible_name"
     t.integer "budget_id"
@@ -456,7 +489,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.boolean "selected", default: false
     t.string "location"
     t.string "organization_name"
-    t.datetime "unfeasible_email_sent_at", precision: nil
+    t.datetime "unfeasible_email_sent_at"
     t.integer "ballot_lines_count", default: 0
     t.integer "previous_heading_id"
     t.boolean "winner", default: false
@@ -464,8 +497,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "community_id"
     t.boolean "visible_to_valuators", default: false
     t.integer "valuator_group_assignments_count", default: 0
-    t.datetime "confirmed_hide_at", precision: nil
-    t.datetime "ignored_flag_at", precision: nil
+    t.datetime "confirmed_hide_at"
+    t.datetime "ignored_flag_at"
     t.integer "flags_count", default: 0
     t.integer "original_heading_id"
     t.integer "implementation_performer", default: 1
@@ -483,26 +516,21 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.text "ai_idea_text"
     t.jsonb "ai_evaluation_result"
     t.text "ai_image_prompt"
-    t.datetime "published_at", precision: nil
-    t.string "source"
-    t.string "source_collection"
-    t.string "external_id"
-    t.string "external_source_url"
+    t.datetime "published_at"
     t.bigint "masterportal_pin_id"
     t.boolean "generated_image", default: false, null: false
-    t.jsonb "similar_contributions_matches"
     t.string "similar_contributions_check_status"
+    t.jsonb "similar_contributions_matches"
     t.boolean "selection_email_deferred", default: false, null: false
     t.string "external_source"
+    t.string "external_id"
     t.text "search_text"
     t.index ["administrator_id"], name: "index_budget_investments_on_administrator_id"
     t.index ["author_id"], name: "index_budget_investments_on_author_id"
     t.index ["budget_id", "external_source", "external_id"], name: "index_budget_investments_on_budget_and_external_id", unique: true, where: "(external_id IS NOT NULL)"
-    t.index ["budget_id", "source", "source_collection"], name: "index_budget_investments_on_budget_source_collection"
     t.index ["budget_id"], name: "index_budget_investments_on_budget_id"
     t.index ["community_id"], name: "index_budget_investments_on_community_id"
     t.index ["draft"], name: "index_budget_investments_on_draft"
-    t.index ["external_id"], name: "index_budget_investments_on_external_id"
     t.index ["group_id"], name: "index_budget_investments_on_group_id"
     t.index ["heading_id"], name: "index_budget_investments_on_heading_id"
     t.index ["incompatible"], name: "index_budget_investments_on_incompatible"
@@ -510,15 +538,14 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.index ["search_text"], name: "index_budget_investments_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["selected"], name: "index_budget_investments_on_selected"
     t.index ["sentiment_id"], name: "index_budget_investments_on_sentiment_id"
-    t.index ["source", "external_id", "budget_id"], name: "index_budget_investments_on_source_external_id_budget_id", unique: true
     t.index ["tsv"], name: "index_budget_investments_on_tsv", using: :gin
   end
 
   create_table "budget_phase_translations", id: :serial, force: :cascade do |t|
     t.integer "budget_phase_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.text "description"
     t.text "summary"
     t.string "name"
@@ -532,8 +559,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "budget_id"
     t.integer "next_phase_id"
     t.string "kind", null: false
-    t.datetime "starts_at", precision: nil
-    t.datetime "ends_at", precision: nil
+    t.datetime "starts_at"
+    t.datetime "ends_at"
     t.boolean "enabled", default: true
     t.index ["ends_at"], name: "index_budget_phases_on_ends_at"
     t.index ["kind"], name: "index_budget_phases_on_kind"
@@ -545,15 +572,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "user_id"
     t.integer "investment_id"
     t.string "reason"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "budget_translations", id: :serial, force: :cascade do |t|
     t.integer "budget_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "name"
     t.string "main_link_text"
     t.string "main_link_url"
@@ -564,8 +591,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "budget_valuator_assignments", id: :serial, force: :cascade do |t|
     t.integer "valuator_id"
     t.integer "investment_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["investment_id"], name: "index_budget_valuator_assignments_on_investment_id"
   end
 
@@ -577,8 +604,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "budget_valuators", id: :serial, force: :cascade do |t|
     t.integer "budget_id"
     t.integer "valuator_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["budget_id"], name: "index_budget_valuators_on_budget_id"
     t.index ["valuator_id"], name: "index_budget_valuators_on_valuator_id"
   end
@@ -586,8 +613,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "budgets", id: :serial, force: :cascade do |t|
     t.string "currency_symbol", limit: 10
     t.string "phase", limit: 40, default: "accepting"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.text "description_accepting"
     t.text "description_reviewing"
     t.text "description_selecting"
@@ -601,15 +628,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.text "description_informing"
     t.string "voting_style", default: "knapsack"
     t.boolean "published"
-    t.bigint "projekt_id"
     t.boolean "hide_money", default: false
+    t.bigint "projekt_id"
     t.integer "max_number_of_winners", default: 0
     t.bigint "projekt_phase_id"
     t.boolean "show_percentage_values_only", default: false
     t.boolean "show_results_after_first_vote", default: false
     t.integer "max_preselected", default: 0
-    t.datetime "tie_resolved_at", precision: nil
-    t.datetime "winners_calculated_at", precision: nil
+    t.datetime "tie_resolved_at"
+    t.datetime "winners_calculated_at"
     t.boolean "winners_tie_open", default: false, null: false
     t.index ["projekt_id"], name: "index_budgets_on_projekt_id"
     t.index ["projekt_phase_id"], name: "index_budgets_on_projekt_phase_id"
@@ -618,15 +645,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "campaigns", id: :serial, force: :cascade do |t|
     t.string "name"
     t.string "track_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "city_street_projekt_phases", force: :cascade do |t|
     t.bigint "city_street_id"
     t.bigint "projekt_phase_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["city_street_id"], name: "index_city_street_projekt_phases_on_city_street_id"
     t.index ["projekt_phase_id"], name: "index_city_street_projekt_phases_on_projekt_phase_id"
   end
@@ -634,17 +661,17 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "city_streets", force: :cascade do |t|
     t.string "name"
     t.string "plz"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "comment_translations", id: :serial, force: :cascade do |t|
     t.integer "comment_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.text "body"
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.index ["comment_id"], name: "index_comment_translations_on_comment_id"
     t.index ["hidden_at"], name: "index_comment_translations_on_hidden_at"
     t.index ["locale"], name: "index_comment_translations_on_locale"
@@ -655,17 +682,17 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "commentable_type"
     t.string "subject"
     t.integer "user_id", null: false
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
-    t.datetime "hidden_at", precision: nil
+    t.datetime "created_at"
+    t.datetime "updated_at"
+    t.datetime "hidden_at"
     t.integer "flags_count", default: 0
-    t.datetime "ignored_flag_at", precision: nil
+    t.datetime "ignored_flag_at"
     t.integer "moderator_id"
     t.integer "administrator_id"
     t.integer "cached_votes_total", default: 0
     t.integer "cached_votes_up", default: 0
     t.integer "cached_votes_down", default: 0
-    t.datetime "confirmed_hide_at", precision: nil
+    t.datetime "confirmed_hide_at"
     t.string "ancestry"
     t.integer "confidence_score", default: 0, null: false
     t.boolean "valuation", default: false
@@ -681,8 +708,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   end
 
   create_table "communities", id: :serial, force: :cascade do |t|
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "cover_videos", force: :cascade do |t|
@@ -704,11 +731,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "required_supports", default: 0
     t.integer "order", default: 0
     t.boolean "active", default: true
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.integer "action_type", default: 0, null: false
     t.string "short_description"
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
+    t.datetime "created_at"
+    t.datetime "updated_at"
     t.boolean "published_proposal", default: false
   end
 
@@ -716,9 +743,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "source_type"
     t.integer "source_id"
     t.integer "user_id"
-    t.datetime "executed_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "executed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["source_type", "source_id"], name: "index_dashboard_administrator_tasks_on_source"
     t.index ["user_id"], name: "index_dashboard_administrator_tasks_on_user_id"
   end
@@ -726,9 +753,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "dashboard_executed_actions", id: :serial, force: :cascade do |t|
     t.integer "proposal_id"
     t.integer "action_id"
-    t.datetime "executed_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "executed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["action_id"], name: "index_proposal_action"
     t.index ["proposal_id"], name: "index_dashboard_executed_actions_on_proposal_id"
   end
@@ -736,11 +763,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "debate_translations", id: :serial, force: :cascade do |t|
     t.integer "debate_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title"
     t.text "description"
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.index ["debate_id"], name: "index_debate_translations_on_debate_id"
     t.index ["hidden_at"], name: "index_debate_translations_on_hidden_at"
     t.index ["locale"], name: "index_debate_translations_on_locale"
@@ -748,24 +775,24 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
 
   create_table "debates", id: :serial, force: :cascade do |t|
     t.integer "author_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "visit_id"
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.integer "flags_count", default: 0
-    t.datetime "ignored_flag_at", precision: nil
+    t.datetime "ignored_flag_at"
     t.integer "cached_votes_total", default: 0
     t.integer "cached_votes_up", default: 0
     t.integer "cached_votes_down", default: 0
     t.integer "comments_count", default: 0
-    t.datetime "confirmed_hide_at", precision: nil
+    t.datetime "confirmed_hide_at"
     t.integer "cached_anonymous_votes_total", default: 0
     t.integer "cached_votes_score", default: 0
     t.bigint "hot_score", default: 0
     t.integer "confidence_score", default: 0
     t.integer "geozone_id"
     t.tsvector "tsv"
-    t.datetime "featured_at", precision: nil
+    t.datetime "featured_at"
     t.bigint "projekt_id"
     t.string "on_behalf_of"
     t.bigint "projekt_phase_id"
@@ -790,8 +817,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "deficiency_report_categories", force: :cascade do |t|
     t.string "color"
     t.string "icon"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "given_order"
     t.text "warning_text", default: ""
     t.string "default_responsible_type"
@@ -804,8 +831,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "deficiency_report_category_translations", force: :cascade do |t|
     t.bigint "deficiency_report_category_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "name"
     t.index ["deficiency_report_category_id"], name: "index_d61b31ba5bbffdea13be0cd92b8cb671cb6d18b5"
     t.index ["locale"], name: "index_deficiency_report_category_translations_on_locale"
@@ -863,15 +890,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.bigint "report_profile_id", null: false
     t.string "profile_name", null: false
     t.text "building_blocks", default: [], null: false, array: true
-    t.datetime "period_start", precision: nil, null: false
-    t.datetime "period_end", precision: nil, null: false
+    t.datetime "period_start", null: false
+    t.datetime "period_end", null: false
     t.string "status", default: "pending", null: false
     t.string "trigger", default: "manual", null: false
     t.jsonb "figures", default: {}, null: false
     t.jsonb "sections", default: [], null: false
     t.text "error_message"
-    t.datetime "generated_at", precision: nil
-    t.datetime "sent_at", precision: nil
+    t.datetime "generated_at"
+    t.datetime "sent_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "deliver", default: false, null: false
@@ -904,8 +931,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
 
   create_table "deficiency_report_officers", force: :cascade do |t|
     t.bigint "user_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "manage_all", default: false, null: false
     t.index ["user_id"], name: "index_deficiency_report_officers_on_user_id"
   end
@@ -937,8 +964,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "deficiency_report_status_translations", force: :cascade do |t|
     t.bigint "deficiency_report_status_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title"
     t.text "description"
     t.index ["deficiency_report_status_id"], name: "index_9003f0b89e1dd7ed97cbb6fd7a245a79809763a3"
@@ -948,8 +975,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "deficiency_report_statuses", force: :cascade do |t|
     t.string "color"
     t.string "icon"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "given_order"
     t.text "notice_text", default: ""
     t.boolean "archive_reports", default: false
@@ -981,8 +1008,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "deficiency_report_translations", force: :cascade do |t|
     t.bigint "deficiency_report_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title"
     t.text "description"
     t.text "summary"
@@ -1006,8 +1033,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "comments_count", default: 0
     t.string "video_url"
     t.boolean "official_answer_approved", default: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "deficiency_report_category_id"
     t.bigint "deficiency_report_status_id"
     t.bigint "deficiency_report_officer_id"
@@ -1016,18 +1043,18 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "cached_votes_down", default: 0
     t.integer "cached_votes_score", default: 0
     t.integer "cached_anonymous_votes_total", default: 0
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.tsvector "tsv"
     t.bigint "hot_score", default: 0
     t.string "on_behalf_of"
-    t.datetime "assigned_at", precision: nil
+    t.datetime "assigned_at"
     t.boolean "notify_officer_about_new_comments", default: false
-    t.datetime "notified_officer_about_new_comments_datetime", precision: nil
+    t.datetime "notified_officer_about_new_comments_datetime"
     t.boolean "admin_accepted", default: false
     t.string "responsible_type"
     t.bigint "responsible_id"
-    t.datetime "status_changed_at", precision: nil
-    t.datetime "archived_at", precision: nil
+    t.datetime "status_changed_at"
+    t.datetime "archived_at"
     t.bigint "deficiency_report_intake_channel_id"
     t.bigint "deficiency_report_subcategory_id"
     t.bigint "recorded_by_id"
@@ -1055,13 +1082,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "attempts", default: 0, null: false
     t.text "handler", null: false
     t.text "last_error"
-    t.datetime "run_at", precision: nil
-    t.datetime "locked_at", precision: nil
-    t.datetime "failed_at", precision: nil
+    t.datetime "run_at"
+    t.datetime "locked_at"
+    t.datetime "failed_at"
     t.string "locked_by"
     t.string "queue"
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
+    t.datetime "created_at"
+    t.datetime "updated_at"
     t.index ["priority", "run_at"], name: "delayed_jobs_priority"
   end
 
@@ -1070,8 +1097,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "receiver_id"
     t.string "title"
     t.text "body"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "documents", id: :serial, force: :cascade do |t|
@@ -1079,12 +1106,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "attachment_file_name"
     t.string "attachment_content_type"
     t.bigint "attachment_file_size"
-    t.datetime "attachment_updated_at", precision: nil
+    t.datetime "attachment_updated_at"
     t.integer "user_id"
     t.string "documentable_type"
     t.integer "documentable_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "admin", default: false
     t.index ["documentable_type", "documentable_id"], name: "index_documents_on_documentable_type_and_documentable_id"
     t.index ["user_id", "documentable_type", "documentable_id"], name: "access_documents"
@@ -1095,8 +1122,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "email"
     t.string "actionable_type"
     t.bigint "actionable_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["actionable_id", "actionable_type"], name: "index_email_activities_on_actionable_id_and_actionable_type"
     t.index ["actionable_type", "actionable_id"], name: "index_email_activities_on_actionable_type_and_actionable_id"
   end
@@ -1115,8 +1142,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "document_type"
     t.date "date_of_birth"
     t.string "postal_code"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "district_code"
     t.integer "poll_officer_id"
     t.integer "year_of_birth"
@@ -1128,8 +1155,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "user_id"
     t.string "flaggable_type"
     t.integer "flaggable_id"
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
+    t.datetime "created_at"
+    t.datetime "updated_at"
     t.index ["flaggable_type", "flaggable_id"], name: "index_flags_on_flaggable_type_and_flaggable_id"
     t.index ["user_id", "flaggable_type", "flaggable_id"], name: "access_inappropiate_flags"
     t.index ["user_id"], name: "index_flags_on_user_id"
@@ -1139,8 +1166,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "user_id"
     t.string "followable_type"
     t.integer "followable_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["followable_type", "followable_id"], name: "index_follows_on_followable_type_and_followable_id"
     t.index ["user_id", "followable_type", "followable_id"], name: "access_follows"
     t.index ["user_id"], name: "index_follows_on_user_id"
@@ -1153,30 +1180,30 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "attachment_file_name"
     t.string "attachment_content_type"
     t.bigint "attachment_file_size"
-    t.datetime "attachment_updated_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "attachment_updated_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["formular_answer_id"], name: "index_formular_answer_documents_on_formular_answer_id"
   end
 
   create_table "formular_answer_images", force: :cascade do |t|
     t.bigint "formular_answer_id"
-    t.string "formular_field_key"
     t.string "title", limit: 80
     t.string "attachment_file_name"
     t.string "attachment_content_type"
     t.bigint "attachment_file_size"
-    t.datetime "attachment_updated_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "attachment_updated_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "formular_field_key"
     t.index ["formular_answer_id"], name: "index_formular_answer_images_on_formular_answer_id"
   end
 
   create_table "formular_answers", force: :cascade do |t|
     t.jsonb "answers", default: {}, null: false
     t.bigint "formular_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "submitter_id"
     t.string "original_submitter_email"
     t.index ["formular_id"], name: "index_formular_answers_on_formular_id"
@@ -1201,8 +1228,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "kind"
     t.jsonb "options", default: {}, null: false
     t.bigint "formular_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "follow_up", default: false
     t.index ["formular_id"], name: "index_formular_fields_on_formular_id"
     t.index ["key", "formular_id"], name: "index_formular_fields_on_key_and_formular_id", unique: true
@@ -1213,8 +1240,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.bigint "formular_answer_id"
     t.string "email"
     t.string "subscription_token"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["formular_answer_id"], name: "index_recipients_on_formular_answer_id"
     t.index ["formular_follow_up_letter_id"], name: "index_recipients_on_formular_follow_up_letter_id"
   end
@@ -1225,25 +1252,41 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "from"
     t.text "body"
     t.date "sent_at"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "show_follow_up_button", default: false
     t.index ["formular_id"], name: "index_formular_follow_up_letters_on_formular_id"
   end
 
   create_table "formulars", force: :cascade do |t|
     t.bigint "projekt_phase_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["projekt_phase_id"], name: "index_formulars_on_projekt_phase_id"
+  end
+
+  create_table "geocoding_addresses", force: :cascade do |t|
+    t.string "oid", null: false
+    t.string "street", null: false
+    t.string "house_number", null: false
+    t.string "postcode"
+    t.string "place"
+    t.decimal "latitude", precision: 10, scale: 7, null: false
+    t.decimal "longitude", precision: 10, scale: 7, null: false
+    t.string "search_text", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["latitude", "longitude"], name: "index_geocoding_addresses_on_latitude_and_longitude"
+    t.index ["oid"], name: "index_geocoding_addresses_on_oid", unique: true
+    t.index ["search_text"], name: "index_geocoding_addresses_on_search_text", opclass: :gin_trgm_ops, using: :gin
   end
 
   create_table "geozones", id: :serial, force: :cascade do |t|
     t.string "name"
     t.string "html_map_coordinates"
     t.string "external_code"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "census_code"
     t.string "postal_codes"
   end
@@ -1272,8 +1315,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "i18n_content_translations", id: :serial, force: :cascade do |t|
     t.integer "i18n_content_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.text "value"
     t.index ["i18n_content_id", "locale"], name: "index_i18n_content_translations_on_content_and_locale", unique: true
     t.index ["i18n_content_id"], name: "index_i18n_content_translations_on_i18n_content_id"
@@ -1335,7 +1378,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "ideas", force: :cascade do |t|
     t.bigint "author_id", null: false
     t.string "video_url"
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.tsvector "tsv"
     t.string "on_behalf_of"
     t.integer "comments_count", default: 0
@@ -1346,7 +1389,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "votes_needed_for_success", default: 100, null: false
     t.integer "timeframe", default: 50, null: false
     t.bigint "idea_officer_id"
-    t.datetime "admin_accepted_at", precision: nil
+    t.datetime "admin_accepted_at"
     t.text "search_text"
     t.index ["author_id"], name: "index_ideas_on_author_id"
     t.index ["idea_category_id"], name: "index_ideas_on_idea_category_id"
@@ -1359,8 +1402,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "user_id"
     t.string "provider"
     t.string "uid"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.text "auth_data", default: ""
     t.index ["user_id"], name: "index_identities_on_user_id"
   end
@@ -1369,12 +1412,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "imageable_type"
     t.integer "imageable_id"
     t.string "title", limit: 80
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "attachment_file_name"
     t.string "attachment_content_type"
     t.bigint "attachment_file_size"
-    t.datetime "attachment_updated_at", precision: nil
+    t.datetime "attachment_updated_at"
     t.integer "user_id"
     t.boolean "concealed", default: false
     t.string "credits"
@@ -1408,8 +1451,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "individual_group_values", force: :cascade do |t|
     t.string "name"
     t.bigint "individual_group_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "email_pattern", default: "", null: false
     t.text "auto_join_emails", default: [], array: true
     t.index ["individual_group_id"], name: "index_individual_group_values_on_individual_group_id"
@@ -1433,8 +1476,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "name"
     t.integer "kind", default: 0
     t.boolean "visible", default: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "internal_api_clients", force: :cascade do |t|
@@ -1442,8 +1485,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "registration_status"
     t.string "auth_token"
     t.string "domain"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "service_api_token"
     t.index ["service_api_token"], name: "index_internal_api_clients_on_service_api_token"
   end
@@ -1465,15 +1508,24 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.index ["user_id"], name: "index_landing_page_managers_on_user_id"
   end
 
+  create_table "landing_pages_projekts", force: :cascade do |t|
+    t.bigint "site_customization_page_id", null: false
+    t.bigint "projekt_id", null: false
+    t.index ["projekt_id", "site_customization_page_id"], name: "index_projekts_scp"
+    t.index ["projekt_id"], name: "index_landing_pages_projekts_on_projekt_id"
+    t.index ["site_customization_page_id", "projekt_id"], name: "index_scp_projekts", unique: true
+    t.index ["site_customization_page_id"], name: "index_landing_pages_projekts_on_site_customization_page_id"
+  end
+
   create_table "legislation_annotations", id: :serial, force: :cascade do |t|
     t.string "quote"
     t.text "ranges"
     t.text "text"
     t.integer "legislation_draft_version_id"
     t.integer "author_id"
-    t.datetime "hidden_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "hidden_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "comments_count", default: 0
     t.string "range_start"
     t.integer "range_start_offset"
@@ -1490,9 +1542,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "legislation_question_id"
     t.integer "legislation_question_option_id"
     t.integer "user_id"
-    t.datetime "hidden_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "hidden_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["hidden_at"], name: "index_legislation_answers_on_hidden_at"
     t.index ["legislation_question_id"], name: "index_legislation_answers_on_legislation_question_id"
     t.index ["legislation_question_option_id"], name: "index_legislation_answers_on_legislation_question_option_id"
@@ -1502,12 +1554,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "legislation_draft_version_translations", id: :serial, force: :cascade do |t|
     t.integer "legislation_draft_version_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title"
     t.text "changelog"
     t.text "body"
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.index ["hidden_at"], name: "index_legislation_draft_version_translations_on_hidden_at"
     t.index ["legislation_draft_version_id"], name: "index_900e5ba94457606e69e89193db426e8ddff809bc"
     t.index ["locale"], name: "index_legislation_draft_version_translations_on_locale"
@@ -1517,9 +1569,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "legislation_process_id"
     t.string "status", default: "draft"
     t.boolean "final_version", default: false
-    t.datetime "hidden_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "hidden_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["hidden_at"], name: "index_legislation_draft_versions_on_hidden_at"
     t.index ["legislation_process_id"], name: "index_legislation_draft_versions_on_legislation_process_id"
     t.index ["status"], name: "index_legislation_draft_versions_on_status"
@@ -1528,15 +1580,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "legislation_process_translations", id: :serial, force: :cascade do |t|
     t.integer "legislation_process_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title"
     t.text "summary"
     t.text "description"
     t.text "additional_info"
     t.text "milestones_summary"
     t.text "homepage"
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.index ["hidden_at"], name: "index_legislation_process_translations_on_hidden_at"
     t.index ["legislation_process_id"], name: "index_199e5fed0aca73302243f6a1fca885ce10cdbb55"
     t.index ["locale"], name: "index_legislation_process_translations_on_locale"
@@ -1551,9 +1603,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.date "allegations_start_date"
     t.date "allegations_end_date"
     t.date "result_publication_date"
-    t.datetime "hidden_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "hidden_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "debate_phase_enabled", default: false
     t.boolean "allegations_phase_enabled", default: false
     t.boolean "draft_publication_enabled", default: false
@@ -1594,12 +1646,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "title", limit: 80
     t.text "description"
     t.integer "author_id"
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.integer "flags_count", default: 0
-    t.datetime "ignored_flag_at", precision: nil
+    t.datetime "ignored_flag_at"
     t.integer "cached_votes_up", default: 0
     t.integer "comments_count", default: 0
-    t.datetime "confirmed_hide_at", precision: nil
+    t.datetime "confirmed_hide_at"
     t.bigint "hot_score", default: 0
     t.integer "confidence_score", default: 0
     t.string "responsible_name", limit: 60
@@ -1607,12 +1659,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "video_url"
     t.tsvector "tsv"
     t.integer "geozone_id"
-    t.datetime "retired_at", precision: nil
+    t.datetime "retired_at"
     t.string "retired_reason"
     t.text "retired_explanation"
     t.integer "community_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "cached_votes_total", default: 0
     t.integer "cached_votes_down", default: 0
     t.boolean "selected"
@@ -1626,10 +1678,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "legislation_question_option_translations", id: :serial, force: :cascade do |t|
     t.integer "legislation_question_option_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "value"
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.index ["hidden_at"], name: "index_legislation_question_option_translations_on_hidden_at"
     t.index ["legislation_question_option_id"], name: "index_61bcec8729110b7f8e1e9e5ce08780878597a209"
     t.index ["locale"], name: "index_legislation_question_option_translations_on_locale"
@@ -1638,9 +1690,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "legislation_question_options", id: :serial, force: :cascade do |t|
     t.integer "legislation_question_id"
     t.integer "answers_count", default: 0
-    t.datetime "hidden_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "hidden_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["hidden_at"], name: "index_legislation_question_options_on_hidden_at"
     t.index ["legislation_question_id"], name: "index_legislation_question_options_on_legislation_question_id"
   end
@@ -1648,10 +1700,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "legislation_question_translations", id: :serial, force: :cascade do |t|
     t.integer "legislation_question_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.text "title"
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.index ["hidden_at"], name: "index_legislation_question_translations_on_hidden_at"
     t.index ["legislation_question_id"], name: "index_d34cc1e1fe6d5162210c41ce56533c5afabcdbd3"
     t.index ["locale"], name: "index_legislation_question_translations_on_locale"
@@ -1660,9 +1712,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "legislation_questions", id: :serial, force: :cascade do |t|
     t.integer "legislation_process_id"
     t.integer "answers_count", default: 0
-    t.datetime "hidden_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "hidden_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "comments_count", default: 0
     t.integer "author_id"
     t.index ["hidden_at"], name: "index_legislation_questions_on_hidden_at"
@@ -1674,8 +1726,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "url"
     t.string "linkable_type"
     t.integer "linkable_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["linkable_type", "linkable_id"], name: "index_links_on_linkable_type_and_linkable_id"
   end
 
@@ -1684,8 +1736,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "document_type", null: false
     t.date "date_of_birth", null: false
     t.string "postal_code", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["document_number", "document_type"], name: "index_local_census_records_on_document_number_and_document_type", unique: true
     t.index ["document_number"], name: "index_local_census_records_on_document_number"
   end
@@ -1693,29 +1745,29 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "locks", id: :serial, force: :cascade do |t|
     t.integer "user_id"
     t.integer "tries", default: 0
-    t.datetime "locked_until", precision: nil, default: "2000-01-01 01:01:01", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "locked_until", default: "2000-01-01 01:01:01", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_locks_on_user_id"
   end
 
   create_table "machine_learning_infos", force: :cascade do |t|
     t.string "kind"
-    t.datetime "generated_at", precision: nil
+    t.datetime "generated_at"
     t.string "script"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "machine_learning_jobs", force: :cascade do |t|
-    t.datetime "started_at", precision: nil
-    t.datetime "finished_at", precision: nil
+    t.datetime "started_at"
+    t.datetime "finished_at"
     t.string "script"
     t.integer "pid"
     t.string "error"
     t.bigint "user_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_machine_learning_jobs_on_user_id"
   end
 
@@ -1731,16 +1783,16 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "layer_names"
     t.boolean "base"
     t.bigint "projekt_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "show_by_default", default: false
     t.boolean "transparent", default: false
     t.integer "protocol", default: 1
+    t.string "layer_defs"
     t.string "mappable_type"
     t.bigint "mappable_id"
     t.decimal "opacity", precision: 2, scale: 1, default: "1.0"
     t.jsonb "config", default: {}, null: false
-    t.string "layer_defs"
     t.index ["mappable_type", "mappable_id"], name: "index_map_layers_on_mappable_type_and_mappable_id"
     t.index ["projekt_id"], name: "index_map_layers_on_projekt_id"
   end
@@ -1761,7 +1813,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.jsonb "features_bu", default: {}, null: false
     t.boolean "default", default: false, null: false
     t.bigint "registered_address_district_id"
-    t.string "polygon_color", default: "#008000"
     t.string "mapbox_style_id"
     t.index ["features"], name: "index_map_locations_on_features", using: :gin
     t.index ["mappable_type", "mappable_id"], name: "index_map_locations_on_mappable"
@@ -1776,7 +1827,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.boolean "create_domain_records", default: false, null: false
     t.string "import_status", default: "pending", null: false
     t.text "import_error"
-    t.datetime "last_imported_at", precision: nil
+    t.datetime "last_imported_at"
     t.integer "last_imported_count", default: 0, null: false
     t.string "destroy_status"
     t.text "destroy_error"
@@ -1802,7 +1853,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.decimal "longitude", precision: 10, scale: 7, null: false
     t.jsonb "properties", default: {}, null: false
     t.jsonb "raw_feature"
-    t.datetime "last_imported_at", precision: nil
+    t.datetime "last_imported_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "collection_title"
@@ -1824,11 +1875,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.bigint "memoable_id"
     t.bigint "user_id"
     t.text "text"
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "ancestry"
-    t.datetime "last_notification_sent_at", precision: nil
+    t.datetime "last_notification_sent_at"
     t.index ["ancestry"], name: "index_memos_on_ancestry"
     t.index ["hidden_at"], name: "index_memos_on_hidden_at"
     t.index ["memoable_id", "memoable_type"], name: "index_memos_on_memoable_id_and_memoable_type"
@@ -1839,17 +1890,17 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "milestone_statuses", id: :serial, force: :cascade do |t|
     t.string "name"
     t.text "description"
-    t.datetime "hidden_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "hidden_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["hidden_at"], name: "index_milestone_statuses_on_hidden_at"
   end
 
   create_table "milestone_translations", id: :serial, force: :cascade do |t|
     t.integer "milestone_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title"
     t.text "description"
     t.string "custom_date"
@@ -1860,10 +1911,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "milestones", id: :serial, force: :cascade do |t|
     t.string "milestoneable_type"
     t.integer "milestoneable_id"
-    t.datetime "publication_date", precision: nil
+    t.datetime "publication_date"
     t.integer "status_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["status_id"], name: "index_milestones_on_status_id"
   end
 
@@ -1882,15 +1933,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "commentable_id"
     t.string "commentable_type"
     t.text "body"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "modal_notification_translations", force: :cascade do |t|
     t.bigint "modal_notification_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title"
     t.text "html_content"
     t.index ["locale"], name: "index_modal_notification_translations_on_locale"
@@ -1900,8 +1951,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "modal_notifications", force: :cascade do |t|
     t.date "active_from"
     t.date "active_to"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "moderators", id: :serial, force: :cascade do |t|
@@ -2040,10 +2091,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.tsvector "tsv"
-    t.datetime "submitted_at", precision: nil
+    t.datetime "submitted_at"
     t.bigint "released_plan_id"
     t.date "archive_on"
-    t.datetime "released_at", precision: nil
+    t.datetime "released_at"
     t.string "legacy_id"
     t.boolean "city_wide", default: false, null: false
     t.bigint "procedure_step_id"
@@ -2083,9 +2134,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "from"
     t.text "body"
     t.date "sent_at"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.datetime "hidden_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "hidden_at"
     t.string "title"
     t.text "subtitle"
     t.string "greeting"
@@ -2101,8 +2152,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "notifiable_type"
     t.integer "notifiable_id"
     t.integer "counter", default: 1
-    t.datetime "emailed_at", precision: nil
-    t.datetime "read_at", precision: nil
+    t.datetime "emailed_at"
+    t.datetime "read_at"
     t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
@@ -2156,7 +2207,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.text "auto_join_emails", default: [], null: false, array: true
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.datetime "last_reminded_at", precision: nil
+    t.datetime "last_reminded_at"
   end
 
   create_table "offer_translations", force: :cascade do |t|
@@ -2184,9 +2235,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.datetime "updated_at", null: false
     t.bigint "provider_id"
     t.integer "review_status", default: 0, null: false
-    t.datetime "suspended_at", precision: nil
+    t.datetime "suspended_at"
     t.date "expires_on"
-    t.datetime "deactivated_at", precision: nil
+    t.datetime "deactivated_at"
     t.string "location_type", default: "on_site", null: false
     t.text "search_text"
     t.tsvector "tsv"
@@ -2214,27 +2265,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.index ["user_id"], name: "index_officing_managers_on_user_id"
   end
 
-  create_table "ogc_import_runs", force: :cascade do |t|
-    t.string "endpoint", null: false
-    t.string "collection", null: false
-    t.string "target_kind", null: false
-    t.bigint "projekt_phase_id", null: false
-    t.string "status", default: "pending", null: false
-    t.integer "total_features"
-    t.integer "count_created", default: 0, null: false
-    t.integer "count_updated", default: 0, null: false
-    t.text "error_message"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["projekt_phase_id", "created_at"], name: "index_ogc_import_runs_on_projekt_phase_and_created_at"
-    t.index ["projekt_phase_id"], name: "index_ogc_import_runs_on_projekt_phase_id"
-  end
-
   create_table "organizations", id: :serial, force: :cascade do |t|
     t.integer "user_id"
     t.string "name", limit: 60
-    t.datetime "verified_at", precision: nil
-    t.datetime "rejected_at", precision: nil
+    t.datetime "verified_at"
+    t.datetime "rejected_at"
     t.string "responsible_name", limit: 60
     t.index ["user_id"], name: "index_organizations_on_user_id"
   end
@@ -2280,26 +2315,29 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "question_id"
     t.integer "author_id"
     t.string "answer"
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
+    t.datetime "created_at"
+    t.datetime "updated_at"
     t.string "open_answer_text"
     t.integer "answer_weight", default: 1
     t.bigint "officing_manager_id"
     t.integer "question_answer_id"
+    t.bigint "row_id"
     t.index ["author_id"], name: "index_poll_answers_on_author_id"
     t.index ["officing_manager_id"], name: "index_poll_answers_on_officing_manager_id"
     t.index ["question_answer_id"], name: "index_poll_answers_on_question_answer_id"
     t.index ["question_id", "answer"], name: "index_poll_answers_on_question_id_and_answer"
+    t.index ["question_id", "author_id", "row_id", "question_answer_id"], name: "index_poll_answers_unique_matrix_vote", unique: true, where: "(row_id IS NOT NULL)"
     t.index ["question_id", "author_id"], name: "index_poll_answers_unique_map_point_answer", unique: true, where: "(answer IS NULL)"
     t.index ["question_id"], name: "index_poll_answers_on_question_id"
+    t.index ["row_id"], name: "index_poll_answers_on_row_id"
   end
 
   create_table "poll_ballot_sheets", id: :serial, force: :cascade do |t|
     t.text "data"
     t.integer "poll_id"
     t.integer "officer_assignment_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["officer_assignment_id"], name: "index_poll_ballot_sheets_on_officer_assignment_id"
     t.index ["poll_id"], name: "index_poll_ballot_sheets_on_poll_id"
   end
@@ -2308,15 +2346,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "ballot_sheet_id"
     t.text "data"
     t.integer "external_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "poll_booth_assignments", id: :serial, force: :cascade do |t|
     t.integer "booth_id"
     t.integer "poll_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["booth_id"], name: "index_poll_booth_assignments_on_booth_id"
     t.index ["poll_id"], name: "index_poll_booth_assignments_on_poll_id"
   end
@@ -2329,8 +2367,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "poll_officer_assignments", id: :serial, force: :cascade do |t|
     t.integer "booth_assignment_id"
     t.integer "officer_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.date "date", null: false
     t.boolean "final", default: false
     t.string "user_data_log", default: ""
@@ -2357,19 +2395,21 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.text "officer_assignment_id_log", default: ""
     t.text "author_id_log", default: ""
     t.integer "question_answer_id"
+    t.bigint "row_id"
     t.index ["answer"], name: "index_poll_partial_results_on_answer"
     t.index ["author_id"], name: "index_poll_partial_results_on_author_id"
     t.index ["booth_assignment_id", "date"], name: "index_poll_partial_results_on_booth_assignment_id_and_date"
     t.index ["origin"], name: "index_poll_partial_results_on_origin"
     t.index ["question_answer_id"], name: "index_poll_partial_results_on_question_answer_id"
     t.index ["question_id"], name: "index_poll_partial_results_on_question_id"
+    t.index ["row_id"], name: "index_poll_partial_results_on_row_id"
   end
 
   create_table "poll_question_answer_translations", id: :serial, force: :cascade do |t|
     t.integer "poll_question_answer_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title"
     t.text "description"
     t.index ["locale"], name: "index_poll_question_answer_translations_on_locale"
@@ -2413,10 +2453,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "poll_question_translations", id: :serial, force: :cascade do |t|
     t.integer "poll_question_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title"
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.text "description"
     t.string "min_rating_scale_label"
     t.string "max_rating_scale_label"
@@ -2426,15 +2466,33 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.index ["poll_question_id"], name: "index_poll_question_translations_on_poll_question_id"
   end
 
+  create_table "poll_question_row_translations", force: :cascade do |t|
+    t.bigint "poll_question_row_id", null: false
+    t.string "locale", null: false
+    t.string "title"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["locale"], name: "index_poll_question_row_translations_on_locale"
+    t.index ["poll_question_row_id"], name: "index_poll_question_row_translations_on_poll_question_row_id"
+  end
+
+  create_table "poll_question_rows", force: :cascade do |t|
+    t.integer "question_id", null: false
+    t.integer "given_order", default: 1, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["question_id"], name: "index_poll_question_rows_on_question_id"
+  end
+
   create_table "poll_questions", id: :serial, force: :cascade do |t|
     t.integer "proposal_id"
     t.integer "poll_id"
     t.integer "author_id"
     t.string "author_visible_name"
     t.integer "comments_count"
-    t.datetime "hidden_at", precision: nil
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
+    t.datetime "hidden_at"
+    t.datetime "created_at"
+    t.datetime "updated_at"
     t.tsvector "tsv"
     t.string "video_url"
     t.boolean "show_images", default: false
@@ -2451,7 +2509,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.boolean "randomize_position", default: false, null: false
     t.boolean "answers_in_columns", default: false, null: false
     t.text "search_text"
-    t.boolean "matrix", default: false, null: false
     t.index ["author_id"], name: "index_poll_questions_on_author_id"
     t.index ["context_id"], name: "index_poll_questions_on_context_id"
     t.index ["contexted_clone_of_poll_question_id"], name: "index_poll_questions_on_contexted_clone_of_poll_question_id"
@@ -2486,8 +2543,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "booth_id"
     t.integer "officer_id"
     t.date "date"
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
+    t.datetime "created_at"
+    t.datetime "updated_at"
     t.string "officer_name"
     t.string "officer_email"
     t.integer "task", default: 0, null: false
@@ -2499,12 +2556,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "poll_translations", id: :serial, force: :cascade do |t|
     t.integer "poll_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "name"
     t.text "summary"
     t.text "description"
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.text "closing_note"
     t.index ["hidden_at"], name: "index_poll_translations_on_hidden_at"
     t.index ["locale"], name: "index_poll_translations_on_locale"
@@ -2514,8 +2571,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "poll_voters", id: :serial, force: :cascade do |t|
     t.string "document_number"
     t.string "document_type"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "poll_id", null: false
     t.integer "booth_assignment_id"
     t.integer "age"
@@ -2538,16 +2595,16 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   end
 
   create_table "polls", id: :serial, force: :cascade do |t|
-    t.datetime "starts_at", precision: nil
-    t.datetime "ends_at", precision: nil
+    t.datetime "starts_at"
+    t.datetime "ends_at"
     t.boolean "published", default: false
     t.boolean "geozone_restricted", default: false
     t.integer "comments_count", default: 0
     t.integer "author_id"
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.string "slug"
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
+    t.datetime "created_at"
+    t.datetime "updated_at"
     t.integer "budget_id"
     t.string "related_type"
     t.integer "related_id"
@@ -2557,11 +2614,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.boolean "show_summary_instead_of_questions", default: false
     t.boolean "show_on_home_page", default: true
     t.boolean "show_on_index_page", default: true
+    t.boolean "bam_street_restricted", default: false
+    t.boolean "show_individual_stats_per_answer", default: false
     t.bigint "projekt_phase_id"
     t.boolean "wizard_mode", default: false
     t.jsonb "ai_stats", default: {}
     t.string "ai_stats_refresh_status"
-    t.datetime "ai_stats_refreshed_at", precision: nil
+    t.datetime "ai_stats_refreshed_at"
     t.boolean "live", default: true, null: false
     t.text "search_text"
     t.index ["budget_id"], name: "index_polls_on_budget_id", unique: true
@@ -2576,8 +2635,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "progress_bar_translations", id: :serial, force: :cascade do |t|
     t.integer "progress_bar_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title"
     t.index ["locale"], name: "index_progress_bar_translations_on_locale"
     t.index ["progress_bar_id"], name: "index_progress_bar_translations_on_progress_bar_id"
@@ -2588,8 +2647,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "percentage"
     t.string "progressable_type"
     t.integer "progressable_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "projekt_arguments", force: :cascade do |t|
@@ -2599,8 +2658,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "position"
     t.text "note"
     t.integer "projekt_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "projekt_phase_id"
     t.index ["projekt_id"], name: "index_projekt_arguments_on_projekt_id"
     t.index ["projekt_phase_id"], name: "index_projekt_arguments_on_projekt_phase_id"
@@ -2610,7 +2669,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.bigint "projekt_id", null: false
     t.jsonb "data", default: {}
     t.jsonb "selected_question_ids", default: []
-    t.datetime "generated_at", precision: nil
+    t.datetime "generated_at"
     t.string "status", default: "pending", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -2628,7 +2687,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "confirmation_token"
-    t.datetime "confirmed_at", precision: nil
+    t.datetime "confirmed_at"
     t.index ["confirmation_token"], name: "index_projekt_event_registrations_on_confirmation_token", unique: true
     t.index ["projekt_event_id"], name: "index_projekt_event_registrations_on_projekt_event_id"
     t.index ["user_id"], name: "index_projekt_event_registrations_on_user_id"
@@ -2648,12 +2707,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   end
 
   create_table "projekt_events", force: :cascade do |t|
-    t.datetime "datetime", precision: nil
+    t.datetime "datetime"
     t.string "weblink"
     t.integer "projekt_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.datetime "end_datetime", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "end_datetime"
     t.string "summary"
     t.bigint "projekt_phase_id"
     t.boolean "open_ended", default: false
@@ -2717,8 +2776,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "projekt_label_translations", force: :cascade do |t|
     t.bigint "projekt_label_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "name"
     t.index ["locale"], name: "index_projekt_label_translations_on_locale"
     t.index ["projekt_label_id"], name: "index_projekt_label_translations_on_projekt_label_id"
@@ -2728,8 +2787,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.bigint "projekt_label_id"
     t.string "labelable_type"
     t.bigint "labelable_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["labelable_type", "labelable_id"], name: "index_projekt_labelings_on_labelable_type_and_labelable_id"
     t.index ["projekt_label_id"], name: "index_projekt_labelings_on_projekt_label_id"
   end
@@ -2738,8 +2797,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "color"
     t.string "icon"
     t.bigint "projekt_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "projekt_phase_id"
     t.integer "masterportal_collection_id"
     t.index ["projekt_id"], name: "index_projekt_labels_on_projekt_id"
@@ -2751,13 +2810,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "url"
     t.string "video_platform"
     t.string "title"
-    t.datetime "starts_at", precision: nil
+    t.datetime "starts_at"
     t.text "description"
     t.bigint "projekt_id"
     t.string "external_id"
     t.string "preview_image_url"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "projekt_phase_id"
     t.index ["projekt_id"], name: "index_projekt_livestreams_on_projekt_id"
     t.index ["projekt_phase_id"], name: "index_projekt_livestreams_on_projekt_phase_id"
@@ -2766,8 +2825,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "projekt_manager_assignments", force: :cascade do |t|
     t.bigint "projekt_id"
     t.bigint "projekt_manager_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.text "permissions", default: [], array: true
     t.index ["projekt_id"], name: "index_projekt_manager_assignments_on_projekt_id"
     t.index ["projekt_manager_id"], name: "index_projekt_manager_assignments_on_projekt_manager_id"
@@ -2775,8 +2834,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
 
   create_table "projekt_managers", force: :cascade do |t|
     t.bigint "user_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "manage_all_projekts", default: false, null: false
     t.index ["user_id"], name: "index_projekt_managers_on_user_id"
   end
@@ -2785,8 +2844,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.bigint "projekt_id"
     t.string "title"
     t.text "body"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "projekt_phase_id"
     t.index ["projekt_id"], name: "index_projekt_notifications_on_projekt_id"
     t.index ["projekt_phase_id"], name: "index_projekt_notifications_on_projekt_phase_id"
@@ -2829,7 +2888,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.bigint "projekt_phase_id", null: false
     t.jsonb "data", default: {}
     t.string "status", default: "pending", null: false
-    t.datetime "generated_at", precision: nil
+    t.datetime "generated_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["projekt_evaluation_id", "projekt_phase_id"], name: "index_projekt_phase_evaluations_on_eval_and_phase", unique: true
@@ -2841,8 +2900,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "projekt_phase_geozones", force: :cascade do |t|
     t.bigint "projekt_phase_id"
     t.bigint "geozone_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["geozone_id"], name: "index_projekt_phase_geozones_on_geozone_id"
     t.index ["projekt_phase_id"], name: "index_projekt_phase_geozones_on_projekt_phase_id"
   end
@@ -2887,8 +2946,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "projekt_phase_translations", force: :cascade do |t|
     t.bigint "projekt_phase_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "phase_tab_name"
     t.text "cta_button_name"
     t.text "resource_form_title"
@@ -2912,25 +2971,25 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.date "end_date"
     t.string "geozone_restricted"
     t.bigint "projekt_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "active"
     t.bigint "age_range_id"
     t.string "registered_address_grouping_restriction", default: ""
     t.jsonb "registered_address_grouping_restrictions", default: {}, null: false
     t.integer "given_order"
     t.integer "comments_count", default: 0
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.integer "user_status", default: 1
     t.date "lock_on"
     t.boolean "frontend_visibility", default: true, null: false
     t.jsonb "ai_stats", default: {}, null: false
     t.string "ai_stats_refresh_status"
-    t.datetime "ai_stats_refreshed_at", precision: nil
-    t.datetime "stats_refreshed_at", precision: nil
+    t.datetime "ai_stats_refreshed_at"
+    t.datetime "stats_refreshed_at"
     t.jsonb "stats", default: {}, null: false
     t.string "masterportal_import_status"
-    t.datetime "masterportal_last_imported_at", precision: nil
+    t.datetime "masterportal_last_imported_at"
     t.integer "masterportal_last_imported_count"
     t.text "masterportal_import_error"
     t.string "masterportal_last_endpoint_url"
@@ -2939,7 +2998,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.text "masterportal_destroy_error"
     t.string "mitmachbox_survey_id"
     t.string "similar_search_recheck_status"
-    t.datetime "similar_search_recheck_finished_at", precision: nil
+    t.datetime "similar_search_recheck_finished_at"
     t.index ["age_range_id"], name: "index_projekt_phases_on_age_range_id"
     t.index ["projekt_id"], name: "index_projekt_phases_on_projekt_id"
     t.index ["registered_address_grouping_restrictions"], name: "index_p_phases_on_ra_grouping_restrictions", using: :gin
@@ -2962,9 +3021,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.bigint "projekt_point_of_interest_pin_id", null: false
     t.string "locale", null: false
     t.text "description"
+    t.string "title"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "title"
     t.index ["locale"], name: "index_projekt_point_of_interest_pin_translations_on_locale"
     t.index ["projekt_point_of_interest_pin_id"], name: "index_poi_pin_translations_on_poi_pin_id"
   end
@@ -2975,25 +3034,19 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.bigint "author_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "source"
-    t.string "source_collection"
-    t.string "external_id"
-    t.string "external_source_url"
     t.bigint "masterportal_pin_id"
     t.string "external_source"
+    t.string "external_id"
     t.string "address"
     t.boolean "created_by_staff", default: false, null: false
     t.integer "cached_votes_total", default: 0, null: false
     t.integer "cached_votes_up", default: 0, null: false
     t.integer "cached_votes_down", default: 0, null: false
     t.index ["author_id"], name: "index_projekt_point_of_interest_pins_on_author_id"
-    t.index ["external_id"], name: "index_poi_pins_on_external_id"
     t.index ["masterportal_pin_id"], name: "index_projekt_point_of_interest_pins_on_masterportal_pin_id"
     t.index ["projekt_phase_id", "external_source", "external_id"], name: "index_poi_pins_on_phase_and_external_id", unique: true, where: "(external_id IS NOT NULL)"
-    t.index ["projekt_phase_id", "source", "source_collection"], name: "index_poi_pins_on_phase_source_collection"
     t.index ["projekt_phase_id"], name: "index_projekt_point_of_interest_pins_on_projekt_phase_id"
     t.index ["projekt_point_of_interest_category_id"], name: "projekt_point_of_interest_category"
-    t.index ["source", "external_id", "projekt_phase_id"], name: "index_poi_pins_on_source_external_id_projekt_phase_id", unique: true
   end
 
   create_table "projekt_press_settings", force: :cascade do |t|
@@ -3010,9 +3063,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.bigint "projekt_question_id"
     t.bigint "projekt_question_option_id"
     t.bigint "user_id"
-    t.datetime "hidden_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "hidden_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["hidden_at"], name: "index_projekt_question_answers_on_hidden_at"
     t.index ["projekt_question_id"], name: "index_projekt_question_answers_on_projekt_question_id"
     t.index ["projekt_question_option_id"], name: "index_projekt_question_answers_on_projekt_question_option_id"
@@ -3023,18 +3076,18 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.bigint "projekt_question_option_id"
     t.string "locale", null: false
     t.string "value"
-    t.datetime "hidden_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "hidden_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["projekt_question_option_id"], name: "option_projekt_question_option_id"
   end
 
   create_table "projekt_question_options", force: :cascade do |t|
     t.bigint "projekt_question_id"
     t.integer "answers_count", default: 0
-    t.datetime "hidden_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "hidden_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["hidden_at"], name: "index_projekt_question_options_on_hidden_at"
     t.index ["projekt_question_id"], name: "index_projekt_question_options_on_projekt_question_id"
   end
@@ -3043,9 +3096,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.bigint "projekt_question_id"
     t.string "locale", null: false
     t.text "title"
-    t.datetime "hidden_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "hidden_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["locale"], name: "index_projekt_question_translations_on_locale"
     t.index ["projekt_question_id"], name: "index_projekt_question_translations_on_projekt_question_id"
   end
@@ -3055,9 +3108,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "answers_count", default: 0
     t.integer "comments_count", default: 0
     t.integer "author_id", default: 0
-    t.datetime "hidden_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "hidden_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "projekt_id"
     t.boolean "comments_enabled", default: true
     t.boolean "show_answers_count", default: true
@@ -3073,8 +3126,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.bigint "projekt_id"
     t.string "key"
     t.string "value"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["key", "value", "projekt_id"], name: "index_projekt_settings_on_key_and_value_and_projekt_id"
     t.index ["projekt_id", "key", "value"], name: "index_projekt_settings_on_projekt_id_key_value"
     t.index ["projekt_id"], name: "index_projekt_settings_on_projekt_id"
@@ -3084,19 +3137,17 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.bigint "projekt_id"
     t.bigint "user_id"
     t.boolean "active", default: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.index ["projekt_id", "active"], name: "index_projekt_subscriptions_on_projekt_id_and_active"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["projekt_id"], name: "index_projekt_subscriptions_on_projekt_id"
-    t.index ["user_id", "active"], name: "index_projekt_subscriptions_on_user_id_and_active"
     t.index ["user_id", "projekt_id"], name: "index_projekt_subscriptions_on_user_id_and_projekt_id", unique: true
   end
 
   create_table "projekt_translations", force: :cascade do |t|
     t.bigint "projekt_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.text "description"
     t.index ["locale"], name: "index_projekt_translations_on_locale"
     t.index ["projekt_id"], name: "index_projekt_translations_on_projekt_id"
@@ -3105,13 +3156,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "projekts", force: :cascade do |t|
     t.string "name"
     t.bigint "parent_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "order_number"
     t.date "total_duration_start"
     t.date "total_duration_end"
     t.integer "comments_count", default: 0
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.integer "author_id"
     t.string "geozone_affiliated"
     t.string "color"
@@ -3131,10 +3182,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.jsonb "import_file_data"
     t.boolean "show_content_background", default: true
     t.bigint "landing_page_id"
-    t.datetime "published_at", precision: nil
+    t.datetime "published_at"
     t.boolean "imported_by_ai", default: false, null: false
     t.string "banner_image_generation_status"
-    t.datetime "content_updated_at", precision: nil
+    t.datetime "content_updated_at"
     t.boolean "activated", default: false, null: false
     t.boolean "show_in_navigation", default: true, null: false
     t.boolean "show_in_overview_page", default: true, null: false
@@ -3142,12 +3193,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.boolean "show_in_homepage", default: true, null: false
     t.boolean "show_in_individual_list", default: false, null: false
     t.boolean "show_in_sidebar_filter", default: true, null: false
-    t.datetime "whatsapp_broadcast_sent_at", precision: nil
-    t.string "whatsapp_broadcast_slug"
     t.string "copy_status"
     t.bigint "copied_from_projekt_id"
     t.jsonb "copy_data"
     t.bigint "municipal_plan_id"
+    t.datetime "whatsapp_broadcast_sent_at"
+    t.string "whatsapp_broadcast_slug"
     t.integer "imported_content_block_template_ids", default: [], null: false, array: true
     t.text "search_text"
     t.index ["activated"], name: "index_projekts_on_activated"
@@ -3179,24 +3230,24 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.text "body"
     t.integer "author_id"
     t.integer "proposal_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "moderated", default: false
-    t.datetime "hidden_at", precision: nil
-    t.datetime "ignored_at", precision: nil
-    t.datetime "confirmed_hide_at", precision: nil
+    t.datetime "hidden_at"
+    t.datetime "ignored_at"
+    t.datetime "confirmed_hide_at"
   end
 
   create_table "proposal_translations", id: :serial, force: :cascade do |t|
     t.integer "proposal_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title"
     t.text "description"
     t.text "summary"
     t.text "retired_explanation"
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.index ["hidden_at"], name: "index_proposal_translations_on_hidden_at"
     t.index ["locale"], name: "index_proposal_translations_on_locale"
     t.index ["proposal_id"], name: "index_proposal_translations_on_proposal_id"
@@ -3204,24 +3255,24 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
 
   create_table "proposals", id: :serial, force: :cascade do |t|
     t.integer "author_id"
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.integer "flags_count", default: 0
-    t.datetime "ignored_flag_at", precision: nil
+    t.datetime "ignored_flag_at"
     t.integer "cached_votes_up", default: 0
     t.integer "comments_count", default: 0
-    t.datetime "confirmed_hide_at", precision: nil
+    t.datetime "confirmed_hide_at"
     t.bigint "hot_score", default: 0
     t.integer "confidence_score", default: 0
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "responsible_name", limit: 60
     t.string "video_url"
     t.tsvector "tsv"
     t.integer "geozone_id"
-    t.datetime "retired_at", precision: nil
+    t.datetime "retired_at"
     t.string "retired_reason"
     t.integer "community_id"
-    t.datetime "published_at", precision: nil
+    t.datetime "published_at"
     t.boolean "selected", default: false
     t.bigint "projekt_id"
     t.string "on_behalf_of"
@@ -3235,15 +3286,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.text "ai_idea_text"
     t.jsonb "ai_evaluation_result"
     t.text "ai_image_prompt"
-    t.string "source"
-    t.string "source_collection"
-    t.string "external_id"
-    t.string "external_source_url"
     t.bigint "masterportal_pin_id"
     t.boolean "generated_image", default: false, null: false
-    t.jsonb "similar_contributions_matches"
     t.string "similar_contributions_check_status"
+    t.jsonb "similar_contributions_matches"
     t.string "external_source"
+    t.string "external_id"
     t.text "search_text"
     t.index ["author_id", "hidden_at"], name: "index_proposals_on_author_id_and_hidden_at"
     t.index ["author_id"], name: "index_proposals_on_author_id"
@@ -3252,19 +3300,16 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.index ["community_id"], name: "index_proposals_on_community_id"
     t.index ["confidence_score"], name: "index_proposals_on_confidence_score"
     t.index ["draft"], name: "index_proposals_on_draft"
-    t.index ["external_id"], name: "index_proposals_on_external_id"
     t.index ["geozone_id"], name: "index_proposals_on_geozone_id"
     t.index ["hidden_at"], name: "index_proposals_on_hidden_at"
     t.index ["hot_score"], name: "index_proposals_on_hot_score"
     t.index ["masterportal_pin_id"], name: "index_proposals_on_masterportal_pin_id"
     t.index ["projekt_id"], name: "index_proposals_on_projekt_id"
     t.index ["projekt_phase_id", "external_source", "external_id"], name: "index_proposals_on_phase_and_external_id", unique: true, where: "(external_id IS NOT NULL)"
-    t.index ["projekt_phase_id", "source", "source_collection"], name: "index_proposals_on_phase_source_collection"
     t.index ["projekt_phase_id"], name: "index_proposals_on_projekt_phase_id"
     t.index ["search_text"], name: "index_proposals_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["selected"], name: "index_proposals_on_selected"
     t.index ["sentiment_id"], name: "index_proposals_on_sentiment_id"
-    t.index ["source", "external_id", "projekt_phase_id"], name: "index_proposals_on_source_external_id_projekt_phase_id", unique: true
     t.index ["tsv"], name: "index_proposals_on_tsv", using: :gin
   end
 
@@ -3294,8 +3339,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
 
   create_table "registered_address_cities", force: :cascade do |t|
     t.string "name"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "registered_address_district_projekt_phases", force: :cascade do |t|
@@ -3321,15 +3366,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "registered_address_groupings", force: :cascade do |t|
     t.string "key"
     t.string "name"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "registered_address_street_projekt_phases", force: :cascade do |t|
     t.bigint "registered_address_street_id"
     t.bigint "projekt_phase_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["projekt_phase_id"], name: "index_ras_projekt_phases_on_projekt_phase_id"
     t.index ["registered_address_street_id"], name: "index_ras_projekt_phases_on_ras_id"
   end
@@ -3337,8 +3382,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "registered_address_streets", force: :cascade do |t|
     t.string "name"
     t.string "plz"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["name", "plz"], name: "index_registered_address_streets_on_name_and_plz", unique: true
   end
 
@@ -3346,8 +3391,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "street_number"
     t.string "street_number_extension"
     t.jsonb "groupings", default: {}, null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "registered_address_street_id"
     t.integer "registered_address_city_id"
     t.bigint "registered_address_district_id"
@@ -3371,9 +3416,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "child_relationable_type"
     t.integer "child_relationable_id"
     t.integer "related_content_id"
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
-    t.datetime "hidden_at", precision: nil
+    t.datetime "created_at"
+    t.datetime "updated_at"
+    t.datetime "hidden_at"
     t.integer "related_content_scores_count", default: 0
     t.integer "author_id"
     t.boolean "machine_learning", default: false
@@ -3398,8 +3443,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "remote_translatable_id"
     t.string "remote_translatable_type"
     t.text "error_message"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "reports", id: :serial, force: :cascade do |t|
@@ -3407,8 +3452,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.boolean "results"
     t.string "process_type"
     t.integer "process_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "advanced_stats"
     t.index ["process_type", "process_id"], name: "index_reports_on_process_type_and_process_id"
   end
@@ -3417,8 +3462,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.bigint "sentiment_id"
     t.string "sentimentable_type"
     t.bigint "sentimentable_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["sentiment_id"], name: "index_resource_sentiments_on_sentiment"
     t.index ["sentimentable_type", "sentimentable_id"], name: "index_resource_sentiments_on_sentimentable"
   end
@@ -3428,11 +3473,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "name", null: false
     t.string "provider", null: false
     t.string "family"
-    t.datetime "model_created_at", precision: nil
+    t.datetime "model_created_at"
     t.integer "context_window"
     t.integer "max_output_tokens"
     t.date "knowledge_cutoff"
-    t.datetime "unlisted_at", precision: nil
+    t.datetime "unlisted_at"
     t.jsonb "modalities", default: {}
     t.jsonb "capabilities", default: []
     t.jsonb "pricing", default: {}
@@ -3458,8 +3503,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
 
   create_table "sdg_goals", force: :cascade do |t|
     t.integer "code", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["code"], name: "index_sdg_goals_on_code", unique: true
   end
 
@@ -3468,8 +3513,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "locale", null: false
     t.string "title"
     t.text "description"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["locale"], name: "index_sdg_local_target_translations_on_locale"
     t.index ["sdg_local_target_id"], name: "index_sdg_local_target_translations_on_sdg_local_target_id"
   end
@@ -3477,8 +3522,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "sdg_local_targets", force: :cascade do |t|
     t.bigint "target_id"
     t.string "code"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "goal_id"
     t.index ["code"], name: "index_sdg_local_targets_on_code", unique: true
     t.index ["goal_id"], name: "index_sdg_local_targets_on_goal_id"
@@ -3487,15 +3532,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
 
   create_table "sdg_managers", force: :cascade do |t|
     t.bigint "user_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_sdg_managers_on_user_id", unique: true
   end
 
   create_table "sdg_phases", force: :cascade do |t|
     t.integer "kind", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["kind"], name: "index_sdg_phases_on_kind", unique: true
   end
 
@@ -3504,8 +3549,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.bigint "related_sdg_id"
     t.string "relatable_type"
     t.bigint "relatable_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["relatable_type", "relatable_id"], name: "index_sdg_relations_on_relatable_type_and_relatable_id"
     t.index ["related_sdg_id", "related_sdg_type", "relatable_id", "relatable_type"], name: "sdg_relations_unique", unique: true
     t.index ["related_sdg_type", "related_sdg_id"], name: "index_sdg_relations_on_related_sdg_type_and_related_sdg_id"
@@ -3514,16 +3559,16 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "sdg_reviews", force: :cascade do |t|
     t.string "relatable_type"
     t.bigint "relatable_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["relatable_type", "relatable_id"], name: "index_sdg_reviews_on_relatable_type_and_relatable_id", unique: true
   end
 
   create_table "sdg_targets", force: :cascade do |t|
     t.bigint "goal_id"
     t.string "code", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["code"], name: "index_sdg_targets_on_code", unique: true
     t.index ["goal_id"], name: "index_sdg_targets_on_goal_id"
   end
@@ -3535,7 +3580,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.bigint "trackable_id"
     t.string "action", null: false
     t.jsonb "metadata", default: {}
-    t.datetime "created_at", precision: nil, null: false
+    t.datetime "created_at", null: false
     t.index ["section", "created_at"], name: "index_section_activities_on_section_and_created_at"
     t.index ["trackable_type", "trackable_id"], name: "index_section_activities_on_trackable_type_and_trackable_id"
     t.index ["user_id"], name: "index_section_activities_on_user_id"
@@ -3557,8 +3602,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "sentiment_translations", force: :cascade do |t|
     t.bigint "sentiment_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "name"
     t.index ["locale"], name: "index_sentiment_translations_on_locale"
     t.index ["sentiment_id"], name: "index_sentiment_translations_on_sentiment_id"
@@ -3567,8 +3612,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "sentiments", force: :cascade do |t|
     t.string "color"
     t.bigint "projekt_phase_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["projekt_phase_id"], name: "index_sentiments_on_projekt_phase_id"
   end
 
@@ -3584,8 +3629,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.text "required_fields_to_verify"
     t.boolean "processed", default: false
     t.integer "author_id"
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
+    t.datetime "created_at"
+    t.datetime "updated_at"
     t.string "title"
   end
 
@@ -3594,15 +3639,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "user_id"
     t.string "document_number"
     t.boolean "verified", default: false
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
+    t.datetime "created_at"
+    t.datetime "updated_at"
     t.date "date_of_birth"
     t.string "postal_code"
   end
-
-# Could not dump table "similar_contribution_embeddings" because of following StandardError
-#   Unknown type 'vector(256)' for column 'embedding'
-
 
   create_table "similar_contribution_exclusions", force: :cascade do |t|
     t.string "contribution_type", null: false
@@ -3662,8 +3703,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "site_customization_content_blocks", id: :serial, force: :cascade do |t|
     t.string "name"
     t.string "locale"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "key"
     t.integer "projekt_id"
     t.integer "position"
@@ -3671,8 +3712,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.jsonb "ai_generation_data"
     t.integer "newsletter_id"
     t.boolean "visible", default: true, null: false
-    t.datetime "visible_from", precision: nil
-    t.datetime "visible_until", precision: nil
+    t.datetime "visible_from"
+    t.datetime "visible_until"
     t.index "((ai_generation_data ->> 'mode'::text)), ((ai_generation_data ->> 'status'::text))", name: "index_site_customization_content_blocks_on_ai_mode_and_status"
     t.index "((ai_generation_data ->> 'status'::text))", name: "index_site_customization_content_blocks_on_ai_status"
     t.index ["key", "name", "locale"], name: "locale_key_name_index", unique: true
@@ -3719,9 +3760,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "image_file_name"
     t.string "image_content_type"
     t.bigint "image_file_size"
-    t.datetime "image_updated_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "image_updated_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "credits"
     t.index ["name"], name: "index_site_customization_images_on_name", unique: true
   end
@@ -3729,8 +3770,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "site_customization_page_translations", id: :serial, force: :cascade do |t|
     t.integer "site_customization_page_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title"
     t.string "subtitle"
     t.text "content"
@@ -3745,8 +3786,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.boolean "more_info_flag"
     t.boolean "print_content_flag"
     t.string "status", default: "draft"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "locale"
     t.bigint "projekt_id"
     t.boolean "landing_show_in_top_nav", default: false
@@ -3754,12 +3795,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.boolean "landing", default: false
     t.integer "landing_nav_position"
     t.boolean "landing_site_logo_follow_to_landing_page", default: false
-    t.string "landing_navigation_link_color", default: "#000000"
+    t.string "landing_navigation_link_color", default: "#1b1f24"
     t.string "brand_color"
-    t.datetime "published_at", precision: nil
+    t.datetime "published_at"
     t.string "footer_key"
     t.integer "footer_position"
     t.text "landing_ai_context"
+    t.string "landing_navigation_over_header", default: "veil", null: false
     t.index ["footer_key"], name: "index_site_customization_pages_on_footer_key", unique: true
     t.index ["landing_show_in_top_nav"], name: "pages_landing_show_in_top_nav"
     t.index ["projekt_id"], name: "index_site_customization_pages_on_projekt_id"
@@ -3772,11 +3814,20 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.index ["name"], name: "index_site_customization_videos_on_name", unique: true
   end
 
+  create_table "sms_delivery_counts", force: :cascade do |t|
+    t.date "day", null: false
+    t.integer "deliveries", default: 0, null: false
+    t.datetime "limit_reported_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["day"], name: "index_sms_delivery_counts_on_day", unique: true
+  end
+
   create_table "stats_versions", id: :serial, force: :cascade do |t|
     t.string "process_type"
     t.integer "process_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["process_type", "process_id"], name: "index_stats_versions_on_process_type_and_process_id"
   end
 
@@ -3787,7 +3838,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "tagger_type"
     t.integer "tagger_id"
     t.string "context", limit: 128
-    t.datetime "created_at", precision: nil
+    t.datetime "created_at"
     t.index ["context"], name: "index_taggings_on_context"
     t.index ["tag_id", "taggable_id", "taggable_type", "context", "tagger_id", "tagger_type"], name: "taggings_idx", unique: true
     t.index ["tag_id"], name: "index_taggings_on_tag_id"
@@ -3828,9 +3879,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "author_id"
     t.integer "comments_count", default: 0
     t.integer "community_id"
-    t.datetime "hidden_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "hidden_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["community_id"], name: "index_topics_on_community_id"
     t.index ["hidden_at"], name: "index_topics_on_hidden_at"
   end
@@ -3840,16 +3891,16 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.boolean "confirmed", default: false
     t.string "confirmation_token"
     t.string "unsubscribe_token"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["email"], name: "index_unregistered_newsletter_subscribers_on_email", unique: true
   end
 
   create_table "user_individual_group_values", force: :cascade do |t|
     t.bigint "user_id"
     t.bigint "individual_group_value_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["individual_group_value_id"], name: "index_user_individual_group_values_on_individual_group_value_id"
     t.index ["user_id", "individual_group_value_id"], name: "index_user_ig_values_on_user_id_and_ig_value_id", unique: true
     t.index ["user_id"], name: "index_user_individual_group_values_on_user_id"
@@ -3874,41 +3925,41 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "email", default: ""
     t.string "encrypted_password", default: "", null: false
     t.string "reset_password_token"
-    t.datetime "reset_password_sent_at", precision: nil
-    t.datetime "remember_created_at", precision: nil
+    t.datetime "reset_password_sent_at"
+    t.datetime "remember_created_at"
     t.integer "sign_in_count", default: 0, null: false
-    t.datetime "current_sign_in_at", precision: nil
-    t.datetime "last_sign_in_at", precision: nil
+    t.datetime "current_sign_in_at"
+    t.datetime "last_sign_in_at"
     t.string "current_sign_in_ip"
     t.string "last_sign_in_ip"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "confirmation_token"
-    t.datetime "confirmed_at", precision: nil
-    t.datetime "confirmation_sent_at", precision: nil
+    t.datetime "confirmed_at"
+    t.datetime "confirmation_sent_at"
     t.string "unconfirmed_email"
     t.boolean "email_on_comment", default: false
     t.boolean "email_on_comment_reply", default: false
     t.string "phone_number", limit: 30
     t.string "official_position"
     t.integer "official_level", default: 0
-    t.datetime "hidden_at", precision: nil
+    t.datetime "hidden_at"
     t.string "sms_confirmation_code"
     t.string "username", limit: 60
     t.string "document_number"
     t.string "document_type"
-    t.datetime "residence_verified_at", precision: nil
+    t.datetime "residence_verified_at"
     t.string "email_verification_token"
-    t.datetime "verified_at", precision: nil
+    t.datetime "verified_at"
     t.string "unconfirmed_phone"
     t.string "confirmed_phone"
-    t.datetime "letter_requested_at", precision: nil
-    t.datetime "confirmed_hide_at", precision: nil
+    t.datetime "letter_requested_at"
+    t.datetime "confirmed_hide_at"
     t.string "letter_verification_code"
     t.integer "failed_census_calls_count", default: 0
-    t.datetime "level_two_verified_at", precision: nil
+    t.datetime "level_two_verified_at"
     t.string "erase_reason"
-    t.datetime "erased_at", precision: nil
+    t.datetime "erased_at"
     t.boolean "public_activity", default: true
     t.boolean "newsletter", default: false
     t.integer "notifications_count", default: 0
@@ -3918,12 +3969,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "geozone_id"
     t.string "redeemable_code"
     t.string "gender", limit: 10
-    t.datetime "date_of_birth", precision: nil
+    t.datetime "date_of_birth"
     t.boolean "email_on_proposal_notification", default: true
     t.boolean "email_digest", default: true
     t.boolean "email_on_direct_message", default: true
     t.boolean "official_position_badge", default: false
-    t.datetime "password_changed_at", precision: nil, default: "2015-01-01 01:01:01", null: false
+    t.datetime "password_changed_at", default: "2015-01-01 01:01:01", null: false
     t.boolean "created_from_signature", default: false
     t.integer "failed_email_digests_count", default: 0
     t.text "former_users_data_log", default: ""
@@ -3940,32 +3991,44 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.integer "plz"
     t.string "city_name"
     t.string "unique_stamp"
+    t.boolean "custom_newsletter", default: false
+    t.string "location"
+    t.integer "bam_letter_verification_code"
+    t.string "house_number"
+    t.datetime "bam_letter_verification_code_sent_at"
+    t.string "bam_unique_stamp"
+    t.bigint "bam_street_id"
+    t.string "keycloak_link"
     t.boolean "adm_email_on_new_comment", default: false
     t.boolean "adm_email_on_new_proposal", default: false
     t.boolean "adm_email_on_new_debate", default: false
     t.boolean "adm_email_on_new_deficiency_report", default: false
     t.bigint "city_street_id"
     t.boolean "adm_email_on_new_manual_verification", default: false
+    t.text "keycloak_id_token", default: ""
     t.bigint "registered_address_id"
     t.string "street_number_extension"
+    t.boolean "reverify", default: true
+    t.string "auth_image_link"
     t.boolean "prefer_wide_resources_list_view_mode"
     t.boolean "guest", default: false
     t.boolean "show_in_users_overview", default: true
     t.boolean "adm_email_on_new_topic", default: false
-    t.string "temporary_auth_token"
-    t.datetime "temporary_auth_token_valid_until", precision: nil
-    t.string "auth_image_link"
+    t.string "auth_redirect_path", default: ""
     t.string "last_stork_level"
-    t.boolean "reverify", default: true
+    t.string "temporary_auth_token"
+    t.datetime "temporary_auth_token_valid_until"
     t.boolean "on_dt", default: false
     t.boolean "adm_email_on_new_budget_investment", default: false
     t.integer "api_client_id"
-    t.string "keycloak_link"
-    t.text "keycloak_id_token", default: ""
     t.string "guest_user_agent"
     t.boolean "system_user", default: false, null: false
     t.string "company_name"
+    t.bigint "brevo_contact_id"
+    t.datetime "brevo_synced_at"
     t.datetime "welcome_email_sent_at"
+    t.index ["bam_street_id"], name: "index_users_on_bam_street_id"
+    t.index ["brevo_contact_id"], name: "index_users_on_brevo_contact_id", unique: true, where: "(brevo_contact_id IS NOT NULL)"
     t.index ["city_street_id"], name: "index_users_on_city_street_id"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["date_of_birth"], name: "index_users_on_date_of_birth"
@@ -4000,8 +4063,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "document_type"
     t.string "phone"
     t.string "email"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["document_number"], name: "index_verified_users_on_document_number"
     t.index ["email"], name: "index_verified_users_on_email"
     t.index ["phone"], name: "index_verified_users_on_phone"
@@ -4032,7 +4095,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "utm_term"
     t.string "utm_content"
     t.string "utm_campaign"
-    t.datetime "started_at", precision: nil
+    t.datetime "started_at"
     t.index ["started_at"], name: "index_visits_on_started_at"
     t.index ["user_id"], name: "index_visits_on_user_id"
   end
@@ -4053,8 +4116,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "questionable_type"
     t.integer "vote_type"
     t.integer "max_votes"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "max_votes_per_answer"
     t.boolean "show_hint_callout", default: false
   end
@@ -4067,8 +4130,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.boolean "vote_flag"
     t.string "vote_scope"
     t.integer "vote_weight"
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
+    t.datetime "created_at"
+    t.datetime "updated_at"
     t.integer "signature_id"
     t.boolean "conditional", default: false, null: false
     t.index ["conditional"], name: "index_votes_on_conditional", where: "conditional"
@@ -4079,8 +4142,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
 
   create_table "web_sections", id: :serial, force: :cascade do |t|
     t.text "name"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "whatsapp_accounts", force: :cascade do |t|
@@ -4089,12 +4152,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.string "profile_name"
     t.integer "user_id"
     t.string "state", default: "unlinked", null: false
-    t.datetime "verified_at", precision: nil
-    t.datetime "opt_in_at", precision: nil
-    t.datetime "opt_out_at", precision: nil
-    t.datetime "last_inbound_at", precision: nil
+    t.datetime "verified_at"
+    t.datetime "opt_in_at"
+    t.datetime "opt_out_at"
+    t.datetime "last_inbound_at"
     t.string "link_token"
-    t.datetime "link_token_sent_at", precision: nil
+    t.datetime "link_token_sent_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "notify_new_projekt", default: true, null: false
@@ -4103,11 +4166,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.boolean "notify_new_supports", default: true, null: false
     t.boolean "notify_new_comments", default: true, null: false
     t.boolean "notify_moderation_decision", default: true, null: false
-    t.datetime "ai_disclosed_at", precision: nil
+    t.datetime "ai_disclosed_at"
     t.bigint "guest_user_id"
-    t.datetime "terms_accepted_at", precision: nil
-    t.string "reply_language"
-    t.datetime "reply_language_settled_at", precision: nil
+    t.datetime "terms_accepted_at"
     t.index "COALESCE(last_inbound_at, created_at) DESC", name: "index_whatsapp_accounts_on_last_activity"
     t.index ["guest_user_id"], name: "index_whatsapp_accounts_on_guest_user_id", unique: true
     t.index ["last_inbound_at"], name: "index_whatsapp_accounts_on_last_inbound_at"
@@ -4117,25 +4178,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.index ["wa_id"], name: "index_whatsapp_accounts_on_wa_id", unique: true
   end
 
-  create_table "whatsapp_contribution_translations", force: :cascade do |t|
-    t.string "contribution_type", null: false
-    t.bigint "contribution_id", null: false
-    t.string "source_language", null: false
-    t.string "locale", null: false
-    t.text "title"
-    t.text "description"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["contribution_type", "contribution_id", "locale"], name: "index_whatsapp_contribution_translations_on_contribution", unique: true
-  end
-
   create_table "whatsapp_conversations", force: :cascade do |t|
     t.integer "whatsapp_account_id", null: false
     t.string "step", default: "idle", null: false
     t.integer "projekt_phase_id"
     t.jsonb "context", default: {}, null: false
     t.integer "revisions_count", default: 0, null: false
-    t.datetime "last_inbound_at", precision: nil
+    t.datetime "last_inbound_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "draft_resource_type"
@@ -4152,7 +4201,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.text "body"
     t.string "wa_message_id"
     t.string "status"
-    t.datetime "sent_at", precision: nil
+    t.datetime "sent_at"
     t.jsonb "error", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -4170,7 +4219,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.bigint "whatsapp_account_id", null: false
     t.bigint "projekt_phase_id"
     t.string "kind", null: false
-    t.datetime "sent_at", precision: nil, null: false
+    t.datetime "sent_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["whatsapp_account_id", "projekt_phase_id", "kind"], name: "index_whatsapp_notification_deliveries_on_account_phase_kind", unique: true
@@ -4178,7 +4227,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
 
   create_table "whatsapp_webhook_events", force: :cascade do |t|
     t.jsonb "payload", default: {}, null: false
-    t.datetime "processed_at", precision: nil
+    t.datetime "processed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["created_at"], name: "index_whatsapp_webhook_events_on_created_at"
@@ -4188,8 +4237,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "widget_card_translations", id: :serial, force: :cascade do |t|
     t.integer "widget_card_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "label"
     t.string "title"
     t.text "description"
@@ -4201,8 +4250,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "widget_cards", id: :serial, force: :cascade do |t|
     t.string "link_url"
     t.boolean "header", default: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "cardable_id"
     t.integer "columns", default: 4
     t.string "cardable_type", default: "SiteCustomization::Page"
@@ -4213,8 +4262,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   create_table "widget_feeds", id: :serial, force: :cascade do |t|
     t.string "kind"
     t.integer "limit", default: 3
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -4224,6 +4273,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   add_foreign_key "age_range_projekt_phases", "projekt_phases"
   add_foreign_key "ai_chat_messages", "ai_chat_messages", column: "user_message_id", on_delete: :nullify
   add_foreign_key "ai_chat_messages", "ai_chats"
+  add_foreign_key "bam_street_polls", "bam_streets"
+  add_foreign_key "bam_street_polls", "polls"
+  add_foreign_key "bam_street_projekt_phases", "bam_streets"
+  add_foreign_key "bam_street_projekt_phases", "projekt_phases"
+  add_foreign_key "brevo_sync_logs", "users", column: "triggered_by_id"
   add_foreign_key "budget_administrators", "administrators"
   add_foreign_key "budget_administrators", "budgets"
   add_foreign_key "budget_investments", "communities"
@@ -4315,22 +4369,24 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   add_foreign_key "officing_manager_assignments", "officing_managers"
   add_foreign_key "officing_manager_assignments", "projekt_phases"
   add_foreign_key "officing_managers", "users"
-  add_foreign_key "ogc_import_runs", "projekt_phases"
   add_foreign_key "organizations", "users"
   add_foreign_key "pending_role_assignments", "users", column: "created_by_id"
   add_foreign_key "poll_answer_map_points", "poll_answers", on_delete: :cascade
   add_foreign_key "poll_answers", "officing_managers"
   add_foreign_key "poll_answers", "poll_question_answers", column: "question_answer_id", on_delete: :nullify
+  add_foreign_key "poll_answers", "poll_question_rows", column: "row_id"
   add_foreign_key "poll_answers", "poll_questions", column: "question_id"
   add_foreign_key "poll_booth_assignments", "polls"
   add_foreign_key "poll_officer_assignments", "poll_booth_assignments", column: "booth_assignment_id"
   add_foreign_key "poll_partial_results", "poll_booth_assignments", column: "booth_assignment_id"
   add_foreign_key "poll_partial_results", "poll_officer_assignments", column: "officer_assignment_id"
   add_foreign_key "poll_partial_results", "poll_question_answers", column: "question_answer_id", on_delete: :nullify
+  add_foreign_key "poll_partial_results", "poll_question_rows", column: "row_id"
   add_foreign_key "poll_partial_results", "poll_questions", column: "question_id"
   add_foreign_key "poll_partial_results", "users", column: "author_id"
   add_foreign_key "poll_question_answer_videos", "poll_question_answers", column: "answer_id"
   add_foreign_key "poll_question_answers", "poll_questions", column: "question_id"
+  add_foreign_key "poll_question_rows", "poll_questions", column: "question_id"
   add_foreign_key "poll_questions", "poll_question_answers", column: "context_id"
   add_foreign_key "poll_questions", "poll_questions", column: "contexted_clone_of_poll_question_id"
   add_foreign_key "poll_questions", "poll_questions", column: "contextualize_by_poll_question_id"
@@ -4405,6 +4461,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
   add_foreign_key "user_individual_group_values", "individual_group_values"
   add_foreign_key "user_individual_group_values", "users"
   add_foreign_key "user_resource_criteria", "projekt_phases"
+  add_foreign_key "users", "bam_streets"
   add_foreign_key "users", "city_streets"
   add_foreign_key "users", "geozones"
   add_foreign_key "users", "registered_addresses"

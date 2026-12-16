@@ -79,7 +79,7 @@ de:
       most_voted: Am besten bewertet
       newest: Neueste zuerst
       oldest: Älteste zuerst
-      most_commented: Meist kommentiert
+      most_commented: Meiste Kommentare
     select_order: Sortieren nach
     show:
       return_to_commentable: "Zurück zu"
@@ -115,12 +115,12 @@ de:
       orders:
         confidence_score: Am meisten bewertet
         confidence_score_title: Am meisten bewertet
-        created_at: Neuste
-        created_at_title: Neuste
-        hot_score: Aktivste
-        hot_score_title: Aktivste
-        most_commented: Am meisten kommentiert
-        most_commented_title: Am meisten kommentiert
+        created_at: Neueste zuerst
+        created_at_title: Neueste zuerst
+        hot_score: Im Trend
+        hot_score_title: Im Trend
+        most_commented: Meiste Kommentare
+        most_commented_title: Meiste Kommentare
         relevance: Relevanz
         relevance_title: Relevanz
         recommendations: Empfehlungen
@@ -129,8 +129,8 @@ de:
         alphabet_title: Alphabetisch
         random: Zufällig
         random_title: Zufällig
-        votes_total: Am meisten gewählt
-        votes_total_title: Am meisten gewählt
+        votes_total: Meiste Bewertungen
+        votes_total_title: Meiste Bewertungen
       recommendations:
         without_results: Es gibt keine Diskussionen, die Ihren Interessen entsprechen
         without_interests: Folgen Sie Vorschlägen, sodass wir Ihnen Empfehlungen geben können
@@ -379,10 +379,10 @@ de:
         confidence_score_title: Am besten bewertet
         created_at: Neueste zuerst
         created_at_title: Neueste zuerst
-        hot_score: Aktivste
-        hot_score_title: Aktivste
-        most_commented: Am meisten kommentiert
-        most_commented_title: Am meisten kommentiert
+        hot_score: Im Trend
+        hot_score_title: Im Trend
+        most_commented: Meiste Kommentare
+        most_commented_title: Meiste Kommentare
         relevance: Relevanz
         relevance_title: Relevanz
         archival_date: Archiviert
@@ -393,8 +393,8 @@ de:
         alphabet_title: Alphabetisch
         random: Zufällig
         random_title: Zufällig
-        votes_up: Am meisten gewählt
-        votes_up_title: Am meisten gewählt
+        votes_up: Meiste Unterstützung
+        votes_up_title: Meiste Unterstützung
       recommendations:
         without_results: Es gibt keine Vorschläge, die Ihren Interessen entsprechen
         without_interests: Folgen Sie Vorschlägen, sodass wir Ihnen Empfehlungen geben können

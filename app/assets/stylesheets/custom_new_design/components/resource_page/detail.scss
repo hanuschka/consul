@@ -53,6 +53,27 @@ body.custom-new-design main.dt-detail {
     height: 100%;
   }
 
+  // The uploaded video opens the sheet in its own proportions, in place of the photo. On a
+  // phone filmed upright it stays within the screen; the black fills the sides.
+  .dt-detail-hero.-video {
+    height: auto;
+    background: #000;
+
+    .cover-video-player {
+      max-height: 75vh;
+      border-radius: 0;
+    }
+  }
+
+  // While the video is converted (or, to its author, failed) a note stands below the photo.
+  .dt-detail-video-note {
+    padding: 20px 32px 0;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      padding: 16px $mobile-side-padding 0;
+    }
+  }
+
   .dt-detail-hero--link {
     display: block;
     height: 100%;

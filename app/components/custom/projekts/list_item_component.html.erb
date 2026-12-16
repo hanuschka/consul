@@ -93,7 +93,7 @@
   <% c.with_footer_section do %>
     <%# The title is the link of the card for keyboard and screen reader; this line says the
         same to the eye and takes the click. %>
-    <%= link_to(projekt_url, class: "projekt-list-item--go", target: link_target, tabindex: "-1", data: { turbolinks: false }, aria: { hidden: true }) do %>
+    <%= link_to(projekt_url, class: "projekt-list-item--go dt-card-go", target: link_target, tabindex: "-1", data: { turbolinks: false }, aria: { hidden: true }) do %>
       <span><%= t("custom.projekts.index.to_projekt") %></span>
       <i class="fas <%= external? ? "fa-external-link-alt" : "fa-arrow-right" %>"></i>
     <% end %>

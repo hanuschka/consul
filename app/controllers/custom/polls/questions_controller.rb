@@ -7,6 +7,7 @@ class Polls::QuestionsController < ApplicationController
     return head(:bad_request) if @question.map_points?
 
     @question_answer = @question.question_answers.find(params[:question_answer_id])
+    @row = @question.rows.find(params[:row_id]) if @question.matrix_question?
     weight = params[:answer_weight].presence || 1
 
     # The maximum the question allows, checked before the write rather than only in
@@ -21,7 +22,7 @@ class Polls::QuestionsController < ApplicationController
       return respond_to { |format| format.js { render "polls/questions/answers" } }
     end
 
-    @answer = @question.find_or_initialize_user_answer(current_user, @question_answer)
+    @answer = @question.find_or_initialize_user_answer(current_user, @question_answer, row: @row)
     @answer.answer_weight = weight
 
     begin
@@ -251,7 +252,7 @@ class Polls::QuestionsController < ApplicationController
 
     def answer_allowed_for?(title, weight: 1)
       ::Polls::AnswerAllowanceQuery.call(
-        question: @question, user: current_user, title: title, weight: weight
+        question: @question, user: current_user, title: title, weight: weight, row: @row
       )
     end
 

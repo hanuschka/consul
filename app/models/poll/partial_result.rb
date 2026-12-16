@@ -7,6 +7,7 @@ class Poll::PartialResult < ApplicationRecord
   belongs_to :author, ->   { with_hidden }, class_name: "User", inverse_of: :poll_partial_results
   belongs_to :booth_assignment
   belongs_to :officer_assignment
+  belongs_to :row, class_name: "Poll::Question::Row", optional: true, inverse_of: :partial_results
 
   validates :question, presence: true
   validates :author, presence: true

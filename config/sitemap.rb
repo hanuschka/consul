@@ -22,7 +22,8 @@ SitemapGenerator::Sitemap.create do
 
   if Setting["process.proposals"]
     add proposals_path, priority: 0.7, changefreq: "daily"
-    Proposal.find_each do |proposal|
+    # The path carries the title, so a proposal waiting for admin acceptance stays out.
+    Proposal.published.not_retired.admin_accepted.find_each do |proposal|
       add proposal_path(proposal), lastmod: proposal.updated_at
     end
   end

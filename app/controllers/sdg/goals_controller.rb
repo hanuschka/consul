@@ -2,6 +2,7 @@ class SDG::GoalsController < ApplicationController
   include FeatureFlags
   feature_flag :sdg
   before_action :redirect_without_un_goals
+  before_action :load_un_goal, only: :show
   load_and_authorize_resource find_by: :code, id_param: :code
 
   def index
@@ -22,5 +23,10 @@ class SDG::GoalsController < ApplicationController
     # These pages explain the UN goals only.
     def redirect_without_un_goals
       redirect_to root_path if SDG.own_goals?
+    end
+
+    # Own goals can be prepared in /adm before they are switched on.
+    def load_un_goal
+      @goal = SDG::Goal.active.find_by!(code: params[:code])
     end
 end

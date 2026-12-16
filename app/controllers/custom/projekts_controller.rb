@@ -37,6 +37,7 @@ class ProjektsController < ApplicationController
   include ProposalsHelper
   include Search
   include LandingPageResolvable
+  include HiddenSDGFilters
 
   skip_authorization_check
   before_action :raise_flag_feature_disabled, except: [:map_html]
@@ -89,8 +90,8 @@ class ProjektsController < ApplicationController
     @filtered_goals = params[:sdg_goals].present? ? params[:sdg_goals].split(',').map{ |code| code.to_i } : nil
     @filtered_targets = params[:sdg_targets].present? ? params[:sdg_targets].split(',')[0] : nil
     sdg_facet_projekts = @projekts.preload(SDG_FACET_PRELOADS).to_a
-    @sdgs = (sdg_facet_projekts.map(&:sdg_goals).flatten.uniq.compact + SDG::Goal.where(code: @filtered_goals).to_a).uniq
-    @sdg_targets = (sdg_facet_projekts.map(&:sdg_targets).flatten.uniq.compact + SDG::Target.where(code: @filtered_targets).to_a).uniq
+    @sdgs = (sdg_facet_projekts.map(&:sdg_goals).flatten.uniq.compact + SDG::Goal.active.where(code: @filtered_goals).to_a).uniq
+    @sdg_targets = (sdg_facet_projekts.map(&:sdg_targets).flatten.uniq.compact + SDG::Target.active.where(code: @filtered_targets).to_a).uniq
     # Below chosen goals only their targets are on offer: a target of another goal would
     # replace the choice of goals.
     if @filtered_goals.present?
@@ -153,7 +154,7 @@ class ProjektsController < ApplicationController
       image_ai_label_html: helpers.ai_image_label_html(@projekt.image),
       image_credit_html: helpers.image_credit_html(@projekt.image),
       tags: @projekt.tags.pluck(:name),
-      sdg_goals: @projekt.sdg_goals.map { |goal| { code: goal.code, title: goal.title, image: "sdg/goal_#{goal.code}.png"} },
+      sdg_goals: @projekt.sdg_goals.sorted.with_presentation.map { |goal| sdg_goal_json(goal) },
       card: helpers.map_popup_card(@projekt)
     }.to_json
 
@@ -186,6 +187,14 @@ class ProjektsController < ApplicationController
     if params[:tags].present?
       @projekts = @projekts.tagged_with(params[:tags].split(","), all: true)
     end
+  end
+
+  def sdg_goal_json(goal)
+    {
+      code: goal.own? ? goal.display_code : goal.code,
+      title: goal.title,
+      image: goal.own? ? goal.icon_path : "sdg/goal_#{goal.code}.png"
+    }
   end
 
   def take_by_sdgs

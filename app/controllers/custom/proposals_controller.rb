@@ -8,6 +8,7 @@ class ProposalsController
   include GuestUsers
   include CustomHelper
   include LandingPageResolvable
+  include HiddenSDGFilters
   include OnBehalfOfAccountLinking
   include SimilarContributionsCheck
 

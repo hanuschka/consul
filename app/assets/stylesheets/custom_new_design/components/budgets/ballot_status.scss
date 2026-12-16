@@ -1,0 +1,884 @@
+// Voting in a budget on the projekt page: the status of the ballot, the line in the middle of
+// the card made of the head of the phase and the bar of the list, that stays below the menu
+// while the list scrolls (form decided 05.12.2026: large what is left, every choice a piece of
+// its own on the track, a note beside it), on a small screen fixed at the bottom with the way
+// to the own votes; the own votes as a card of the side column and as a sheet; the reason
+// under a button that is out of reach. What moves is started by custom/ballot_status.js.
+// Decision and texts: product-management/consul/design/galerie/buergerhaushalt.
+$ballot-status-height: 56px;
+// As the band of the phase head (projekts/_phase_head.scss): what stands in both is in line.
+$ballot-status-pad: 20px;
+// The translation bar of Google pushes the menu down by its height.
+$ballot-translate-height: 39px;
+$ballot-quiet: #4b5563;
+// The fine line between the own votes.
+$ballot-hair: #eceef1;
+// The colour of the button that gives a vote: a new piece wears it for a moment.
+$ballot-fresh: #ffa630;
+$ballot-full: var(--dt-brand, #004a83);
+$ballot-empty: color-mix(in srgb, var(--dt-brand, #004a83) 7%, #fff);
+$ballot-empty-line: color-mix(in srgb, var(--dt-brand, #004a83) 30%, #7f8994);
+$ballot-stripe: color-mix(in srgb, var(--dt-brand, #004a83) 50%, #fff);
+$ballot-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+@keyframes ballot-check-round {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes ballot-check-stroke {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes ballot-check-words {
+  from {
+    transform: translateX(-6px);
+    opacity: 0;
+  }
+}
+
+@keyframes ballot-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ballot-grow {
+  from {
+    flex-grow: 0;
+    min-width: 0;
+    margin-left: 0;
+  }
+}
+
+@keyframes ballot-yield {
+  from {
+    flex-grow: var(--ballot-from);
+    margin-left: 3px;
+  }
+}
+
+@keyframes ballot-pop {
+  0% {
+    transform: scaleY(0.5);
+  }
+
+  55% {
+    transform: scaleY(1.35);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes ballot-slot {
+  0% {
+    transform: scale(0.5, 0.4);
+    opacity: 0;
+  }
+
+  60% {
+    transform: scale(1, 1.4);
+    opacity: 1;
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes ballot-wipe {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ballot-away {
+  to {
+    visibility: hidden;
+  }
+}
+
+body.custom-new-design {
+  .ballot-status {
+    // With the other bars of a page that stay while scrolling (mixins/list_toolbar.scss).
+    z-index: $list-toolbar-layer;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: $ballot-status-height;
+    margin: 0 0 20px;
+    padding: 0 $ballot-status-pad;
+    color: $dt-ink;
+    font-size: 15px;
+    line-height: 1.3;
+    // A card of its own wherever nothing joins it.
+    @include dt-card;
+  }
+
+  .ballot-status--figures {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  // What is left, large: the figure counts while a vote arrives.
+  .ballot-status--free {
+    display: flex;
+    flex: none;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 196px;
+    margin: 0;
+    line-height: 30px;
+    white-space: nowrap;
+  }
+
+  .ballot-status--amount {
+    font-size: 25px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .ballot-status--unit {
+    color: $ballot-quiet;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .ballot-status--done {
+    display: inline-flex;
+    align-items: center;
+    align-self: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+
+    &.-draws {
+      .ballot-status--check {
+        animation: ballot-check-round 320ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+
+        path {
+          animation: ballot-check-stroke 320ms ease-out 160ms backwards;
+        }
+      }
+
+      > span {
+        animation: ballot-check-words 260ms ease-out 80ms backwards;
+      }
+    }
+  }
+
+  .ballot-status--check {
+    flex: none;
+
+    circle {
+      fill: $ballot-full;
+    }
+
+    path {
+      fill: none;
+      stroke: #fff;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2.6;
+    }
+  }
+
+  // Every choice a piece of its own, as wide as what it is worth; where votes are counted, a
+  // place for each of them.
+  .ballot-status--track {
+    display: flex;
+    flex: 1 1 200px;
+    min-width: 120px;
+    height: 14px;
+  }
+
+  .ballot-status--piece {
+    position: relative;
+    flex: 0 1 0px;
+    min-width: 6px;
+    height: 100%;
+    background-color: $ballot-full;
+    border-radius: 3px;
+
+    + .ballot-status--piece {
+      margin-left: 3px;
+    }
+
+    &:first-child {
+      border-top-left-radius: 7px;
+      border-bottom-left-radius: 7px;
+    }
+
+    &:last-child {
+      border-top-right-radius: 7px;
+      border-bottom-right-radius: 7px;
+    }
+
+    &.-slot {
+      flex-grow: 1;
+    }
+
+    &.-empty {
+      min-width: 10px;
+      background-color: $ballot-empty;
+      box-shadow: inset 0 0 0 1px $ballot-empty-line;
+    }
+
+    &.-null {
+      min-width: 0;
+      margin-left: 0;
+    }
+
+    // What a vote would take, shown before it is given.
+    &.-ghost {
+      background-image: repeating-linear-gradient(-45deg, $ballot-stripe 0, $ballot-stripe 4px, $ballot-empty 4px, $ballot-empty 8px);
+      box-shadow: inset 0 0 0 1px $ballot-full;
+      animation: ballot-fade 140ms ease-out;
+    }
+
+    // What taking a vote back would free.
+    &.-leaving {
+      background-image: repeating-linear-gradient(-45deg, $ballot-full 0, $ballot-full 4px, $ballot-stripe 4px, $ballot-stripe 8px);
+    }
+
+    // A new piece grows out of the free rest in the colour of the button, then takes the
+    // colour of the client.
+    &.-new {
+      animation: ballot-grow 440ms $ballot-ease backwards, ballot-pop 440ms ease-out;
+
+      &::after {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        background: $ballot-fresh;
+        border-radius: inherit;
+        transform-origin: right;
+        animation: ballot-wipe 480ms cubic-bezier(0.5, 0, 0.2, 1) calc(700ms + var(--ballot-delay, 0ms)) both;
+        content: "";
+      }
+    }
+
+    &.-slot.-new {
+      animation: ballot-slot 380ms cubic-bezier(0.3, 1.4, 0.5, 1) var(--ballot-delay, 0ms) backwards;
+    }
+
+    &.-empty.-yields {
+      animation: ballot-yield 440ms $ballot-ease backwards;
+    }
+
+    &.-gone {
+      min-width: 0;
+      margin-left: 0;
+      opacity: 0;
+    }
+  }
+
+  // A vote taken back gives its room to the free rest.
+  .ballot-status--track.-clearing .ballot-status--piece {
+    transition: flex-grow 260ms $ballot-ease, opacity 200ms ease-out, margin 260ms;
+  }
+
+  // What is given, in words. For a moment a note takes their place: what was just chosen,
+  // what a vote would leave.
+  .ballot-status--state {
+    position: relative;
+    flex: 0 1 300px;
+    min-width: 0;
+    height: 22px;
+    margin: 0;
+    overflow: hidden;
+    color: $ballot-quiet;
+    font-size: 14.5px;
+    line-height: 22px;
+    text-align: right;
+
+    i {
+      margin-right: 4px;
+      color: $ballot-full;
+      font-size: 12px;
+    }
+
+    &.-noted {
+      .ballot-status--text {
+        transform: translateY(-9px);
+        opacity: 0;
+      }
+
+      .ballot-status--note {
+        transform: none;
+        opacity: 1;
+      }
+    }
+  }
+
+  .ballot-status--text,
+  .ballot-status--note {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: transform 200ms ease-out, opacity 160ms ease-out;
+  }
+
+  .ballot-status--note {
+    color: $dt-ink;
+    font-weight: 600;
+    transform: translateY(9px);
+    opacity: 0;
+
+    .-short {
+      display: none;
+    }
+  }
+
+  .ballot-status--mine {
+    display: none;
+  }
+
+  // The vote on its way from its button into the track.
+  .ballot-flight {
+    position: fixed;
+    z-index: 1003;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+
+    i {
+      position: absolute;
+      top: -8px;
+      left: -8px;
+      width: 16px;
+      height: 16px;
+      background: $ballot-fresh;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px #fff, 0 3px 8px rgba(27, 31, 36, 0.3);
+    }
+  }
+
+  // Whoever has asked for less motion gets none: the new piece only wears its colour for a moment.
+  @media (prefers-reduced-motion: reduce) {
+    .ballot-status *,
+    .ballot-status *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    .ballot-status .ballot-status--piece.-new::after {
+      animation: ballot-away 1300ms steps(1, end) forwards !important;
+    }
+  }
+
+  // One card with the head of the phase above and the bar of the list below (Tobias,
+  // 05.12.2026: the three lines as one, as head and bar already are in a phase without a vote,
+  // projekts/_phase_head.scss): the band on top, the status in the middle, the search below.
+  $ballot-on-head: ".phase-head + .projekt-footer--inner > .ballot-status:first-child";
+  $ballot-list: ".list-head:not(.-without-search)";
+
+  @mixin ballot-head-joined {
+    margin-bottom: 0;
+    border-color: $dt-card-line $dt-card-line $dt-band-line;
+    border-radius: $dt-card-radius $dt-card-radius 0 0;
+    box-shadow: $dt-card-shadow;
+  }
+
+  @mixin ballot-bar-joined {
+    border-top-color: transparent;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+
+    // No strip of the page between the lines of the card.
+    &::before {
+      content: none;
+    }
+  }
+
+  @media (min-width: $small-tablet-viewport-start + 1px) {
+    // Below the menu and, for whoever edits the page, the bar of the studio above it
+    // (--dt-menu-height, --dt-admin-bar-height: custom_new_design/_navigation.scss).
+    .ballot-status {
+      // Stays in view as the bar of a list does, with the same room and the same strip of the
+      // page above it. Nothing stays above the status itself.
+      --dt-sticky-offset: 0px;
+      @include list-toolbar-sticky;
+    }
+
+    .skiptranslate ~ .wrapper .ballot-status {
+      top: calc(var(--dt-menu-height) + var(--dt-admin-bar-height) + #{$ballot-translate-height + $list-toolbar-gap});
+    }
+
+    // What stays below the status while scrolling starts right under it.
+    #footer-content:has(.ballot-status) {
+      --dt-sticky-offset: #{$ballot-status-height};
+    }
+
+    .phase-head:has(+ .projekt-footer--inner > .ballot-status:first-child) {
+      @include ballot-head-joined;
+    }
+
+    // The band above carries the line. Once the status stays in view (App.BallotStatus marks
+    // it with -stuck) the band is gone and the status is the upper edge of the card.
+    #{$ballot-on-head}:not(.-stuck) {
+      border-top-color: transparent;
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+
+      // No strip of the page between band and status.
+      &::before {
+        content: none;
+      }
+    }
+
+    .ballot-status:has(~ #{$ballot-list}) {
+      margin-bottom: 0;
+      border-bottom-color: $ballot-hair;
+      border-bottom-right-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    // The bar of the list hangs on the status, also while both stay in view.
+    .ballot-status ~ #{$ballot-list} .list-toolbar {
+      @include ballot-bar-joined;
+      // Its shadow in the colour of the page would lie on the status above it.
+      box-shadow: $dt-card-shadow;
+    }
+
+    // While the status stays in view the page shows in its two upper corners as well.
+    .ballot-status.-stuck {
+      @include list-toolbar-stuck;
+    }
+  }
+
+  // Small screen: the status is fixed at the bottom, so head and bar of the list meet and are
+  // one card, as in a phase without a vote. A bar that stays in view is a card of its own.
+  @media (max-width: $small-tablet-viewport-start) {
+    .phase-head:has(+ .projekt-footer--inner > .ballot-status:first-child ~ #{$ballot-list}) {
+      @include ballot-head-joined;
+    }
+
+    #{$ballot-on-head} ~ #{$ballot-list}:not(.-stuck) {
+      .list-toolbar,
+      .list-toolbar--main {
+        @include ballot-bar-joined;
+      }
+    }
+  }
+
+  @media (max-width: $small-tablet-viewport-start) {
+    // Fixed at the bottom edge: what is left and the track on the left, the way to the own
+    // votes on the right, the words below.
+    .ballot-status {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      // Above the toolbar of the list (1000), which scrolls past it; below the sheet of its filters.
+      z-index: 1001;
+      display: grid;
+      grid-template-areas: "free mine" "track mine" "state state";
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0 10px;
+      height: auto;
+      margin: 0;
+      padding: 9px 14px calc(11px + env(safe-area-inset-bottom));
+      background: #fff;
+      border: 0;
+      border-top: 1px solid $dt-card-line;
+      border-radius: 0;
+      box-shadow: 0 -6px 16px -10px rgba(27, 31, 36, 0.4);
+    }
+
+    .ballot-status--figures {
+      display: contents;
+    }
+
+    .ballot-status--free {
+      grid-area: free;
+      min-width: 0;
+      overflow: hidden;
+      line-height: 24px;
+    }
+
+    .ballot-status--amount {
+      font-size: 21px;
+    }
+
+    .ballot-status--unit {
+      overflow: hidden;
+      font-size: 14px;
+      text-overflow: ellipsis;
+    }
+
+    .ballot-status--done {
+      gap: 5px;
+      font-size: 16px;
+    }
+
+    // A budget of a million and more has a long figure.
+    .ballot-status.-long {
+      .ballot-status--free {
+        gap: 4px;
+      }
+
+      .ballot-status--amount {
+        font-size: 17px;
+      }
+
+      .ballot-status--unit {
+        font-size: 13px;
+      }
+    }
+
+    .ballot-status--track {
+      grid-area: track;
+      min-width: 0;
+      height: 10px;
+      margin: 6px 0 4px;
+    }
+
+    .ballot-status--piece {
+      &:first-child {
+        border-top-left-radius: 5px;
+        border-bottom-left-radius: 5px;
+      }
+
+      &:last-child {
+        border-top-right-radius: 5px;
+        border-bottom-right-radius: 5px;
+      }
+    }
+
+    .ballot-status--state {
+      grid-area: state;
+      height: 18px;
+      font-size: 12.5px;
+      line-height: 18px;
+      text-align: left;
+    }
+
+    .ballot-status--note {
+      .-long {
+        display: none;
+      }
+
+      .-short {
+        display: inline;
+      }
+    }
+
+    .ballot-status--mine {
+      display: inline-flex;
+      grid-area: mine;
+      align-items: center;
+      align-self: center;
+      gap: 6px;
+      min-height: 44px;
+      margin: 0;
+      padding: 0 10px;
+      background: #fff;
+      border: 1px solid #b9c1cb;
+      border-radius: 9px;
+      color: $dt-ink;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 3px solid var(--dt-brand, #004a83);
+        outline-offset: 2px;
+      }
+    }
+
+    .ballot-status--count > [aria-hidden] {
+      display: grid;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 7px;
+      background: #eef0f3;
+      border-radius: 999px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      place-items: center;
+    }
+
+    // The bar of the ballot takes the place of the button that leads to the list.
+    &:has(.ballot-status) .mobile-fixed-on-bottom-action {
+      display: none;
+    }
+
+    &:has(.ballot-status) {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+
+    // The own votes stand in the sheet the bar opens.
+    .ballot-mine-card {
+      display: none;
+    }
+  }
+
+  // The own votes, read like a receipt (form A, decided 04.12.2026): the title on the left, what
+  // it is worth on the right in figures of one width, fine lines between the choices, the sum
+  // below a firm line, a quiet cross to take a vote back.
+  .ballot-mine--count,
+  .ballot-mine--empty {
+    margin: -4px 0 10px;
+    color: $ballot-quiet;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .ballot-mine--empty {
+    margin-bottom: 0;
+  }
+
+  .ballot-mine--list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ballot-mine--row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 0;
+    border-bottom: 1px solid $ballot-hair;
+  }
+
+  .ballot-mine--title {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: $dt-ink;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+
+  .ballot-mine--worth {
+    flex: none;
+    color: $ballot-quiet;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .ballot-mine--form {
+    flex: none;
+    margin: 0 -12px 0 -4px;
+  }
+
+  .ballot-mine--remove {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    color: #8a939e;
+    cursor: pointer;
+    place-items: center;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+
+    // A quiet circle behind the cross, smaller than the place to tap.
+    &:hover {
+      background: radial-gradient(circle, #eef0f3 15px, transparent 16px);
+      color: $dt-ink;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: -5px;
+      color: $dt-ink;
+    }
+
+    &[disabled] {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .ballot-mine--sum {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin: -1px 0 0;
+    padding: 10px 0 0;
+    border-top: 1.5px solid $dt-ink;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+  }
+
+  .ballot-mine--sum-label {
+    color: $ballot-quiet;
+    font-weight: 600;
+  }
+
+  .ballot-mine--sum-value {
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .ballot-mine--hint {
+    display: flex;
+    gap: 8px;
+    margin: 14px 0 0;
+    color: $ballot-quiet;
+    font-size: 13.5px;
+    line-height: 1.4;
+
+    i {
+      flex: none;
+      margin-top: 2px;
+      color: #8a939e;
+      font-size: 13px;
+    }
+  }
+
+  // The sheet of the own votes: on a small screen it comes up from the bottom edge.
+  .ballot-sheet {
+    width: 480px;
+  }
+
+  .ballot-sheet--head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 8px;
+  }
+
+  .ballot-sheet--title {
+    margin: 0;
+    font-family: $heading-font;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .ballot-sheet--close {
+    display: grid;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin: -6px -10px -6px 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    color: $dt-ink;
+    font-size: 18px;
+    cursor: pointer;
+    place-items: center;
+
+    &:hover {
+      background: #eef0f3;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: -3px;
+    }
+  }
+
+  @media (max-width: $small-tablet-viewport-start) {
+    .ballot-sheet {
+      width: 100%;
+      max-width: 100%;
+      max-height: 80vh;
+      margin: auto 0 0;
+      border-radius: 16px 16px 0 0;
+
+      .shared-modal--content {
+        padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+        border-radius: 16px 16px 0 0;
+      }
+    }
+  }
+
+  // A button out of reach is grey on the page of a proposal as it is in the cards of the list
+  // (components/resources/list_item_support.scss).
+  .supports.-counter .dt-support-button.-off {
+    background: #f1f3f5;
+    border-color: #e1e5ea;
+    box-shadow: none;
+    color: $dt-muted;
+    cursor: not-allowed;
+
+    &:hover {
+      background: #f1f3f5;
+      box-shadow: none;
+    }
+
+    &:active {
+      transform: none;
+    }
+
+    .dt-support-button--count {
+      background: #e3e7eb;
+      color: inherit;
+    }
+  }
+
+  // Why a button of a card is out of reach: quiet words under it.
+  .supports.-counter .dt-support-reason {
+    display: flex;
+    flex: 1 1 100%;
+    gap: 6px;
+    width: 100%;
+    margin: 8px 0 0;
+    color: $ballot-quiet;
+    font-size: 13.5px;
+    line-height: 1.35;
+    text-align: left;
+
+    &::before {
+      flex: none;
+      margin-top: 1px;
+      color: #7b8491;
+      font-family: "Font Awesome 5 Free";
+      font-size: 13px;
+      font-weight: 900;
+      content: "\f05a";
+    }
+  }
+}

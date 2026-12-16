@@ -8,6 +8,9 @@ class Administrator < ApplicationRecord
 
   scope :with_user, -> { includes(:user) }
 
+  # A former admin stops getting the Mitmachbox's alert mails and weekly report.
+  after_destroy_commit :opt_out_of_mitmachbox_mails
+
   def description_or_name
     description.presence || name
   end
@@ -15,4 +18,10 @@ class Administrator < ApplicationRecord
   def description_or_name_and_email
     "#{description_or_name} (#{email})"
   end
+
+  private
+
+    def opt_out_of_mitmachbox_mails
+      Mitmachbox::NotificationOptOutJob.perform_later(user_id) if Mitmachbox.configured?
+    end
 end

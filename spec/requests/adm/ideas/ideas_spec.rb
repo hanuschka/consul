@@ -238,10 +238,11 @@ describe "Adm ideas", type: :request do
       patch answer_path, params: { idea: { official_answer: text }}, as: :turbo_stream
     end
 
-    it "stores the answer for an idea manager and mails nobody" do
+    it "stores the answer for an idea manager and mails it to the author" do
       login_as(manager)
 
-      expect { save_official_answer("<p>The city will build it</p>") }.not_to have_enqueued_mail
+      expect { save_official_answer("<p>The city will build it</p>") }
+        .to have_enqueued_mail(IdeaMailer, :notify_author_about_official_answer).with(idea)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("action=\"#{answer_path}\"")

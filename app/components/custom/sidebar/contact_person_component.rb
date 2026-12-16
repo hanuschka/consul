@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+# Who answers questions about an entry (a Vorhaben, an offer): a card of the side column of
+# the detail page with the person in a line on top and one row each to write, call or open
+# the website (ResourcePage::CardComponent).
 class Sidebar::ContactPersonComponent < ApplicationComponent
   attr_reader :name, :role, :phone, :email, :website, :icon
 
@@ -18,8 +21,8 @@ class Sidebar::ContactPersonComponent < ApplicationComponent
     [name, role, phone, email, website].any?(&:present?)
   end
 
-  def heading_id
-    @heading_id ||= "sidebar-contact-person-#{SecureRandom.hex(4)}"
+  def who?
+    name.present? || role.present?
   end
 
   def initials
@@ -43,15 +46,7 @@ class Sidebar::ContactPersonComponent < ApplicationComponent
     website
   end
 
-  # The first way to get in touch is the main action of the card.
-  def primary_action
-    return :email if email.present?
-    return :phone if phone.present? && phone_linkable?
-
-    :website if website.present?
-  end
-
-  def action_class(kind)
-    class_names("button", "expanded", "sidebar-contact-person--action", hollow: kind != primary_action)
+  def email_suffix
+    " #{t(".to_name", name: name)}" if name.present?
   end
 end

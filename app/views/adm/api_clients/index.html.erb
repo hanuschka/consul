@@ -37,9 +37,10 @@
               <td class="kern-table__cell">
                 <% access_level = api_client.access_level %>
                 <rich-tooltip delay="550" body-class="-wide">
-                  <span class="kern-badge kern-badge--<%= access_level == 'admin' ? 'danger' : 'success' %>">
-                    <%= t("adm.api_clients.access_level.#{access_level}") %>
-                  </span>
+                  <%= kern_badge(
+                    t("adm.api_clients.access_level.#{access_level}"),
+                    style: (access_level == "admin" ? :danger : :success)
+                  ) %>
                   <template>
                     <span class="rich-tooltip-content">
                       <span class="rich-tooltip-content--title"><%= t("adm.api_clients.access_level.#{access_level}") %></span>

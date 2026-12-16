@@ -192,12 +192,53 @@
         }
       }
 
-      redistribute();
+      function redistributeAndAlign() {
+        redistribute();
+        App.ResponsiveMenu.alignNestedCards($navbar);
+      }
 
-      App.ResponsiveMenu.latestRedistribute = redistribute;
+      redistributeAndAlign();
+
+      App.ResponsiveMenu.latestRedistribute = redistributeAndAlign;
       App.ResponsiveMenu.bindResizeOnce();
       App.ResponsiveMenu.bindLateLayoutShiftsOnce();
       App.ResponsiveMenu.observeNavbarWidth($navbar[0]);
+    },
+
+    // A card of a deeper level opens to the right of its card. Close to the right edge of
+    // the window there is no room for it: there it opens to the left.
+    alignNestedCards: function($navbar) {
+      var edge = document.documentElement.clientWidth - 8;
+
+      $navbar.children('li.nav-element.top-level-item').not('.navbar-more-item').each(function() {
+        var $item = $(this);
+        var card = $item.children('ul.nav-flyout-block')[0];
+        var nested = card ? Array.prototype.slice.call(card.querySelectorAll('ul.nav-flyout-block')) : [];
+
+        $item.removeClass('nav-flyout--nested-left');
+        if (!nested.length) return;
+
+        // The cards are hidden until the entry is entered: lay them out unseen to measure them
+        var measured = [card].concat(nested);
+        measured.forEach(function(list) {
+          list.style.setProperty('visibility', 'hidden', 'important');
+          list.style.setProperty('display', 'block', 'important');
+        });
+
+        var needed = 0;
+        nested.forEach(function(list) {
+          needed = Math.max(needed, list.getBoundingClientRect().right);
+        });
+
+        measured.forEach(function(list) {
+          list.style.removeProperty('display');
+          list.style.removeProperty('visibility');
+        });
+
+        if (needed > edge) {
+          $item.addClass('nav-flyout--nested-left');
+        }
+      });
     },
 
     removeExistingMoreItem: function($navbar) {
@@ -274,7 +315,24 @@
       this.navbarWidthObserver.observe(observedElement);
     },
 
+    // The arrow of a menu entry written in a content block. Saving a content block drops the
+    // state of the arrow, so the page sets it. The help for content blocks gives the arrow as a
+    // button; older blocks carry a div with a label, which needs the role and the tab stop of one.
+    prepareContentBlockToggles: function() {
+      $(".js-toggle-mobile-flyout-item").each(function() {
+        var $arrow = $(this);
+        var open = $arrow.closest("li.nav-element").attr("aria-expanded") === "true";
+
+        if (!$arrow.is("button")) {
+          $arrow.attr("role", "button");
+          if (!$arrow.attr("tabindex")) { $arrow.attr("tabindex", "0"); }
+        }
+        if (!$arrow.attr("aria-expanded")) { $arrow.attr("aria-expanded", String(open)); }
+      });
+    },
+
     initialize: function() {
+      this.prepareContentBlockToggles();
       this.bindBodyEvents();
       this.bindGlobalEvents();
       this.initPriorityPlus();
@@ -311,10 +369,27 @@
 
       });
 
+      // A button answers to Enter and Space by itself, the arrow of a content block does not
+      $("body").on("keydown", ".js-toggle-mobile-flyout-item:not(button)", function(event) {
+        if (event.which === 13 || event.which === 32) {
+          event.preventDefault();
+          App.ResponsiveMenu.toggleMenu($(this));
+        }
+      });
+
       $("body").on("keydown", ".js-toggle-mobile-menu", App.ResponsiveMenu.handleToggleKey);
 
-      $("body").on("click", ".js-toggle-mobile-menu", function() {
+      $("body").on("click", ".js-toggle-mobile-menu", function(event) {
         var $button = $(this);
+
+        // Foundation's ResponsiveToggle only listens on the small icon inside the button.
+        // A tap on the rest of the button, and any tap while the menu is open (the icon is
+        // hidden behind the cross then), is handed on to it.
+        if (!$(event.target).closest("[data-toggle]").length) {
+          $button.find("[data-toggle]").trigger("click");
+          return;
+        }
+
         setTimeout(function() {
           var menuVisible = $('#responsive-menu').is(':visible');
           $button.attr('aria-expanded', String(menuVisible));
@@ -329,15 +404,28 @@
         }, 0);
       });
 
+      // A dialog opened from the phone menu sits outside of it: close the menu first,
+      // otherwise the page behind stays inert and the focus is pulled back into the menu
+      $("body").on("click", "#responsive-menu .js-shared-modal-open", function() {
+        App.ResponsiveMenu.closeMobileMenu();
+      });
+
+      // In the bar the pointer opens and closes a card. In the phone menu only the arrow does:
+      // there the pointer would open the submenu on its way to the arrow, and the click would
+      // close it again.
+      function followsPointer(item) {
+        return !recentTouch && !$(item).closest("#responsive-menu").length;
+      }
+
       $("body").on("mouseenter", ".main-menu li.nav-element[aria-expanded]", function() {
-        if (!recentTouch) {
+        if (followsPointer(this)) {
           $(this).attr("aria-expanded", "true");
           $(this).children("[data-navbar-toggle]").attr("aria-expanded", "true");
         }
       });
 
       $("body").on("mouseleave", ".main-menu li.nav-element[aria-expanded]", function() {
-        if (!recentTouch) {
+        if (followsPointer(this)) {
           $(this).attr("aria-expanded", "false");
           $(this).children("[data-navbar-toggle]").attr("aria-expanded", "false");
         }
@@ -353,6 +441,11 @@
         if (!$(event.target).closest("[data-navbar]").length) {
           $("[data-navbar] li.nav-element[aria-expanded='true']").attr("aria-expanded", "false");
           $("[data-navbar] button[aria-expanded='true']").attr("aria-expanded", "false");
+        }
+
+        if (!$(event.target).closest(".locale-menu").length) {
+          $(".locale-menu[aria-expanded='true']").attr("aria-expanded", "false")
+            .children("[data-navbar-toggle]").attr("aria-expanded", "false");
         }
       });
 

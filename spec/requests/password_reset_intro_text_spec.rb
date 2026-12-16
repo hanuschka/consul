@@ -5,7 +5,6 @@ describe "Password reset intro text", type: :request do
 
   def set_block(key, body)
     SiteCustomization::ContentBlock.custom_block_for(key).update!(body: body)
-    Current.custom_content_blocks = nil
   end
 
   describe "with a text configured" do

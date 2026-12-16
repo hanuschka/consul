@@ -30,6 +30,15 @@ describe Projekts::CopyJob do
       expect(copy.copy_status).to eq "completed"
     end
 
+    it "completes even when reindexing the copy fails" do
+      copy = Projekts::DispatchCopy.call(source: source, user: admin).projekt
+      allow(Projekt).to receive(:reindex_search).and_raise(ActiveRecord::StatementTimeout)
+
+      Projekts::CopyJob.perform_now(source.id, copy.id)
+
+      expect(copy.reload.copy_status).to eq "completed"
+    end
+
     it "stays out of public view until it is activated" do
       source.update!(activated: true, show_in_navigation: true, show_in_overview_page: true,
                      show_in_homepage: true)
@@ -112,14 +121,36 @@ describe Projekts::CopyJob do
       question = create(:poll_question, poll: poll_of(phase), title: "Welche Farbe?")
       create(:poll_question_answer, question: question, title: "Grün")
       create(:poll_question_answer, question: question, title: "Blau")
+      poll_image = poll_of(phase).build_image(user: admin, ai_generated: true)
+      poll_image.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")
+      poll_image.save!(validate: false)
 
       copy = copy_of(source)
 
       copied_poll = poll_of(copy.projekt_phases.sole)
       expect(Poll.where(projekt_phase_id: copy.projekt_phases.sole.id).count).to eq 1
+      expect(copied_poll.image.ai_generated).to be true
       expect(copied_poll.questions.map(&:title)).to eq ["Welche Farbe?"]
       expect(copied_poll.questions.sole.question_answers.map(&:title)).to match_array %w[Grün Blau]
       expect(question.reload.poll).to eq poll_of(phase)
+    end
+
+    it "copies a matrix question with its rows and answers" do
+      phase = create(:voting_phase, projekt: source)
+      matrix = create(:poll_question, :matrix, poll: poll_of(phase), title: "Wie zufrieden?",
+                                               votation_type: VotationType.new(vote_type: :matrix, max_votes: 2))
+      Polls::MatrixBuilder.new(matrix, rows: "Parken\nRadwege", answers: "gut\nmittel\nschlecht",
+                                       vote_type: "multiple", max_votes: 2).call
+
+      copy = copy_of(source)
+
+      copied = poll_of(copy.projekt_phases.sole).questions.sole
+      expect(copied.id).not_to eq matrix.id
+      expect(copied).to be_matrix_question
+      expect(copied.votation_type.max_votes).to eq 2
+      expect(copied.rows.map(&:title)).to eq %w[Parken Radwege]
+      expect(copied.question_answers.sort_by(&:given_order).map(&:title)).to eq %w[gut mittel schlecht]
+      expect(matrix.reload.rows.size).to eq 2
     end
 
     it "copies the events of a phase" do

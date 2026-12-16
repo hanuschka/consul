@@ -8,7 +8,7 @@ en:
       next: "Next proposal"
       exit_quiz_mode: "Back to proposals list"
     notice:
-      pending_acceptance: "Thank you! Your proposal has been submitted and is awaiting admin review before publication."
+      not_public_yet: "This proposal is still being reviewed and is not public yet."
   budgets:
     investments:
       show:

@@ -29,6 +29,21 @@ describe ProjektPhase::ProposalPhase::StatsService do
     expect(phase.stats_refreshed_at).to be_present
   end
 
+  it "leaves out a proposal waiting for admin acceptance, with its author, supports and comments" do
+    pending_proposal = create(:proposal, projekt_phase: phase, admin_accepted: false)
+    ActsAsVotable::Vote.create!(votable: pending_proposal, voter: create(:user), vote_flag: true)
+    create(:comment, commentable: pending_proposal)
+
+    described_class.new(phase).call
+
+    expect(phase.reload.stats).to include(
+      "total_unique_participants_count" => 4,
+      "visible_proposals_count" => 1,
+      "unique_supporters_count" => 2,
+      "visible_comments_count" => 1
+    )
+  end
+
   it "counts more supports than the projekt evaluation, which leaves conditional supports out" do
     described_class.new(phase).call
 

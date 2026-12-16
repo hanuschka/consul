@@ -22,6 +22,7 @@ module CsvServices
         [
           "Teilnehmer",
           "Frage",
+          *("Zeile" if matrix?),
           "Antwort",
           "Offene Antwort",
           "Gewicht",
@@ -33,11 +34,19 @@ module CsvServices
         [
           respondent_token(answer.author_id),
           sanitize_for_csv(strip_tags(question_title(answer.question))),
+          *(sanitize_for_csv(strip_tags(answer.row&.title)) if matrix?),
           sanitize_for_csv(strip_tags(answer_text(answer))),
           sanitize_for_csv(strip_tags(answer.open_answer_text)),
           answer.answer_weight,
           answer.created_at&.strftime("%d.%m.%Y %H:%M")
         ]
+      end
+
+      def matrix?
+        return @matrix if defined?(@matrix)
+
+        @matrix = Poll::Question.where(poll_id: @poll.id).joins(:votation_type)
+          .merge(VotationType.matrix).exists?
       end
 
       def answer_text(answer)
@@ -49,7 +58,8 @@ module CsvServices
       def answers
         @answers ||= Poll::Answer
           .where(question_id: @poll.question_ids)
-          .includes(:map_points, question: [:context, :votation_type, { parent_question: :context }])
+          .includes(:map_points, { row: :translations },
+                    question: [:context, :votation_type, { parent_question: :context }])
           .order(:author_id, :question_id, :id)
       end
 

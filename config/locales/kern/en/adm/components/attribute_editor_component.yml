@@ -2,7 +2,15 @@ en:
   adm:
     components:
       attribute_editors:
+        max_length: "At most %{count} characters"
+        boolean_component:
+          "on": Enabled
+          "off": Disabled
         image_component:
+          add: Add image
+          replace: Replace image
           remove: Remove image
         video_component:
+          add: Add video
+          replace: Replace video
           remove: Remove video

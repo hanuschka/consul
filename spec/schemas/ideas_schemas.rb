@@ -8,9 +8,9 @@ module Schemas
         id: { type: :integer, description: 'Unique identifier for the idea', example: 1 },
         title: { type: :string, nullable: true, description: 'Title in the current language', example: 'Improve Public Parks' },
         description: { type: :string, nullable: true, description: 'Description in the current language', example: 'Upgrade existing parks with new equipment and maintenance' },
-        official_answer: { type: :string, nullable: true, description: 'Official answer of the administration in the current language. Not shown on the public site; only returned to admin clients.', example: '<p>Wir prüfen den Vorschlag.</p>' },
+        official_answer: { type: :string, nullable: true, description: 'Official answer of the administration in the current language, shown on the public idea page.', example: '<p>Wir prüfen den Vorschlag.</p>' },
         translations: Schemas::Miscellaneous.translations_schema(%w[title description official_answer]).merge(
-          description: 'Texts per language, keyed by locale. official_answer is only included for admin clients.'
+          description: 'Texts per language, keyed by locale.'
         ),
         author_id: { type: :integer, nullable: true, description: 'ID of the user who created the idea. Only returned to admin clients.', example: 42 },
         author: { '$ref' => '#/components/schemas/Author' },

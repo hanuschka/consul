@@ -1,0 +1,59 @@
+<%# The themes and the tone of a Mitmachbox phase's own free texts, in the KI tab and the admin PDF (never public). Locals: themes (Adm::Projekts::MitmachboxEvaluationHelper#mitmachbox_evaluation_open_answer_themes), accent, accent_light, plain (without the own header and the cards; the block brings the heading). Title, summary and prompt are plain escaped text; no free text, question id or theme content goes into an id or a data attribute. %>
+<% scope = "adm.projekts.projekts.evaluation.mitmachbox.themes" %>
+<% plain = local_assigns.fetch(:plain, false) %>
+<div class="phase-findings">
+  <% unless plain %>
+    <div class="er-section-header">
+      <div class="er-section-icon" style="background:<%= accent_light %>;color:<%= accent %>">
+        <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">category</span>
+        <i class="fas fa-tags projekt-evaluation-icon-fa" aria-hidden="true"></i>
+      </div>
+      <span class="er-section-title"><%= t("#{scope}.title") %></span>
+    </div>
+  <% end %>
+
+  <% if themes[:tone].present? %>
+    <div class="phase-tone-grid">
+      <div class="phase-tone-pill evaluation-stat-card">
+        <div class="phase-tone-pill__icon" style="color:<%= accent %>;background:<%= accent_light %>" aria-hidden="true">
+          <span class="material-symbols-outlined projekt-evaluation-icon-material">forum</span>
+          <i class="fas fa-comments projekt-evaluation-icon-fa"></i>
+        </div>
+        <div class="phase-tone-pill__content">
+          <div class="phase-tone-pill__label"><%= t("#{scope}.tone") %></div>
+          <div class="phase-tone-pill__value"><%= themes[:tone] %></div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <% themes[:questions].each do |question| %>
+    <div class="<%= plain ? "mb-5" : "evaluation-stat-card mb-4" %>">
+      <%= content_tag(plain ? :h3 : :h4, question[:prompt], class: "kern-title kern-title--small mb-1") %>
+
+      <% if question[:too_few] %>
+        <p class="phase-empty-note"><%= t("#{scope}.too_few") %></p>
+      <% elsif question[:themes].any? %>
+        <p class="mb-2">
+          <%= t("#{scope}.base", analysed: mitmachbox_number(question[:analysed]), total: mitmachbox_number(question[:total])) %>
+        </p>
+
+        <div class="insight-grid">
+          <% question[:themes].each do |theme| %>
+            <div class="insight-card insight--primary">
+              <div class="insight-stripe" style="background:var(--ic)"></div>
+              <div class="insight-label" style="color:var(--ic)"><%= t("#{scope}.count", count: theme[:count].to_i, n: mitmachbox_number(theme[:count])) %></div>
+              <div class="insight-title"><%= theme[:title] %></div>
+              <% if theme[:summary].present? %>
+                <div class="insight-body"><%= theme[:summary] %></div>
+              <% end %>
+              <% if theme[:unverified] %>
+                <p class="evaluation-ai-unverified"><%= t("adm.projekts.projekts.evaluation.mitmachbox.ai.unverified") %></p>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

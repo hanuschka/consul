@@ -23,6 +23,17 @@ class Budget < ApplicationRecord
     ].compact
   end
 
+  # The filter a list of investments opens with in the current phase, as long as the address
+  # names none.
+  def default_investments_filter
+    case current_phase.kind
+    when "selecting" then "feasible"
+    when "valuating" then "preselected"
+    when "publishing_prices", "balloting", "reviewing_ballots" then "selected"
+    when "finished" then "winners"
+    end
+  end
+
   def self.send_deferred_selection_emails
     Budget::Investment.where(selection_email_deferred: true).includes(:budget).find_each do |investment|
       next unless investment.budget&.selection_public?

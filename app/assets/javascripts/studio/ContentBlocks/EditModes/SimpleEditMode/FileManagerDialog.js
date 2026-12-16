@@ -9,6 +9,7 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
     removedItemsStack: []
   },
   activeDialog: null,
+  dialogSession: 0,
   onSelectCallback: null,
   onCancelCallback: null,
   selectionConfirmed: false,
@@ -104,8 +105,9 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
     const $document = $(document);
 
     $document.on("click", ".js-file-upload-manager-dialog-close", this.closeDialog.bind(this));
-    $document.on("close", ".js-file-upload-manager-dialog", this.handleDialogClosed.bind(this));
-    $document.on("cancel", ".js-file-upload-manager-dialog", this.handleDialogCancel.bind(this));
+    // close and cancel do not bubble, so delegation needs the capture phase
+    document.addEventListener("close", this.handleDialogCloseEvent.bind(this), true);
+    document.addEventListener("cancel", this.handleDialogCancel.bind(this), true);
 
     $document.on("input", ".js-fm-filter-search", this.handleSearchChanged.bind(this));
     $document.on("change", ".js-fm-filter-extension, .js-fm-filter-size-min, .js-fm-filter-size-max, .js-fm-filter-created-from, .js-fm-filter-created-to, .js-fm-filter-updated-from, .js-fm-filter-updated-to", this.handleFilterChanged.bind(this));
@@ -159,6 +161,7 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
     this.onSelectCallback = onSelectCallback;
     this.onCancelCallback = onCancelCallback;
     this.selectionConfirmed = false;
+    this.dialogSession += 1;
 
     this.contentBlockId = contentBlockId;
     this.contentBlockWrapper = contentBlockWrapper;
@@ -252,8 +255,22 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
   },
 
   handleDialogCancel(e) {
+    if (e.target !== this.activeDialog) return;
+
     e.preventDefault();
     this.requestDialogClose();
+  },
+
+  handleDialogCloseEvent(e) {
+    if (e.target !== this.activeDialog) return;
+
+    this.handleDialogClosed();
+  },
+
+  // Requests started in an earlier opening must not touch the dialog's
+  // markup or counters once it has closed or been opened again.
+  isCurrentSession(session) {
+    return this.activeDialog !== null && session === this.dialogSession;
   },
 
   handleDialogClosed() {
@@ -616,6 +633,8 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
   },
 
   async fetchImageItems() {
+    const session = this.dialogSession;
+
     this.state.isLoading = true;
     this.showLoadingOverlay();
     this.toggleListError(false);
@@ -627,15 +646,23 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
         if (!response.ok) throw new Error(`File list request failed with ${response.status}`);
 
         const html = await response.text();
+
+        if (!this.isCurrentSession(session)) return;
+
         const dialogBody = this.q('.js-file-upload-manager-dialog--body');
         dialogBody.innerHTML = html;
       } catch (error) {
         console.error('Error fetching files:', error);
+
+        if (!this.isCurrentSession(session)) return;
+
         this.$q(".js-file-upload-manager-grid, .js-file-upload-manager-pagination").empty();
         this.toggleListError(true);
       } finally {
-        this.state.isLoading = false;
-        this.hideLoadingOverlay();
+        if (this.isCurrentSession(session)) {
+          this.state.isLoading = false;
+          this.hideLoadingOverlay();
+        }
       }
     })();
 
@@ -688,8 +715,10 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
     });
   },
 
-  handleUploadError(uploadItemId, errorMessage) {
+  handleUploadError(uploadItemId, errorMessage, session) {
     alert(errorMessage);
+
+    if (!this.isCurrentSession(session)) return;
 
     const uploadingItem = this.q(`[data-id="${uploadItemId}"]`);
     uploadingItem.remove();
@@ -707,12 +736,14 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
     }
 
     const csrfToken = $('meta[name="csrf-token"]').attr('content');
+    const session = this.dialogSession;
+    const { contentBlockId, contentBlockWrapper } = this;
 
     this.incrementUploadingCount();
 
-    if (this.contentBlockId && this.contentBlockWrapper) {
-      App.Studio.ContentBlocks.SimpleEditMode.ImageEdit.incrementImageLoadingCount(this.contentBlockId);
-      App.Studio.ContentBlocks.SimpleEditMode.toggleLockSaveCancel(this.contentBlockWrapper, true);
+    if (contentBlockId && contentBlockWrapper) {
+      App.Studio.ContentBlocks.SimpleEditMode.ImageEdit.incrementImageLoadingCount(contentBlockId);
+      App.Studio.ContentBlocks.SimpleEditMode.toggleLockSaveCancel(contentBlockWrapper, true);
     }
 
     fetch(this.uploadEndpoints[this.state.type], {
@@ -725,36 +756,39 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
       .then(response => response.json())
       .then(resp => {
         if (resp.error) {
-          this.handleUploadError(uploadItemId, resp.error.message);
-        } else {
+          this.handleUploadError(uploadItemId, resp.error.message, session);
+        } else if (this.isCurrentSession(session)) {
           this.updateUploadItemWithData(uploadItemId, resp);
           this.fetchAndUpdatePagination()
         }
       })
       .catch(error => {
         console.error('Error uploading file:', error);
-        this.handleUploadError(uploadItemId, 'Fehler beim Hochladen der Datei');
+        this.handleUploadError(uploadItemId, 'Fehler beim Hochladen der Datei', session);
       })
       .finally(() => {
-        this.decrementUploadingCount();
+        if (this.isCurrentSession(session)) {
+          this.decrementUploadingCount();
+        }
 
-        if (this.contentBlockId && this.contentBlockWrapper) {
-          App.Studio.ContentBlocks.SimpleEditMode.ImageEdit.decrementImageLoadingCount(this.contentBlockId);
-
-          const loadingState = App.Studio.ContentBlocks.SimpleEditMode.ImageEdit.contentBlockImageLoadingState;
-          if (loadingState[this.contentBlockId] <= 0) {
-            App.Studio.ContentBlocks.SimpleEditMode.toggleLockSaveCancel(this.contentBlockWrapper, false);
-          }
+        // The block was locked for this upload, so it is released even when
+        // the dialog has closed in the meantime.
+        if (contentBlockId && contentBlockWrapper) {
+          App.Studio.ContentBlocks.SimpleEditMode.ImageEdit.releaseImageLoading(contentBlockWrapper, contentBlockId);
         }
       });
   },
 
   async fetchAndUpdatePagination() {
+    const session = this.dialogSession;
     const response = await this.fetchImageData({ pagination_only: "true"});
 
     if (!response.ok) return;
 
     const html = await response.text();
+
+    if (!this.isCurrentSession(session)) return;
+
     this.$q(".js-file-upload-manager-pagination").replaceWith(html);
   },
 

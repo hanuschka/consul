@@ -8,19 +8,12 @@ en:
         hybrid: On site and online
       index:
         title: Offers
-        intro_text: Here you find offers from local associations, institutions and initiatives. The map shows where the offers take place. Use the filters and the search to narrow the selection, for example by type of offer, target group or social area. Select an offer to see times, costs and contact details.
-        empty_list_title: No offers yet
-        empty_list_text: Offers appear here as soon as they are published.
-        no_matches_title: No matching offers found
-        no_matches_text: Change the filters or the search to see more offers.
+        intro_text: Here you find offers from local associations, institutions and initiatives. The map shows where the offers take place. Use the filters and the search to narrow the selection, for example by type of offer, target group or social area. Select an offer to see times, costs and contact details. Use the bar above the offers to change between tiles, list and table and to show or hide the map.
         to_offer: View offer
         updated_on: Updated on %{date}
         suspended_label: Hidden
         deactivated_label: Deactivated
         expired_label: Expired
-        count: Number of offers
-        reset_filters: Reset all filters
-        sidebar_information: Find offers from local providers. Use the filters to narrow down the list and the map.
         search_form:
           placeholder: e.g. swimming
           button_title: Search offers
@@ -39,10 +32,7 @@ en:
           region_label: Map of offers
           close_popup: Close popup
           note: The map shows offers that have a location. All offers are also listed below the map.
-          show: Show map
-          hide: Hide map
       show:
-        back: Back to the overview
         edit: Edit
         opens_in_new_tab: (opens in a new tab)
         suspended_notice: The administration has hidden this offer, so it is not publicly visible. You can still edit it.
@@ -54,11 +44,10 @@ en:
         activate_hint: The offer is shown publicly again unless it has expired or the administration has hidden it.
         intro:
           title: About this offer
+        own_title: Your offer
         details:
-          title: At a glance
+          title: Details
           location: Location
-        location:
-          title: Location
         contact:
           title: Contact
           name: Contact person

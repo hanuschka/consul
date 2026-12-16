@@ -31,9 +31,11 @@ module Ai::SingleTurn
     ::Ai::StructuredOutput.content_of(response).to_h
   end
 
+  # timeout_seconds is optional here: nil leaves the clock to the transport's
+  # configuration, as before.
   def self.json(
     schema:, instructions:, input:,
-    feature: ::AiUsageRecord::UNKNOWN_FEATURE
+    feature: ::AiUsageRecord::UNKNOWN_FEATURE, timeout_seconds: nil
   )
     profile = ::Ai::ModelProfile.default
 
@@ -43,13 +45,14 @@ module Ai::SingleTurn
         instructions: instructions,
         input: input,
         model: profile.model,
-        feature: feature
+        feature: feature,
+        timeout_seconds: timeout_seconds
       )
     end
 
     chat =
       ::Ai::RubyLlmFactory
-        .chat_for(profile, feature: feature)
+        .chat_for(profile, feature: feature, request_timeout: timeout_seconds)
         .with_schema(schema)
         .with_instructions(instructions)
 

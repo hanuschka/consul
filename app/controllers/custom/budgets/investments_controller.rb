@@ -55,6 +55,10 @@ module Budgets
     end
 
     def publish_draft
+      if ai_drafted?(@investment)
+        return redirect_to_ai_flow(generate_budget_investment_edit_draft_path(@investment))
+      end
+
       publish_checked_investment
 
       respond_with_published_investment

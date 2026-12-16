@@ -1,0 +1,5 @@
+App.AuthWindow.show(
+  "<%= j render("users/auth_window/modal") %>",
+  "<%= j render("devise/sessions/form", remote: true) %>",
+  "auth-window_user_login"
+);

@@ -1,18 +1,4 @@
 <div id="user-regular-address-fields" style="display:<%= display_style %>">
-  <div class="row">
-    <div class="small-12 medium-8 column">
-      <%= @f.text_field :city_name,
-        autocomplete: "address-level2",
-        label: t("custom.devise_views.users.registrations.new.city_name_label"),
-        label_options: { class: "auth-page-template--field-label" } %>
-    </div>
-    <div class="small-12 medium-4 column">
-      <%= @f.text_field :plz,
-        autocomplete: "postal-code",
-        label: t("custom.devise_views.users.registrations.new.plz_label"),
-        label_options: { class: "auth-page-template--field-label" } %>
-    </div>
-  </div>
   <!-- <div class="row">
     <div class="small-12 column">
       <%#= @f.text_field :street_name,
@@ -33,4 +19,18 @@
         label_options: { class: "auth-page-template--field-label" } %>
     </div>
   </div> -->
+  <div class="row">
+    <div class="small-12 medium-4 column">
+      <%= @f.text_field :plz,
+        autocomplete: "postal-code",
+        label: t("custom.devise_views.users.registrations.new.plz_label"),
+        label_options: { class: "auth-page-template--field-label" } %>
+    </div>
+    <div class="small-12 medium-8 column">
+      <%= @f.text_field :city_name,
+        autocomplete: "address-level2",
+        label: t("custom.devise_views.users.registrations.new.city_name_label"),
+        label_options: { class: "auth-page-template--field-label" } %>
+    </div>
+  </div>
 </div>

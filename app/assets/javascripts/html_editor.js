@@ -28,6 +28,7 @@
       var { ClassicEditor } = CKEDITOR;
 
       var editorPromise = ClassicEditor.create(textarea, {
+        language: this.languageFor(textarea),
         plugins: this.toolbarFor(textarea).plugins,
         toolbar: {
           items: this.toolbarFor(textarea).toolbarControls,
@@ -161,7 +162,31 @@
         }
 
         App.HTMLEditor.announceRequired(editor);
+        App.HTMLEditor.localizeKeystrokes(editor);
       })
+    },
+
+    // A form may ask for the editor in its own language (data-editor-language).
+    // Without a dictionary for it the editor stays English, as everywhere else.
+    languageFor: function(textarea) {
+      const language = textarea.dataset.editorLanguage;
+      const dictionaries = window.CKEDITOR_TRANSLATIONS || {};
+
+      return language && dictionaries[language] ? language : "en";
+    },
+
+    // The editor names the keys of a shortcut in English. A German keyboard
+    // says "Strg" where the hint of a tool says "Ctrl".
+    localizeKeystrokes: function(editor) {
+      if (editor.locale.uiLanguage !== "de") {
+        return;
+      }
+
+      Array.from(editor.ui.view.toolbar.items).forEach((item) => {
+        if (item.keystroke && item.tooltip === true) {
+          item.tooltip = (label, keystroke) => label + " (" + keystroke.replace("Ctrl", "Strg") + ")";
+        }
+      });
     },
 
     // The editor hides its textarea, so a field marked with aria-required would

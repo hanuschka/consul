@@ -23,6 +23,7 @@ module MachineTranslation
       proposals.poll_description
       proposals.poster_short_title
       proposals.poster_description
+      sdg_own_goals.heading
     ].freeze
 
     class << self

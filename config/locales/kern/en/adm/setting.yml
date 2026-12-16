@@ -17,7 +17,14 @@ en:
         first_name: "First name (Hello Max)"
         full_name: "Full name (Hello Max Mustermann)"
         formal: "Formal (Dear Ms Mustermann)"
+    sdg_own_goals:
+      active: "Own goals instead of the UN Sustainable Development Goals"
+      active_description: "Shows your municipality's own sustainability goals or guidelines on projects instead of the 17 UN Sustainable Development Goals. On the public site their icons appear on the project cards, on the project page and in the filter of the project overview. Activate this feature if your municipality works with its own goals, and create them first."
+      heading: "Heading of the own goals"
+      heading_description: "This heading stands above the icons of your own goals on the public site, for example on the project page and above the filter of the project overview. Enter the name the goals are known by in your municipality, such as “Urban development guidelines”. If the field is empty, the heading is “Sustainability goals”. While the UN Sustainable Development Goals are shown, it has no effect."
     feature:
+      sdg: "Show sustainability goals"
+      sdg_description: "Shows the sustainability goals on the platform. On the public site their icons appear on the project cards, on the project page and as a filter in the project overview, and the goals can be assigned to projects in the project administration. While the option is off, icons, filter and selection are hidden everywhere. Existing assignments stay saved."
       bund_id_login: "Enable BundID login"
       bund_id_login_description: "Adds a BundID button to the sign-in and registration pages for signing in with a BundID account. Residence verification is independent of this. Enable it for existing accounts. Requires the credentials to be configured on the server."
       twitter_login: "Enable Twitter login"

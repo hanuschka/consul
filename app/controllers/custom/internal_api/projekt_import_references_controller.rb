@@ -25,8 +25,8 @@ class InternalApi::ProjektImportReferencesController < InternalApi::BaseControll
   end
 
   def fetch_sdg_goals
-    SDG::Goal.order(:code).map do |goal|
-      { code: goal.code.to_s, title: goal.title }
+    SDG::Goal.active.sorted.map do |goal|
+      { code: goal.display_code, title: goal.title }
     end
   end
 

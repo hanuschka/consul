@@ -252,6 +252,13 @@ export default class BaseAdapter {
   }
 
   /**
+   * Arrange the controls once all of them are on the map
+   */
+  arrangeControls() {
+    // Optional - subclasses can implement if needed
+  }
+
+  /**
    * Set up event listeners for editable features (click to edit, etc.)
    * @param {Object} layer - The feature layer
    */

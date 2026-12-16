@@ -1,41 +1,54 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
-  <title>Error 422 | The change you wanted was rejected</title>
+  <meta charset="utf-8">
+  <title>Fehler 422 | Das hat leider nicht geklappt</title>
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <!-- The fallback of the error page of the platform (ErrorPages::PageComponent): delivered
+       when the platform cannot answer, so it needs no file but itself. -->
   <style>
-  body {
-    background: #065687 url('/errors_bg.jpg');
-    color: #2E2F30;
-    font-family: arial, sans-serif;
-    margin: 0;
-    text-align: center;
-  }
-
-  h1 {
-    color: white;
-    font-size: 160px;
-    line-height: 160px;
-    margin: 0;
-  }
-
-  h2 {
-    color: white;
-  }
-
-  div.error {
-    margin-top: -144px;
-    position: absolute;
-    top: 50%;
-    width: 100%;
-  }
+    html, body { margin: 0; }
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #f3f3f3; color: #1b1f24; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+    .error-page { --error-brand: #2f5d7c; --error-tint: #e6ecf0; --error-ink: #1b1f24; box-sizing: border-box; width: 100%; max-width: 760px; padding: 44px 20px 76px; text-align: center; }
+    svg { display: block; width: 280px; max-width: 78%; height: auto; margin: 0 auto 22px; }
+    h1 { margin: 0 0 12px; font-size: 34px; line-height: 1.2; }
+    p { max-width: 540px; margin: 0 auto 10px; color: #4b5563; font-size: 18px; line-height: 1.55; }
+    p[lang="en"] { margin-bottom: 26px; font-size: 16px; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    a.button { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 1px solid var(--error-brand); border-radius: 10px; background: var(--error-brand); color: #fff; font-size: 17px; font-weight: 700; text-decoration: none; }
+    a.button.hollow { border-color: #8a94a0; background: #fff; color: #1b1f24; }
+    a.button:focus-visible { outline: 3px solid #1b1f24; outline-offset: 2px; }
+    p.code { margin: 30px auto 0; color: #5b6470; font-size: 14px; letter-spacing: .04em; }
+    @media (max-width: 750px) {
+      .error-page { padding: 26px 20px 48px; }
+      h1 { font-size: 26px; }
+      p { font-size: 17px; }
+      .actions { flex-direction: column; }
+      a.button { width: 100%; }
+    }
   </style>
 </head>
 
 <body>
-  <div class="error">
-    <h1>422</h1>
-    <h2>The change you wanted was rejected.</h2>
-  </div>
+  <main class="error-page">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" aria-hidden="true" focusable="false">
+  <ellipse cx="120" cy="96" rx="112" ry="76" fill="var(--error-tint)"/>
+  <rect x="66" y="30" width="88" height="118" rx="12" fill="#fff" stroke="var(--error-ink)" stroke-width="5"/>
+  <path d="M84 58h52M84 80h52M84 102h30" fill="none" stroke="var(--error-ink)" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+  <circle cx="160" cy="128" r="30" fill="var(--error-brand)"/>
+  <g transform="translate(143 111) scale(1.42)" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23 4v6h-6"/>
+    <path d="M20.490 15a9 9 0 1 1-2.120-9.360L23 10"/>
+  </g>
+</svg>
+    <h1>Das hat leider nicht geklappt</h1>
+    <p>Ihre Eingabe konnte nicht verarbeitet werden. Gehen Sie eine Seite zurück, laden Sie sie neu und versuchen Sie es noch einmal.</p>
+    <p lang="en">Your input could not be processed. Go back one page, reload it and try again.</p>
+    <div class="actions">
+      <a class="button" href="/">Zur Startseite</a>
+    </div>
+    <p class="code">Fehler 422</p>
+  </main>
 </body>
 </html>

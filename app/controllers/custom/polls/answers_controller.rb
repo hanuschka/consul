@@ -4,6 +4,7 @@ class Polls::AnswersController < ApplicationController
   include GuestUsers
 
   def destroy
+    @row = @answer.row
     updated_weight = params["answer_weight_poll_answer_#{@answer.id}"].to_i
 
     if @question.vote_type == "multiple_with_weight" &&

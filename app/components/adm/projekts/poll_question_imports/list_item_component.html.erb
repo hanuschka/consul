@@ -36,12 +36,7 @@
   </td>
 
   <td class="kern-table__cell">
-    <span class="kern-badge kern-badge--<%= badge_style %>">
-      <% if analyzing? %>
-        <span class="kern-loader kern-loader--visible" aria-hidden="true"></span>
-      <% end %>
-      <%= state_label %>
-    </span>
+    <%= kern_badge(state_label, style: badge_style, leading: state_badge_loader) %>
   </td>
 
   <td class="kern-table__cell adm-poll-question-import__count">

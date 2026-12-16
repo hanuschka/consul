@@ -1,7 +1,14 @@
 class Shared::ProjektLabelsComponent < ApplicationComponent
   delegate :toggle_element_in_array, to: :helpers
 
-  def initialize(projekt_phase_id: nil, resource: nil)
+  # How many topics a card names before it counts the rest.
+  COMPACT_LIMIT = 2
+
+  # limit: how many topics the quiet row names; nil names them all (the detail page)
+  def initialize(projekt_phase_id: nil, resource: nil, compact: false, limit: COMPACT_LIMIT)
+    @compact = compact
+    @limit = limit
+
     if projekt_phase_id
       @projekt_phase = ProjektPhase.find(projekt_phase_id)
       @projekt_labels = @projekt_phase.projekt_labels
@@ -9,6 +16,32 @@ class Shared::ProjektLabelsComponent < ApplicationComponent
       @projekt_phase = resource.projekt_phase
       @projekt_labels = resource.projekt_labels
     end
+  end
+
+  # A card names its topics in the text, quietly: the first ones by name, the
+  # rest as a number that keeps their names for whoever asks.
+  def compact?
+    @compact
+  end
+
+  def render?
+    !compact? || @projekt_labels.present?
+  end
+
+  def named_labels
+    @limit ? @projekt_labels.to_a.first(@limit) : @projekt_labels.to_a
+  end
+
+  def more_labels
+    @limit ? @projekt_labels.to_a.drop(@limit) : []
+  end
+
+  def more_names
+    more_labels.map(&:name).join(", ")
+  end
+
+  def labels_name
+    @projekt_phase&.labels_name.presence || t("custom.user_resources.sheet.labels_default_name")
   end
 
   def filter_link?

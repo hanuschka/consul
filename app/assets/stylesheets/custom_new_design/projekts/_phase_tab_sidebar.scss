@@ -1,0 +1,27 @@
+// A phase tab whose sidebar shows nothing (App.PhaseTabSidebar): the list keeps the width it
+// has beside a sidebar (at most the main column, never more than the row less the sidebar and
+// its gap), so a single card does not stretch over the whole page. The sidebar stays in the
+// page without width, so fixed parts in it still show. Below the tablet width the sidebar
+// stacks under the list anyway, there the list takes the whole width as before.
+body.custom-new-design #footer-content .flex-layout.-sidebar-empty {
+  > .main-column {
+    max-width: unquote("min(#{$main-column-max-width}, calc(100% - 320px))");
+
+    @media (max-width: $medium-tablet-viewport-start) {
+      max-width: none;
+      margin-right: 0;
+    }
+  }
+
+  > .sidebar {
+    flex: 0 0 0;
+    width: 0;
+    min-width: 0;
+    max-width: 0;
+    height: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}

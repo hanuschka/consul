@@ -11,6 +11,8 @@ class Poll::Question < ApplicationRecord
   include MachineTranslatable
   has_many :nested_questions, -> { order "given_order asc" },
     class_name: "Poll::Question", dependent: :destroy, foreign_key: :parent_question_id
+  has_many :rows, -> { order "given_order asc" },
+    class_name: "Poll::Question::Row", inverse_of: :question, dependent: :destroy
 
   belongs_to :parent_question, class_name: "Poll::Question", optional: true
   belongs_to :contextualize_by_question, class_name: "Poll::Question",
@@ -104,6 +106,13 @@ class Poll::Question < ApplicationRecord
     answers_in_columns? && answers_in_columns_possible? && !show_images?
   end
 
+  # From this many answers the table no longer fits: the rows stand one below the other.
+  MATRIX_STACKED_FROM = 8
+
+  def matrix_question?
+    votation_type&.matrix? || false
+  end
+
   def randomize_answers_possible?
     !rating_scale? && !map_points?
   end
@@ -195,6 +204,31 @@ class Poll::Question < ApplicationRecord
     poll.questions.where(contextualize_by_poll_question_id: id)
   end
 
+  # Questions that use this question, or one deleted along with it, as their
+  # contextualisation source. While one exists this question must not be deleted:
+  # its answers are what those questions are asked per.
+  def context_dependents_blocking_deletion
+    family_ids = deletion_family.map(&:id)
+
+    poll.questions.where(contextualize_by_poll_question_id: family_ids).where.not(id: family_ids)
+  end
+
+  # Deleting a question removes its answers for good, and the database refuses that
+  # while another question still points at one of them as its context. Once no
+  # question uses this one as its source any more, such questions are leftovers:
+  # clones deleted earlier, which keep their row, and clones of a question whose
+  # contextualisation was removed, which nothing cleans up. They can no longer be
+  # asked, so the ones still shown are deleted as well, and all of them let go of
+  # the reference. Votes cast on them stay stored.
+  def release_context_references!
+    family_ids = deletion_family.map(&:id)
+    answer_ids = Poll::Question::Answer.where(question_id: family_ids).select(:id)
+    leftovers = Poll::Question.with_deleted.where(context_id: answer_ids).where.not(id: family_ids)
+
+    leftovers.where(hidden_at: nil).find_each(&:destroy!)
+    leftovers.update_all(context_id: nil)
+  end
+
   def contexted_variants
     return contexted_clones.to_a if contexted_clones.any?
     return [] if parent_question.nil?
@@ -225,6 +259,14 @@ class Poll::Question < ApplicationRecord
     true
   end
 
+  # This question and every question its deletion takes along: its sub-questions
+  # and its contexted clones, each with theirs.
+  def deletion_family
+    taken_along = nested_questions.to_a + contexted_clones.to_a
+
+    [self, *taken_along.flat_map(&:deletion_family)]
+  end
+
   protected
 
     def clone_for_context(context, nested: false)
@@ -246,6 +288,10 @@ class Poll::Question < ApplicationRecord
         new_question_answer.title = question_answer.title
         new_question_answer.description = question_answer.description
         new_question.question_answers << new_question_answer
+      end
+
+      rows.each do |row|
+        new_question.rows.build(title: row.title, given_order: row.given_order)
       end
 
       new_votation_type = votation_type.dup

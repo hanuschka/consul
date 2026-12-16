@@ -3,13 +3,13 @@
 <% else %>
   <span class="d-flex flex-wrap gap-1">
     <% if offer.suspended? %>
-      <span class="kern-badge kern-badge--danger kern-badge--small"><%= t("adm.offers.offers.index.visibility.suspended") %></span>
+      <%= kern_badge(t("adm.offers.offers.index.visibility.suspended"), style: :danger, size: :small) %>
     <% end %>
     <% if offer.deactivated? %>
-      <span class="kern-badge kern-badge--info kern-badge--small"><%= t("adm.offers.offers.index.visibility.deactivated") %></span>
+      <%= kern_badge(t("adm.offers.offers.index.visibility.deactivated"), style: :info, size: :small) %>
     <% end %>
     <% if offer.expired? %>
-      <span class="kern-badge kern-badge--warning kern-badge--small"><%= t("adm.offers.offers.index.visibility.expired") %></span>
+      <%= kern_badge(t("adm.offers.offers.index.visibility.expired"), style: :warning, size: :small) %>
     <% end %>
   </span>
 <% end %>

@@ -12,12 +12,34 @@ if (isPdfMode()) {
   Chart.defaults.animation = false
 }
 
+// One quiet look for every admin chart: the page's font, muted labels, light
+// horizontal lines only, rounded bars and a dark rounded tooltip.
+const TEXT_COLOR = "#5B6475"
+const GRID_COLOR = "#EEF0F4"
+const TOOLTIP = {
+  backgroundColor: "#1F2937",
+  titleColor: "#fff",
+  bodyColor: "#fff",
+  cornerRadius: 8,
+  padding: 10,
+  boxPadding: 4,
+  usePointStyle: true,
+  titleFont: { weight: "600" }
+}
+const LEGEND_LABELS = { color: TEXT_COLOR, usePointStyle: true, pointStyle: "rectRounded", boxWidth: 8, boxHeight: 8, padding: 16 }
+const allIntegers = values => values.every(value => value === null || Number.isInteger(value))
+
 export default class extends Controller {
   connect() {
+    Chart.defaults.font.family = getComputedStyle(this.element).fontFamily
+    Chart.defaults.font.size = 12
+    Chart.defaults.color = TEXT_COLOR
     this.charts = []
     this.element.querySelectorAll("[data-area-chart]").forEach(el => this.registerChart(this.initAreaChart(el)))
     this.element.querySelectorAll("[data-bar-chart]").forEach(el => this.registerChart(this.initBarChart(el)))
     this.element.querySelectorAll("[data-pie-chart]").forEach(el => this.registerChart(this.initPieChart(el)))
+    // A canvas draws with a fallback font while the page font is still loading; redraw once it is there.
+    document.fonts?.ready.then(() => this.charts.forEach(chart => chart.update("none")))
 
     this.parentDetails = this.element.closest("details")
     if (this.parentDetails) this.parentDetails.addEventListener("toggle", this.handleDetailsToggle)
@@ -130,25 +152,17 @@ export default class extends Controller {
         maintainAspectRatio: false,
         plugins: {
           legend: { display: false },
-          tooltip: {
-            backgroundColor: "#333",
-            titleColor: "#fff",
-            bodyColor: "#fff",
-            cornerRadius: 4,
-            padding: 10,
-            intersect: false,
-            mode: "index"
-          }
+          tooltip: { ...TOOLTIP, intersect: false, mode: "index" }
         },
         scales: {
           x: {
             grid: { display: false },
-            ticks: { color: "#666", maxRotation: 0, autoSkip: true, maxTicksLimit: 6 },
+            ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 },
             border: { display: false }
           },
           y: {
-            grid: { color: "#e0e0e0" },
-            ticks: { color: "#666", padding: 10 },
+            grid: { color: GRID_COLOR, drawTicks: false },
+            ticks: { padding: 8, maxTicksLimit: 5, ...(allIntegers(values) ? { precision: 0 } : {}) },
             border: { display: false },
             beginAtZero: true
           }
@@ -183,14 +197,8 @@ export default class extends Controller {
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-          legend: { position: "bottom", labels: { color: "#333", boxWidth: 12, padding: 12 } },
-          tooltip: {
-            backgroundColor: "#333",
-            titleColor: "#fff",
-            bodyColor: "#fff",
-            cornerRadius: 4,
-            padding: 10
-          }
+          legend: { position: "bottom", labels: LEGEND_LABELS },
+          tooltip: TOOLTIP
         }
       }
     })
@@ -212,29 +220,48 @@ export default class extends Controller {
     const ctx         = canvas.getContext("2d")
 
     if (isHorizontal) {
-      const barHeight = 35
-      const barSpacing = 12
+      const barHeight = 28
+      const barSpacing = 16
       container.style.height = (labels.length * (barHeight + barSpacing) + 40) + "px"
     }
 
-    const barThickness = isHorizontal ? 35 : 40
+    // data-chart-max-bar-thickness caps the bars instead of fixing them, so
+    // charts with many bars (24 hours) shrink them on a narrow screen.
+    const maxBarThickness = parseInt(container.dataset.chartMaxBarThickness, 10)
+    const thickness = maxBarThickness > 0
+      ? { maxBarThickness }
+      : { maxBarThickness: isHorizontal ? 28 : 40 }
+    // Rounded at the end of the bar only; a stacked segment stays nearly square.
+    const shape = { borderWidth: 0, borderRadius: stacked ? 3 : 6, borderSkipped: "start" }
     const datasets = series
       ? series.map(entry => ({
           label: entry.label,
           data: entry.values,
           backgroundColor: entry.color,
-          borderWidth: 0,
-          borderRadius: 4,
-          barThickness
+          ...shape,
+          ...thickness
         }))
       : [{
           data: values,
           backgroundColor: color,
-          borderWidth: 0,
-          borderRadius: 4,
-          barThickness
+          ...shape,
+          ...thickness
         }]
     const showLegend = series !== null && series.length > 1
+    const integers = allIntegers(series ? series.flatMap(entry => entry.values) : values)
+    const valueAxis = {
+      stacked,
+      beginAtZero: true,
+      grid: { color: GRID_COLOR, drawTicks: false },
+      ticks: { padding: 8, maxTicksLimit: 5, ...(integers ? { precision: 0 } : {}) },
+      border: { display: false }
+    }
+    const categoryAxis = {
+      stacked,
+      grid: { display: false },
+      ticks: { padding: 6, maxRotation: 0, autoSkip: true, autoSkipPadding: 12 },
+      border: { display: false }
+    }
 
     const chart = new Chart(ctx, {
       type: "bar",
@@ -247,23 +274,12 @@ export default class extends Controller {
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-          legend: {
-            display: showLegend,
-            position: "bottom",
-            labels: { color: "#333", boxWidth: 12, padding: 12 }
-          },
-          tooltip: {
-            backgroundColor: "#333",
-            titleColor: "#fff",
-            bodyColor: "#fff",
-            cornerRadius: 4,
-            padding: 10
-          }
+          legend: { display: showLegend, position: "bottom", labels: LEGEND_LABELS },
+          tooltip: { ...TOOLTIP, displayColors: showLegend }
         },
-        scales: {
-          x: { stacked, grid: { display: isHorizontal }, ticks: { color: "#333" }, border: { display: false } },
-          y: { stacked, grid: { display: !isHorizontal }, ticks: { color: "#333" }, border: { display: false } }
-        }
+        scales: isHorizontal
+          ? { x: valueAxis, y: categoryAxis }
+          : { x: categoryAxis, y: valueAxis }
       }
     })
 

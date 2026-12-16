@@ -100,6 +100,10 @@ class Idea < ApplicationRecord
     admin_accepted_at.present?
   end
 
+  def official_answer_in_any_language
+    official_answer.presence || translations.map(&:official_answer).find(&:present?)
+  end
+
   def remaining_days
     return if admin_accepted_at.blank? || timeframe.blank?
 

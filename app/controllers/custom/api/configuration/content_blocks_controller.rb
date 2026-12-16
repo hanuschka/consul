@@ -4,7 +4,7 @@ class Api::Configuration::ContentBlocksController < Api::Configuration::BaseCont
   # as a custom block.
   CUSTOM_BLOCK_KEYS = %w[
     home_page_1 home_page_1a home_page_2 home_page_4 home_page_5 home_page_6 home_page_7
-    home_page_sidebar polls_welcome polls_help footer_block_1 footer_block_2
+    home_page_sidebar polls_welcome footer_block_1 footer_block_2
   ].freeze
   FOOTER_BLOCK_KEY = "footer".freeze
   BLOCK_KEYS = (CUSTOM_BLOCK_KEYS + [FOOTER_BLOCK_KEY]).freeze

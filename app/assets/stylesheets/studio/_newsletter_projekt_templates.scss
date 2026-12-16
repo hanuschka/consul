@@ -1,0 +1,113 @@
+// "Projekte" tab of the newsletter template selector: one row per projekt.
+// Picking a row loads that projekt's email block (see Crud.js). The --tpl-*
+// tokens come from the selector dialog in _content_block_templates.scss.
+.newsletter-projekt-templates--explanation {
+  max-width: 70ch;
+  margin: 0 0 16px;
+  color: var(--tpl-muted);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.newsletter-projekt-templates--error {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--tpl-error);
+  border-radius: 12px;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--tpl-error);
+  background-color: var(--tpl-error-tint);
+}
+
+.newsletter-projekt-templates--list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.newsletter-projekt-templates--button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--tpl-line);
+  border-radius: 12px;
+  font: inherit;
+  text-align: left;
+  color: var(--tpl-ink);
+  background-color: #fff;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.16s ease-out, border-color 0.16s ease-out;
+
+  &:hover {
+    border-color: var(--tpl-line-strong);
+    background-color: var(--tpl-soft);
+  }
+
+  &:active {
+    background-color: var(--tpl-tint);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--tpl-focus);
+    outline-offset: 2px;
+  }
+
+  &[aria-busy="true"] {
+    cursor: progress;
+    opacity: 0.6;
+  }
+}
+
+.newsletter-projekt-templates--thumbnail {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  object-fit: cover;
+  background-color: var(--tpl-soft);
+}
+
+.newsletter-projekt-templates--thumbnail.-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tpl-muted);
+}
+
+.newsletter-projekt-templates--text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.newsletter-projekt-templates--title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.newsletter-projekt-templates--runtime {
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--tpl-muted);
+}
+
+.newsletter-projekt-templates--empty {
+  margin: 0;
+  padding: 32px 16px;
+  border: 1px dashed var(--tpl-line-strong);
+  border-radius: 12px;
+  font-size: 1rem;
+  text-align: center;
+  color: var(--tpl-muted);
+}

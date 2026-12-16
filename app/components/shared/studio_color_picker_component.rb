@@ -5,7 +5,7 @@ class Shared::StudioColorPickerComponent < ApplicationComponent
   # more against light grey surfaces such as a progress bar track.
   PRESET_COLORS = {
     brand: "var(--brand-color, #1779ba)",
-    navy: "#1a2e44",
+    ink: "#1b1f24",
     blue: "#1d4ed8",
     teal: "#0f766e",
     green: "#047857",
@@ -38,6 +38,6 @@ class Shared::StudioColorPickerComponent < ApplicationComponent
   end
 
   def default_custom_color
-    PRESET_COLORS[:navy]
+    PRESET_COLORS[:ink]
   end
 end

@@ -16,13 +16,18 @@ class ProjektEvaluations::GenerateEvaluation < ApplicationService
       ProjektEvaluations::GeneratePhaseEvaluation.call(row)
     rescue StandardError => e
       Rails.logger.warn(
-        "[Evaluation] Phase generation failed for row ##{row.id}: #{e.message}"
+        "[Evaluation] Phase generation failed for row ##{row.id}: #{error_detail(e)}"
       )
     end
 
     stats = ProjektEvaluations::AggregateStatistics.call(@projekt)
     ai_available = Ai::Settings.ai_available?
-    ai_summary = ai_available ? generate_ai_summary(stats) : preserved_ai_data[:ai_project_summary]
+    ai_summary =
+      if ai_available
+        generate_ai_summary(stats)
+      else
+        preserved_ai_data[:ai_project_summary]
+      end
     project_content_summary =
       if ai_available
         generate_project_content_summary
@@ -48,7 +53,7 @@ class ProjektEvaluations::GenerateEvaluation < ApplicationService
   rescue StandardError => e
     evaluation&.update(status: :failed)
     evaluation&.projekt_phase_evaluations&.where(status: :processing)&.update_all(status: :failed)
-    Rails.logger.error("[Evaluation] Generation failed for Projekt ##{@projekt.id}: #{e.message}")
+    Rails.logger.error("[Evaluation] Generation failed for Projekt ##{@projekt.id}: #{error_detail(e)}")
 
     raise
   end
@@ -100,8 +105,14 @@ class ProjektEvaluations::GenerateEvaluation < ApplicationService
   def safe_generate(label)
     yield
   rescue StandardError => e
-    Rails.logger.warn("[Evaluation] #{label} generation failed: #{e.message}")
+    Rails.logger.warn("[Evaluation] #{label} generation failed: #{error_detail(e)}")
     nil
+  end
+
+  # An error of the Mitmachbox platform is logged by its class only: its
+  # message can carry what the platform answered.
+  def error_detail(error)
+    error.is_a?(Mitmachbox::Error) ? error.class.name : error.message
   end
 
   def collect_report_settings

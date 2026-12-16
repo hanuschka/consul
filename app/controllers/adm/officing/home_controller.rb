@@ -14,7 +14,7 @@ class Adm::Officing::HomeController < Adm::Officing::BaseController
       ).uniq
 
       @proposal_phases = @officing_manager.officing_proposal_phases
-      @voting_phases = @officing_manager.officing_voting_phases
+      @voting_phases = @officing_manager.officing_voting_phases.includes(:projekt, :polls)
     else
       @budgets = []
       @proposal_phases = ProjektPhase::ProposalPhase.none

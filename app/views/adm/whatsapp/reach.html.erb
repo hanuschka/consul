@@ -65,9 +65,7 @@
                 <td class="kern-table__cell"><%= number_with_delimiter(row[:sent]) %></td>
                 <td class="kern-table__cell">
                   <% if row[:failed].positive? %>
-                    <span class="kern-badge kern-badge--danger">
-                      <span class="kern-label"><%= number_with_delimiter(row[:failed]) %></span>
-                    </span>
+                    <%= kern_badge(number_with_delimiter(row[:failed]), style: :danger) %>
                   <% else %>
                     <%= row[:failed] %>
                   <% end %>

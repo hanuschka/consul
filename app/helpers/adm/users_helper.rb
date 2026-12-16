@@ -1,11 +1,11 @@
 module Adm::UsersHelper
   def adm_user_status_badge(user)
     if user.hidden?
-      ["hidden", "kern-badge--danger"]
+      ["hidden", :danger]
     elsif user.confirmed?
-      ["confirmed", "kern-badge--success"]
+      ["confirmed", :success]
     else
-      ["unconfirmed", "kern-badge--warning"]
+      ["unconfirmed", :warning]
     end
   end
 end

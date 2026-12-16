@@ -53,18 +53,20 @@ describe "Offer form in the browser", type: :system do
     expect(page).not_to have_css(".offer-form .leaflet-pm-actions-container .leaflet-pm-action")
   end
 
-  it "gives every button of the map toolbar an accessible name and a tooltip" do
+  # The hint of a knob is drawn by custom/map_hints.js from its name, in place of the
+  # title box of the browser.
+  it "gives every button of the map toolbar an accessible name and a hint" do
     buttons = all(toolbar_button)
 
-    expect(buttons.map { |button| button["aria-label"] })
-      .to contain_exactly("Marker zeichnen", "Auswahlmodus", "Karte zurücksetzen")
-    expect(buttons.map { |button| button["title"] }).to eq(buttons.map { |button| button["aria-label"] })
+    expect(buttons.map { |button| button["aria-label"] }).to contain_exactly("Marker setzen")
+    expect(buttons.map { |button| button["data-dt-hint"] }).to eq(buttons.map { |button| button["aria-label"] })
+    expect(buttons.map { |button| button["title"] }).to all(be_blank)
   end
 
-  it "words the marker hint without addressing the user" do
+  it "shows no words at the pointer while the marker is being placed" do
     find(".offer-form .map_location").hover
 
-    expect(page).to have_css(".leaflet-tooltip", text: "Marker per Klick platzieren")
+    expect(page).not_to have_css(".leaflet-tooltip", text: /\S/)
   end
 
   it "places the marker at the address typed into the address field" do

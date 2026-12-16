@@ -63,8 +63,9 @@
 
       var candidates = this.klaroElement.querySelectorAll('.cookie-modal, .cookie-modal-notice');
 
+      // Not offsetParent: it is null for every fixed element, and the window of Klaro is one.
       for (var i = 0; i < candidates.length; i++) {
-        if (candidates[i].offsetParent !== null) return candidates[i];
+        if (candidates[i].getClientRects().length > 0) return candidates[i];
       }
 
       return null;
@@ -73,15 +74,29 @@
     updateNoticeSpacing: function() {
       if (!this.klaroElement) return;
 
+      // The room the notice takes at the lower edge, with the gap below a floating card.
+      // The browser keeps a focused element above the notice when it scrolls to it.
       var notice = this.klaroElement.querySelector('.cookie-notice:not(.cookie-notice-hidden)');
-      document.body.style.paddingBottom = notice ? notice.offsetHeight + 'px' : '';
+      var room = notice ? notice.offsetHeight + (parseFloat(window.getComputedStyle(notice).bottom) || 0) : 0;
+
+      document.documentElement.style.scrollPaddingBottom = room ? room + 'px' : '';
+
+      // Only the old banner across the full width gets extra room below the page, so that
+      // the footer can be reached. Under the card of the new design (cookie_banner.scss)
+      // that room would be an empty strip below the footer; the card carries the links to
+      // privacy policy and imprint itself.
+      if (App.KlaroBanner && App.KlaroBanner.active(this.klaroElement)) return;
+
+      document.body.style.paddingBottom = room ? room + 'px' : '';
     },
 
     checkModalState: function() {
+      if (App.KlaroBanner) App.KlaroBanner.decorate(this.klaroElement);
+
       this.updateNoticeSpacing();
 
       var modal = this.getModalContainer();
-      var isVisible = modal && modal.offsetParent !== null;
+      var isVisible = !!modal;
 
       if (isVisible && !this.isModalActive) {
         this.activateTrap(modal);

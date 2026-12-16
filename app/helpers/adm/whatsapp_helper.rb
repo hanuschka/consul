@@ -55,9 +55,11 @@ module Adm
     def whatsapp_template_status_badge(status)
       status = status.to_s.downcase.presence
 
-      return whatsapp_status_badge(:info, t("adm.whatsapp.show.notification_template_not_submitted")) if status.blank?
+      if status.blank?
+        return kern_badge(t("adm.whatsapp.show.notification_template_not_submitted"), style: :info)
+      end
 
-      whatsapp_status_badge(BADGE_STYLES.fetch(status, UNKNOWN_BADGE_STYLE), whatsapp_status_label(status))
+      kern_badge(whatsapp_status_label(status), style: BADGE_STYLES.fetch(status, UNKNOWN_BADGE_STYLE))
     end
 
     # Where a slot has no status of its own, the slot itself says why — an empty
@@ -71,7 +73,9 @@ module Adm
     def whatsapp_slot_status_badge(slot)
       label_key = MISSING_STATUS_LABEL_KEYS[slot[:missing_status]]
 
-      return whatsapp_status_badge(:info, t(label_key)) if label_key.present?
+      if label_key.present?
+        return kern_badge(t(label_key), style: :info)
+      end
 
       whatsapp_template_status_badge(slot[:status])
     end
@@ -114,12 +118,6 @@ module Adm
             content_tag(:span, nil, class: "kern-icon kern-icon--arrow-forward", "aria-hidden": "true"),
             text
           ])
-        end
-      end
-
-      def whatsapp_status_badge(style, label)
-        content_tag(:span, class: "kern-badge kern-badge--#{style}") do
-          content_tag(:span, label, class: "kern-label")
         end
       end
   end

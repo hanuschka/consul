@@ -102,6 +102,11 @@
     }
   }
 
+  .nav-item-link .kern-badge {
+    flex: none;
+    margin-left: auto;
+  }
+
   // Subitem links: tighter padding and smaller font to establish hierarchy
   .nav-item-list .nav-item-link {
     padding-top: var(--kern-8);

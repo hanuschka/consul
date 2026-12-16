@@ -1,6 +1,6 @@
 class Api::Configuration::LandingPagesController < Api::Configuration::BaseController
   TRANSLATED_ATTRIBUTES = %i[title subtitle header_title content].freeze
-  DEFAULT_NAVIGATION_LINK_COLOR = "#000000".freeze
+  DEFAULT_NAVIGATION_LINK_COLOR = ::SiteCustomization::Page::DEFAULT_NAVIGATION_LINK_COLOR
 
   BOOLEAN_DEFINITION = TypedValueParser::Definition.new(type: :boolean)
   COLOR_DEFINITION = TypedValueParser::Definition.new(type: :color, allow_blank: true)
@@ -14,6 +14,9 @@ class Api::Configuration::LandingPagesController < Api::Configuration::BaseContr
     "landing_hide_title_and_subtitle" => BOOLEAN_DEFINITION,
     "landing_site_logo_follow_to_landing_page" => BOOLEAN_DEFINITION,
     "landing_navigation_link_color" => COLOR_DEFINITION,
+    "landing_navigation_over_header" => TypedValueParser::Definition.new(
+      type: :select, options: ::SiteCustomization::Page::NAVIGATION_OVER_HEADER_STYLES
+    ),
     "brand_color" => COLOR_DEFINITION
   }.freeze
 
@@ -123,7 +126,7 @@ class Api::Configuration::LandingPagesController < Api::Configuration::BaseContr
       params.dig(:landing_page, :translations)
     end
 
-    # An emptied navigation link colour goes back to the default black.
+    # An emptied navigation link colour goes back to the default dark ink.
     def parsed_attributes(raw_attributes, errors)
       attribute_values, attribute_errors = parse_typed_attributes(raw_attributes.to_h, ATTRIBUTE_DEFINITIONS)
       errors.merge!(attribute_errors)
@@ -226,6 +229,7 @@ class Api::Configuration::LandingPagesController < Api::Configuration::BaseContr
         landing_hide_title_and_subtitle: landing_page.landing_hide_title_and_subtitle,
         landing_site_logo_follow_to_landing_page: landing_page.landing_site_logo_follow_to_landing_page,
         landing_navigation_link_color: landing_page.landing_navigation_link_color,
+        landing_navigation_over_header: landing_page.landing_navigation_over_header,
         brand_color: landing_page.brand_color,
         projekt_id: landing_page.projekt_id,
         translations: serialize_translations(landing_page, TRANSLATED_ATTRIBUTES),

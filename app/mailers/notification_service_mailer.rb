@@ -50,7 +50,7 @@ class NotificationServiceMailer < ApplicationMailer
     @deficiency_report = deficiency_report
     @new_comments = @deficiency_report.comments.where("created_at > ?", last_notified_time)
     @initial = params[:initial]
-    email_to = @officer ? @officer.email : deficiency_report.responsible.default_email
+    email_to = @officer ? @officer.email : deficiency_report.responsible&.default_email
     return if email_to.blank?
 
     I18n.with_locale(@officer ? @officer.user.locale : :de) do

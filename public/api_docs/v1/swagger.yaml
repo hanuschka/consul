@@ -9644,7 +9644,7 @@ paths:
       security:
       - bearer_auth: []
       description: |-
-        Modal notifications, newest first. The newest one whose period covers today is shown to visitors.
+        Modal notifications, newest first. The newest one whose period covers today is shown to visitors; a period without start or end is open on that side.
 
         *Authorization: Requires an `admin` client with the instance configuration access right ("Zugriff auf Instanz-Konfiguration" in /adm). Other clients, including internal ones, receive `403 Forbidden`. Every change is recorded in the audit trail with the client, the time, and the old and new value.*
       parameters:
@@ -9679,9 +9679,13 @@ paths:
                             active_from:
                               type: string
                               format: date
+                              nullable: true
+                              description: 'Empty: from creation on'
                             active_to:
                               type: string
                               format: date
+                              nullable: true
+                              description: 'Empty: without an end'
                             current:
                               type: boolean
                               description: Whether this is the notification shown
@@ -9804,13 +9808,13 @@ paths:
       security:
       - bearer_auth: []
       description: |-
-        Adds a modal notification for a period. The HTML is sanitized before it is stored.
+        Adds a modal notification. Both dates are optional: without active_from it is shown from now on, without active_to it has no end. The HTML is sanitized before it is stored.
 
         *Authorization: Requires an `admin` client with the instance configuration access right ("Zugriff auf Instanz-Konfiguration" in /adm). Other clients, including internal ones, receive `403 Forbidden`. Every change is recorded in the audit trail with the client, the time, and the old and new value.*
       parameters: []
       responses:
         '201':
-          description: modal notification created, scripts removed
+          description: modal notification created without a period, scripts removed
           content:
             application/json:
               schema:
@@ -9827,9 +9831,13 @@ paths:
                           active_from:
                             type: string
                             format: date
+                            nullable: true
+                            description: 'Empty: from creation on'
                           active_to:
                             type: string
                             format: date
+                            nullable: true
+                            description: 'Empty: without an end'
                           current:
                             type: boolean
                             description: Whether this is the notification shown today
@@ -9901,7 +9909,7 @@ paths:
                         - id
                         - translations
         '422':
-          description: period missing or reversed
+          description: period reversed
           content:
             application/json:
               schema:
@@ -9951,9 +9959,11 @@ paths:
                     active_from:
                       type: string
                       format: date
+                      description: First day shown; empty means from now on
                     active_to:
                       type: string
                       format: date
+                      description: Last day shown; empty means without an end
                     translations:
                       type: object
                       description: Texts per language, keyed by locale (`de`, `en`).
@@ -10058,9 +10068,13 @@ paths:
                           active_from:
                             type: string
                             format: date
+                            nullable: true
+                            description: 'Empty: from creation on'
                           active_to:
                             type: string
                             format: date
+                            nullable: true
+                            description: 'Empty: without an end'
                           current:
                             type: boolean
                             description: Whether this is the notification shown today
@@ -10196,9 +10210,13 @@ paths:
                           active_from:
                             type: string
                             format: date
+                            nullable: true
+                            description: 'Empty: from creation on'
                           active_to:
                             type: string
                             format: date
+                            nullable: true
+                            description: 'Empty: without an end'
                           current:
                             type: boolean
                             description: Whether this is the notification shown today
@@ -10314,9 +10332,11 @@ paths:
                     active_from:
                       type: string
                       format: date
+                      description: First day shown; empty means from now on
                     active_to:
                       type: string
                       format: date
+                      description: Last day shown; empty means without an end
                     translations:
                       type: object
                       description: Texts per language, keyed by locale (`de`, `en`).
@@ -11392,8 +11412,8 @@ paths:
                       enum:
                       - veil
                       - clear
-                      description: 'Whether a white veil sits behind the navigation on the header
-                        image: veil or clear. The text colour is landing_navigation_link_color'
+                      description: 'Whether a white veil sits behind the navigation
+                        on the header image: veil or clear. The text colour is landing_navigation_link_color'
                     brand_color:
                       type: string
                       nullable: true
@@ -12031,8 +12051,8 @@ paths:
                       enum:
                       - veil
                       - clear
-                      description: 'Whether a white veil sits behind the navigation on the header
-                        image: veil or clear. The text colour is landing_navigation_link_color'
+                      description: 'Whether a white veil sits behind the navigation
+                        on the header image: veil or clear. The text colour is landing_navigation_link_color'
                     brand_color:
                       type: string
                       nullable: true

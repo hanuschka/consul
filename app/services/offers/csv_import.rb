@@ -86,8 +86,12 @@ module Offers
 
       def header_keys
         @header_keys ||= former_header_keys
-                         .merge(COLUMNS.zip(self.class.headers).to_h { |key, header| [normalize_header(header), key] })
+                         .merge(current_header_keys)
                          .merge(normalize_header(self.class.id_header) => :id)
+      end
+
+      def current_header_keys
+        COLUMNS.zip(self.class.headers).to_h { |key, header| [normalize_header(header), key] }
       end
 
       # The names a column had before, in any language: a file exported before a column was

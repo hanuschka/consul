@@ -158,6 +158,8 @@ class Setting < ApplicationRecord
       key.rpartition(".").first
     elsif %w[ai].include? prefix
       "ai"
+    elsif %w[sdg_own_goals].include? prefix
+      prefix
     else
       "configuration"
     end
@@ -362,6 +364,9 @@ class Setting < ApplicationRecord
         "sdg.process.budgets": false,
         "sdg.process.legislation": false,
         "sdg.process.projekts": true,
+
+        "sdg_own_goals.active": false,
+        "sdg_own_goals.heading": nil,
 
         "welcomepage.share_buttons": "",
 

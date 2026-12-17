@@ -119,6 +119,7 @@ de:
       alt_text: Alternativer Text
       alt_text_missing_hint: Alternativer Text fehlt. Fügen Sie ihn hinzu, damit Screenreader dieses Bild beschreiben können.
       edit_alt_text: Alt-Text bearbeiten
+      credits: Bildnachweis
       alt_badge_tooltip: Klicken Sie, um den Editor zu öffnen und den Alt-Text für dieses Bild hinzuzufügen oder zu bearbeiten.
       alt_edit:
         description: Der Alternativtext beschreibt das Bild für Menschen, die Screenreader nutzen, und wird angezeigt, wenn das Bild nicht geladen werden kann. Er verbessert Barrierefreiheit und Suchmaschinen-Sichtbarkeit.
@@ -131,6 +132,9 @@ de:
       description: Beschreibung
       alt_text: Alternativer Text
       cancel: Abbrechen
+      credits: Bildnachweis
+      credits_placeholder: z. B. © Stadt Musterstadt
+      credits_hint: Erscheint als kleines Label auf dem Bild, überall wo ein Inhaltsblock dieses Bild zeigt. Sehr kleine Bilder wie Logos und Piktogramme bekommen kein Label.
       save: Speichern
       close: Schließen
       update_failed: Aktualisierung fehlgeschlagen
@@ -145,6 +149,7 @@ de:
       last_edited: Zuletzt bearbeitet
       uploaded_by: Hochgeladen von
       projekt: Projekt
+      credits: Bildnachweis
       open_file: Datei öffnen
       download_file: Herunterladen
     fullsize_preview:

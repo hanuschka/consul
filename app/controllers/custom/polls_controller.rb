@@ -7,6 +7,7 @@ class PollsController < ApplicationController
   include Takeable
   include GuestUsers
   include LandingPageResolvable
+  include HiddenSDGFilters
 
   before_action :set_geo_limitations, only: [:show, :results, :stats, :report, :evaluation, :ai_analysis]
 

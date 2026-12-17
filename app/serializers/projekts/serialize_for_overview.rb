@@ -35,7 +35,11 @@ class Projekts::SerializeForOverview < ApplicationService
       base.merge!(serialize_phases)
     end
 
-    if @projekt.related_sdgs.present?
+    # The project collection only knows the UN goals. An empty list also takes
+    # back the ones sent before the municipality switched to its own goals.
+    if SDG.own_goals?
+      base[:sdg_codes] = []
+    elsif @projekt.related_sdgs.present?
       base.merge!({ sdg_codes: @projekt.sdg_goals.map(&:code).sort })
     end
 

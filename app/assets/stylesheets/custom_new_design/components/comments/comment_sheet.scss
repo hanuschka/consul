@@ -833,6 +833,19 @@ body.custom-new-design .comment-form.dt-comment-form {
     resize: vertical;
   }
 
+  // Folded, the field has one line: a long invitation ends in an ellipsis there, where it
+  // was cut through its second line. Opened, the field shows it whole. (The placeholder
+  // takes the ellipsis from the field.)
+  &:not(.is-open):not(:focus-within) textarea {
+    text-overflow: ellipsis;
+
+    &::placeholder {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
   .dt-comment-form--actions {
     display: none;
     flex-wrap: wrap;

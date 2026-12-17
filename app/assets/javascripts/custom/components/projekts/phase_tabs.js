@@ -21,6 +21,16 @@
 
       App.PhaseTabs.list().addEventListener("scroll", App.PhaseTabs.update, { passive: true });
       App.PhaseTabs.sync();
+
+      // The names get their final width with the font; the bar is put in place once more then.
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function() {
+          if (App.PhaseTabs.bar()) {
+            App.PhaseTabs.showSelected();
+            App.PhaseTabs.update();
+          }
+        });
+      }
     },
 
     bar: function() {
@@ -80,11 +90,14 @@
         return;
       }
 
-      var margin = 48;
       var listBox = list.getBoundingClientRect();
       var tabBox = selected.getBoundingClientRect();
+      // The room kept free on both sides of the opened phase, for the fading edge and a glimpse
+      // of its neighbour. A narrow bar has less of it to give: the name of the phase stays whole,
+      // and a name wider than the bar shows its beginning.
+      var margin = Math.max(0, Math.min(48, (listBox.width - tabBox.width) / 2));
 
-      if (tabBox.left < listBox.left + margin) {
+      if (tabBox.left < listBox.left + margin || tabBox.width >= listBox.width) {
         list.scrollLeft -= listBox.left + margin - tabBox.left;
       } else if (tabBox.right > listBox.right - margin) {
         list.scrollLeft += tabBox.right - (listBox.right - margin);

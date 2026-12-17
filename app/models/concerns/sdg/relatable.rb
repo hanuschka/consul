@@ -1,16 +1,20 @@
 module SDG::Relatable
   extend ActiveSupport::Concern
 
+  # Goals and targets are scoped to the active list: the assignments of the other
+  # list stay in sdg_relations, out of sight, and survive every change made here.
   included do
     has_many :sdg_relations, as: :relatable, dependent: :destroy, class_name: "SDG::Relation"
 
     %w[SDG::Goal SDG::LocalTarget].each do |sdg_type|
       has_many sdg_type.constantize.table_name.to_sym,
+               -> { active },
                through: :sdg_relations,
                source: :related_sdg,
                source_type: sdg_type
     end
     has_many :sdg_global_targets,
+             -> { active },
              through: :sdg_relations,
              source: :related_sdg,
              source_type: "SDG::Target"
@@ -49,7 +53,23 @@ module SDG::Relatable
   end
 
   def related_sdgs
-    sdg_relations.map(&:related_sdg)
+    own_goals = SDG.own_goals?
+    related_sdgs = sdg_relations.map(&:related_sdg)
+    return related_sdgs.reject { |sdg| sdg.is_a?(SDG::Goal) && sdg.own? } if !own_goals
+
+    goals = related_sdgs.select { |sdg| sdg.is_a?(SDG::Goal) && sdg.own? }.sort
+    ActiveRecord::Associations::Preloader.new(
+      records: goals, associations: [:translations, { icon_attachment: :blob }]
+    ).call
+
+    goals
+  end
+
+  # An id of the hidden list would be saved unseen, so it is left out.
+  def sdg_goal_ids=(ids)
+    hidden_ids = SDG::Goal.hidden.where(id: ids).ids.map(&:to_s)
+
+    super(Array(ids).reject { |id| hidden_ids.include?(id.to_s) })
   end
 
   def sdg_targets
@@ -66,7 +86,7 @@ module SDG::Relatable
   end
 
   def sdg_goal_list
-    sdg_goals.order(:code).map(&:code).join(", ")
+    sdg_goals.sorted.map(&:display_code).join(", ")
   end
 
   def sdg_target_list
@@ -74,15 +94,17 @@ module SDG::Relatable
   end
 
   def related_sdg_list
-    related_sdgs.sort.map(&:code).join(", ")
+    related_sdgs.sort.map(&:display_code).join(", ")
   end
 
   def related_sdg_list=(codes)
+    return self.own_sdg_goal_list = codes if SDG.own_goals?
+
     target_codes, goal_codes = codes.tr(" ", "").split(",").partition { |code| code.include?(".") }
     local_targets_codes, global_targets_codes = target_codes.partition { |code| code.split(".")[2] }
     global_targets = global_targets_codes.map { |code| SDG::Target[code] }
     local_targets = local_targets_codes.map { |code| SDG::LocalTarget[code] }
-    goals = goal_codes.map { |code| SDG::Goal[code] }
+    goals = goal_codes.map { |code| SDG::Goal.active.find_by!(code: code) }
 
     transaction do
       self.sdg_local_targets = local_targets
@@ -90,4 +112,12 @@ module SDG::Relatable
       self.sdg_goals = (global_targets.map(&:goal) + local_targets.map(&:goal) + goals).uniq
     end
   end
+
+  private
+
+    def own_sdg_goal_list=(codes)
+      self.sdg_goals = codes.tr(" ", "").split(",").uniq.map do |code|
+        SDG::Goal.active.find_by!(short_code: code)
+      end
+    end
 end

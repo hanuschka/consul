@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_15_152610) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_16_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -107,6 +107,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_152610) do
     t.datetime "updated_at", null: false
     t.bigint "user_id"
     t.text "search_text"
+    t.string "credits", default: ""
     t.index ["projekt_id"], name: "index_admin_images_on_projekt_id"
     t.index ["search_text"], name: "index_admin_images_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["tsv"], name: "index_admin_images_on_tsv", using: :gin
@@ -3501,10 +3502,24 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_152610) do
     t.index ["user_id"], name: "index_saved_content_blocks_on_user_id"
   end
 
+  create_table "sdg_goal_translations", force: :cascade do |t|
+    t.bigint "sdg_goal_id", null: false
+    t.string "locale", null: false
+    t.string "own_title"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["locale"], name: "index_sdg_goal_translations_on_locale"
+    t.index ["sdg_goal_id"], name: "index_sdg_goal_translations_on_sdg_goal_id"
+  end
+
   create_table "sdg_goals", force: :cascade do |t|
     t.integer "code", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "own", default: false, null: false
+    t.string "short_code"
+    t.integer "position", default: 0, null: false
+    t.index "lower((short_code)::text)", name: "index_sdg_goals_on_lower_short_code", unique: true
     t.index ["code"], name: "index_sdg_goals_on_code", unique: true
   end
 

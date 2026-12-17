@@ -79,6 +79,10 @@ class Files::AssetShowComponent < Files::ResourceAssetComponent
     nil
   end
 
+  def credits
+    nil
+  end
+
   def image_display_url
     nil
   end

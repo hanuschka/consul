@@ -518,7 +518,10 @@ GEM
       webfinger (~> 2.0)
     orm_adapter (0.5.0)
     ostruct (0.6.3)
-    pagy (9.4.0)
+    pagy (43.8.9)
+      json
+      uri
+      yaml
     parallel (1.24.0)
     paranoia (3.1.0)
       activerecord (>= 7, < 8.2)
@@ -921,6 +924,7 @@ GEM
     wkhtmltopdf-binary (0.12.6.6)
     xpath (3.2.0)
       nokogiri (~> 1.8)
+    yaml (0.4.0)
     yard (0.9.45)
     zeitwerk (2.6.18)
 
@@ -998,7 +1002,7 @@ DEPENDENCIES
   omniauth-twitter (~> 1.4.0)
   omniauth_openid_connect (= 0.8.0)
   ostruct (= 0.6.3)
-  pagy (~> 9.4)
+  pagy (~> 43.8)
   paranoia (~> 3.1.0)
   pdf-reader (= 2.15.1)
   pg (~> 1.4.3)

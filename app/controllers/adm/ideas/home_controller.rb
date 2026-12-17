@@ -24,7 +24,7 @@ class Adm::Ideas::HomeController < Adm::Ideas::BaseController
         @pagy_activities, @activities = pagy(
           SectionActivity.for_section("ideas").for_trackables("Idea", base_scope.select(:id)),
           limit: 10,
-          page_param: :activity_page
+          page_key: "activity_page"
         )
 
         @stats = [

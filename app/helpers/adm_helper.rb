@@ -1,6 +1,4 @@
 module AdmHelper
-  include Pagy::Frontend
-
   def human_boolean(value)
     t("shared.#{value == true}")
   end

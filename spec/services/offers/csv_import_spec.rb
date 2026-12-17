@@ -76,6 +76,17 @@ describe Offers::CsvImport do
     )
   end
 
+  it "reads a column under the name it had before it was renamed" do
+    ramp = create(:offer_category, :accessibility, name: "Rampe")
+    former = I18n.t("adm.offers.imports.former_columns.accessibility", locale: :de)
+    content = csv(row("Schwimmen", accessibility: "Rampe"))
+                .sub(column_name(:accessibility), former)
+
+    import(content)
+
+    expect(Offer.last.categories).to match_array [swimming, north, ramp]
+  end
+
   it "reads comma-separated files and files saved by Excel in Windows-1252" do
     expect(import(csv(row("Schwimmen"), col_sep: ",")).created_count).to eq 1
 

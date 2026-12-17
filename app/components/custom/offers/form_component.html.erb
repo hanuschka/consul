@@ -86,7 +86,6 @@
                 "data-offer-preview": "description",
                 "data-offer-count": DESCRIPTION_LENGTH %>
               <p class="offer-form--counter">
-                <span><%= t("custom.offers.form.counters.short_description") %></span>
                 <span class="js-offer-form-count<%= " -over" if over_length?(offer.short_description, DESCRIPTION_LENGTH) %>"><%= count_text(offer.short_description, DESCRIPTION_LENGTH) %></span>
               </p>
             </div>

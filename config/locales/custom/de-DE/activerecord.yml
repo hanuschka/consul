@@ -249,7 +249,7 @@ de:
           offer_type: "Angebotsart"
           target_group: "Zielgruppe"
           costs: "Kosten"
-          accessibility: "Barrierefreiheit"
+          accessibility: "Zugänglichkeit"
           social_area: "Sozialraum"
       offer/category/translation:
         name: "Name"

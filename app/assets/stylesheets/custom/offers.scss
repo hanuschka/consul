@@ -365,8 +365,10 @@ main.dt-detail-offer .dt-detail-place .leaflet-control-geosearch {
     font-size: 13px;
     line-height: 1.4;
 
+    // On the right, also where no recommendation stands beside it.
     .js-offer-form-count {
       flex: none;
+      margin-left: auto;
       font-variant-numeric: tabular-nums;
 
       &.-over {

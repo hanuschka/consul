@@ -85,8 +85,19 @@ module Offers
       end
 
       def header_keys
-        @header_keys ||= COLUMNS.zip(self.class.headers).to_h { |key, header| [normalize_header(header), key] }
-                                .merge(normalize_header(self.class.id_header) => :id)
+        @header_keys ||= former_header_keys
+                         .merge(COLUMNS.zip(self.class.headers).to_h { |key, header| [normalize_header(header), key] })
+                         .merge(normalize_header(self.class.id_header) => :id)
+      end
+
+      # The names a column had before, in any language: a file exported before a column was
+      # renamed still imports all its values instead of emptying that column.
+      def former_header_keys
+        I18n.available_locales.each_with_object({}) do |locale, keys|
+          I18n.t("adm.offers.imports.former_columns", locale: locale, default: {}).each do |key, header|
+            keys[normalize_header(header)] = key.to_sym if COLUMNS.include?(key.to_sym)
+          end
+        end
       end
 
       def normalize_header(header)

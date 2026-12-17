@@ -98,8 +98,10 @@ de:
           offer_type: Angebotsart
           target_group: Zielgruppe
           costs_category: Kosten
-          accessibility: Barrierefreiheit
+          accessibility: Zugänglichkeit
           social_area: Sozialraum
+        former_columns:
+          accessibility: Barrierefreiheit
         errors:
           unreadable: Die Datei konnte nicht gelesen werden. Bitte laden Sie eine CSV-Datei hoch, zum Beispiel auf Basis der Vorlage.
           missing_columns: "In der Datei fehlen Pflichtspalten: %{columns}."
@@ -219,7 +221,7 @@ de:
               offer_type: "Um welche Art von Angebot handelt es sich? Wählen Sie alle passenden Werte aus, mindestens einen. Besucherinnen und Besucher können die Übersicht nach diesen Werten filtern; ein Angebot mit mehreren Werten erscheint bei jedem davon. Fehlt ein passender Wert, legen Sie ihn unter „Kategorien“ an."
               target_group: "Für wen ist das Angebot gedacht? Wählen Sie alle Zielgruppen aus, die das Angebot ansprechen soll. Besucherinnen und Besucher können die Übersicht nach Zielgruppen filtern; ein Angebot mit mehreren Zielgruppen erscheint bei jeder davon. Fehlt ein passender Wert, legen Sie ihn unter „Kategorien“ an."
               costs: "Fällt für das Angebot ein Beitrag an? Wählen Sie die passende Kostenangabe aus, nach der Besucherinnen und Besucher die Übersicht filtern können. Genaue Beträge, Ermäßigungen oder Zahlungswege tragen Sie zusätzlich im Feld „Kosten (Details)“ im Abschnitt „Details“ ein."
-              accessibility: "Welche Merkmale der Barrierefreiheit erfüllt das Angebot? Wählen Sie nur Merkmale aus, die tatsächlich und dauerhaft gegeben sind, denn Menschen mit Einschränkungen verlassen sich auf diese Angaben. Besucherinnen und Besucher können die Übersicht danach filtern. Trifft keines zu, lassen Sie die Auswahl leer."
+              accessibility: "Welche Merkmale der Zugänglichkeit erfüllt das Angebot? Wählen Sie nur Merkmale aus, die tatsächlich und dauerhaft gegeben sind, denn Menschen mit Einschränkungen verlassen sich auf diese Angaben. Besucherinnen und Besucher können die Übersicht danach filtern. Trifft keines zu, lassen Sie die Auswahl leer."
               social_area: "In welchem Sozialraum findet das Angebot statt? Wählen Sie mindestens einen Sozialraum aus, bei Angeboten für mehrere Stadtteile auch mehrere. Besucherinnen und Besucher können die Übersicht nach Sozialräumen filtern; das Angebot erscheint dann bei jedem ausgewählten Sozialraum."
             location_type: "Legt fest, ob das Angebot vor Ort, online oder beides stattfindet. Die Angabe erscheint in der Übersicht und auf der Detailseite. Bei „Online“ werden Adresse und Kartenmarkierung beim Speichern entfernt, das Angebot erscheint dann nicht auf der Karte."
             address: "Optional. Die Adresse, unter der das Angebot stattfindet, mit Straße, Hausnummer und Ort, bei Bedarf ergänzt um Raum oder Eingang. Sie erscheint auf der Detailseite und wird bei der Suche berücksichtigt."

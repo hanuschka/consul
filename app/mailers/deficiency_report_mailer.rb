@@ -69,7 +69,7 @@ class DeficiencyReportMailer < ApplicationMailer
 
   def notify_default_officer_group_email(deficiency_report)
     @deficiency_report = deficiency_report
-    @email_to = deficiency_report.responsible.default_email
+    @email_to = deficiency_report.responsible&.default_email
 
     return if @email_to.blank?
 

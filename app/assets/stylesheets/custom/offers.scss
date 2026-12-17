@@ -1206,3 +1206,19 @@ main.dt-detail-offer .dt-detail-place .leaflet-control-geosearch {
 .resources-table .offers-table--state .fas {
   margin-right: 4px;
 }
+
+// The offers table carries a column per category group, and their values are long lists.
+// From the width of a table on (a phone keeps its two lines) they break into lines, so the
+// table fits the page instead of scrolling sideways; the title keeps a readable width and
+// every row starts at its top.
+@container resources-table (min-width: 560px) {
+  body.custom-new-design .offers-list .resources-table--cell {
+    vertical-align: top;
+    white-space: normal;
+
+    &.-title {
+      width: auto;
+      min-width: 200px;
+    }
+  }
+}

@@ -93,12 +93,12 @@ group :development do
   gem "pronto-eslint", "~> 0.11.1", require: false
   gem "pronto-rubocop", "~> 0.11.5", require: false
   gem "pronto-scss", "~> 0.11.0", require: false
-  gem "rubocop", "~> 1.57.2", require: false
-  gem "rubocop-capybara", "~> 2.19.0", require: false
-  gem "rubocop-factory_bot", "~> 2.24.0", require: false
-  gem "rubocop-performance", "~> 1.19.1", require: false
-  gem "rubocop-rails", "~> 2.21.2", require: false
-  gem "rubocop-rspec", "~> 2.24.1", require: false
+  gem "rubocop", "~> 1.93.0", require: false
+  gem "rubocop-capybara", "~> 3.1.0", require: false
+  gem "rubocop-factory_bot", "~> 2.28.0", require: false
+  gem "rubocop-performance", "~> 1.27.0", require: false
+  gem "rubocop-rails", "~> 2.38.0", require: false
+  gem "rubocop-rspec", "~> 3.11.0", require: false
   gem "rvm1-capistrano3", "~> 1.4.0", require: false
   gem "scss_lint", "~> 0.60.0", require: false
   gem "web-console", "~> 4.2.1"

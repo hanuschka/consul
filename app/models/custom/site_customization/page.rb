@@ -13,7 +13,7 @@ include MachineTranslatable
   AUDITED_ATTRIBUTES = %i[
     slug status footer_position landing_show_in_top_nav landing_hide_title_and_subtitle
     landing_site_logo_follow_to_landing_page landing_navigation_link_color brand_color
-    landing_navigation_over_header
+    landing_navigation_over_header landing_header_title_large
   ].freeze
 
   # Whether a white veil sits behind the top navigation on the header image of the homepage or

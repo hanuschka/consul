@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_17_160632) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_17_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -3815,6 +3815,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_17_160632) do
     t.integer "footer_position"
     t.text "landing_ai_context"
     t.string "landing_navigation_over_header", default: "veil", null: false
+    t.boolean "landing_header_title_large", default: false, null: false
     t.index ["footer_key"], name: "index_site_customization_pages_on_footer_key", unique: true
     t.index ["landing_show_in_top_nav"], name: "pages_landing_show_in_top_nav"
     t.index ["projekt_id"], name: "index_site_customization_pages_on_projekt_id"

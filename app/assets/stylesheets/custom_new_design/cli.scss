@@ -1,3 +1,15 @@
 #poll-status-filter .label-selected a {
   color: #004a83;
 }
+
+body.custom-new-design :is(li.resource-item, .dt-detail-action, .similar-contributions-match--support, .resources-table--action) {
+  .dt-support-button:not(.-voted, .-off),
+  .dt-card-action:not(.-done, .-results, .-preview, .municipal-plan-notice-link) {
+    &,
+    &:hover,
+    &:focus,
+    &:active {
+      color: #fff;
+    }
+  }
+}

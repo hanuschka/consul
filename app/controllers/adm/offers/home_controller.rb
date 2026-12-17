@@ -13,7 +13,7 @@ class Adm::Offers::HomeController < Adm::Offers::BaseController
     @pagy_activities, @activities = pagy(
       SectionActivity.for_section("offers").for_trackables("Offer", scoped_offers.select(:id)),
       limit: 10,
-      page_param: :activity_page
+      page_key: "activity_page"
     )
 
     @stats = [

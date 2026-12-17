@@ -42,7 +42,7 @@ gem 'cssbundling-rails', '~> 1.4', '>= 1.4.3'
 gem 'turbo-rails'
 
 gem 'pundit', '~> 2.5', '>= 2.5.1'
-gem 'pagy', '~> 9.4'
+gem 'pagy', '~> 43.8'
 # /Adm
 
 gem 'delayed_job', '~> 4.2.0'

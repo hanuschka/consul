@@ -14,7 +14,7 @@ class Adm::MunicipalPlans::HomeController < Adm::MunicipalPlans::BaseController
       SectionActivity.for_section("municipal_plans")
         .for_trackables("MunicipalPlan", scoped_plans.select(:id)),
       limit: 10,
-      page_param: :activity_page
+      page_key: "activity_page"
     )
 
     @stats = [

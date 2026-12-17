@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_16_120000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_16_130000) do
   create_schema "shared_extensions"
 
   # These are extensions that must be enabled in order to support this database
@@ -110,6 +110,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_16_120000) do
     t.datetime "updated_at", null: false
     t.bigint "user_id"
     t.text "search_text"
+    t.string "credits", default: ""
     t.index ["projekt_id"], name: "index_admin_images_on_projekt_id"
     t.index ["search_text"], name: "index_admin_images_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["tsv"], name: "index_admin_images_on_tsv", using: :gin

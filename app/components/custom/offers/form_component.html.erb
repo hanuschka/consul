@@ -391,7 +391,10 @@
               <% end %>
 
               <% item.with_footer_section do %>
-                <span class="button -grey"><%= t("custom.offers.index.to_offer") %></span>
+                <span class="dt-card-go">
+                  <span><%= t("custom.offers.index.to_offer") %></span>
+                  <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </span>
               <% end %>
             <% end %>
           </ul>

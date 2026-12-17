@@ -103,6 +103,13 @@ describe "Own sustainability goals on the public site", type: :request do
     expect(icons.map { |icon| icon["alt"] }.uniq).to contain_exactly("Ö1 Klima", "W5 Flächen")
   end
 
+  it "keeps prepared goals private until the switch is set" do
+    expect { get sdg_goal_path(climate.code) }.to raise_error(ActiveRecord::RecordNotFound)
+
+    get sdg_goal_path(11)
+    expect(response).to have_http_status(:ok)
+  end
+
   it "closes the pages about the UN goals" do
     get sdg_goals_path
     expect(response).to have_http_status(:ok)

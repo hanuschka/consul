@@ -110,7 +110,7 @@ describe "Adm landing pages", type: :request do
       expect(page.reload.landing_navigation_link_color).to eq "#1A2B3C"
 
       patch update_navigation_link_color_adm_landing_pages_landing_page_path(page), params: { color: "" }
-      expect(page.reload.landing_navigation_link_color).to eq "#000000"
+      expect(page.reload.landing_navigation_link_color).to eq "#1b1f24"
     end
   end
 

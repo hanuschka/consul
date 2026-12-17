@@ -1,0 +1,28 @@
+<li class="newsletter-projekt-templates--item">
+  <button
+    type="button"
+    class="newsletter-projekt-templates--button js-add-projekt-content-block"
+    data-block-url="<%= block_url %>"
+  >
+    <% if thumbnail? %>
+      <img
+        class="newsletter-projekt-templates--thumbnail"
+        src="<%= thumbnail_path %>"
+        alt=""
+        width="64"
+        height="64"
+        loading="lazy"
+      >
+    <% else %>
+      <span class="newsletter-projekt-templates--thumbnail -empty" aria-hidden="true">
+        <i class="fas fa-image"></i>
+      </span>
+    <% end %>
+    <span class="newsletter-projekt-templates--text">
+      <span class="newsletter-projekt-templates--title"><%= title %></span>
+      <% if runtime.present? %>
+        <span class="newsletter-projekt-templates--runtime"><%= runtime %></span>
+      <% end %>
+    </span>
+  </button>
+</li>

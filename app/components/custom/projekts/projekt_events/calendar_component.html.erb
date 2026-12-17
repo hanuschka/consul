@@ -1,0 +1,85 @@
+<section class="dt-calendar" aria-labelledby="dt-calendar-title" data-dt-calendar>
+  <div class="dt-calendar--head">
+    <h2 id="dt-calendar-title" class="dt-calendar--title"><%= month_name(month) %></h2>
+    <% unless today.beginning_of_month == month %>
+      <%= link_to t("custom.projekt_events.calendar.today"), month_url(today), class: "dt-calendar--nav -text" %>
+    <% end %>
+    <%= link_to month_url(previous_month), class: "dt-calendar--nav",
+          aria: { label: t("custom.projekt_events.calendar.previous", month: month_name(previous_month)) } do %>
+      <i class="fas fa-chevron-left" aria-hidden="true"></i>
+    <% end %>
+    <%= link_to month_url(next_month), class: "dt-calendar--nav",
+          aria: { label: t("custom.projekt_events.calendar.next", month: month_name(next_month)) } do %>
+      <i class="fas fa-chevron-right" aria-hidden="true"></i>
+    <% end %>
+  </div>
+
+  <table class="dt-calendar--grid" aria-labelledby="dt-calendar-title">
+    <thead>
+      <tr>
+        <% weekday_names.each do |name, abbreviation| %>
+          <th scope="col"><abbr title="<%= name %>"><%= abbreviation %></abbr></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% weeks.each do |week| %>
+        <tr>
+          <% week.each do |day| %>
+            <td class="<%= cell_classes(day).compact.join(" ") %>">
+              <% if in_month?(day) && events_on(day).any? %>
+                <%= link_to day_url(day), class: "dt-calendar--day",
+                      aria: { label: day_label(day), controls: day_id(day),
+                              current: (day == selected_day ? "true" : nil) },
+                      data: { dt_calendar_day: day_id(day) } do %>
+                  <span class="dt-calendar--number"><%= day.day %></span>
+                  <span class="dt-calendar--entries" aria-hidden="true">
+                    <% events_on(day).first(MAX_ENTRIES).each do |event| %>
+                      <%= entry(event, day) %>
+                    <% end %>
+                    <% if events_on(day).size > MAX_ENTRIES %>
+                      <span class="dt-calendar--more">
+                        <%= t("custom.projekt_events.calendar.more", count: events_on(day).size - MAX_ENTRIES) %>
+                      </span>
+                    <% end %>
+                  </span>
+                  <span class="dt-calendar--dots" aria-hidden="true">
+                    <% [events_on(day).size, MAX_DOTS].min.times do %><i></i><% end %>
+                  </span>
+                <% end %>
+              <% elsif in_month?(day) %>
+                <span class="dt-calendar--day -empty">
+                  <span class="dt-calendar--number"><%= day.day %></span>
+                </span>
+              <% else %>
+                <span class="dt-calendar--day -empty" aria-hidden="true">
+                  <span class="dt-calendar--number"><%= day.day %></span>
+                </span>
+              <% end %>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <div id="<%= DAYS_ID %>" class="dt-calendar--days" aria-live="polite">
+    <% if days_with_events.empty? %>
+      <p class="dt-calendar--empty">
+        <%= t("custom.projekt_events.calendar.empty", month: month_name(month)) %>
+        <% if next_month_with_events %>
+          <%= link_to t("custom.projekt_events.calendar.next_with_events", month: month_name(next_month_with_events)),
+                      month_url(next_month_with_events) %>
+        <% end %>
+      </p>
+    <% end %>
+
+    <% days_with_events.each do |day| %>
+      <section id="<%= day_id(day) %>" class="dt-calendar--daylist"
+               aria-labelledby="<%= day_id(day) %>-title" <%= "hidden" unless day == selected_day %>>
+        <h3 id="<%= day_id(day) %>-title" class="dt-calendar--daytitle"><%= day_title(day) %></h3>
+        <%= render Projekts::ProjektEvents::ShortListComponent.new(projekt_events: events_on(day), heading_level: 4) %>
+      </section>
+    <% end %>
+  </div>
+</section>

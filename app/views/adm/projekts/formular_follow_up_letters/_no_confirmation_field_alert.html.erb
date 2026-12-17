@@ -1,0 +1,10 @@
+<div class="mb-5">
+  <%= kern_alert(title: t("adm.projekts.formular_follow_up_letters.no_confirmation_field_alert.title"), style: :warning) do %>
+    <p class="kern-body"><%= t("adm.projekts.formular_follow_up_letters.no_confirmation_field_alert.text") %></p>
+    <%= link_to(
+      t("adm.projekts.formular_follow_up_letters.no_confirmation_field_alert.link"),
+      formular_adm_projekts_phase_path(projekt_phase),
+      class: "kern-link"
+    ) %>
+  <% end %>
+</div>

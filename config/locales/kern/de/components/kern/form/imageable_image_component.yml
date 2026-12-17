@@ -1,0 +1,7 @@
+de:
+  components:
+    kern:
+      form:
+        imageable_image_component:
+          credits_label: Bildnachweis
+          credits_hint: "Wird klein beim Bild angezeigt, z. B. „©Name_stock.adobe.com“. Leer lassen, wenn kein Nachweis nötig ist."

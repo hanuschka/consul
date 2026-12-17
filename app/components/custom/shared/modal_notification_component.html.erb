@@ -1,9 +1,16 @@
-<div class="reveal"
-     style="padding:0;border:none;outline:none;padding:15px;"
-     id="currentModalNotification"
-     data-reveal data-modal-notification-id=<%= modal_notification.id %>>
-  <%= AdminWYSIWYGSanitizer.new.sanitize(modal_notification.html_content) %>
-  <button class="close-button" data-close aria-label="Close modal" type="button" style="background-color:white;right:0;top:0;padding: 0 5px;">
-    <span aria-hidden="true">&times;</span>
+<%# The notice of the administration, once per person after the cookie consent
+    (modal_notification.js): the window of Shared::GateWindowComponent, wider for its free
+    content, on a phone a sheet from below. Its name for screen readers is the first heading
+    of the content, else "Hinweis". %>
+<dialog class="dt-poll-gate -notice js-dt-window"
+        id="currentModalNotification"
+        aria-label="<%= t("custom.notices.window_label") %>"
+        data-modal-notification-id="<%= modal_notification.id %>">
+  <button type="button" class="dt-poll-gate--close js-dt-window-close" aria-label="<%= t("custom.polls.detail.gate.close") %>">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
   </button>
-</div>
+
+  <div class="dt-poll-gate--content">
+    <%= AdminWYSIWYGSanitizer.new.sanitize(modal_notification.html_content) %>
+  </div>
+</dialog>

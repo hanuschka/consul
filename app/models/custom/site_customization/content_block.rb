@@ -8,6 +8,12 @@ class SiteCustomization::ContentBlock < ApplicationRecord
   # Matches the editor's datetime-local inputs. Values are read and written in
   # the app time zone, which is German local time.
   VISIBILITY_TIME_FORMAT = "%Y-%m-%dT%H:%M".freeze
+  # Blocks no page renders any more: the recommendations above the forms of the old design
+  # (Tobias, 06.12.2026: not brought back). Their texts stay, the backend no longer offers them.
+  RETIRED_KEYS = %w[
+    budget_investments_creation_recommendations deficiency_reports_creation_recommendations
+    debates_creation_recommendations proposals_creation_recommendations
+  ].freeze
 
   attribute :margin_bottom, :integer, default: DEFAULT_MARGIN_BOTTOM
 
@@ -62,6 +68,8 @@ class SiteCustomization::ContentBlock < ApplicationRecord
       "OR ai_generation_data->>'mode' <> 'add'"
     )
   }
+
+  scope :offered_for_editing, -> { where(key: nil).or(where.not(key: RETIRED_KEYS)) }
 
   scope :with_ai_in_progress, -> {
     unscoped.where("ai_generation_data->>'status' IN (?)", %w[pending processing cancelled failed])
@@ -126,34 +134,12 @@ class SiteCustomization::ContentBlock < ApplicationRecord
     I18n.default_locale
   end
 
-  # Memoized per locale+key rather than batch-loaded: the table holds thousands
-  # of distinct keys and a render only ever asks for a handful of them. The
-  # read-only and create-on-miss paths share one registry so a block reached
-  # through both is fetched once.
   def self.custom_block_for(key)
-    existing_block = find_custom_block(key)
-
-    return existing_block if existing_block.present?
-
-    custom_blocks_registry[custom_block_registry_key(key, canonical_locale)] =
-      find_or_create_by(name: 'custom', locale: canonical_locale, key: key)
+    find_or_create_by(name: 'custom', locale: canonical_locale, key: key)
   end
 
   def self.find_custom_block(key)
-    registry = custom_blocks_registry
-    memo_key = custom_block_registry_key(key, canonical_locale)
-
-    return registry[memo_key] if registry.key?(memo_key)
-
-    registry[memo_key] = find_by(name: 'custom', locale: canonical_locale, key: key)
-  end
-
-  def self.custom_blocks_registry
-    Current.custom_content_blocks ||= {}
-  end
-
-  def self.custom_block_registry_key(key, locale)
-    [locale.to_s, key]
+    find_by(name: 'custom', locale: canonical_locale, key: key)
   end
 
   def custom?
@@ -257,7 +243,7 @@ class SiteCustomization::ContentBlock < ApplicationRecord
   def repair_html_body
     return if body.blank?
 
-    self.body = Nokogiri::HTML::DocumentFragment.parse(body).to_html
+    self.body = Nokogiri::HTML::DocumentFragment.parse(ContentBlocks::ImageCredits.strip(body)).to_html
   end
 
   def sanitize_body

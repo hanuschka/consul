@@ -13,5 +13,4 @@
   <%= render Adm::AttributeEditorComponent.new(Setting.find_by!(key: "extended_feature.gdpr.two_click_iframe_solution"), :value, :boolean) %>
 
   <%= render Adm::AttributeEditorComponent.new(Setting.find_by!(key: "extended_option.gdpr.devise_timeout_min"), :value, :string) %>
-  <%= render Adm::AttributeEditorComponent.new(Setting.find_by!(key: "extended_option.gdpr.devise_verification_token_validity_days"), :value, :string) %>
 </div>

@@ -67,6 +67,10 @@
 
     <%= f.hidden_field :from, value: (f.object.from || Setting['mailer_from_address']) %>
 
+    <% if f.object.body.present? %>
+      <%= f.hidden_field :body %>
+    <% end %>
+
     <% if recipient_groups_exist %>
       <%= form_submit_button(text: t("shared.create")) %>
     <% end %>

@@ -38,12 +38,6 @@
     }
   }
 
-  .standalone-sidebar-section {
-    max-width: 400px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
   .card-section--header {
     font-size: 16px;
     margin-bottom: 8px;
@@ -89,6 +83,11 @@
 
     .sdg-goal-icon {
       min-width: 58px;
+    }
+
+    // Told from the text of the label by more than its colour.
+    label a {
+      text-decoration: underline;
     }
   }
 
@@ -139,13 +138,7 @@
 #sidebar-cta {
   width: 100%;
 
-  .sidebar-card {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-
-    &:hover {
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-    }
-  }
+  // The card is the one of every side column (shared/sidebar_card.scss): no shadow of its own.
 
   .button.-orange,
   .button.-green {

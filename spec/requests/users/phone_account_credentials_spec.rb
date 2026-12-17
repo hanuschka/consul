@@ -25,7 +25,7 @@ describe "Credentials page for phone accounts", type: :request do
     end
 
     it "does not link to the credentials page" do
-      get account_path
+      get account_path(view: "settings")
 
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include(edit_user_registration_path)
@@ -44,7 +44,7 @@ describe "Credentials page for phone accounts", type: :request do
     end
 
     it "links to the credentials page" do
-      get account_path
+      get account_path(view: "settings")
 
       expect(response.body).to include(edit_user_registration_path)
     end

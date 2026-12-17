@@ -64,6 +64,14 @@
       }
     }
 
+    // The page of the notifications: the frame of the page gives the edge, the row adds none.
+    &.dt-notifications-page > .row > .column {
+      @media screen and (max-width: $big-tablet-viewport-start) {
+        padding-right: 0;
+        padding-left: 0;
+      }
+    }
+
     .notifications-list::before {
       left: 9px;
     }

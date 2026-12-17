@@ -121,14 +121,36 @@ describe Projekts::CopyJob do
       question = create(:poll_question, poll: poll_of(phase), title: "Welche Farbe?")
       create(:poll_question_answer, question: question, title: "Grün")
       create(:poll_question_answer, question: question, title: "Blau")
+      poll_image = poll_of(phase).build_image(user: admin, ai_generated: true)
+      poll_image.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")
+      poll_image.save!(validate: false)
 
       copy = copy_of(source)
 
       copied_poll = poll_of(copy.projekt_phases.sole)
       expect(Poll.where(projekt_phase_id: copy.projekt_phases.sole.id).count).to eq 1
+      expect(copied_poll.image.ai_generated).to be true
       expect(copied_poll.questions.map(&:title)).to eq ["Welche Farbe?"]
       expect(copied_poll.questions.sole.question_answers.map(&:title)).to match_array %w[Grün Blau]
       expect(question.reload.poll).to eq poll_of(phase)
+    end
+
+    it "copies a matrix question with its rows and answers" do
+      phase = create(:voting_phase, projekt: source)
+      matrix = create(:poll_question, :matrix, poll: poll_of(phase), title: "Wie zufrieden?",
+                                               votation_type: VotationType.new(vote_type: :matrix, max_votes: 2))
+      Polls::MatrixBuilder.new(matrix, rows: "Parken\nRadwege", answers: "gut\nmittel\nschlecht",
+                                       vote_type: "multiple", max_votes: 2).call
+
+      copy = copy_of(source)
+
+      copied = poll_of(copy.projekt_phases.sole).questions.sole
+      expect(copied.id).not_to eq matrix.id
+      expect(copied).to be_matrix_question
+      expect(copied.votation_type.max_votes).to eq 2
+      expect(copied.rows.map(&:title)).to eq %w[Parken Radwege]
+      expect(copied.question_answers.sort_by(&:given_order).map(&:title)).to eq %w[gut mittel schlecht]
+      expect(matrix.reload.rows.size).to eq 2
     end
 
     it "copies the events of a phase" do
@@ -184,6 +206,31 @@ describe Projekts::CopyJob do
       expect(copied_block.key).to start_with "projekt_content_block_#{copy.id}_"
       expect(copied_block.body).to include %(data-map-phase-id="#{copied_phase.id}")
       expect(SiteCustomization::ContentBlock.where(projekt_id: source.id).count).to eq 1
+    end
+  end
+
+  describe "admin images" do
+    it "copies the image credit, so a copied content block still shows it" do
+      image = create(:admin_image, projekt: source, credits: "©Stadt Jena", width: 1200)
+      create(:site_customization_content_block,
+             projekt: source,
+             key: SiteCustomization::ContentBlock.generate_projekt_key(source.id, 1),
+             body: %(<p><img src="#{image.content_block_thumb_url}"></p>))
+
+      copy = copy_of(source)
+
+      copied_image = AdminImage.find_by!(projekt_id: copy.id)
+      copied_block = SiteCustomization::ContentBlock.find_by!(projekt_id: copy.id)
+      labelled = ContentBlocks::ImageCredits.apply(copied_block.body) { |credits| "<i>#{credits}</i>" }
+
+      expect(copied_image.credits).to eq "©Stadt Jena"
+      expect(copied_block.body).to include(copied_image.storage_data.blob.key)
+      expect(labelled).to include("<i>©Stadt Jena</i>")
+
+      image.update!(credits: "")
+
+      expect(ContentBlocks::ImageCredits.apply(copied_block.body) { |credits| "<i>#{credits}</i>" })
+        .to include("<i>©Stadt Jena</i>")
     end
   end
 

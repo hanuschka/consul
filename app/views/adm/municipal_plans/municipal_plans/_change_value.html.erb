@@ -10,6 +10,14 @@
       <li><%= entry %></li>
     <% end %>
   </ul>
+<% elsif kind == :image %>
+  <%= image_tag value.variant(:popup), alt: value.attachment_file_name, width: 140, height: 140 %>
+  <% if value.credits.present? %>
+    <p class="mb-0 mt-2"><%= value.credits %></p>
+  <% end %>
+  <% if value.ai_generated? %>
+    <p class="mb-0 mt-2"><%= t("components.images.ai_generated_field_component.switch_label") %></p>
+  <% end %>
 <% else %>
   <%= value %>
 <% end %>

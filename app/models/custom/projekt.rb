@@ -37,6 +37,7 @@ class Projekt < ApplicationRecord
 
   has_one :page, class_name: "SiteCustomization::Page", dependent: :destroy
   has_one :projekt_evaluation, dependent: :destroy
+  has_one :projekt_press_setting, dependent: :destroy
   has_many :comments, as: :commentable, dependent: :destroy
 
   has_many :projekt_settings, dependent: :destroy
@@ -124,9 +125,6 @@ class Projekt < ApplicationRecord
 
   before_create :initialize_content_updated_at
   before_update :bump_content_updated_at
-
-  after_save :reset_visible_projekt_ids_cache
-  after_destroy :reset_visible_projekt_ids_cache
 
   after_commit :broadcast_publication_on_whatsapp
 
@@ -382,15 +380,6 @@ class Projekt < ApplicationRecord
 
     regular.where(visible)
   }
-
-  def self.visible_projekt_ids_for(user)
-    Current.visible_projekt_ids ||= {}
-    Current.visible_projekt_ids[user&.id] ||= visible_for(user).pluck(:id).to_set
-  end
-
-  def self.reset_visible_projekt_ids
-    Current.visible_projekt_ids = nil
-  end
 
   def self.activated_predicate
     return arel_table[:activated].eq(true) if USE_SETTING_COLUMNS
@@ -779,7 +768,7 @@ class Projekt < ApplicationRecord
   end
 
   def visible_for?(user = nil)
-    Projekt.visible_projekt_ids_for(user).include?(id)
+    Projekt.visible_for(user).where(id: id).exists?
   end
 
   def hidden_for?(user = nil)
@@ -821,23 +810,19 @@ class Projekt < ApplicationRecord
     end
   end
 
-  def projekt_settings_hash
-    @projekt_settings_hash ||= projekt_settings.each_with_object({}) do |setting, values|
-      values[setting.key] = setting.value
-    end
-  end
-
   def activated?
     return self[:activated] if USE_SETTING_COLUMNS
 
-    projekt_settings_hash["projekt_feature.main.activate"].present?
+    value = projekt_settings.find { it.key == "projekt_feature.main.activate" }&.value
+    value.present?
   end
 
   def feature?(feature)
     key = "projekt_feature.#{feature}"
     return self[KEY_TO_COLUMN[key]] == true if Projekt.setting_read_from_column?(key)
 
-    projekt_settings_hash[key].in?(%w[active t])
+    value = projekt_settings.find { it.key == key }&.value
+    value.in?(%w[active t])
   end
 
   def serialize
@@ -1065,13 +1050,7 @@ class Projekt < ApplicationRecord
     end
 
     def touch_updated_at(geozone)
-      Projekt.reset_visible_projekt_ids
-
       touch if persisted?
-    end
-
-    def reset_visible_projekt_ids_cache
-      Projekt.reset_visible_projekt_ids
     end
 
     def recalculate_subtree_levels

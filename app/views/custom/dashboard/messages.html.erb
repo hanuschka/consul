@@ -1,44 +1,45 @@
 <% if Setting.new_design_enabled? %>
-  <main>
+  <%# The notifications an author sent to whoever follows the entry. A new one can be
+      written where the phase allows it. %>
+  <% may_send = @proposal.projekt_phase&.feature?("resource.enable_proposal_notifications_tab") %>
+
+  <main class="dt-detail proposal-dashboard">
     <div class="flex-layout">
       <div class="main-column">
-        <div class="margin-bottom">
-          <%= back_link_to(proposal_dashboard_path(@proposal)) %>
-        </div>
-
-        <h1>
-          Benachrichtigung erstellen
-        </h1>
-      </div>
-    </div>
-    <div class="flex-layout">
-      <div class="main-column">
-        <div class="margin-bottom-50">
-          <%= render ResourcePage::BannerComponent.new(resource: @proposal, compact: true) %>
-        </div>
-        <% if @notifications.present? %>
-          <h3> Benachrichtigungen (<%= @notifications&.count || 0 %>) </h3>
-          <div id="proposal_notifications">
-            <% if @notifications.blank? %>
-              <div class="callout primary text-center">
-                <%= t("proposals.show.no_notifications") %>
-              </div>
-            <% end %>
-
-            <% @notifications.each do |notification| %>
-              <%= render CommonNotifications::ListItemComponent.new(notification: notification, show_admin_actions: true, enable_moderation_actions: !@notifiable.is_a?(ProjektPhase::ProjektNotificationPhase)) %>
-            <% end %>
-          </div>
+        <%= render Proposals::DashboardHeadComponent.new(
+              proposal: @proposal, title: t("custom.proposals.dashboard.notifications.title")
+            ) do %>
+          <p><%= t("custom.proposals.dashboard.notifications.intro") %></p>
         <% end %>
-      </div>
-      <% if @proposal.projekt_phase.feature?("resource.enable_proposal_notifications_tab") %>
-        <aside class="sidebar">
-          <%= render Shared::SidebarCardComponent.new(title: 'Autor', icon_name: "user") do |c| %>
-            <%= link_to "Neue Benachrichtigung",
-              new_proposal_notification_path(proposal_id: proposal.id), class: "button" %>
+
+        <div class="dt-dashboard-listhead">
+          <h2 class="dt-dashboard-listhead--title">
+            <%= t("custom.proposals.dashboard.notifications.list_title", count: @notifications.size) %>
+          </h2>
+          <% if may_send %>
+            <%= link_to t("custom.proposals.dashboard.notifications.new.link"),
+                  new_proposal_notification_path(proposal_id: @proposal.id), class: "button" %>
           <% end %>
-        </aside>
-      <% end %>
+        </div>
+
+        <div id="proposal_notifications" class="dt-dashboard-notifications">
+          <% if @notifications.present? %>
+            <% @notifications.each do |notification| %>
+              <%= render CommonNotifications::ListItemComponent.new(
+                    notification: notification, show_admin_actions: true,
+                    enable_moderation_actions: !@notifiable.is_a?(ProjektPhase::ProjektNotificationPhase)
+                  ) %>
+            <% end %>
+          <% else %>
+            <%= render Resources::List::EmptyComponent.new(
+                  text: t("custom.proposals.dashboard.notifications.empty_title"),
+                  sentence: t("custom.proposals.dashboard.notifications.#{may_send ? "empty_text" : "empty_closed"}"),
+                  icon: "bell"
+                ) %>
+          <% end %>
+        </div>
+      </div>
+      <div class="sidebar-placeholder"></div>
     </div>
   </main>
 <% else %>

@@ -1,0 +1,18 @@
+<fieldset class="filter-chip-list" aria-describedby="filter-box-hint">
+  <legend class="show-for-sr"><%= @title %></legend>
+
+  <%= tag.ul class: "filter-chips", data: { identifier: @identifier, join: @join, single: @single || nil } do %>
+    <% @options.each_with_index do |(label, value, look), index| %>
+      <li>
+        <%= label_tag input_id(index), class: "filter-chip" do %>
+          <%= check_box_tag "#{@identifier}[]", value, checked?(value),
+                id: input_id(index), class: "filter-chip--input js-sidebar-checkbox-filter" %>
+          <span class="filter-chip--body">
+            <%= mark(look) %>
+            <span class="filter-chip--text"><%= label %></span>
+          </span>
+        <% end %>
+      </li>
+    <% end %>
+  <% end %>
+</fieldset>

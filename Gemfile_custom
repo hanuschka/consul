@@ -69,7 +69,7 @@ gem 'docx', '0.10.1'
 gem 'rubyzip', '3.7.0'
 
 group :test do
-  gem 'shoulda-matchers', '~> 6.0'
+  gem 'shoulda-matchers', '~> 8.0'
 
   # Distributed object system for Ruby.
   # Ruby 3.4 no longer ships it as a default gem, and Rails 6.1's test helpers

@@ -3,7 +3,7 @@
   <h2 class="sidebar-title sdg-tag-icon"><%= heading %></h2>
   <%= render SDG::FilterLinksComponent.new(goals, class_name.constantize) %>
 
-  <% if selected_goals.any? %>
+  <% if selected_goals.any? && !SDG.own_goals? %>
     <div class="filter margin-top">
       <label for="select_target"><%= sanitize(t("custom.sdg.targets.label",
                                                more_link: link_to( t('custom.sdg.targets.more_link_text'), sdg_goals_path ))) %></label>

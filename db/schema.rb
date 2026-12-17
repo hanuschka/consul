@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_15_144108) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_16_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -107,6 +107,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_144108) do
     t.datetime "updated_at", null: false
     t.bigint "user_id"
     t.text "search_text"
+    t.string "credits", default: ""
     t.index ["projekt_id"], name: "index_admin_images_on_projekt_id"
     t.index ["search_text"], name: "index_admin_images_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["tsv"], name: "index_admin_images_on_tsv", using: :gin
@@ -1263,6 +1264,22 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_144108) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["projekt_phase_id"], name: "index_formulars_on_projekt_phase_id"
+  end
+
+  create_table "geocoding_addresses", force: :cascade do |t|
+    t.string "oid", null: false
+    t.string "street", null: false
+    t.string "house_number", null: false
+    t.string "postcode"
+    t.string "place"
+    t.decimal "latitude", precision: 10, scale: 7, null: false
+    t.decimal "longitude", precision: 10, scale: 7, null: false
+    t.string "search_text", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["latitude", "longitude"], name: "index_geocoding_addresses_on_latitude_and_longitude"
+    t.index ["oid"], name: "index_geocoding_addresses_on_oid", unique: true
+    t.index ["search_text"], name: "index_geocoding_addresses_on_search_text", opclass: :gin_trgm_ops, using: :gin
   end
 
   create_table "geozones", id: :serial, force: :cascade do |t|
@@ -3485,10 +3502,24 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_144108) do
     t.index ["user_id"], name: "index_saved_content_blocks_on_user_id"
   end
 
+  create_table "sdg_goal_translations", force: :cascade do |t|
+    t.bigint "sdg_goal_id", null: false
+    t.string "locale", null: false
+    t.string "own_title"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["locale"], name: "index_sdg_goal_translations_on_locale"
+    t.index ["sdg_goal_id"], name: "index_sdg_goal_translations_on_sdg_goal_id"
+  end
+
   create_table "sdg_goals", force: :cascade do |t|
     t.integer "code", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "own", default: false, null: false
+    t.string "short_code"
+    t.integer "position", default: 0, null: false
+    t.index "lower((short_code)::text)", name: "index_sdg_goals_on_lower_short_code", unique: true
     t.index ["code"], name: "index_sdg_goals_on_code", unique: true
   end
 
@@ -3796,6 +3827,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_144108) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_site_customization_videos_on_name", unique: true
+  end
+
+  create_table "sms_delivery_counts", force: :cascade do |t|
+    t.date "day", null: false
+    t.integer "deliveries", default: 0, null: false
+    t.datetime "limit_reported_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["day"], name: "index_sms_delivery_counts_on_day", unique: true
   end
 
   create_table "stats_versions", id: :serial, force: :cascade do |t|

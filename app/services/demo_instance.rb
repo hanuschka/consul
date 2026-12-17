@@ -35,15 +35,17 @@ module DemoInstance
   end
 
   def self.baseline_at
-    value = baseline_block&.body.to_s.strip
+    value = I18n.with_locale(:de) { baseline_block&.body.to_s.strip }
     Time.zone.parse(value) if value.present?
   end
 
   def self.baseline_at=(time)
     block = baseline_block ||
             SiteCustomization::ContentBlock.new(key: BASELINE_KEY, name: "custom", locale: "de")
-    I18n.with_locale(:de) { block.body = time.utc.iso8601(6) }
-    block.save!
+    I18n.with_locale(:de) do
+      block.body = time.utc.iso8601(6)
+      block.save!
+    end
   end
 
   def self.baseline_block

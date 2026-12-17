@@ -209,6 +209,31 @@ describe Projekts::CopyJob do
     end
   end
 
+  describe "admin images" do
+    it "copies the image credit, so a copied content block still shows it" do
+      image = create(:admin_image, projekt: source, credits: "©Stadt Jena", width: 1200)
+      create(:site_customization_content_block,
+             projekt: source,
+             key: SiteCustomization::ContentBlock.generate_projekt_key(source.id, 1),
+             body: %(<p><img src="#{image.content_block_thumb_url}"></p>))
+
+      copy = copy_of(source)
+
+      copied_image = AdminImage.find_by!(projekt_id: copy.id)
+      copied_block = SiteCustomization::ContentBlock.find_by!(projekt_id: copy.id)
+      labelled = ContentBlocks::ImageCredits.apply(copied_block.body) { |credits| "<i>#{credits}</i>" }
+
+      expect(copied_image.credits).to eq "©Stadt Jena"
+      expect(copied_block.body).to include(copied_image.storage_data.blob.key)
+      expect(labelled).to include("<i>©Stadt Jena</i>")
+
+      image.update!(credits: "")
+
+      expect(ContentBlocks::ImageCredits.apply(copied_block.body) { |credits| "<i>#{credits}</i>" })
+        .to include("<i>©Stadt Jena</i>")
+    end
+  end
+
   describe "when the copy fails" do
     it "keeps none of the copied content and records the reason" do
       create(:proposal_phase, projekt: source)

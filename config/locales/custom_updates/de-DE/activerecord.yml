@@ -169,6 +169,14 @@ de:
               invalid_content_type: muss SVG, PNG oder JPEG sein
               too_large: ist zu groß (max 512 KB)
               invalid_svg: ist keine gültige SVG-Datei. Exportieren Sie das Symbol erneut als SVG.
+        sdg/goal:
+          attributes:
+            short_code:
+              invalid: darf nur aus Buchstaben und Ziffern bestehen
+              taken: wird bereits für ein anderes Ziel verwendet
+            icon:
+              invalid_content_type: muss PNG oder JPEG sein
+              too_large: ist zu groß (max. 1 MB)
         projekt_event_registration:
           attributes:
             email:
@@ -410,3 +418,8 @@ de:
         icon: Icon
         color: Farbe
         icon_image: Kategorie-Symbol
+      sdg/goal:
+        short_code: Kürzel
+        own_title: Titel
+        icon: Icon
+        position: Position

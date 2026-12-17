@@ -56,6 +56,6 @@ class Admin::StatsController < Admin::BaseController
   end
 
   def sdg
-    @goals = SDG::Goal.order(:code)
+    @goals = SDG::Goal.active.sorted.with_presentation
   end
 end

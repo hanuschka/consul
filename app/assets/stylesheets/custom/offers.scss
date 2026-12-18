@@ -1212,15 +1212,19 @@ main.dt-detail-offer .dt-detail-place .leaflet-control-geosearch {
 // The offers table carries a column per category group, and their values are long lists.
 // From the width of a table on (a phone keeps its two lines) they break into lines, so the
 // table fits the page instead of scrolling sideways; the title keeps a readable width and
-// every row starts at its top.
+// every row starts at its top. Eight columns only fit a desktop page when long words such as
+// "Nachbarschaftshilfe" may be hyphenated; short words and the title stay whole.
 @container resources-table (min-width: 560px) {
   body.custom-new-design .offers-list .resources-table--cell {
     vertical-align: top;
     white-space: normal;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 5 5;
 
     &.-title {
       width: auto;
-      min-width: 200px;
+      min-width: 160px;
+      hyphens: manual;
     }
   }
 }

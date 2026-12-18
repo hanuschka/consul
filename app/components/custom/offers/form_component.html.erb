@@ -103,7 +103,8 @@
                       <i class="fas fa-info-circle" aria-hidden="true"></i>
                       <span><%= t("custom.offers.form.image_upload.rights_notice") %></span>
                     </p>
-                    <%= render Images::AiGeneratedFieldComponent.new(image_builder) %>
+                    <%= render Images::AiGeneratedFieldComponent.new(image_builder,
+                          hint: t("custom.offers.form.hints.ai_generated_image")) %>
                     <div class="offer-form--field offer-form--image-credits">
                       <%= image_builder.text_field :credits,
                         label: t("custom.offers.form.image_upload.credits_label"),

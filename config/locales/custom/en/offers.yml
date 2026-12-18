@@ -152,6 +152,7 @@ en:
           registration: Whether and how people need to register.
           contact_website: Full address starting with https://
           expires_on: The offer is shown publicly up to and including this day. After that, only your provider can see it until you change the date.
+          ai_generated_image: Only turn this on if your image was created or edited with AI. It then publicly carries a notice saying so.
           image_credits: For example the name of the photographer.
         image_upload:
           title: Choose image

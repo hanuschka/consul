@@ -98,6 +98,30 @@ class NotificationServiceMailer < ApplicationMailer
     end
   end
 
+  # Names projekt, phase and time of the entry and links to the entries in /adm; never the answers.
+  def new_formular_answer(user_id, formular_answer_id)
+    @user = User.find(user_id)
+    formular_answer = FormularAnswer.find(formular_answer_id)
+    @projekt_phase = formular_answer.formular.projekt_phase
+
+    with_user(@user) do
+      @projekt_title = @projekt_phase.projekt.page.title
+      @phase_title = @projekt_phase.title
+      @answer_time = I18n.l(formular_answer.created_at, format: :long)
+      @answers_url = formular_answers_adm_projekts_phase_url(@projekt_phase)
+
+      mail_with_custom_template(@projekt_phase, {
+        "username" => @user.username,
+        "recipient_greeting" => @user.recipient_greeting,
+        "projekt_title" => @projekt_title,
+        "phase_title" => @phase_title,
+        "answer_time" => @answer_time,
+        "answers_url" => @answers_url
+      }, to: @user.email,
+         default_subject: t("custom.notification_service_mailers.new_formular_answer.subject"))
+    end
+  end
+
   def new_debate(user_id, debate_id)
     @user = User.find(user_id)
     @debate = Debate.find(debate_id)

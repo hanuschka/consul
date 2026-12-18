@@ -143,6 +143,15 @@ describe "Angebote provider form", type: :request do
         .to eq I18n.t("custom.offers.form.hints.image_credits")
     end
 
+    it "explains the AI switch in a short visible line below it" do
+      get new_offer_path
+
+      image_field = Nokogiri::HTML(response.body).at_css("form.offer-form .banner-editor-image-attachment")
+      expect(image_field.at_css("custom-switch[name='offer[image_attributes][ai_generated]']")).to be_present
+      expect(image_field.at_css(".ai-generated-image-switch--hint").text.squish)
+        .to eq I18n.t("custom.offers.form.hints.ai_generated_image")
+    end
+
     it "splits the form into numbered sections with a title and a short line below" do
       get new_offer_path
 

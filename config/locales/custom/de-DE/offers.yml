@@ -152,6 +152,7 @@ de:
           registration: Ob und wie man sich für das Angebot anmelden muss.
           contact_website: Vollständige Adresse beginnend mit https://
           expires_on: Bis zu diesem Tag einschließlich wird das Angebot öffentlich angezeigt. Danach ist es nur noch für Ihren Anbieter sichtbar, bis Sie das Datum ändern.
+          ai_generated_image: Nur einschalten, wenn Ihr Bild mit KI erstellt oder bearbeitet wurde. Es erhält dann öffentlich einen Hinweis darauf.
           image_credits: Zum Beispiel der Name der Fotografin oder des Fotografen.
         image_upload:
           title: Bild auswählen

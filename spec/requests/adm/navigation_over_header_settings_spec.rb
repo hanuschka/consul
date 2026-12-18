@@ -7,7 +7,7 @@ describe "Navigation over the header image in /adm", type: :request do
     SiteCustomization::Page.create!(title: "Mobilität", slug: "mobil", status: "draft", landing: true)
   end
   let(:options) do
-    %w[veil clear].map do |option|
+    %w[veil veil_dark clear].map do |option|
       I18n.t("setting.extended_option.general.homepage_navigation_over_header_options.#{option}")
     end
   end
@@ -57,16 +57,16 @@ describe "Navigation over the header image in /adm", type: :request do
   it "stores a known value of a landing page and leaves an unknown one out" do
     patch adm_landing_pages_landing_page_path(landing_page),
           params: { attribute: "landing_navigation_over_header", kind: "select",
-                    site_customization_page: { landing_navigation_over_header: "clear" }},
+                    site_customization_page: { landing_navigation_over_header: "veil_dark" }},
           headers: turbo_stream
 
-    expect(landing_page.reload.landing_navigation_over_header).to eq "clear"
+    expect(landing_page.reload.landing_navigation_over_header).to eq "veil_dark"
 
     patch adm_landing_pages_landing_page_path(landing_page),
           params: { attribute: "landing_navigation_over_header", kind: "select",
                     site_customization_page: { landing_navigation_over_header: "clear_light" }},
           headers: turbo_stream
 
-    expect(landing_page.reload.landing_navigation_over_header).to eq "clear"
+    expect(landing_page.reload.landing_navigation_over_header).to eq "veil_dark"
   end
 end

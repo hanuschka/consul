@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_17_230000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_18_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -4041,6 +4041,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_17_230000) do
     t.bigint "brevo_contact_id"
     t.datetime "brevo_synced_at"
     t.datetime "welcome_email_sent_at"
+    t.boolean "adm_email_on_new_formular_answer", default: false
     t.index ["bam_street_id"], name: "index_users_on_bam_street_id"
     t.index ["brevo_contact_id"], name: "index_users_on_brevo_contact_id", unique: true, where: "(brevo_contact_id IS NOT NULL)"
     t.index ["city_street_id"], name: "index_users_on_city_street_id"

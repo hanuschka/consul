@@ -52,6 +52,21 @@ describe ProjektPhase::VotingPhase, "participation" do
     end
   end
 
+  describe "in a phase open to guests" do
+    let(:phase) { create(:voting_phase, active: true, user_status: "guest") }
+
+    it "keeps organisation accounts out but lets anonymous guests answer" do
+      poll.update!(live: true)
+      organisation = Organization.create!(
+        user: create(:user), name: "Heimatverein Musterstadt", responsible_name: "Erika Muster"
+      )
+      guest = User.new(username: "guest-key", email: "guest-key@example.com", guest: true)
+
+      expect(ProjektPhase.find(phase.id).permission_problem(User.find(organisation.user_id))).to eq(:organization)
+      expect(ProjektPhase.find(phase.id).permission_problem(guest)).to be_nil
+    end
+  end
+
   describe "comments on a poll" do
     it "are allowed exactly for those who may answer" do
       poll.update!(live: true)

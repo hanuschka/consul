@@ -2,7 +2,7 @@
   "use strict";
 
   // The notice of the administration (Shared::ModalNotificationComponent): opens once per
-  // person and notice, a link in it closes it. Closing is App.DtWindow's.
+  // person, notice and browser session, a link in it closes it. Closing is App.DtWindow's.
   App.ModalNotification = {
     showModal: function() {
       var dialog = document.getElementById("currentModalNotification");
@@ -12,12 +12,14 @@
         return;
       }
 
-      cookieName = "modalNotification" + dialog.getAttribute("data-modal-notification-id");
+      // A session cookie, under a name of its own: the year-long "modalNotification<id>"
+      // cookies set before must not keep hiding the notice.
+      cookieName = "modalNotificationSession" + dialog.getAttribute("data-modal-notification-id");
       if (App.Cookies.getCookie(cookieName) === "seen") {
         return;
       }
 
-      App.Cookies.saveCookie(cookieName, "seen", 365);
+      App.Cookies.saveCookie(cookieName, "seen");
       App.ModalNotification.name(dialog);
       App.DtWindow.open(dialog);
 
@@ -26,11 +28,11 @@
       });
     },
 
-    // The first heading of the content names the window, if there is one.
+    // A notice without a title is named by the first heading of its content, if there is one.
     name: function(dialog) {
       var heading = dialog.querySelector(".dt-poll-gate--content :is(h1, h2, h3, h4)");
 
-      if (!heading) {
+      if (dialog.hasAttribute("aria-labelledby") || !heading) {
         return;
       }
 

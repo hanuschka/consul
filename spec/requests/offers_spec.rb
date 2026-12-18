@@ -36,6 +36,16 @@ describe "Angebote provider form", type: :request do
       expect(response.body).to include("Sportkurs", "Nord")
     end
 
+    it "shows only the character count below the short description" do
+      offer_type
+      social_area
+
+      get new_offer_path
+
+      counter = Nokogiri::HTML(response.body).at_css(".offer-form--short-description .offer-form--counter")
+      expect(counter.css("span").map { |span| span[:class] }).to eq ["js-offer-form-count"]
+    end
+
     it "opens the form of an existing offer" do
       offer = create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
 

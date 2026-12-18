@@ -157,6 +157,8 @@ This logo should be readable on both light and dark backgrounds, since it appear
           subtitle_description: "The subtitle is shown directly below the header title over the background image. If the field is empty, no subtitle is shown."
           landing_hide_title_and_subtitle_label: Hide title and subtitle on topic page
           landing_hide_title_and_subtitle_description: "Hides the topic page's title and subtitle on the frontend. These values are then used only for internal configuration and not shown over the background image."
+          landing_header_title_large_label: Large header title above the subtitle
+          landing_header_title_large_description: "Shows the header title large and in the colour of the platform, with the subtitle small beneath it. Without this setting the header title stands small above the large subtitle. Turn it on when the name of the topic page should be the headline and the subtitle explains it."
 
 
           landing_site_logo_follow_to_landing_page_label: Click on logo leads to this landing page

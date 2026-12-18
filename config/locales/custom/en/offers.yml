@@ -78,7 +78,6 @@ en:
         fill_contact: Use the contact of the last offer
         counters:
           title: Short and specific, the most important first.
-          short_description: Two to four sentences are enough.
         times:
           label: When does it take place?
           from_label: from

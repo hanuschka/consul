@@ -43,7 +43,9 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
   // than the list.
   grid-template-columns: auto minmax(0, auto) minmax(0, auto) minmax(0, 1fr);
   // The spare row takes what a picture is higher than the text beside it.
-  grid-template-rows: unquote("[kicker] auto [title] auto [text] auto [extra] auto [foot] auto [who] auto [spare] 1fr [act] auto [end]");
+  // A module may give an entry up to three extra lines (the provider, the district); each
+  // has a row of its own, an empty one takes no room.
+  grid-template-rows: unquote("[kicker] auto [title] auto [text] auto [extra] auto [extra-2] auto [extra-3] auto [foot] auto [who] auto [spare] 1fr [act] auto [end]");
   align-self: stretch;
   width: 100%;
   max-width: none;
@@ -156,6 +158,15 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
     margin-top: 6px;
     padding: 0;
     border-top: 0;
+  }
+
+  .resource-item--additional-body-section + .resource-item--additional-body-section {
+    grid-row: extra-2;
+    margin-top: 2px;
+  }
+
+  .resource-item--additional-body-section + .resource-item--additional-body-section + .resource-item--additional-body-section {
+    grid-row: extra-3;
   }
 
   // --- The foot line, always in this order: pill, topics, author, date. On a phone the

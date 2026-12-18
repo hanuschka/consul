@@ -65,7 +65,7 @@ module CsvServices
         if question.matrix_question?
           matrix_cells(question)
         elsif question.nested_questions.any?
-          question.nested_questions.flat_map { |nested_question| answer_cells(nested_question) }
+          question.nested_questions.flat_map { |nested_question| cells_for(nested_question) }
         else
           answer_cells(question)
         end

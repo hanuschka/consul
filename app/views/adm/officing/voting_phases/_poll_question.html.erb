@@ -71,6 +71,17 @@
 
   <% question.nested_questions.each do |nested_question| %>
     <% nested_answers = (user_answers_by_question[nested_question.id] || []) %>
+
+    <% if nested_question.matrix_question? %>
+      <%= render "adm/officing/voting_phases/poll_question",
+        question: nested_question,
+        voting_phase: voting_phase,
+        offline_user: offline_user,
+        user_answers: nested_answers,
+        user_answers_by_question: user_answers_by_question %>
+      <% next %>
+    <% end %>
+
     <% nested_answers_by_question_answer_id = nested_answers.index_by(&:question_answer_id) %>
     <% nested_used_weight = nested_answers.sum(&:answer_weight) %>
     <% nested_votes_exhausted = nested_question.max_votes.present? && nested_used_weight >= nested_question.max_votes %>

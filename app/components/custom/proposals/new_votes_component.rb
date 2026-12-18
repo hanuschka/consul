@@ -160,13 +160,26 @@ class Proposals::NewVotesComponent < ApplicationComponent
       @permission_problem_key ||= @proposal_phase.permission_problem(current_user, location: :votes_component)
     end
 
-    def cannot_vote_text
-      return nil if permission_problem_key.blank?
+    # Staff may always support. In the user view of the admin topbar the button
+    # answers with the note a citizen gets (phase ended, sign in, restrictions).
+    def user_view_permission_problem_key
+      return if @proposal_phase.blank? || permission_problem_key.present?
+
+      @user_view_permission_problem_key ||=
+        helpers.user_view_permission_problem(@proposal_phase, location: :votes_component)
+    end
+
+    def user_view_cannot_vote_text
+      cannot_vote_text(user_view_permission_problem_key)
+    end
+
+    def cannot_vote_text(problem_key = permission_problem_key)
+      return nil if problem_key.blank?
       return nil if voted?
       return nil if @proposal_phase&.conditional_vote_possible_for?(current_user)
 
       text = t(
-        path_to_key,
+        path_to_key(problem_key),
         sign_in: link_to_signin(projekt_phase: @proposal_phase), sign_up: link_to_signup,
         guest_sign_in: link_to_guest_signin,
         enter_missing_user_data: link_to_enter_missing_user_data(projekt_phase: @proposal_phase),
@@ -179,17 +192,19 @@ class Proposals::NewVotesComponent < ApplicationComponent
         individual_group_values: @proposal_phase&.individual_group_value_restriction_formatted,
         max_supports: @proposal_phase&.max_supports_per_user
       )
-      return text unless permission_problem_key.in?(%i[not_logged_in guest_not_logged_in])
+      return text unless problem_key.in?(%i[not_logged_in guest_not_logged_in])
 
       safe_join([sanitize(text), link_to_sms_signin(projekt_phase: @proposal_phase)].compact, " ")
     end
 
-    def path_to_key
-      if @proposal_phase &&
-        I18n.exists?("custom.projekt_phases.permission_problem.votes_component.#{@proposal_phase.name}.#{permission_problem_key}")
-        "custom.projekt_phases.permission_problem.votes_component.#{@proposal_phase.name}.#{permission_problem_key}"
+    def path_to_key(problem_key)
+      base = "custom.projekt_phases.permission_problem.votes_component"
+      phase_key = "#{base}.#{@proposal_phase.name}.#{problem_key}" if @proposal_phase
+
+      if phase_key && I18n.exists?(phase_key)
+        phase_key
       else
-        "custom.projekt_phases.permission_problem.votes_component.shared.#{permission_problem_key}"
+        "#{base}.shared.#{problem_key}"
       end
     end
 end

@@ -21,10 +21,11 @@ class PhoneSignInCode < ApplicationRecord
     )
 
     text = I18n.t("sms_sign_in.message", platform: Setting["org_name"], code: code, minutes: VALIDITY.in_minutes.to_i)
-    return :sent if Sms::Gateway.deliver(to: phone, text: text).success?
+    result = Sms::Gateway.deliver(to: phone, text: text)
+    return :sent if result.success?
 
     record.destroy!
-    :delivery_failed
+    result.limit_reached? ? :limit_reached : :delivery_failed
   end
 
   def self.verify(phone:, code:)

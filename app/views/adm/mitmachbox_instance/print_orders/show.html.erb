@@ -79,7 +79,7 @@
                 <td class="kern-table__cell">
                   <% badge = status_badges[status] %>
                   <% if badge %>
-                    <span class="kern-badge kern-badge--small kern-badge--<%= badge %>"><span class="kern-label"><%= mitmachbox_instance_print_order_status(status) %></span></span>
+                    <%= kern_badge(mitmachbox_instance_print_order_status(status), style: badge, size: :small) %>
                   <% else %>
                     <%= mitmachbox_instance_print_order_status(status) %>
                   <% end %>

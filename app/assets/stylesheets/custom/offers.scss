@@ -365,8 +365,10 @@ main.dt-detail-offer .dt-detail-place .leaflet-control-geosearch {
     font-size: 13px;
     line-height: 1.4;
 
+    // On the right, also where no recommendation stands beside it.
     .js-offer-form-count {
       flex: none;
+      margin-left: auto;
       font-variant-numeric: tabular-nums;
 
       &.-over {
@@ -1205,4 +1207,20 @@ main.dt-detail-offer .dt-detail-place .leaflet-control-geosearch {
 // A note behind the title of an unpublished offer in the table.
 .resources-table .offers-table--state .fas {
   margin-right: 4px;
+}
+
+// The offers table carries a column per category group, and their values are long lists.
+// From the width of a table on (a phone keeps its two lines) they break into lines, so the
+// table fits the page instead of scrolling sideways; the title keeps a readable width and
+// every row starts at its top.
+@container resources-table (min-width: 560px) {
+  body.custom-new-design .offers-list .resources-table--cell {
+    vertical-align: top;
+    white-space: normal;
+
+    &.-title {
+      width: auto;
+      min-width: 200px;
+    }
+  }
 }

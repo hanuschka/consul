@@ -3,7 +3,6 @@ require "rails_helper"
 describe DemoInstance do
   def use_url(url)
     Setting["url"] = url
-    Current.settings = nil
   end
 
   describe ".ensure_instance!" do

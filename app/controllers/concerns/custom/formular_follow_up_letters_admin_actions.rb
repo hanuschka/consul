@@ -15,6 +15,8 @@ module FormularFollowUpLettersAdminActions
     authorize!(:create, @formular_follow_up_letter)
 
     @formular_follow_up_letter.save!
+    FormularFollowUpLetters::RefreshDraftRecipientEmailsService.call(@formular)
+
     render "custom/admin/formular_follow_up_letters/create"
   end
 
@@ -48,8 +50,7 @@ module FormularFollowUpLettersAdminActions
 
   def send_emails
     authorize!(:send_emails, @formular_follow_up_letter)
-    @formular_follow_up_letter.delay.deliver
-    @formular_follow_up_letter.update!(sent_at: Time.zone.now)
+    FormularFollowUpLetters::SendService.call(@formular_follow_up_letter)
 
     @formular = @formular_follow_up_letter.formular
     @formular_fields = @formular.formular_fields

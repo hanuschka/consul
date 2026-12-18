@@ -83,45 +83,8 @@ body.custom-new-design li.resource-item.projekt-list-item {
     }
   }
 
-  // The foot: one line over the whole width.
-  .resource-item--footer-section {
-    align-items: stretch;
-    min-height: 0;
-    padding: 0;
-    border-top: 1px solid #e6e9ed;
-  }
-
-  .projekt-list-item--go {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 48px;
-    padding: 0 22px;
-    font-size: 15px;
-    line-height: 1.25;
-    font-weight: 700;
-    text-align: left;
-    color: var(--dt-brand-text, #004a83);
-    transition: background-color 160ms ease;
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
-
-    i {
-      flex: none;
-      margin: 0;
-      font-size: 14px;
-      color: var(--dt-brand, #004a83);
-    }
-  }
-
-  // Over a phase only the phase lights up: it leads elsewhere than the foot.
-  &:hover:not(:has(.projekt-list-item--phases:hover)) .projekt-list-item--go,
-  &:has(.resource-item--title:focus-visible) .projekt-list-item--go {
-    background: color-mix(in srgb, var(--dt-brand, #004a83) 7%, #fff);
-  }
+  // The foot is the line of the card (.dt-card-go, resources/list_item_card.scss). Over a
+  // phase only the phase lights up: it leads elsewhere than the foot.
 }
 
 // The row view (resources/list_item_row.scss) has the phases in the column of the text: the

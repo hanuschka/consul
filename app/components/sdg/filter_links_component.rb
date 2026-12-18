@@ -25,7 +25,10 @@ class SDG::FilterLinksComponent < ApplicationComponent
       end
     end
 
+    # The number of an own goal means nothing to readers; its icon carries the name.
     def filter_text(goal_or_target)
+      return if goal_or_target.is_a?(SDG::Goal) && goal_or_target.own?
+
       t("sdg.#{i18n_namespace}.filter.link",
         resources: related_model.model_name.human(count: :other),
         code: goal_or_target.code)

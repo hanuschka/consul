@@ -303,3 +303,11 @@ body.custom-new-design .resources-list--inner > li.resource-item {
     flex-grow: 0;
   }
 }
+
+// On a phone each tile has a line to itself (below 600px, _resource_item.scss): there is no
+// neighbour to end on one line with, so the text block is as high as its text.
+@media (max-width: 599px) {
+  body.custom-new-design .resources-list:not(.-wide) .resources-list--inner > li.resource-item .resource-item--body {
+    min-height: 0;
+  }
+}

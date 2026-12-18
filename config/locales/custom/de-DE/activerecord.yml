@@ -249,7 +249,7 @@ de:
           offer_type: "Angebotsart"
           target_group: "Zielgruppe"
           costs: "Kosten"
-          accessibility: "Barrierefreiheit"
+          accessibility: "Zugänglichkeit"
           social_area: "Sozialraum"
       offer/category/translation:
         name: "Name"
@@ -500,11 +500,13 @@ de:
         landing_show_in_top_nav: "Themen/Gebietsseite in der Hauptnavigation anzeigen"
 
         landing_hide_title_and_subtitle: "Informationsbox mit Titel und Untertitel ausblenden"
+        landing_header_title_large: "Kopfzeilentitel groß über dem Untertitel"
         landing_mobile_header_image: "Mobile Header Bild"
         landing_site_logo: "Site logo"
         landing_site_logo_for_white_background: "Site logo for white background"
 
         landing_navigation_link_color: "Farbe der Links in der Top-Navigation"
+        landing_navigation_over_header: "Navigation über dem Headerbild"
         landing_site_logo_follow_to_landing_page: "Klick auf Logo führt auf die Zielseite, statt auf die Homepage"
       tag:
         name: "Geben Sie den Namen des Tags ein"

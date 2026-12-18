@@ -96,6 +96,20 @@ describe Projekts::ContentBlockTemplatesSelectorContentComponent do
     expect(defaults).to have_css(".custom-content-template--name", exact_text: "Text with heading")
   end
 
+  it "lists the projekts any visitor can open in the newsletter" do
+    create(:projekt, name: "Spielplatz am Markt")
+    create(:projekt, :deactivated, name: "Radweg Nord")
+
+    render_content(section: "newsletter_email", context: "newsletter")
+
+    projekts_name = I18n.t("custom.newsletters.content_block_templates_selector.tabs.projekts")
+    projekts = page.find("#contentBlockSelectorTab--newsletterProjekts")
+
+    expect(rail).to have_css("a[role='tab']", text: projekts_name)
+    expect(projekts).to have_css(".js-add-projekt-content-block", text: "Spielplatz am Markt")
+    expect(projekts).to have_no_text "Radweg Nord"
+  end
+
   it "keeps the saved blocks with their forms and counts" do
     create(:saved_content_block, content: "<p>Shared</p>")
     create(:saved_content_block, content: "<p>Mine</p>", user: user)

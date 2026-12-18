@@ -11,7 +11,9 @@ class DashboardController < Dashboard::BaseController
   def publish
     authorize! :publish, proposal
 
+    Proposals::HoldForModerationService.call(proposal)
     proposal.publish
+
     redirect_to progress_proposal_dashboard_path(proposal), notice: t("proposals.notice.published")
   end
 

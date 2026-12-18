@@ -52,7 +52,8 @@ class Projekts::Copying::Serializing::PollSerializer < ApplicationService
         .merge(Projekts::Copying::Serializing::AttachableSerializer.call(record: question))
         .merge(
           "votation_type" => votation_type_node(question),
-          "answers" => question.question_answers.map { |answer| answer_node(answer) }
+          "answers" => question.question_answers.map { |answer| answer_node(answer) },
+          "rows" => serialize_all(question.rows)
         )
     end
 

@@ -9,6 +9,13 @@
         var votes = $(event.target).closest(votes_selector);
         var not_allowed = $("div.participation-not-allowed", votes);
 
+        // custom: the note of the user view (admin topbar) counts only while that view is on
+        if (!$("body").hasClass("-preview-mode")) {
+          not_allowed = not_allowed.filter(function() {
+            return $(this).closest(".js-studio-show-on-preview").length === 0;
+          });
+        }
+
         if (not_allowed.length > 0) {
           event.preventDefault();
           not_allowed.show().focus();

@@ -55,8 +55,11 @@
             <div class="<%= "pl-4" if conditional %>" data-mitmachbox-question>
               <%= question["prompt"] %>
               <% if question["comparison_locked"] %>
-                <span class="kern-badge kern-badge--info"
-                      title="<%= t("adm.projekts.phases.mitmachbox_questions.comparison_locked.note") %>"><%= t("adm.projekts.phases.mitmachbox_questions.comparison_locked.badge") %></span>
+                <%= kern_badge(
+                  t("adm.projekts.phases.mitmachbox_questions.comparison_locked.badge"),
+                  style: :info,
+                  title: t("adm.projekts.phases.mitmachbox_questions.comparison_locked.note")
+                ) %>
               <% end %>
 
               <p class="kern-body kern-body--small kern-body--muted mt-1 mb-0" data-mitmachbox-question-meta>

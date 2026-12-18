@@ -33,7 +33,12 @@ RSpec.describe "Offers API", type: :request, openapi_spec: "v1/swagger.yaml" do
       provider: {
         type: :object, nullable: true,
         description: "The provider (Anbieter) the offer belongs to",
-        properties: { id: { type: :integer }, name: { type: :string }}
+        properties: {
+          id: { type: :integer },
+          name: { type: :string },
+          logo_url: { type: :string, nullable: true,
+                      description: "Address of the logo of the provider, null without a logo" }
+        }
       },
       categories: {
         type: :object,
@@ -161,11 +166,26 @@ RSpec.describe "Offers API", type: :request, openapi_spec: "v1/swagger.yaml" do
       expect(data["title"]).to eq("Schwimmen")
       expect(data["contact_email"]).to eq("kurse@traeger.example")
       expect(data["location_type"]).to eq("on_site")
-      expect(data["provider"]).to eq("id" => provider.id, "name" => "Anbieter X")
+      expect(data["provider"]).to eq("id" => provider.id, "name" => "Anbieter X", "logo_url" => nil)
       expect(data["categories"]["offer_type"]).to eq([{ "id" => sport.id, "name" => "Sportkurs" }])
       expect(data["map_location"]).to be_nil
       expect(data.keys).not_to include("author", "author_id", "review_status", "suspended_at")
       expect(body).not_to include("Anna Muster", "anna@traeger.example", "team@traeger.example")
+    end
+
+    it "returns the address of the logo of the provider" do
+      provider = create(:offer_provider, name: "Anbieter X")
+      provider.build_image(user: create(:user)).tap do |logo|
+        logo.attachment.attach(io: file_fixture("logo_header.png").open, filename: "logo_header.png",
+                               content_type: "image/png")
+        logo.save!
+      end
+      offer = create(:offer, provider: provider)
+
+      get api_offer_path(offer), headers: headers
+
+      expect(JSON.parse(response.body)["data"]["offer"]["provider"]["logo_url"])
+        .to include("/rails/active_storage/blobs/")
     end
 
     it "returns the pin of the offer, not the centre of its map view" do

@@ -18695,6 +18695,11 @@ paths:
                                   type: integer
                                 name:
                                   type: string
+                                logo_url:
+                                  type: string
+                                  nullable: true
+                                  description: Address of the logo of the provider,
+                                    null without a logo
                             categories:
                               type: object
                               description: Category values per kind
@@ -18890,6 +18895,11 @@ paths:
                                 type: integer
                               name:
                                 type: string
+                              logo_url:
+                                type: string
+                                nullable: true
+                                description: Address of the logo of the provider,
+                                  null without a logo
                           categories:
                             type: object
                             description: Category values per kind

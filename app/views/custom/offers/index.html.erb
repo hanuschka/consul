@@ -93,7 +93,8 @@
                   <% if offer.provider.present? %>
                     <% item.with_additional_body_section do %>
                       <span class="offer-provider">
-                        <i class="fas fa-building" aria-hidden="true"></i>
+                        <%= offer_provider_logo_tag(offer.provider, class: "offer-provider--logo") ||
+                              tag.i(class: "fas fa-building", "aria-hidden": true) %>
                         <span class="show-for-sr"><%= Offer.human_attribute_name(:provider) %>:</span>
                         <%= offer.provider.name %>
                       </span>

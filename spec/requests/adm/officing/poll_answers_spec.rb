@@ -150,5 +150,36 @@ describe "Adm officing booth votes", type: :request do
         expect(block_of(html, second_row).text).not_to include(no_votes_left)
       end
     end
+
+    context "inside a bundle" do
+      let(:bundle) { create(:poll_question, :bundle, poll: poll, given_order: 2, title: "Ihr erstes Kind") }
+      let(:matrix) do
+        votation_type = VotationType.new(vote_type: :matrix, max_votes: max_votes)
+        create(:poll_question, :matrix, poll: poll, parent_question: bundle, votation_type: votation_type)
+      end
+
+      def bundle_desk
+        get officing_desk_adm_officing_voting_phase_path(voting_phase, offline_user_id: offline_user.id,
+                                                                       question_id: bundle.id)
+        Nokogiri::HTML(response.body)
+      end
+
+      it "offers every row of the matrix in the bundle and records the answer in its row" do
+        record(first_row, "wichtig")
+
+        expect(votes_in(first_row)).to eq ["wichtig"]
+
+        html = bundle_desk
+        revoke = I18n.t("adm.officing.voting_phases.poll_question.revoke")
+
+        first_block = block_of(html, first_row)
+        row_inputs = block_of(html, second_row).css("input[type=hidden][name=row_id]")
+        second_row_ids = row_inputs.map { |input| input["value"] }
+
+        expect(first_block.text).to include("Lebensmittel")
+        expect(first_block.css("button").count { |button| button.text.include?(revoke) }).to eq 1
+        expect(second_row_ids).to eq [second_row.id.to_s] * 3
+      end
+    end
   end
 end

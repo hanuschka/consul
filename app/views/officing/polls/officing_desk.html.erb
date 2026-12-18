@@ -36,6 +36,7 @@
           <%= render OfficingManagers::Polls::Questions::AnswersComponent.new(question, @offline_user) %>
 
           <% question.nested_questions.each do |nested_question| %>
+            <% next if nested_question.matrix_question? %>
             <h3>
               <%= nested_question.title %>
               <%= "*" if nested_question.answer_mandatory? %>

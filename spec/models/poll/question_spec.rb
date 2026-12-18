@@ -201,6 +201,25 @@ describe Poll::Question do
       expect(clone.rows.map(&:title)).to eq %w[Parken Radwege]
       expect(clone.question_answers.map(&:title)).to match_array %w[gut schlecht]
     end
+
+    it "gives a matrix inside a bundle its rows in each copy of the bundle" do
+      bundle = create(:poll_question, :bundle, poll: poll, contextualize_by_poll_question_id: source.id)
+      matrix = create(:poll_question, :matrix, poll: poll, parent_question: bundle)
+      Polls::MatrixBuilder.new(matrix, rows: "Kita\nSchule", answers: "gut\nschlecht",
+                                       vote_type: "unique").call
+      child = create(:poll_question_answer, question: source, title: "Erstes Kind")
+
+      bundle.reload.regenerate_contexted_clones
+
+      clone = bundle.contexted_clones.reload.sole
+      matrix_clone = clone.nested_questions.sole
+      expect(clone.context).to eq child
+      expect(matrix_clone).not_to eq matrix
+      expect(matrix_clone).to be_matrix_question
+      expect(matrix_clone.rows.map(&:title)).to eq %w[Kita Schule]
+      expect(matrix_clone.question_answers.map(&:title)).to eq %w[gut schlecht]
+      expect(matrix.reload.rows.map(&:title)).to eq %w[Kita Schule]
+    end
   end
 
   describe ".in_configured_order" do

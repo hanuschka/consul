@@ -2,7 +2,7 @@ de:
   custom:
     notification_service_mailers:
       shared:
-        unsubscribe_html: Wenn Sie keine weiteren Benachrichtigungen zu diesem Beitrag bekommen möchten, dann klicken Sie <a href="%{url}" target="_blank">hier</a> und klicken auf die Benachrichtigungsglocke (Sie müssen eingeloggt sein).
+        unsubscribe_html: Sie erhalten diese E-Mail wegen der Einstellungen Ihres Kontos. Wenn Sie keine solchen Benachrichtigungen mehr bekommen möchten, schalten Sie sie in Ihrem <a href="%{url}" target="_blank">Konto unter „Einstellungen“</a> ab (Sie müssen eingeloggt sein).
       overdue_deficiency_reports:
         subject: Mangel wurde noch nicht bearbeitet
         p1_s: Ihnen wurde ein Mangel zur Bearbeitung zugewiesen, welcher noch nicht bearbeitet wurde.

@@ -318,12 +318,18 @@ body.custom-new-design {
   }
 
   // The notice of the administration: wider for its content, the first line clears the
-  // close button. On a phone the sheet of every window.
+  // close button: its title, else the first block of the content. On a phone the sheet of
+  // every window.
   .dt-poll-gate.-notice {
     max-width: 560px;
 
-    .dt-poll-gate--content > :first-child {
+    .dt-poll-gate--title,
+    .dt-poll-gate--close + .dt-poll-gate--content > :first-child {
       padding-right: 48px;
+    }
+
+    .dt-poll-gate--title {
+      margin-bottom: 10px;
     }
 
     @media (max-width: 639px) {

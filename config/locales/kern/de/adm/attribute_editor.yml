@@ -173,6 +173,8 @@ Dieses Logo sollte gut auf hellem und dunklem Hintergrund lesbar sein, da es üb
           subtitle_description: "Der Untertitel wird direkt unterhalb des Kopfzeilentitels über dem Hintergrundbild angezeigt. Bleibt das Feld leer, wird kein Untertitel dargestellt."
           landing_hide_title_and_subtitle_label: Titel und Untertitel auf der Themenseite ausblenden
           landing_hide_title_and_subtitle_description: "Blendet den Titel und Untertitel der Themenseite im Frontend aus. Diese Angaben dienen dann ausschließlich der internen Konfiguration und werden nicht über dem Hintergrundbild angezeigt."
+          landing_header_title_large_label: Kopfzeilentitel groß über dem Untertitel
+          landing_header_title_large_description: "Zeigt den Kopfzeilentitel groß und in der Farbe der Plattform an, den Untertitel klein darunter. Ohne diese Einstellung steht der Kopfzeilentitel klein über dem groß dargestellten Untertitel. Aktivieren Sie die Einstellung, wenn der Name der Themenseite die Überschrift sein soll und der Untertitel sie erläutert."
 
 
           landing_site_logo_follow_to_landing_page_label: Klick auf Logo führt zu dieser Zielseite

@@ -1107,6 +1107,80 @@ describe "Angebote provider form", type: :request do
         expect(reset_link.call["href"]).to eq offers_path
       end
 
+      describe "Meine Angebote" do
+        let(:provider) { create(:offer_provider, name: "Jugendzentrum Nord") }
+        let(:member) { create(:user).tap { |user| provider.add_email(user.email) } }
+        let(:titles) do
+          lambda do
+            Nokogiri::HTML(response.body).css(".resources-list--inner .resource-item--title")
+                    .map { |title| title.text.squish }.sort
+          end
+        end
+        let(:group) do
+          lambda do
+            Nokogiri::HTML(response.body).css(".filter-box details").find do |details|
+              details.at_css("fieldset[data-identifier='my_posts_filter']")
+            end
+          end
+        end
+
+        before do
+          create(:offer, title: "Lesecafé", provider: provider, categories: [offer_type])
+          create(:offer, title: "Ruhendes Angebot", provider: provider).deactivate!
+          create(:offer, title: "Malkurs", provider: create(:offer_provider), categories: [offer_type])
+        end
+
+        it "offers the group to an account with offers of its own, under the name of the module" do
+          login_as(member)
+
+          get offers_path
+
+          expect(group.call.at_css("summary").text).to include(I18n.t("custom.offers.index.own_offers"))
+          expect(group.call.at_css("legend").text.squish).to eq I18n.t("custom.offers.index.own_offers")
+          expect(group.call.css("input[type='radio'][name='my_posts_filter']").map { |radio| radio["value"] })
+            .to eq %w[false true]
+          expect(titles.call).to eq ["Lesecafé", "Malkurs", "Ruhendes Angebot"]
+        end
+
+        it "reduces list and map to the own offers, the unpublished ones included" do
+          login_as(member)
+
+          get offers_path, params: { my_posts_filter: "true" }
+
+          expect(titles.call).to eq ["Lesecafé", "Ruhendes Angebot"]
+          expect(group.call.at_css("input[name='my_posts_filter'][value='true'][checked]")).to be_present
+          expect(Nokogiri::HTML(response.body).at_css("a.filter-box--reset")["href"]).to eq offers_path
+
+          get offers_path, params: { my_posts_filter: "true", offer_type: [offer_type.id] }
+
+          expect(titles.call).to eq ["Lesecafé"]
+        end
+
+        it "counts an offer the account created itself as its own" do
+          author = create(:user)
+          create(:offer, title: "Selbst angelegt", author: author)
+          login_as(author)
+
+          get offers_path, params: { my_posts_filter: "true" }
+
+          expect(titles.call).to eq ["Selbst angelegt"]
+        end
+
+        it "hides the group from visitors and accounts without own offers and ignores the address" do
+          get offers_path, params: { my_posts_filter: "true" }
+
+          expect(group.call).to be_nil
+          expect(titles.call).to eq ["Lesecafé", "Malkurs"]
+          expect(Nokogiri::HTML(response.body).at_css("a.filter-box--reset")).to be_nil
+
+          login_as(create(:user))
+          get offers_path, params: { my_posts_filter: "true" }
+
+          expect(group.call).to be_nil
+          expect(titles.call).to eq ["Lesecafé", "Malkurs"]
+        end
+      end
+
       it "shows the provider on the card and on the detail page" do
         provider = create(:offer_provider, name: "Jugendzentrum Nord")
         offer = create(:offer, title: "Lesecafé", provider: provider)

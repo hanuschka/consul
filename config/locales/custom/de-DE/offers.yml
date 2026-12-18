@@ -10,6 +10,7 @@ de:
         title: Angebote
         intro_text: Hier finden Sie Angebote von Vereinen, Einrichtungen und Initiativen vor Ort. Die Karte zeigt, wo die Angebote stattfinden. Mit den Filtern und der Suche grenzen Sie die Auswahl ein, zum Beispiel nach Angebotsart, Zielgruppe oder Sozialraum. Wählen Sie ein Angebot aus, um Zeiten, Kosten und Kontakt zu sehen. In der Leiste über den Angeboten wechseln Sie zwischen Kacheln, Liste und Tabelle und blenden die Karte ein oder aus.
         to_offer: Zum Angebot
+        own_offers: Meine Angebote
         updated_on: Aktualisiert am %{date}
         suspended_label: Ausgeblendet
         deactivated_label: Deaktiviert

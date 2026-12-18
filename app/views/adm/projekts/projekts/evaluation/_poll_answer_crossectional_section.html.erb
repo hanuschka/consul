@@ -3,7 +3,7 @@
   groups = crossectional[:groups] || []
 %>
 
-<%= turbo_frame_tag "poll-answer-crossectional-#{answer_id}" do %>
+<%= turbo_frame_tag ["poll-answer-crossectional", answer_id, (params[:row_id].present? ? "row-#{params[:row_id]}" : nil)].compact.join("-") do %>
   <% if groups.any? %>
     <% groups.each do |group| %>
       <div class="answer-detail-crosstab">

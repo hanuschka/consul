@@ -150,6 +150,8 @@ class Shared::MapComponent < ApplicationComponent
       elsif rendering_library == "virtualcity"
         options[:map_center_altitude] = map_location&.altitude
         options[:vc_map_module_url] = Rails.application.secrets.vc_map_module
+      elsif Geocoding::AddressLookup.available?
+        options[:address_search_url] = helpers.geocoding_addresses_path
       end
 
       options

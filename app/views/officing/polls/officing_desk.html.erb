@@ -1,4 +1,5 @@
 <% @questions.each do |question| %>
+  <% next if question.matrix_question? %>
   <div class="margin-bottom" style="padding:15px;background-color:white;border:1px solid;border-radius:5px;">
     <div class="row">
       <div class="column">
@@ -35,6 +36,7 @@
           <%= render OfficingManagers::Polls::Questions::AnswersComponent.new(question, @offline_user) %>
 
           <% question.nested_questions.each do |nested_question| %>
+            <% next if nested_question.matrix_question? %>
             <h3>
               <%= nested_question.title %>
               <%= "*" if nested_question.answer_mandatory? %>

@@ -213,7 +213,6 @@ de:
           title: Fragen
           create_question: Normale Frage erstellen
           create_bundle_question: Fragenbündel erstellen
-          create_matrix_question: Matrixfrage erstellen
           download_individual_answers: Einzelantworten herunterladen
           test_mode:
             banner_title: Testmodus
@@ -273,6 +272,7 @@ de:
             bundle_question: Fragenbündel
             matrix_question: Matrixfrage
             edit_answers: Antwortliste
+            matrix_rows_and_answers: Zeilen und Antworten
             edit_questions: Fragenliste
             edit_question: Frage bearbeiten
             edit_bundle_question: Fragenbündel bearbeiten

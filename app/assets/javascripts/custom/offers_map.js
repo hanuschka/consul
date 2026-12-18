@@ -21,6 +21,10 @@
       App.OffersMap.maps.forEach(function(entry) {
         entry.destroyed = true;
 
+        if (entry.knobs) {
+          entry.knobs.release();
+        }
+
         if (entry.map) {
           entry.map.remove();
         }
@@ -200,6 +204,12 @@
 
           // Top left like the Leaflet zoom buttons.
           map.addControl(new window.mapboxgl.NavigationControl({ showCompass: false }), "top-left");
+
+          // The knobs of the redesigned pages in place of the zoom buttons of Mapbox, which
+          // stay in the page and do the work (custom/map_knobs.js).
+          if (App.MapKnobs && App.MapKnobs.applies(entry.container)) {
+            entry.knobs = App.MapKnobs.mapbox({ element: entry.container, editable: false });
+          }
 
           map.once("load", function() {
             App.OffersMap.mapbox.addMarkers(map, markers, settings);

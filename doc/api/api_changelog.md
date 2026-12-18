@@ -2,6 +2,16 @@
 
 Notable changes to the Consul Projekt API, most recent first.
 
+## 2026-12-17
+
+### Large header title on a landing page
+
+Landing pages have the boolean `landing_header_title_large` (default `false`).
+When it is `true`, the page shows its header title large on top and the
+subtitle small below it; otherwise the header title stays the small line above
+the large subtitle. `GET /api/configuration/landing_pages` returns it and
+`POST`/`PATCH` accept it like `landing_hide_title_and_subtitle`.
+
 ## 2026-12-10
 
 ### Manual order of the entries inside a content card

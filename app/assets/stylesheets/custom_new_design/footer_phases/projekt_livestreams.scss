@@ -57,6 +57,9 @@ body.custom-new-design {
   .dt-livestream--main {
     display: grid;
     grid-area: main;
+    // The column is as wide as the room it has: the video with its fixed proportion would
+    // otherwise widen it past the cards around it once its notice needs more height.
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
     min-width: 0;
   }

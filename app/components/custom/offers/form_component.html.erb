@@ -45,7 +45,9 @@
               </div>
             <% elsif fixed_provider %>
               <div class="offer-form--provider">
-                <span class="offer-form--provider-logo" aria-hidden="true"><%= provider_initials(fixed_provider.name) %></span>
+                <span class="offer-form--provider-logo" aria-hidden="true">
+                  <%= helpers.offer_provider_logo_tag(fixed_provider) || provider_initials(fixed_provider.name) %>
+                </span>
                 <p>
                   <small><%= t("custom.offers.form.provider_from") %></small>
                   <strong><%= fixed_provider.name %></strong>
@@ -86,7 +88,6 @@
                 "data-offer-preview": "description",
                 "data-offer-count": DESCRIPTION_LENGTH %>
               <p class="offer-form--counter">
-                <span><%= t("custom.offers.form.counters.short_description") %></span>
                 <span class="js-offer-form-count<%= " -over" if over_length?(offer.short_description, DESCRIPTION_LENGTH) %>"><%= count_text(offer.short_description, DESCRIPTION_LENGTH) %></span>
               </p>
             </div>
@@ -104,7 +105,8 @@
                       <i class="fas fa-info-circle" aria-hidden="true"></i>
                       <span><%= t("custom.offers.form.image_upload.rights_notice") %></span>
                     </p>
-                    <%= render Images::AiGeneratedFieldComponent.new(image_builder) %>
+                    <%= render Images::AiGeneratedFieldComponent.new(image_builder,
+                          hint: t("custom.offers.form.hints.ai_generated_image")) %>
                     <div class="offer-form--field offer-form--image-credits">
                       <%= image_builder.text_field :credits,
                         label: t("custom.offers.form.image_upload.credits_label"),
@@ -371,7 +373,10 @@
 
               <% item.with_additional_body_section do %>
                 <span class="offer-provider js-offer-preview-provider" <%= "hidden" if preview_provider_name.blank? %>>
-                  <i class="fas fa-building" aria-hidden="true"></i>
+                  <%= tag.img src: preview_provider_logo_url, alt: "", hidden: preview_provider_logo_url.blank?,
+                              class: "offer-provider--logo js-offer-preview-provider-logo" %>
+                  <%= tag.i class: "fas fa-building js-offer-preview-provider-icon", "aria-hidden": true,
+                            hidden: preview_provider_logo_url.present? %>
                   <span class="js-offer-preview-provider-name"><%= preview_provider_name %></span>
                 </span>
               <% end %>
@@ -391,7 +396,10 @@
               <% end %>
 
               <% item.with_footer_section do %>
-                <span class="button -grey"><%= t("custom.offers.index.to_offer") %></span>
+                <span class="dt-card-go">
+                  <span><%= t("custom.offers.index.to_offer") %></span>
+                  <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </span>
               <% end %>
             <% end %>
           </ul>

@@ -45,6 +45,20 @@ describe Shared::MilestonesComponent, type: :component do
       expect(page).not_to have_css(".milestone-item--status")
     end
 
+    it "shows the credit of the picture on it and nothing where none is given" do
+      [["With a credit.", "©Stadt Musterhausen"], ["Without one.", nil]].each do |description, credits|
+        image = milestone(description: description).build_image(user: create(:user), credits: credits)
+        image.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")
+        image.save!(validate: false)
+      end
+
+      render_phase
+
+      expect(page).to have_css(".dt-milestone--picture > img.dt-milestone--image", count: 2)
+      expect(page).to have_css(".image-credit-label", count: 1)
+      expect(page).to have_css(".dt-milestone--picture > .image-credit-label[title='©Stadt Musterhausen']")
+    end
+
     it "leaves the text part out for a milestone that has a status only" do
       milestone(status: create(:adm_milestone_status), description: "")
 

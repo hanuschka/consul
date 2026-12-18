@@ -10,6 +10,7 @@ en:
         title: Offers
         intro_text: Here you find offers from local associations, institutions and initiatives. The map shows where the offers take place. Use the filters and the search to narrow the selection, for example by type of offer, target group or social area. Select an offer to see times, costs and contact details. Use the bar above the offers to change between tiles, list and table and to show or hide the map.
         to_offer: View offer
+        own_offers: My offers
         updated_on: Updated on %{date}
         suspended_label: Hidden
         deactivated_label: Deactivated
@@ -78,7 +79,6 @@ en:
         fill_contact: Use the contact of the last offer
         counters:
           title: Short and specific, the most important first.
-          short_description: Two to four sentences are enough.
         times:
           label: When does it take place?
           from_label: from
@@ -153,6 +153,7 @@ en:
           registration: Whether and how people need to register.
           contact_website: Full address starting with https://
           expires_on: The offer is shown publicly up to and including this day. After that, only your provider can see it until you change the date.
+          ai_generated_image: Only turn this on if your image was created or edited with AI. It then publicly carries a notice saying so.
           image_credits: For example the name of the photographer.
         image_upload:
           title: Choose image

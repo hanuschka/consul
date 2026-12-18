@@ -2,6 +2,9 @@ module CsvServices
   class PollQuestionAnswersVotesExporter < CsvServices::BaseService
     require "csv"
 
+    Cell = Struct.new(:question_label, :answer_label, :column_label, :total, :votes, :question_votes,
+                      keyword_init: true)
+
     def initialize(question)
       @question = question
       @poll = question.poll
@@ -10,46 +13,40 @@ module CsvServices
 
     def call
       CSV.generate(headers: false, col_sep: ";", force_quotes: true, encoding: "UTF-8") do |csv|
-        csv << headers(@question)
+        csv << headers
 
         @other_poll_questions.each do |question|
-          if question.nested_questions.any?
-            question.nested_questions.each do |nested_question|
-              nested_question.question_answers.each do |question_answer|
-                csv << row(nested_question, question_answer)
-              end
-            end
-          else
-            question.question_answers.each do |question_answer|
-              csv << row(question, question_answer)
-            end
-          end
+          cells_for(question).each { |cell| csv << row(cell) }
         end
       end
     end
 
     private
 
-      def headers(question)
+      def headers
         headers = []
-        headers.push(question_title(question))
+        headers.push(question_title(@question))
         headers.push("Antworten")
-        question.question_answers.each do |qa|
-          headers.push("#{qa.title} (#{qa.total_votes})")
+        base_cells.each do |cell|
+          headers.push("#{cell.column_label} (#{cell.total})")
           headers.push("%")
         end
         headers
       end
 
-      def row(question, question_answer)
+      def row(cell)
         row = []
-        row.push(question_title(question))
-        row.push(question_answer.title)
+        row.push(cell.question_label)
+        row.push(cell.answer_label)
 
-        @question.question_answers.each do |base_question_answer|
-          row.push question_answer.total_connected_votes_to(base_question_answer)
+        base_cells.each do |base_cell|
+          voter_ids = base_cell.votes.select(:author_id)
+          count = cell.votes.where(author_id: voter_ids).sum(:answer_weight)
+          all = cell.question_votes.where(author_id: voter_ids).sum(:answer_weight)
+
+          row.push count
           row.push number_to_percentage(
-                     question_answer.total_connected_votes_inner_share(base_question_answer),
+                     all.zero? ? 0 : count * 100.0 / all,
                      precision: 2,
                      strip_insignificant_zeros: true,
                      separator: ",",
@@ -58,6 +55,47 @@ module CsvServices
         end
 
         row
+      end
+
+      def base_cells
+        @base_cells ||= @question.matrix_question? ? matrix_cells(@question) : answer_cells(@question)
+      end
+
+      def cells_for(question)
+        if question.matrix_question?
+          matrix_cells(question)
+        elsif question.nested_questions.any?
+          question.nested_questions.flat_map { |nested_question| cells_for(nested_question) }
+        else
+          answer_cells(question)
+        end
+      end
+
+      def answer_cells(question)
+        question.question_answers.map do |question_answer|
+          Cell.new(question_label: question_title(question),
+                   answer_label: question_answer.title,
+                   column_label: question_answer.title,
+                   total: question_answer.total_votes,
+                   votes: Poll::Answer.where(question_answer_id: question_answer.id),
+                   question_votes: Poll::Answer.where(question_id: question.id))
+        end
+      end
+
+      def matrix_cells(question)
+        question.rows.flat_map do |matrix_row|
+          question.question_answers.map do |question_answer|
+            votes = Poll::Answer.where(question_answer_id: question_answer.id, row_id: matrix_row.id)
+            booth = ::Poll::PartialResult.where(question_answer_id: question_answer.id, row_id: matrix_row.id)
+
+            Cell.new(question_label: "#{question_title(question)}: #{matrix_row.title}",
+                     answer_label: question_answer.title,
+                     column_label: "#{matrix_row.title}: #{question_answer.title}",
+                     total: votes.sum(:answer_weight) + booth.sum(:amount),
+                     votes: votes,
+                     question_votes: Poll::Answer.where(question_id: question.id, row_id: matrix_row.id))
+          end
+        end
       end
 
       def question_title(question)

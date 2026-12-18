@@ -92,6 +92,7 @@ en:
       offer/provider:
         name: "Name"
         email_list: "E-mail addresses"
+        logo: "Logo"
       offer/translation:
         title: "Title"
         short_description: "Short description"

@@ -58,6 +58,27 @@
   }
 }
 
+// The introduction of a phase stands alone in its column (projekt_footer/partials/_phase_intro),
+// so it is the last child there and no block below keeps the gap: what follows the column is the
+// content of the phase (form, list, map). The hint keeps the gap to it that it has to what
+// stands above, the head of the phase or the bar of a list. Not in the user view: the hint is
+// hidden there and visitors have no gap either.
+body:not(.-preview-mode) .phase-intro > .content-block-empty-hint-wrap.is-content-empty:last-child {
+  margin-bottom: 16px;
+
+  @media (max-width: $small-tablet-viewport-start) {
+    margin-bottom: 12px;
+  }
+}
+
+body:not(.-preview-mode) .phase-head + .phase-intro > .content-block-empty-hint-wrap.is-content-empty:last-child {
+  margin-bottom: 20px;
+
+  @media (max-width: $small-tablet-viewport-start) {
+    margin-bottom: 16px;
+  }
+}
+
 // Inside the studio block frame (`wrapContentBlocks`) the hint keeps no outer
 // spacing either: the wrapper owns the block-to-block margin.
 .custom-content-block-wrapper .content-block-empty-hint {

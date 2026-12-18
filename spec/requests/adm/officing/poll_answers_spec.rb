@@ -62,4 +62,124 @@ describe "Adm officing booth votes", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include(I18n.t("adm.officing.voting_phases.poll_question.revoke"))
   end
+
+  describe "a matrix question" do
+    let(:max_votes) { 1 }
+    let(:matrix) do
+      votation_type = VotationType.new(vote_type: :matrix, max_votes: max_votes)
+      create(:poll_question, :matrix, poll: poll, given_order: 2, votation_type: votation_type)
+    end
+    let(:first_row) { matrix.rows.first }
+    let(:second_row) { matrix.rows.second }
+
+    before do
+      Polls::MatrixBuilder.new(matrix, rows: "Lebensmittel\nKleidung",
+                                       answers: "wichtig\negal\nunwichtig",
+                                       vote_type: max_votes > 1 ? "multiple" : "unique",
+                                       max_votes: max_votes).call
+    end
+
+    def option(title)
+      matrix.question_answers.find { |question_answer| question_answer.title == title }
+    end
+
+    def record(row, title)
+      post adm_officing_voting_phase_poll_answers_path(voting_phase, offline_user_id: offline_user.id,
+                                                                     question_id: matrix.id,
+                                                                     question_answer_id: option(title).id,
+                                                                     answer: title),
+           params: { row_id: row.id }
+    end
+
+    def votes_in(row)
+      matrix.answers.where(author: offline_user, row: row).map(&:answer)
+    end
+
+    def block_of(html, row)
+      html.at_css("##{ActionView::RecordIdentifier.dom_id(row)}")
+    end
+
+    def desk
+      get officing_desk_adm_officing_voting_phase_path(voting_phase, offline_user_id: offline_user.id,
+                                                                     question_id: matrix.id)
+      Nokogiri::HTML(response.body)
+    end
+
+    it "records the answer in its row" do
+      record(first_row, "wichtig")
+
+      expect(votes_in(first_row)).to eq ["wichtig"]
+      expect(votes_in(second_row)).to be_empty
+    end
+
+    it "replaces the answer of a row that takes one answer" do
+      record(first_row, "wichtig")
+      record(first_row, "egal")
+
+      expect(votes_in(first_row)).to eq ["egal"]
+    end
+
+    it "shows what is recorded in each row" do
+      record(first_row, "wichtig")
+
+      html = desk
+      first_block = block_of(html, first_row)
+      second_block = block_of(html, second_row)
+      revoke = I18n.t("adm.officing.voting_phases.poll_question.revoke")
+
+      expect(first_block.text).to include("Lebensmittel")
+      expect(first_block.css("button").count { |button| button.text.include?(revoke) }).to eq 1
+      expect(second_block.css("button").count { |button| button.text.include?(revoke) }).to eq 0
+      expect(second_block.css("input[type=hidden][name=row_id]").map { |input| input["value"] })
+        .to eq [second_row.id.to_s] * 3
+    end
+
+    context "with two answers per row" do
+      let(:max_votes) { 2 }
+
+      it "offers no third answer in a full row and keeps the other row open" do
+        record(first_row, "wichtig")
+        record(first_row, "egal")
+        record(first_row, "unwichtig")
+
+        expect(votes_in(first_row)).to contain_exactly("wichtig", "egal")
+
+        html = desk
+        no_votes_left = I18n.t("adm.officing.voting_phases.poll_question.no_votes_left")
+        expect(block_of(html, first_row).text).to include(no_votes_left)
+        expect(block_of(html, second_row).text).not_to include(no_votes_left)
+      end
+    end
+
+    context "inside a bundle" do
+      let(:bundle) { create(:poll_question, :bundle, poll: poll, given_order: 2, title: "Ihr erstes Kind") }
+      let(:matrix) do
+        votation_type = VotationType.new(vote_type: :matrix, max_votes: max_votes)
+        create(:poll_question, :matrix, poll: poll, parent_question: bundle, votation_type: votation_type)
+      end
+
+      def bundle_desk
+        get officing_desk_adm_officing_voting_phase_path(voting_phase, offline_user_id: offline_user.id,
+                                                                       question_id: bundle.id)
+        Nokogiri::HTML(response.body)
+      end
+
+      it "offers every row of the matrix in the bundle and records the answer in its row" do
+        record(first_row, "wichtig")
+
+        expect(votes_in(first_row)).to eq ["wichtig"]
+
+        html = bundle_desk
+        revoke = I18n.t("adm.officing.voting_phases.poll_question.revoke")
+
+        first_block = block_of(html, first_row)
+        row_inputs = block_of(html, second_row).css("input[type=hidden][name=row_id]")
+        second_row_ids = row_inputs.map { |input| input["value"] }
+
+        expect(first_block.text).to include("Lebensmittel")
+        expect(first_block.css("button").count { |button| button.text.include?(revoke) }).to eq 1
+        expect(second_row_ids).to eq [second_row.id.to_s] * 3
+      end
+    end
+  end
 end

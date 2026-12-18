@@ -80,8 +80,9 @@
       }
     },
 
-    // A page whose server lists other records in the user view (the projekt
-    // overview) is loaded again instead of hiding parts of it.
+    // A page whose server lists other records in the user view is loaded again
+    // instead of hiding parts of it. The view switch of the admin topbar carries
+    // the marker: navigation, counts and cards of every page list for the viewer.
     reloadsOnViewSwitch() {
       return document.querySelector(".js-studio-reload-on-view-switch") !== null;
     },
@@ -140,6 +141,9 @@
 
       // Tabs that left or came back change whether the phase bar needs its arrows.
       if (App.PhaseTabs) App.PhaseTabs.update();
+      // A page loaded in the user view keeps the class of the body, so the sidebar of a
+      // phase tab is measured again once the cards it hides are gone.
+      if (App.PhaseTabSidebar) App.PhaseTabSidebar.update();
     },
 
     // A field of the project head without text (mostly the subtitle) is not there for citizens.

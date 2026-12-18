@@ -60,7 +60,7 @@ de:
           show_video_as_link: Videos als Link
           show_video_as_link_description: Stellt hinzugefügte Videos nicht als eingebetteten Player, sondern als anklickbaren Link dar. Im Frontend erscheint statt des Video-Players ein Textlink, der zum externen Anbieter führt. Aktivieren Sie diese Option, um die Ladezeit der Seite zu reduzieren oder wenn eingebettete Videos aus datenschutzrechtlichen Gründen vermieden werden sollen.
           hide_ballots_count: Stimmenanzahl ausblenden bei Abstimmung über Vorschläge
-          hide_ballots_count_description: "Mit dieser Einstellung sehen Besucherinnen und Besucher die Stimmenzahl der Vorschläge nicht; auch die Sortierung „Aktuelle Stimmenverteilung“ entfällt. Das gilt während der Abstimmung und ebenso in den Phasen „Abstimmung überprüfen“ und „Abschluss aktuelles Budget“, in denen die Zahlen sonst gezeigt würden. Schalten Sie sie ein, wenn der Zwischenstand die Abstimmung nicht beeinflussen soll."
+          hide_ballots_count_description: "Mit dieser Einstellung sehen Besucherinnen und Besucher die Stimmenzahl der Vorschläge nicht; auch die Sortierung „Meiste Stimmen“ entfällt. Das gilt während der Abstimmung und ebenso in den Phasen „Abstimmung überprüfen“ und „Abschluss aktuelles Budget“, in denen die Zahlen sonst gezeigt würden. Schalten Sie sie ein, wenn der Zwischenstand die Abstimmung nicht beeinflussen soll."
           hide_comments_count_order: Sortierung „Meist kommentiert“ ausblenden
           hide_comments_count_order_description: Entfernt die Sortierung nach Anzahl der Kommentare aus der Auswahl. Im Frontend erscheint die Option nicht mehr, und ein Aufruf über die URL fällt auf die Standardsortierung zurück. Aktivieren Sie diese Option, wenn Beiträge nach Qualität und nicht nach Diskussionsvolumen wahrgenommen werden sollen.
       option:
@@ -77,13 +77,13 @@ de:
       selectable_setting:
         general:
           default_order: Standardsortierung
-          default_order_description: "Hier bestimmen Sie, in welcher Reihenfolge die Vorschläge beim ersten Aufruf der Übersicht stehen. Zur Wahl stehen Zufällig, Aktuelles Ranking, Aktuelle Stimmenverteilung, Neueste zuerst und Meist kommentiert. Eine Sortierung gilt nur, solange sie in der aktuellen Phase des Budgets angeboten wird, sonst gilt die erste verfügbare. Besucherinnen und Besucher können die Sortierung selbst ändern. Beim Anlegen der Phase ist „Zufällig“ voreingestellt."
+          default_order_description: "Hier bestimmen Sie, in welcher Reihenfolge die Vorschläge beim ersten Aufruf der Übersicht stehen. Zur Wahl stehen Zufällig, Meiste Unterstützung, Meiste Stimmen, Neueste zuerst und Meiste Kommentare. Eine Sortierung gilt nur, solange sie in der aktuellen Phase des Budgets angeboten wird, sonst gilt die erste verfügbare. Besucherinnen und Besucher können die Sortierung selbst ändern. Beim Anlegen der Phase ist „Zufällig“ voreingestellt."
           default_order_options:
             random: Zufällig
-            total_votes: Aktuelles Ranking
-            ballot_line_weight: Aktuelle Stimmenverteilung
+            total_votes: Meiste Unterstützung
+            ballot_line_weight: Meiste Stimmen
             newest: Neueste zuerst
-            comments_count: Meist kommentiert
+            comments_count: Meiste Kommentare
     formular_phase:
       feature:
         general:
@@ -92,7 +92,7 @@ de:
       option:
         general:
           submissions_limit: Maximale Anzahl an Einsendungen pro Nutzer
-          submissions_limit_description: "Begrenzt die Anzahl der Formulareinsendungen, die eine einzelne Person abgeben darf. Nach Erreichen der Grenze wird das Formular nicht mehr angeboten, stattdessen erscheint ein Hinweis. Nutzen Sie diesen Wert, um Mehrfacheinsendungen zu verhindern und die Datenqualität zu sichern. Ein Wert von eins stellt sicher, dass jede Person nur einmal einsenden kann. 0 oder leer bedeutet unbegrenzt."
+          submissions_limit_description: "Begrenzt die Anzahl der Formulareinsendungen, die eine einzelne Person abgeben darf. Nach Erreichen der Grenze wird das Formular nicht mehr angeboten, stattdessen erscheint ein Hinweis. Nutzen Sie diesen Wert, um Mehrfacheinsendungen zu verhindern und die Datenqualität zu sichern. Ein Wert von eins stellt sicher, dass jede Person nur einmal einsenden kann. 0 oder leer bedeutet unbegrenzt. In Phasen für Gäste gilt die Grenze für angemeldete Konten und für Gäste, solange sie dieselbe Browsersitzung nutzen."
           primary_formular_cutoff_date: Ende der 1. Phase
           primary_formular_cutoff_date_description: "Legt den letzten Tag der ersten Formularphase fest; ab dem Folgetag sind keine neuen Einsendungen mehr möglich. Das Formular besteht aus zwei Phasen: In der 1. Phase füllen die Teilnehmenden die primären Felder aus. Nach Ablauf dieses Datums beginnt die Follow-up-Phase, in der sie nur noch die ergänzenden Follow-up-Felder zu bestehenden Einsendungen ausfüllen können. Wenn Sie keine Follow-up-Felder planen, lassen Sie dieses Feld einfach leer."
     iframe_phase:
@@ -205,7 +205,7 @@ de:
           users_can_create_proposals: Vorschläge einreichen
           users_can_create_proposals_description: "Erlaubt es registrierten Nutzern, eigene Vorschläge in der Vorschlagsphase zu erstellen und einzureichen. Im Frontend wird ein Erstellen-Button angezeigt, über den das Formular aufgerufen wird. Deaktivieren Sie diese Option, wenn nur von der Verwaltung erstellte Vorschläge angezeigt werden sollen und keine Einreichungen durch Nutzer vorgesehen sind."
           allow_voting: Unterstützung
-          allow_voting_description: "Zeigt an jedem Vorschlag dieser Phase eine Schaltfläche, mit der angemeldete Bürgerinnen und Bürger den Vorschlag unterstützen können. Die Unterstützungen werden gezählt und fließen in die Sortierung „Am meisten gewählt“ ein. Schalten Sie die Option ein, wenn Sie sehen möchten, welche Vorschläge von vielen mitgetragen werden."
+          allow_voting_description: "Zeigt an jedem Vorschlag dieser Phase eine Schaltfläche, mit der angemeldete Bürgerinnen und Bürger den Vorschlag unterstützen können. Die Unterstützungen werden gezählt und fließen in die Sortierung „Meiste Unterstützung“ ein. Schalten Sie die Option ein, wenn Sie sehen möchten, welche Vorschläge von vielen mitgetragen werden."
           conditional_voting: Vereinfachte Unterstützung
           conditional_voting_description: "Erlaubt angemeldeten Personen, die noch nicht verifiziert sind, Vorschläge zu unterstützen. Die Unterstützung zählt erst, sobald sich die Person verifiziert hat. Die Einstellung wirkt nur, wenn die Phase sonst verifizierte Nutzerinnen und Nutzer für die Unterstützung voraussetzt. Aktivieren Sie die Option, um die Hürde zu Beginn zu senken, auch wenn die Verifizierung noch aussteht."
           quorum_for_proposals: Quorum
@@ -242,10 +242,10 @@ de:
           default_order: Standardsortierung
           default_order_description: Legt die Standardreihenfolge fest, in der Vorschläge auf der Übersichtsseite angezeigt werden. Die gewählte Sortierung wird beim ersten Seitenaufruf angewendet, kann aber vom Nutzer im Frontend geändert werden. Wählen Sie eine Sortierung, die zum Projekttyp passt, etwa zufällig für mehr Chancengleichheit oder nach Stimmen für maximale Transparenz.
           default_order_options:
-            hot_score: Aktivste
+            hot_score: Im Trend
             created_at: Neueste zuerst
             alphabet: Alphabetisch
-            votes_up: Am meisten gewählt
+            votes_up: Meiste Unterstützung
             random: Zufällig
     voting_phase:
       feature:

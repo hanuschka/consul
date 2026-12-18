@@ -54,6 +54,13 @@
     </div>
   <% end %>
 
+  <% if detail.credits.present? %>
+    <div class="files-detail--fact">
+      <dt class="files-detail--fact-label"><%= t("files.card.credits") %></dt>
+      <dd class="files-detail--fact-value"><%= detail.credits %></dd>
+    </div>
+  <% end %>
+
   <div class="files-detail--fact">
     <dt class="files-detail--fact-label"><%= t("files.card.uploaded") %></dt>
     <dd class="files-detail--fact-value"><%= detail.created_at_long %></dd>

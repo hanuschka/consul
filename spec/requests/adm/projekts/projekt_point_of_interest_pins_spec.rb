@@ -168,6 +168,8 @@ describe "Adm point-of-interest pins", type: :request do
         queries.size
       end
 
+      get pins_path # The first request also signs the user in, which takes other queries.
+
       with_two_pins = list_queries.call
       3.times { |number| create_pin_record(title: "Ort #{number}", created_by_staff: true) }
 

@@ -223,6 +223,16 @@ info:
 
     Notable changes to the Consul Projekt API, most recent first.
 
+    ## 2026-12-17
+
+    ### Large header title on a landing page
+
+    Landing pages have the boolean `landing_header_title_large` (default `false`).
+    When it is `true`, the page shows its header title large on top and the
+    subtitle small below it; otherwise the header title stays the small line above
+    the large subtitle. `GET /api/configuration/landing_pages` returns it and
+    `POST`/`PATCH` accept it like `landing_hide_title_and_subtitle`.
+
     ## 2026-12-10
 
     ### Manual order of the entries inside a content card
@@ -9644,7 +9654,7 @@ paths:
       security:
       - bearer_auth: []
       description: |-
-        Modal notifications, newest first. The newest one whose period covers today is shown to visitors.
+        Modal notifications, newest first. The newest one whose period covers today is shown to visitors; a period without start or end is open on that side.
 
         *Authorization: Requires an `admin` client with the instance configuration access right ("Zugriff auf Instanz-Konfiguration" in /adm). Other clients, including internal ones, receive `403 Forbidden`. Every change is recorded in the audit trail with the client, the time, and the old and new value.*
       parameters:
@@ -9679,9 +9689,13 @@ paths:
                             active_from:
                               type: string
                               format: date
+                              nullable: true
+                              description: 'Empty: from creation on'
                             active_to:
                               type: string
                               format: date
+                              nullable: true
+                              description: 'Empty: without an end'
                             current:
                               type: boolean
                               description: Whether this is the notification shown
@@ -9804,13 +9818,13 @@ paths:
       security:
       - bearer_auth: []
       description: |-
-        Adds a modal notification for a period. The HTML is sanitized before it is stored.
+        Adds a modal notification. Both dates are optional: without active_from it is shown from now on, without active_to it has no end. The HTML is sanitized before it is stored.
 
         *Authorization: Requires an `admin` client with the instance configuration access right ("Zugriff auf Instanz-Konfiguration" in /adm). Other clients, including internal ones, receive `403 Forbidden`. Every change is recorded in the audit trail with the client, the time, and the old and new value.*
       parameters: []
       responses:
         '201':
-          description: modal notification created, scripts removed
+          description: modal notification created without a period, scripts removed
           content:
             application/json:
               schema:
@@ -9827,9 +9841,13 @@ paths:
                           active_from:
                             type: string
                             format: date
+                            nullable: true
+                            description: 'Empty: from creation on'
                           active_to:
                             type: string
                             format: date
+                            nullable: true
+                            description: 'Empty: without an end'
                           current:
                             type: boolean
                             description: Whether this is the notification shown today
@@ -9901,7 +9919,7 @@ paths:
                         - id
                         - translations
         '422':
-          description: period missing or reversed
+          description: period reversed
           content:
             application/json:
               schema:
@@ -9951,9 +9969,11 @@ paths:
                     active_from:
                       type: string
                       format: date
+                      description: First day shown; empty means from now on
                     active_to:
                       type: string
                       format: date
+                      description: Last day shown; empty means without an end
                     translations:
                       type: object
                       description: Texts per language, keyed by locale (`de`, `en`).
@@ -10058,9 +10078,13 @@ paths:
                           active_from:
                             type: string
                             format: date
+                            nullable: true
+                            description: 'Empty: from creation on'
                           active_to:
                             type: string
                             format: date
+                            nullable: true
+                            description: 'Empty: without an end'
                           current:
                             type: boolean
                             description: Whether this is the notification shown today
@@ -10196,9 +10220,13 @@ paths:
                           active_from:
                             type: string
                             format: date
+                            nullable: true
+                            description: 'Empty: from creation on'
                           active_to:
                             type: string
                             format: date
+                            nullable: true
+                            description: 'Empty: without an end'
                           current:
                             type: boolean
                             description: Whether this is the notification shown today
@@ -10314,9 +10342,11 @@ paths:
                     active_from:
                       type: string
                       format: date
+                      description: First day shown; empty means from now on
                     active_to:
                       type: string
                       format: date
+                      description: Last day shown; empty means without an end
                     translations:
                       type: object
                       description: Texts per language, keyed by locale (`de`, `en`).
@@ -10961,11 +10991,20 @@ paths:
                               type: boolean
                             landing_hide_title_and_subtitle:
                               type: boolean
+                            landing_header_title_large:
+                              type: boolean
                             landing_site_logo_follow_to_landing_page:
                               type: boolean
                             landing_navigation_link_color:
                               type: string
-                              example: "#000000"
+                              example: "#1b1f24"
+                            landing_navigation_over_header:
+                              type: string
+                              enum:
+                              - veil
+                              - veil_dark
+                              - clear
+                              example: veil
                             brand_color:
                               type: string
                               nullable: true
@@ -11182,11 +11221,20 @@ paths:
                             type: boolean
                           landing_hide_title_and_subtitle:
                             type: boolean
+                          landing_header_title_large:
+                            type: boolean
                           landing_site_logo_follow_to_landing_page:
                             type: boolean
                           landing_navigation_link_color:
                             type: string
-                            example: "#000000"
+                            example: "#1b1f24"
+                          landing_navigation_over_header:
+                            type: string
+                            enum:
+                            - veil
+                            - veil_dark
+                            - clear
+                            example: veil
                           brand_color:
                             type: string
                             nullable: true
@@ -11368,13 +11416,24 @@ paths:
                       type: boolean
                     landing_hide_title_and_subtitle:
                       type: boolean
+                    landing_header_title_large:
+                      type: boolean
                     landing_site_logo_follow_to_landing_page:
                       type: boolean
                     landing_navigation_link_color:
                       type: string
                       nullable: true
                       pattern: "\\A#(\\h{3}|\\h{4}|\\h{6}|\\h{8})\\z"
-                      description: 'Hex colour; empty resets it to #000000'
+                      description: 'Hex colour; empty resets it to #1b1f24'
+                    landing_navigation_over_header:
+                      type: string
+                      enum:
+                      - veil
+                      - veil_dark
+                      - clear
+                      description: 'Whether a light veil, a dark veil or none sits behind
+                        the navigation on the header image: veil, veil_dark or clear. The text colour
+                        is landing_navigation_link_color'
                     brand_color:
                       type: string
                       nullable: true
@@ -11589,11 +11648,20 @@ paths:
                             type: boolean
                           landing_hide_title_and_subtitle:
                             type: boolean
+                          landing_header_title_large:
+                            type: boolean
                           landing_site_logo_follow_to_landing_page:
                             type: boolean
                           landing_navigation_link_color:
                             type: string
-                            example: "#000000"
+                            example: "#1b1f24"
+                          landing_navigation_over_header:
+                            type: string
+                            enum:
+                            - veil
+                            - veil_dark
+                            - clear
+                            example: veil
                           brand_color:
                             type: string
                             nullable: true
@@ -11799,11 +11867,20 @@ paths:
                             type: boolean
                           landing_hide_title_and_subtitle:
                             type: boolean
+                          landing_header_title_large:
+                            type: boolean
                           landing_site_logo_follow_to_landing_page:
                             type: boolean
                           landing_navigation_link_color:
                             type: string
-                            example: "#000000"
+                            example: "#1b1f24"
+                          landing_navigation_over_header:
+                            type: string
+                            enum:
+                            - veil
+                            - veil_dark
+                            - clear
+                            example: veil
                           brand_color:
                             type: string
                             nullable: true
@@ -11988,13 +12065,24 @@ paths:
                       type: boolean
                     landing_hide_title_and_subtitle:
                       type: boolean
+                    landing_header_title_large:
+                      type: boolean
                     landing_site_logo_follow_to_landing_page:
                       type: boolean
                     landing_navigation_link_color:
                       type: string
                       nullable: true
                       pattern: "\\A#(\\h{3}|\\h{4}|\\h{6}|\\h{8})\\z"
-                      description: 'Hex colour; empty resets it to #000000'
+                      description: 'Hex colour; empty resets it to #1b1f24'
+                    landing_navigation_over_header:
+                      type: string
+                      enum:
+                      - veil
+                      - veil_dark
+                      - clear
+                      description: 'Whether a light veil, a dark veil or none sits behind
+                        the navigation on the header image: veil, veil_dark or clear. The text colour
+                        is landing_navigation_link_color'
                     brand_color:
                       type: string
                       nullable: true
@@ -18615,6 +18703,11 @@ paths:
                                   type: integer
                                 name:
                                   type: string
+                                logo_url:
+                                  type: string
+                                  nullable: true
+                                  description: Address of the logo of the provider,
+                                    null without a logo
                             categories:
                               type: object
                               description: Category values per kind
@@ -18810,6 +18903,11 @@ paths:
                                 type: integer
                               name:
                                 type: string
+                              logo_url:
+                                type: string
+                                nullable: true
+                                description: Address of the logo of the provider,
+                                  null without a logo
                           categories:
                             type: object
                             description: Category values per kind
@@ -20553,7 +20651,7 @@ paths:
       parameters: []
       responses:
         '201':
-          description: bundle question created
+          description: matrix question created with its rows and answers
           content:
             application/json:
               schema:
@@ -20701,14 +20799,46 @@ paths:
                       nullable: true
                       description: Show the answers in equal-width columns (single
                         and multiple choice without images only)
-                    matrix:
-                      type: boolean
-                      nullable: true
-                      description: 'Show the nested questions of this bundle as one
-                        table (rows: nested questions, columns: their answers). Takes
-                        effect only while all nested questions share the same answers,
-                        order and answer type (unique or multiple); otherwise the
-                        bundle is shown stacked.'
+                    matrix_setup:
+                      type: object
+                      description: 'Only for vote_type matrix: the rows and the answers
+                        they share, set in one go. Required on create; on update it
+                        replaces rows and answers (records whose text is unchanged
+                        are kept). Once the poll is live and has voters, rows and
+                        answers can only be added.'
+                      properties:
+                        rows:
+                          oneOf:
+                          - type: array
+                            items:
+                              type: string
+                          - type: string
+                          description: Row texts in order (an array, or one text with
+                            one row per line)
+                        answers:
+                          oneOf:
+                          - type: array
+                            items:
+                              type: string
+                          - type: string
+                          description: Answer texts in order, at least two (an array,
+                            or one text with one per line)
+                        vote_type:
+                          type: string
+                          enum:
+                          - unique
+                          - multiple
+                          description: One answer per row (unique) or several up to
+                            max_votes (multiple)
+                        max_votes:
+                          type: integer
+                          nullable: true
+                          description: 'Only for multiple: maximum answers per row,
+                            between 2 and the number of answers'
+                        mandatory:
+                          type: boolean
+                          nullable: true
+                          description: Every row must be answered
                     randomize_position:
                       type: boolean
                       nullable: true
@@ -20725,6 +20855,7 @@ paths:
                           - multiple_with_weight
                           - rating_scale
                           - map_points
+                          - matrix
                           description: Votation type
                         max_votes:
                           type: integer
@@ -20858,7 +20989,7 @@ paths:
       parameters: []
       responses:
         '200':
-          description: bundle shown as a table (matrix)
+          description: rows of a matrix question updated
           content:
             application/json:
               schema:
@@ -20874,7 +21005,7 @@ paths:
                 required:
                 - data
         '422':
-          description: matrix refused while the rows of the bundle differ
+          description: an ordinary question cannot be turned into a matrix
         '403':
           description: forbidden - admin access required
           content:
@@ -20994,14 +21125,46 @@ paths:
                       nullable: true
                       description: Show the answers in equal-width columns (single
                         and multiple choice without images only)
-                    matrix:
-                      type: boolean
-                      nullable: true
-                      description: 'Show the nested questions of this bundle as one
-                        table (rows: nested questions, columns: their answers). Takes
-                        effect only while all nested questions share the same answers,
-                        order and answer type (unique or multiple); otherwise the
-                        bundle is shown stacked.'
+                    matrix_setup:
+                      type: object
+                      description: 'Only for vote_type matrix: the rows and the answers
+                        they share, set in one go. Required on create; on update it
+                        replaces rows and answers (records whose text is unchanged
+                        are kept). Once the poll is live and has voters, rows and
+                        answers can only be added.'
+                      properties:
+                        rows:
+                          oneOf:
+                          - type: array
+                            items:
+                              type: string
+                          - type: string
+                          description: Row texts in order (an array, or one text with
+                            one row per line)
+                        answers:
+                          oneOf:
+                          - type: array
+                            items:
+                              type: string
+                          - type: string
+                          description: Answer texts in order, at least two (an array,
+                            or one text with one per line)
+                        vote_type:
+                          type: string
+                          enum:
+                          - unique
+                          - multiple
+                          description: One answer per row (unique) or several up to
+                            max_votes (multiple)
+                        max_votes:
+                          type: integer
+                          nullable: true
+                          description: 'Only for multiple: maximum answers per row,
+                            between 2 and the number of answers'
+                        mandatory:
+                          type: boolean
+                          nullable: true
+                          description: Every row must be answered
                     randomize_position:
                       type: boolean
                       nullable: true
@@ -21018,6 +21181,7 @@ paths:
                           - multiple_with_weight
                           - rating_scale
                           - map_points
+                          - matrix
                           description: Votation type
                         max_votes:
                           type: integer
@@ -21845,7 +22009,7 @@ paths:
         Available to both `admin` and `public_data` access levels.*"
       responses:
         '200':
-          description: poll results
+          description: results of a matrix question, row by row
           content:
             application/json:
               schema:
@@ -32757,6 +32921,7 @@ components:
           - multiple_with_weight
           - rating_scale
           - map_points
+          - matrix
           -
           description: Votation type (same as votation_type.vote_type)
         show_hint_callout:
@@ -32776,6 +32941,7 @@ components:
               - multiple_with_weight
               - rating_scale
               - map_points
+              - matrix
               description: Votation type
             max_votes:
               type: integer
@@ -32862,18 +33028,51 @@ components:
           nullable: true
           description: Show the answers in equal-width columns (single and multiple
             choice without images only)
-        matrix:
-          type: boolean
-          nullable: true
-          description: 'Show the nested questions of this bundle as one table (rows:
-            nested questions, columns: their answers). Takes effect only while all
-            nested questions share the same answers, order and answer type (unique
-            or multiple); otherwise the bundle is shown stacked.'
         randomize_position:
           type: boolean
           nullable: true
           description: Shuffle the question position (cleared for bundle, contextualized
             or branching questions)
+        rows:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                description: Row ID
+                example: 5
+              title:
+                type: string
+                description: Row text in the current locale
+                example: Parking
+              given_order:
+                type: integer
+                description: Position of the row in the table
+                example: 1
+              translations:
+                type: object
+                description: Texts per language, keyed by locale (e.g. de, en). Languages
+                  the instance doesn't offer are rejected.
+                additionalProperties:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                      nullable: true
+                  additionalProperties: false
+                example:
+                  de:
+                    title: Text (de)
+                  en:
+                    title: Text (en)
+            required:
+            - id
+            - title
+            - given_order
+            additionalProperties: false
+          description: 'Only for matrix questions: the rows, in order; the answers
+            are the columns'
         map_location:
           "$ref": "#/components/schemas/MapLocation"
         created_at:
@@ -33052,6 +33251,7 @@ components:
           - multiple_with_weight
           - rating_scale
           - map_points
+          - matrix
           -
         max_votes:
           type: integer
@@ -33068,6 +33268,56 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/PollResultsQuestion"
+        rows:
+          type: array
+          description: 'Only for matrix questions: the results row by row; answers
+            and nested_questions stay empty'
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 5
+              title:
+                type: string
+                example: Parking
+              total_votes:
+                type: integer
+                description: Votes in this row
+                example: 40
+              answers:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      example: 11
+                    title:
+                      type: string
+                      example: satisfied
+                    total_votes:
+                      type: integer
+                      example: 25
+                    percentage:
+                      type: number
+                      description: Share of the row's votes (0-100)
+                      example: 62.5
+                    voters_count:
+                      type: integer
+                      example: 25
+                  required:
+                  - id
+                  - total_votes
+                  - percentage
+                  - voters_count
+                  additionalProperties: false
+            required:
+            - id
+            - title
+            - total_votes
+            - answers
+            additionalProperties: false
         map_points:
           type: object
           description: 'Only for map_points questions: every point set by participants
@@ -33276,6 +33526,19 @@ components:
           description: link (homepage). Absolute http(s) URL or a path starting with
             /
           nullable: true
+        extended_option.general.homepage_navigation_over_header:
+          type: string
+          enum:
+          - veil
+          - veil_dark
+          - clear
+          description: select (homepage)
+        extended_option.general.homepage_navigation_link_color:
+          type: string
+          pattern: "\\A#(\\h{3}|\\h{4}|\\h{6}|\\h{8})\\z"
+          example: "#004a83"
+          nullable: true
+          description: color (homepage)
         extended_option.general.launch_date:
           type: string
           format: date

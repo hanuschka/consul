@@ -94,6 +94,7 @@
             name: @offer.contact_name.presence || provider_name,
             role: contact_is_provider ? Offer.human_attribute_name(:provider) : provider_name,
             icon: ("building" if contact_is_provider),
+            image_url: offer_provider_logo_url(@offer.provider),
             phone: @offer.contact_phone,
             email: @offer.contact_email,
             website: @offer.contact_website

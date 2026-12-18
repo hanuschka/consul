@@ -1,5 +1,14 @@
 <%= tag.article class: classes do %>
-  <% if hero == :image %>
+  <% if hero == :video %>
+    <%# The video the author uploaded opens the sheet in place of the photo, as on the card. %>
+    <div class="dt-detail-hero -video">
+      <%= render CoverVideos::PlayerComponent.new(resource: resource) %>
+
+      <% if pills.any? %>
+        <div class="dt-detail-pills"><%= render pills %></div>
+      <% end %>
+    </div>
+  <% elsif hero == :image %>
     <div class="dt-detail-hero">
       <%= link_to large_image_url,
             target: "_blank",
@@ -46,6 +55,18 @@
         <div class="dt-detail-pills"><%= render pills %></div>
       <% end %>
     </div>
+  <% end %>
+
+  <% if cover_video_note? %>
+    <div class="dt-detail-video-note">
+      <%= render CoverVideos::PlayerComponent.new(resource: resource) %>
+    </div>
+  <% end %>
+
+  <% if band? %>
+    <%= band %>
+  <% else %>
+    <%= render ResourcePage::OfficialAnswerComponent.new(resource: resource) %>
   <% end %>
 
   <div class="dt-detail-body">

@@ -16,7 +16,7 @@
 
     <% projekts.each do |projekt| %>
       <% projekt_nesting_level = 2 %>
-      <% projekt_children_to_show_in_menu = projekt.children.for_navigation(current_user) %>
+      <% projekt_children_to_show_in_menu = projekt.children.for_navigation(listing_user) %>
 
       <li class='nav-element flyout-item flyout-item-projekt js-access-flyout-menu-item focusable'>
 

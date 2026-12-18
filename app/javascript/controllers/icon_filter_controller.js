@@ -76,40 +76,68 @@ const GERMAN_KEYWORDS = {
   "haken": ["check", "check-circle", "check-square"],
 }
 
-export default class extends Controller {
-  static targets = ["search", "list"]
+// German spelling variants (Müll, Muell, Straße, Strasse) all match the same terms
+const normalize = (text) => text
+  .toLowerCase()
+  .replace(/ä/g, "ae")
+  .replace(/ö/g, "oe")
+  .replace(/ü/g, "ue")
+  .replace(/ß/g, "ss")
+  .trim()
 
-  preventSubmit(event) {
+const NORMALIZED_KEYWORDS = Object.entries(GERMAN_KEYWORDS)
+  .map(([keyword, icons]) => [normalize(keyword), icons])
+
+export default class extends Controller {
+  static targets = ["search", "list", "status"]
+  static values = { noResults: String }
+
+  handleKeydown(event) {
     if (event.key === "Enter") {
       event.preventDefault()
-      this._applyFilter()
+      this.filter()
+    } else if (event.key === "Escape" && this.searchTarget.value) {
+      event.preventDefault()
+      this.searchTarget.value = ""
+      this.filter()
     }
+  }
+
+  // Kept for callers of the earlier action name
+  preventSubmit(event) {
+    this.handleKeydown(event)
   }
 
   filter() {
-    this._applyFilter()
-  }
-
-  _applyFilter() {
-    const query = this.searchTarget.value.toLowerCase().trim()
+    const query = normalize(this.searchTarget.value)
     const items = this.listTarget.querySelectorAll("[data-icon-name]")
 
     if (!query) {
-      items.forEach(item => item.style.display = "")
+      items.forEach(item => item.hidden = false)
+      this.showStatus("")
       return
     }
 
-    const germanMatches = new Set()
-    for (const [keyword, icons] of Object.entries(GERMAN_KEYWORDS)) {
+    const keywordMatches = new Set()
+    NORMALIZED_KEYWORDS.forEach(([keyword, icons]) => {
       if (keyword.includes(query)) {
-        icons.forEach(icon => germanMatches.add(icon))
+        icons.forEach(icon => keywordMatches.add(icon))
       }
-    }
-
-    items.forEach(item => {
-      const name = item.dataset.iconName.toLowerCase()
-      const match = name.includes(query) || germanMatches.has(name)
-      item.style.display = match ? "" : "none"
     })
+
+    let visibleCount = 0
+    items.forEach(item => {
+      const name = item.dataset.iconName
+      const terms = normalize(`${name} ${item.dataset.iconTerms || ""}`)
+      const match = terms.includes(query) || keywordMatches.has(name)
+      item.hidden = !match
+      if (match) visibleCount += 1
+    })
+
+    this.showStatus(visibleCount === 0 ? this.noResultsValue : "")
+  }
+
+  showStatus(text) {
+    if (this.hasStatusTarget) this.statusTarget.textContent = text
   }
 }

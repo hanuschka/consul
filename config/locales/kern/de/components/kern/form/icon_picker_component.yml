@@ -1,0 +1,8 @@
+de:
+  components:
+    kern:
+      form:
+        icon_picker_component:
+          search_label: Icons durchsuchen
+          search_placeholder: z. B. Fahrrad, Baum, Rathaus
+          no_results: Keine passenden Icons gefunden.

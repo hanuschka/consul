@@ -45,7 +45,9 @@
               </div>
             <% elsif fixed_provider %>
               <div class="offer-form--provider">
-                <span class="offer-form--provider-logo" aria-hidden="true"><%= provider_initials(fixed_provider.name) %></span>
+                <span class="offer-form--provider-logo" aria-hidden="true">
+                  <%= helpers.offer_provider_logo_tag(fixed_provider) || provider_initials(fixed_provider.name) %>
+                </span>
                 <p>
                   <small><%= t("custom.offers.form.provider_from") %></small>
                   <strong><%= fixed_provider.name %></strong>
@@ -371,7 +373,10 @@
 
               <% item.with_additional_body_section do %>
                 <span class="offer-provider js-offer-preview-provider" <%= "hidden" if preview_provider_name.blank? %>>
-                  <i class="fas fa-building" aria-hidden="true"></i>
+                  <%= tag.img src: preview_provider_logo_url, alt: "", hidden: preview_provider_logo_url.blank?,
+                              class: "offer-provider--logo js-offer-preview-provider-logo" %>
+                  <%= tag.i class: "fas fa-building js-offer-preview-provider-icon", "aria-hidden": true,
+                            hidden: preview_provider_logo_url.present? %>
                   <span class="js-offer-preview-provider-name"><%= preview_provider_name %></span>
                 </span>
               <% end %>

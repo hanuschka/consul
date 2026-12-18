@@ -18,8 +18,9 @@ class OffersController < ApplicationController
     listed_offers = Offer.listed_for(current_user)
     @filtered_offers = OffersQuery.new(listed_offers, filter_params).call
     @overview_map = Offers::OverviewMapService.new(@filtered_offers, all_offers: listed_offers)
-    @offers = apply_order(@filtered_offers.includes(:translations, :image, :provider, categories: :translations))
-                .page(params[:page])
+    @offers = apply_order(
+      @filtered_offers.includes(:translations, :image, { provider: :image }, categories: :translations)
+    ).page(params[:page])
   end
 
   def show
@@ -101,9 +102,9 @@ class OffersController < ApplicationController
 
     def available_providers
       @available_providers ||= if current_user.administrator?
-                                 Offer::Provider.order(:name)
+                                 Offer::Provider.includes(:image).order(:name)
                                else
-                                 Offer::Provider.for_user(current_user).order(:name)
+                                 Offer::Provider.for_user(current_user).includes(:image).order(:name)
                                end
     end
 

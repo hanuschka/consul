@@ -1,4 +1,7 @@
 class Offer::Provider < ApplicationRecord
+  # The image of a provider is its logo.
+  include Imageable
+
   has_many :provider_users, class_name: "Offer::ProviderUser", foreign_key: :offer_provider_id,
     dependent: :destroy, inverse_of: :provider
   has_many :users, through: :provider_users
@@ -36,6 +39,11 @@ class Offer::Provider < ApplicationRecord
     return none unless user&.confirmed?
 
     where(id: Offer::ProviderUser.where(user_id: user.id).select(:offer_provider_id))
+  end
+
+  # Nil without an uploaded file, so every place that names the provider keeps its placeholder.
+  def logo
+    image if image&.attached?
   end
 
   def reminder_recipients

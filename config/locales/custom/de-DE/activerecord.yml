@@ -239,6 +239,7 @@ de:
       offer/provider:
         name: "Name"
         email_list: "E-Mail-Adressen"
+        logo: "Logo"
       offer/translation:
         title: "Titel"
         short_description: "Kurzbeschreibung"

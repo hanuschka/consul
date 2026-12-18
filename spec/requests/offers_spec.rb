@@ -14,6 +14,14 @@ describe "Angebote provider form", type: :request do
     }.merge(overrides)
   end
 
+  def give_logo(provider)
+    provider.build_image(user: create(:user)).tap do |logo|
+      logo.attachment.attach(io: file_fixture("logo_header.png").open, filename: "logo_header.png",
+                             content_type: "image/png")
+      logo.save!
+    end
+  end
+
   before do
     allow(Setting).to receive(:[]).and_call_original
     allow(Setting).to receive(:[]).with("process.offers").and_return(false)
@@ -484,6 +492,37 @@ describe "Angebote provider form", type: :request do
       expect(provider_select.call.css("option").map(&:text)).to include("Anbieter X", "Anbieter Y")
       expect(Nokogiri::HTML(response.body).at_css("#offer-form-offer select[name='offer[provider_id]']")).to be_present
       expect(Nokogiri::HTML(response.body).at_css("#offer-form-offer .offer-form--provider")).to be_nil
+    end
+
+    it "shows the logo of the provider in the form and lets the preview follow the selection" do
+      give_logo(provider_x)
+      user = member_of(provider_x)
+      login_as(user)
+
+      get new_offer_path
+
+      page = Nokogiri::HTML(response.body)
+      preview = page.at_css(".js-offer-preview-provider")
+      expect(page.at_css(".offer-form--provider-logo img[alt='']")["src"])
+        .to start_with("/rails/active_storage/")
+      expect(preview.at_css("img.js-offer-preview-provider-logo:not([hidden])")["src"])
+        .to start_with("/rails/active_storage/")
+      expect(preview.at_css("i.js-offer-preview-provider-icon[hidden]")).to be_present
+
+      provider_y.add_email(user.email)
+      get new_offer_path
+
+      page = Nokogiri::HTML(response.body)
+      logo_of = lambda do |name|
+        options = page.css("select[name='offer[provider_id]'] option")
+
+        options.find { |option| option.text == name }["data-logo"]
+      end
+      expect(logo_of.call("Anbieter X")).to start_with("/rails/active_storage/")
+      expect(logo_of.call("Anbieter Y")).to be_nil
+      # Nothing is selected yet: the preview keeps the icon until a provider with a logo is chosen.
+      expect(page.at_css("img.js-offer-preview-provider-logo[hidden]")).to be_present
+      expect(page.at_css("i.js-offer-preview-provider-icon:not([hidden])")).to be_present
     end
 
     it "names the provider of an offer that is edited instead of offering a choice" do
@@ -1084,6 +1123,33 @@ describe "Angebote provider form", type: :request do
           .to eq "#{Offer.human_attribute_name(:provider)}: Jugendzentrum Nord"
       end
 
+      it "shows the logo of the provider in place of the icon, on the card and in the contact card" do
+        provider = create(:offer_provider, name: "Jugendzentrum Nord")
+        give_logo(provider)
+        offer = create(:offer, title: "Lesecafé", provider: provider, contact_name: "Anna Muster")
+        create(:offer, title: "Malkurs", provider: create(:offer_provider, name: "Volkshochschule"))
+
+        get offers_path
+
+        lines = Nokogiri::HTML(response.body).css(".resource-item .offer-provider").to_h do |line|
+          [line.text.squish.split(": ").last, line]
+        end
+        with_logo = lines.fetch("Jugendzentrum Nord")
+        expect(with_logo.at_css("img.offer-provider--logo[alt='']")["src"])
+          .to start_with("/rails/active_storage/")
+        expect(with_logo.at_css("i.fa-building")).to be_nil
+        expect(lines.fetch("Volkshochschule").at_css("img")).to be_nil
+        expect(lines.fetch("Volkshochschule").at_css("i.fa-building[aria-hidden='true']")).to be_present
+
+        get offer_path(offer)
+
+        who = Nokogiri::HTML(response.body).at_css("aside .sidebar-contact-person--who")
+        expect(who.at_css(".sidebar-contact-person--logo[aria-hidden='true'] img[alt='']")["src"])
+          .to start_with("/rails/active_storage/")
+        expect(who.at_css(".sidebar-contact-person--name").text.squish).to eq "Anna Muster"
+        expect(who.at_css(".sidebar-contact-person--role").text.squish).to eq "Jugendzentrum Nord"
+      end
+
       it "names the list in the way back from the page of an offer" do
         offer = create(:offer, title: "Lesecafé")
 
@@ -1162,6 +1228,24 @@ describe "Angebote provider form", type: :request do
           expect(image).not_to have_key("ai_label_html")
           expect(marker_properties["Malkurs"]["card"]).not_to have_key("image")
           expect(marker_properties["Malkurs"]["card"]).not_to have_key("image_area")
+        end
+
+        it "carries the logo of the provider into the map popup in place of the icon" do
+          provider = create(:offer_provider, name: "Jugendzentrum Nord")
+          give_logo(provider)
+          offer.update!(provider: provider)
+          pin(offer)
+          pin(create(:offer, title: "Malkurs", provider: create(:offer_provider, name: "Volkshochschule")))
+
+          get offers_path
+
+          provider_row = lambda do |title|
+            marker_properties[title]["card"]["rows"].find { |row| row["icon"] == "building" }
+          end
+
+          expect(provider_row.call("Lesecafé")["image"]).to start_with("/rails/active_storage/")
+          expect(provider_row.call("Lesecafé")["text"]).to eq "Jugendzentrum Nord"
+          expect(provider_row.call("Malkurs")).not_to have_key("image")
         end
 
         it "keeps the image out of the map popup while images are switched off" do

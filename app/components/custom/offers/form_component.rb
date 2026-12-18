@@ -234,6 +234,10 @@ class Offers::FormComponent < ApplicationComponent
     (fixed_provider || offer.provider)&.name
   end
 
+  def preview_provider_logo_url
+    helpers.offer_provider_logo_url(fixed_provider || offer.provider)
+  end
+
   def preview_category_names(kind)
     offer.categories_of(kind).map(&:name).select(&:present?)
   end
@@ -334,8 +338,11 @@ class Offers::FormComponent < ApplicationComponent
     offer.provider || (providers.first if providers.one?)
   end
 
+  # Every choice carries the address of its logo, so the preview card can follow the selection.
   def provider_choices
-    providers.map { |provider| [provider.name, provider.id] }
+    providers.map do |provider|
+      [provider.name, provider.id, { "data-logo": helpers.offer_provider_logo_url(provider) }.compact]
+    end
   end
 
   def provider_select_options

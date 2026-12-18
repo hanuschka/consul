@@ -302,6 +302,7 @@ en:
           hints:
             name: "The name identifies the provider in the administration, in the selection list of the entry form and in the reminder email. It is delivered through the open API and included in the search of the offers overview. The CSV import assigns the provider by exactly this name, so it should be unique."
             email_list: "One email address per line. People with these addresses can add offers for this provider and edit all of its offers once their account is confirmed. Addresses of people who have not registered yet are kept and apply automatically once they register. Removing an address withdraws the permission from that account immediately."
+            logo: "Optional. The logo appears wherever the provider is named: on the page of an offer, in the offers overview, on the map and in the entry form. It is shown in full and never cropped. A file with a transparent or white background works best."
           placeholders:
             name: e.g. Youth centre North
             email_list: |-

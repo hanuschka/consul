@@ -304,6 +304,7 @@ de:
           hints:
             name: "Der Name kennzeichnet den Anbieter in der Verwaltung, in der Auswahlliste des Eingabeformulars und in der Erinnerungs-E-Mail. Er wird über die offene Schnittstelle ausgegeben und bei der Suche in der Angebotsübersicht berücksichtigt. Beim CSV-Import wird der Anbieter über genau diesen Namen zugeordnet, deshalb sollte er eindeutig sein."
             email_list: "Eine E-Mail-Adresse pro Zeile. Personen mit diesen Adressen können nach Bestätigung ihres Kontos Angebote für diesen Anbieter einstellen und alle seine Angebote bearbeiten. Adressen von Personen, die noch nicht registriert sind, bleiben gespeichert und gelten automatisch, sobald sich die Person registriert. Wird eine Adresse entfernt, verliert das Konto diese Berechtigung sofort."
+            logo: "Freiwillig. Das Logo erscheint überall, wo der Anbieter genannt wird: auf der Seite eines Angebots, in der Angebotsübersicht, in der Karte und im Eingabeformular. Es wird vollständig gezeigt und nicht zugeschnitten. Am besten eignet sich eine Datei mit transparentem oder weißem Hintergrund."
           placeholders:
             name: z. B. Jugendzentrum Nord
             email_list: |-

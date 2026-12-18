@@ -187,7 +187,7 @@ class Adm::Projekts::PollQuestionsController < Adm::Projekts::BaseController
     end
 
     def matrix_offered?
-      @question.parent_question.blank? && !@question.bundle_question? && params[:bundle_question] != "true"
+      !@question.bundle_question? && params[:bundle_question] != "true"
     end
 
     def matrix_setup

@@ -70,18 +70,59 @@ describe "Matrix questions in /adm", type: :request do
       .not_to include("poll_question[votation_type_attributes][vote_type]")
   end
 
-  it "does not offer the matrix to a new bundle or a new sub-question" do
+  it "does not offer the matrix to a new bundle" do
     get new_adm_projekts_phase_poll_question_path(projekt_phase, bundle_question: true)
 
     expect(vote_type_select).to be_nil
     expect(html.at_css("textarea[name='matrix_setup[rows]']")).to be_nil
+  end
 
+  it "offers the matrix to a new sub-question of a bundle" do
     bundle = create(:poll_question, :bundle, poll: poll)
     get new_adm_projekts_phase_poll_question_path(projekt_phase, parent_question_id: bundle.id)
 
-    expect(vote_type_options).to include("unique")
-    expect(vote_type_options).not_to include("matrix")
-    expect(html.at_css("textarea[name='matrix_setup[rows]']")).to be_nil
+    expect(vote_type_options).to include("unique", "matrix")
+    expect(html.at_css("textarea[name='matrix_setup[rows]']")).to be_present
+    expect(html.at_css("input[name='poll_question[parent_question_id]']")["value"]).to eq bundle.id.to_s
+  end
+
+  describe "inside a bundle" do
+    let!(:bundle) { create(:poll_question, :bundle, poll: poll) }
+
+    def create_nested_matrix
+      post adm_projekts_phase_poll_questions_path(projekt_phase),
+           params: {
+             poll_question: { poll_id: poll.id, title: "Wie zufrieden sind Sie?",
+                              parent_question_id: bundle.id,
+                              votation_type_attributes: { vote_type: "matrix" } },
+             matrix_setup: { rows: "Kita\nSchule\nFreizeit", answers: "gut\nmittel\nschlecht\nweiß nicht",
+                             vote_type: "unique", max_votes: 1, mandatory: "1" }
+           }
+    end
+
+    it "creates the matrix as a sub-question with its rows and answers and returns to the bundle" do
+      expect { create_nested_matrix }.to change { Poll::Question.count }.by(1)
+
+      expect(matrix.parent_question).to eq bundle
+      expect(matrix.rows.map(&:title)).to eq %w[Kita Schule Freizeit]
+      expect(answer_titles(matrix)).to eq ["gut", "mittel", "schlecht", "weiß nicht"]
+      expect(matrix).to be_answer_mandatory
+      expect(bundle.reload.nested_questions).to eq [matrix]
+      expect(response).to redirect_to(adm_projekts_phase_poll_question_path(projekt_phase, bundle))
+    end
+
+    it "edits the rows of the matrix inside the bundle and returns to the bundle" do
+      create_nested_matrix
+
+      get edit_adm_projekts_phase_poll_question_path(projekt_phase, matrix)
+      expect(html.at_css("textarea[name='matrix_setup[rows]']").text).to include("Schule")
+
+      update_matrix(matrix, rows: %w[Kita Schule Sport], answers: ["gut", "schlecht"])
+
+      expect(matrix.reload.rows.map(&:title)).to eq %w[Kita Schule Sport]
+      expect(answer_titles(matrix)).to eq ["gut", "schlecht"]
+      expect(response).to redirect_to(adm_projekts_phase_poll_question_path(projekt_phase, bundle))
+    end
   end
 
   it "does not offer the matrix when an ordinary question is edited" do

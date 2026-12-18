@@ -214,6 +214,7 @@ de:
           create_question: Normale Frage erstellen
           create_bundle_question: Fragenbündel erstellen
           download_individual_answers: Einzelantworten herunterladen
+          download_individual_answers_with_address_grouping: Einzelantworten mit Adressgruppe
           test_mode:
             banner_title: Testmodus
             banner_text: Diese Abstimmung befindet sich im Testmodus. Sie können Antworten und Fragen frei bearbeiten und Teststimmen abgeben. Alle Teststimmen werden beim Freischalten unwiderruflich gelöscht.

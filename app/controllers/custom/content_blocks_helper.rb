@@ -246,6 +246,8 @@ module ContentBlocksHelper
 
     without_empty_tags = body.gsub(/<br\s*\/?>/, "")
     without_empty_tags = without_empty_tags.gsub(/<\/?(p|div|span)(\s[^>]*)?>/, "")
+    # A non-breaking space may be stored as the character or as the entity.
+    without_empty_tags = without_empty_tags.gsub(/&(nbsp|#160|#xa0);/i, "")
     without_empty_tags = without_empty_tags.gsub(/[\s\u00A0]/, "")
     without_empty_tags.blank?
   end

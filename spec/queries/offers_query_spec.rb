@@ -61,6 +61,37 @@ describe OffersQuery do
     expect(results(search: "Größe für")).to eq ["Malkurs"]
   end
 
+  describe "Meine Angebote" do
+    let(:provider) { create(:offer_provider) }
+    let(:member) { create(:user).tap { |user| provider.add_email(user.email) } }
+
+    def own_results(user, **params)
+      described_class.new(Offer.all, params, user).call.map(&:title).sort
+    end
+
+    before do
+      create(:offer, title: "Eigenes Angebot", provider: provider, categories: [sport])
+      create(:offer, title: "Selbst angelegt", author: member, categories: [culture])
+      create(:offer, title: "Fremdes Angebot", provider: create(:offer_provider), categories: [sport])
+    end
+
+    it "keeps the offers of the providers of the account and those it created" do
+      expect(own_results(member, my_posts_filter: "true")).to eq ["Eigenes Angebot", "Selbst angelegt"]
+    end
+
+    it "combines with the other filters" do
+      expect(own_results(member, my_posts_filter: "true", offer_type: [sport.id])).to eq ["Eigenes Angebot"]
+    end
+
+    it "changes nothing without an account or while the filter is off" do
+      everything = ["Eigenes Angebot", "Fremdes Angebot", "Selbst angelegt"]
+
+      expect(own_results(nil, my_posts_filter: "true")).to eq everything
+      expect(own_results(member)).to eq everything
+      expect(own_results(member, my_posts_filter: "false")).to eq everything
+    end
+  end
+
   it "treats search wildcards as plain text" do
     create(:offer, title: "Schwimmen")
 

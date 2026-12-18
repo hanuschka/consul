@@ -11,6 +11,8 @@ module CsvServices
       question_ids = root_questions.flat_map { |question| [question.id, *question.nested_questions.map(&:id)] }
       @vote_totals = ::Polls::AnswerVoteTotals.call(question_ids)
       @respondents = Poll::Answer.where(question_id: question_ids).group(:question_id).distinct.count(:author_id)
+      @row_respondents = Poll::Answer.where(question_id: question_ids).where.not(row_id: nil)
+        .group(:row_id).distinct.count(:author_id)
       @voters_count = @poll.voters.count
 
       CSV.generate(headers: false, col_sep: ";", force_quotes: true, encoding: "UTF-8") do |csv|
@@ -18,6 +20,11 @@ module CsvServices
         csv << []
 
         root_questions.each do |root_question|
+          if root_question.matrix_question?
+            process_matrix(root_question, csv)
+            next
+          end
+
           csv << question_headers(root_question)
 
           root_question.question_answers.each do |question_answer|
@@ -29,6 +36,11 @@ module CsvServices
           csv << []
 
           root_question.nested_questions.map do |nested_question|
+            if nested_question.matrix_question?
+              process_matrix(nested_question, csv)
+              next
+            end
+
             csv << question_headers(nested_question)
 
             nested_question.question_answers.each do |question_answer|
@@ -82,6 +94,25 @@ module CsvServices
         end
 
         row
+      end
+
+      def process_matrix(question, csv)
+        question.rows.each do |matrix_row|
+          csv << ["#{question_title(question)}: #{matrix_row.title} " \
+                  "(Antwortende: #{@row_respondents.fetch(matrix_row.id, 0)})", "Stimmenanzahl", "%"]
+
+          question.question_answers.each do |question_answer|
+            votes = @vote_totals.votes_for(question_answer, row: matrix_row)
+            csv << [question_answer.title, votes, formatted_percentage(votes)]
+          end
+
+          csv << []
+        end
+      end
+
+      def formatted_percentage(votes)
+        number_to_percentage(participants_percentage(votes), precision: 1, strip_insignificant_zeros: true,
+                                                             separator: ",", format: "%n%")
       end
 
       def participants_percentage(votes)

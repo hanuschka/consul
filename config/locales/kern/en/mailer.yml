@@ -205,6 +205,11 @@ en:
       title: Change to a followed report
       description: Sent to everyone following a report as soon as it changes. Whoever made the change does not receive an e-mail.
       recipient: Everyone following the report.
+  idea_mailer:
+    notify_author_about_official_answer:
+      title: Official answer to an idea
+      description: Sent to the submitting person as soon as their idea gets an official answer for the first time. Later changes to the answer send no further email. It can be switched off in the idea platform settings with “Email notification on official answer”.
+      recipient: The person who submitted the idea.
   mailers:
     welcome:
       subject: "Welcome to %{org_name}"

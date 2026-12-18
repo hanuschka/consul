@@ -315,6 +315,21 @@
 
         preview.querySelector(".js-offer-preview-provider-name").textContent = name;
         preview.querySelector(".js-offer-preview-provider").hidden = name === "";
+
+        var logoUrl = provider.value && option ? option.getAttribute("data-logo") || "" : "";
+        var logo = preview.querySelector(".js-offer-preview-provider-logo");
+        var icon = preview.querySelector(".js-offer-preview-provider-icon");
+
+        if (logo && icon) {
+          if (logoUrl) {
+            logo.setAttribute("src", logoUrl);
+          } else {
+            logo.removeAttribute("src");
+          }
+
+          logo.hidden = logoUrl === "";
+          icon.hidden = logoUrl !== "";
+        }
       }
 
       var type = form.querySelector(".js-offer-form-location-type:checked");

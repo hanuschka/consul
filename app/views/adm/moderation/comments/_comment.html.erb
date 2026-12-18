@@ -4,8 +4,8 @@
   <td class="kern-table__cell" data-field="author"><%= comment.author&.username %></td>
   <td class="kern-table__cell" data-field="flags_count"><%= comment.flags_count %></td>
   <td class="kern-table__cell" data-field="status">
-    <% status_key, badge_variant = moderation_status_badge(comment) %>
-    <span class="kern-badge <%= badge_variant %> kern-badge--small"><%= t("adm.moderation.comments.index.statuses.#{status_key}") %></span>
+    <% status_key, badge_style = moderation_status_badge(comment) %>
+    <%= kern_badge(t("adm.moderation.comments.index.statuses.#{status_key}"), style: badge_style, size: :small) %>
   </td>
   <td class="kern-table__cell" data-field="actions">
     <% if comment.hidden? %>

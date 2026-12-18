@@ -10,7 +10,7 @@
        data-adm-auto-refresh-active-value="<%= refresh[:active] %>"
        <% if refresh[:start_at] %>data-adm-auto-refresh-start-at-value="<%= refresh[:start_at] %>"<% end %>>
     <% if refresh[:active] %>
-      <span class="kern-badge kern-badge--success"><%= t(".badge") %></span>
+      <%= kern_badge(t("adm.projekts.phases.mitmachbox_results.live.badge"), style: :success) %>
     <% end %>
   </div>
 <% end %>

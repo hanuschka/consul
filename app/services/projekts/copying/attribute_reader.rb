@@ -30,6 +30,7 @@ class Projekts::Copying::AttributeReader
     Poll::Question,
     Poll::Question::Answer,
     Poll::Question::Answer::Video,
+    Poll::Question::Row,
     VotationType,
     Budget,
     Budget::Group,

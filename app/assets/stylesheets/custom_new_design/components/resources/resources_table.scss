@@ -71,11 +71,19 @@ body.custom-new-design .resources-table--head {
 }
 
 body.custom-new-design .resources-table--sort {
+  position: relative;
   display: inline-flex;
   gap: 5px;
   align-items: center;
   color: inherit;
   text-decoration: none;
+
+  // A finger needs more than the height of the word; the row stays as slim as it is.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+  }
 
   i {
     color: #9aa3ad;
@@ -142,10 +150,18 @@ body.custom-new-design .resources-table--row:hover > .resources-table--cell {
 }
 
 body.custom-new-design .resources-table--title {
+  position: relative;
   color: var(--dt-ink, #1b1f24);
   font-size: 16px;
   font-weight: 600;
   text-decoration: none;
+
+  // A finger needs more than the height of the line; the row stays as slim as it is.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
 
   &:hover {
     color: var(--dt-ink, #1b1f24);

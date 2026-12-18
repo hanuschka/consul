@@ -2,7 +2,7 @@ en:
   custom:
     notification_service_mailers:
       shared:
-        unsubscribe_html: If you do not want to receive any further notifications about this, click <a href="%{url}" target="_blank">here</a> and click the notification bell (you must be logged in).
+        unsubscribe_html: You receive this email because of your account settings. If you no longer want such notifications, switch them off in your <a href="%{url}" target="_blank">account under “Settings”</a> (you must be logged in).
       overdue_deficiency_reports:
         subject: Deficiency report without an answer
         p1_s: Two weeks ago you were assigned a deficiency report, which was not processed yet.

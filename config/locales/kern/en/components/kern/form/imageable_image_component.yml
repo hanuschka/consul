@@ -1,0 +1,7 @@
+en:
+  components:
+    kern:
+      form:
+        imageable_image_component:
+          credits_label: Image credit
+          credits_hint: "Shown small with the image, e.g. “©Name_stock.adobe.com”. Leave empty if no credit is needed."

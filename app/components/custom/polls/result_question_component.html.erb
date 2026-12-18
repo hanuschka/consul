@@ -8,7 +8,8 @@
             details: details,
             descriptions: descriptions,
             level: :nested,
-            heading: heading + 1
+            heading: heading + 1,
+            matrix: nested_question["vote_type"] == "matrix"
           ) %>
     <% end %>
   <% end %>

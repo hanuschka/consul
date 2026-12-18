@@ -5,9 +5,24 @@ en:
         title: Choose an email template
         tabs:
           email_defaults: Standard
+          projekts: Projects
+        projekts:
+          explanation: Inserts a block with the project's image, short description, runtime, current phase and a button to the project page.
+          empty: There are no published projects yet.
+          load_error: The project block could not be loaded. Please try again.
         saved_content_blocks:
           global_explanation: Internal newsletter content block templates visible to all administrators.
           user_explanation: Your own newsletter content block templates, visible only to you.
+      projekt_block:
+        runtime_label: Runtime
+        runtime:
+          range: "%{start} to %{end}"
+          from: "from %{start}"
+          until: "until %{end}"
+        current_phases:
+          one: Current phase
+          other: Current phases
+        button: Go to the project
       content_block_editor:
         add_with_ai_title: Create content block with AI
         add_at_top_title: Add new content block at the top

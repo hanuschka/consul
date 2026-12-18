@@ -13,4 +13,5 @@
   <%= render Adm::AttributeEditorComponent.new(Setting.find_by!(key: "municipal_plans.auto_archive"), :value, :boolean) %>
   <%= render Adm::AttributeEditorComponent.new(Setting.find_by!(key: "municipal_plans.procedure_steps"), :value, :boolean) %>
   <%= render Adm::AttributeEditorComponent.new(Setting.find_by!(key: "municipal_plans.default_view"), :value, :select, select_options: Resources::List::Views::ALL) %>
+  <%= render Adm::AttributeEditorComponent.new(Setting.find_by!(key: "municipal_plans.images"), :value, :boolean) %>
 </div>

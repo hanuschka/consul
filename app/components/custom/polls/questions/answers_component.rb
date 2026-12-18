@@ -3,10 +3,13 @@ load Rails.root.join("app", "components", "polls", "questions", "answers_compone
 class Polls::Questions::AnswersComponent < ApplicationComponent
   delegate :projekt_feature?, :projekt_phase_feature?, :answer_with_description?, to: :helpers
 
-  def initialize(question, answer_updated: nil, open_answer_updated: nil)
+  attr_reader :row
+
+  def initialize(question, answer_updated: nil, open_answer_updated: nil, row: nil)
     @question = question
     @answer_updated = answer_updated
     @open_answer_updated = open_answer_updated
+    @row = row
   end
 
   def question_answers
@@ -77,6 +80,8 @@ class Polls::Questions::AnswersComponent < ApplicationComponent
   end
 
   def multiple_choice?
+    return question.max_votes > 1 if question.matrix_question?
+
     question.votation_type&.multiple? && question.max_votes.present?
   end
 
@@ -107,7 +112,7 @@ class Polls::Questions::AnswersComponent < ApplicationComponent
 
     !::Polls::AnswerAllowanceQuery.call(
       question: question, user: current_user, title: question_answer.title,
-      recorded_answers: user_answers
+      recorded_answers: user_answers, row: row
     )
   end
 
@@ -121,4 +126,13 @@ class Polls::Questions::AnswersComponent < ApplicationComponent
   def new_design?
     Setting.new_design_enabled?
   end
+
+  private
+
+    def user_answers
+      @user_answers ||= begin
+        answers = helpers.poll_answers_by_question_for_current_user(question.poll)[question.id] || []
+        row ? answers.select { |answer| answer.row_id == row.id } : answers
+      end
+    end
 end

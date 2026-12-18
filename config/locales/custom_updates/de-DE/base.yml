@@ -179,8 +179,10 @@ de:
       goals:
         filter:
           heading: UN-Nachhaltigkeitsziele
+        own_heading: Nachhaltigkeitsziele
       related_list_selector:
         goal_list: Sie können ein oder mehrere SDGs wählenoder im nachfolgenden Feld nach bestimmten Zielen und Unterzielen suchen. Für mehr Infos besuchen Sie die %{link}.
+        own_goal_list: Wählen Sie eines oder mehrere Ziele aus oder suchen Sie im nachfolgenden Feld danach.
         title: UN-Nachhaltigkeitsziele
       targets:
         label: Filter für Unterziele (%{more_link})

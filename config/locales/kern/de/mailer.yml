@@ -205,6 +205,11 @@ de:
       title: Änderung an einem gefolgten Anliegen
       description: Wird an alle gesendet, die einem Anliegen folgen, sobald es sich ändert. Wer die Änderung selbst vorgenommen hat, erhält keine E-Mail.
       recipient: Alle, die dem Anliegen folgen.
+  idea_mailer:
+    notify_author_about_official_answer:
+      title: Offizielle Antwort zur Idee
+      description: Wird an die einreichende Person gesendet, sobald ihre Idee zum ersten Mal eine offizielle Antwort erhält. Spätere Änderungen der Antwort lösen keine weitere E-Mail aus. Der Versand lässt sich in den Einstellungen der Ideenplattform über „E-Mail-Benachrichtigung bei offizieller Antwort“ abschalten.
+      recipient: Die Person, die die Idee eingereicht hat.
   mailers:
     welcome:
       subject: "Willkommen bei %{org_name}"

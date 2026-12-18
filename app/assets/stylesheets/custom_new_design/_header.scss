@@ -230,6 +230,12 @@ $homepage-image-header-max-width: 1920px;
       line-height: 1.12;
       color: var(--brand-color);
     }
+
+    // The header title large on top, the subtitle in the small line below it.
+    &.-title-large b {
+      margin-top: 0;
+      margin-bottom: 4px;
+    }
   }
 
   .homepage-image-header--title-wrapper {

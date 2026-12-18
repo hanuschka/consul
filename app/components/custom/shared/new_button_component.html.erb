@@ -23,8 +23,8 @@
   <% end %>
 <% end %>
 
-<% if permission_problem_key.present? %>
+<% if note_permission_problem_key.present? %>
   <div class="<%= not_allowed_message_classes %>" tabindex="-1" style='display:none'>
-    <%= permission_problem_message(permission_problem_key) %>
+    <%= permission_problem_message(note_permission_problem_key) %>
   </div>
 <% end %>

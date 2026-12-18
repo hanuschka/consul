@@ -39,6 +39,12 @@ class Adm::Projekts::PollQuestionImports::ListItemComponent < ApplicationCompone
       BADGE_STYLES.fetch(display_status, "info")
     end
 
+    def state_badge_loader
+      if analyzing?
+        tag.span(class: "kern-loader kern-loader--visible", aria: { hidden: true })
+      end
+    end
+
     def file_names
       @file_names ||= question_import.source_files.map { |file| file.filename.to_s }
     end

@@ -505,7 +505,9 @@ $filter-box-control-border: #8a929c;
   padding: 4px 12px;
   background: #fff;
   border: 1px solid $filter-box-control-border;
-  border-radius: 999px;
+  // Half the minimum height: a one-line chip stays a pill, a label over several lines
+  // gets a rounded box instead of running across the curve.
+  border-radius: 16px;
   font-size: 14px;
   font-weight: 400;
   line-height: 20px;

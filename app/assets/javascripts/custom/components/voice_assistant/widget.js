@@ -88,19 +88,32 @@
         App.AssistantUserResourceForm.initialize(container);
       }
 
-      this.session = new App.VoiceAssistantSession({
+      this.hideFailure(widget);
+
+      const session = new App.VoiceAssistantSession({
         widget: widget,
         vizContainer: widget.querySelector(".js-va-viz"),
         waveColor: this.getWaveColor(widget),
         createSessionUrl: config.createSessionUrl,
         codename: config.codename,
         projektPhaseId: config.projektPhaseId,
-        onStatusChange: (status) => this.handleStatusChange(widget, status),
-        onError: (message) => this.handleError(widget, message)
+        connectTimeoutMs: Number(config.connectTimeoutMs),
+        onStatusChange: (status) => this.handleSessionStatusChange(session, widget, status),
+        onFailure: (failure) => this.showFailure(widget, failure)
       });
+      this.session = session;
       this.sessionWidget = widget;
 
-      this.session.start();
+      session.start();
+    },
+
+    // A session the widget has let go of (closed or replaced) still finishes its
+    // own teardown; its late status changes must not touch the widget or forget
+    // the session that replaced it.
+    handleSessionStatusChange(session, widget, status) {
+      if (this.session !== session) return;
+
+      this.handleStatusChange(widget, status);
     },
 
     forgetSession(widget) {
@@ -152,12 +165,31 @@
       widget.classList.remove("-va-notice-hidden");
     },
 
-    handleError(widget, message) {
-      widget.classList.remove("-listening");
-      widget.classList.remove("-va-muted");
-      widget.classList.remove("-va-live");
-      widget.classList.remove("-va-starting");
-      console.error("Voice assistant session error:", message);
+    // The message takes the place of the wave, beside the start button, and is
+    // announced through its live region.
+    showFailure(widget, failure) {
+      const failureMessage = this.getFailureMessage(widget);
+
+      failureMessage.textContent = failureMessage.dataset[`${failure}Message`];
+      widget.classList.add("-va-failed");
+
+      // The control that started the attempt is hidden while connecting, so
+      // keyboard focus fell back to the page or sits on a hidden button: hand it
+      // to the start button. Focus the citizen moved into the form stays put.
+      const focusedElement = document.activeElement;
+
+      if (focusedElement === document.body || widget.contains(focusedElement)) {
+        widget.querySelector(".js-va-start").focus();
+      }
+    },
+
+    hideFailure(widget) {
+      widget.classList.remove("-va-failed");
+      this.getFailureMessage(widget).textContent = "";
+    },
+
+    getFailureMessage(widget) {
+      return widget.querySelector(".js-va-failure");
     },
 
     updateMuteTooltip(widget, kind) {
@@ -194,6 +226,7 @@
       widget.classList.remove("-va-starting");
       widget.dataset.state = "idle";
 
+      this.hideFailure(widget);
       this.resetNotice(widget);
     },
 

@@ -49,6 +49,17 @@ describe "Navigation over the header image", type: :request do
     expect(bar_classes(root_path)).to include "top-bar-wrapper--nav-veil"
   end
 
+  it "lays the dark veil on the homepage or on a landing page that chose it" do
+    create_landing_page("mobil", landing_navigation_over_header: "veil_dark")
+
+    expect(bar_classes(page_path("mobil"))).to include "top-bar-wrapper--nav-veil-dark"
+    expect(bar_classes(root_path)).to include "top-bar-wrapper--nav-veil"
+
+    set_setting("extended_option.general.homepage_navigation_over_header", "veil_dark")
+
+    expect(bar_classes(root_path)).to include "top-bar-wrapper--nav-veil-dark"
+  end
+
   it "colours the navigation with the link colour of the homepage or the landing page, veil or not" do
     create_landing_page("mobil", landing_navigation_link_color: "#ffffff")
     set_setting("extended_option.general.homepage_navigation_link_color", "#c00000")

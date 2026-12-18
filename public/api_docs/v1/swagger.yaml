@@ -11002,6 +11002,7 @@ paths:
                               type: string
                               enum:
                               - veil
+                              - veil_dark
                               - clear
                               example: veil
                             brand_color:
@@ -11231,6 +11232,7 @@ paths:
                             type: string
                             enum:
                             - veil
+                            - veil_dark
                             - clear
                             example: veil
                           brand_color:
@@ -11427,9 +11429,11 @@ paths:
                       type: string
                       enum:
                       - veil
+                      - veil_dark
                       - clear
-                      description: 'Whether a white veil sits behind the navigation
-                        on the header image: veil or clear. The text colour is landing_navigation_link_color'
+                      description: 'Whether a light veil, a dark veil or none sits behind
+                        the navigation on the header image: veil, veil_dark or clear. The text colour
+                        is landing_navigation_link_color'
                     brand_color:
                       type: string
                       nullable: true
@@ -11655,6 +11659,7 @@ paths:
                             type: string
                             enum:
                             - veil
+                            - veil_dark
                             - clear
                             example: veil
                           brand_color:
@@ -11873,6 +11878,7 @@ paths:
                             type: string
                             enum:
                             - veil
+                            - veil_dark
                             - clear
                             example: veil
                           brand_color:
@@ -12072,9 +12078,11 @@ paths:
                       type: string
                       enum:
                       - veil
+                      - veil_dark
                       - clear
-                      description: 'Whether a white veil sits behind the navigation
-                        on the header image: veil or clear. The text colour is landing_navigation_link_color'
+                      description: 'Whether a light veil, a dark veil or none sits behind
+                        the navigation on the header image: veil, veil_dark or clear. The text colour
+                        is landing_navigation_link_color'
                     brand_color:
                       type: string
                       nullable: true
@@ -33522,6 +33530,7 @@ components:
           type: string
           enum:
           - veil
+          - veil_dark
           - clear
           description: select (homepage)
         extended_option.general.homepage_navigation_link_color:

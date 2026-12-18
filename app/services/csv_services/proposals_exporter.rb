@@ -52,6 +52,7 @@ module CsvServices
           "image_credits",
           "district",
           "geometry",
+          "address",
           "similar_contributions"
         ]
       end
@@ -83,6 +84,7 @@ module CsvServices
           sanitize_for_csv(proposal.image&.credits),
           proposal.district&.name,
           format_geometry(proposal.map_location&.features),
+          sanitize_for_csv(proposal.map_location&.approximated_address),
           similar_contributions_count(proposal)
         ]
       end

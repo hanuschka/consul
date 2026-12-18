@@ -14,9 +14,10 @@ class OffersController < ApplicationController
     authorize! :index, Offer
 
     @categories_by_kind = Offer::Category.includes(:translations).group_by(&:kind)
+    @own_offers_filter = own_offers_filter?
     @filters_active = filter_params.values.any?(&:present?)
     listed_offers = Offer.listed_for(current_user)
-    @filtered_offers = OffersQuery.new(listed_offers, filter_params).call
+    @filtered_offers = OffersQuery.new(listed_offers, filter_params, current_user).call
     @overview_map = Offers::OverviewMapService.new(@filtered_offers, all_offers: listed_offers)
     @offers = apply_order(@filtered_offers.includes(:translations, :image, :provider, categories: :translations))
                 .page(params[:page])
@@ -131,7 +132,18 @@ class OffersController < ApplicationController
     end
 
     def filter_params
-      params.permit(:search, **Offer::Category::KINDS.to_h { |kind| [kind.to_sym, []] }).to_h.symbolize_keys
+      category_filters = Offer::Category::KINDS.to_h { |kind| [kind.to_sym, []] }
+      permitted = params.permit(:search, :my_posts_filter, **category_filters).to_h.symbolize_keys
+
+      own_offers_filter? ? permitted : permitted.except(:my_posts_filter)
+    end
+
+    # "Meine Angebote" exists only for an account with offers of its own. For everyone else
+    # the group is not shown and the param in an address is ignored.
+    def own_offers_filter?
+      return @own_offers_filter if defined?(@own_offers_filter)
+
+      @own_offers_filter = Offer.own_for(current_user).exists?
     end
 
     def offer_params

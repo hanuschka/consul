@@ -74,6 +74,7 @@ main.dt-detail-offer .dt-detail-place .leaflet-control-geosearch {
   }
 
   .offer-form--steps {
+    position: relative;
     display: flex;
     gap: 8px;
     margin: 0;
@@ -365,8 +366,10 @@ main.dt-detail-offer .dt-detail-place .leaflet-control-geosearch {
     font-size: 13px;
     line-height: 1.4;
 
+    // On the right, also where no recommendation stands beside it.
     .js-offer-form-count {
       flex: none;
+      margin-left: auto;
       font-variant-numeric: tabular-nums;
 
       &.-over {
@@ -451,6 +454,15 @@ main.dt-detail-offer .dt-detail-place .leaflet-control-geosearch {
     background: #fff;
     color: var(--brand-color);
     font-weight: 700;
+    overflow: hidden;
+
+    // The logo of the provider in place of the initials, shown in full.
+    img {
+      width: 100%;
+      height: 100%;
+      padding: 3px;
+      object-fit: contain;
+    }
   }
 
   // Image: the upload area on the left, notice, AI marker and credits beside it.
@@ -467,6 +479,7 @@ main.dt-detail-offer .dt-detail-place .leaflet-control-geosearch {
     }
 
     .direct-image-upload {
+      width: 100%;
       height: auto;
       min-height: 230px;
       aspect-ratio: 49 / 29;
@@ -713,9 +726,9 @@ main.dt-detail-offer .dt-detail-place .leaflet-control-geosearch {
     gap: 8px;
     min-height: 44px;
     margin: 0;
-    padding: 0 16px;
+    padding: 8px 16px;
     border: 1.5px solid var(--offer-form-input-border);
-    border-radius: 999px;
+    border-radius: 22px;
     background-color: #fff;
     color: $main-text-color;
     font-size: 16px;
@@ -1202,7 +1215,43 @@ main.dt-detail-offer .dt-detail-place .leaflet-control-geosearch {
   }
 }
 
+// The logo of the provider in the provider line of an offer card (overview and preview in
+// the form), in place of the building icon: shown in full at the height of a line of text.
+.offer-provider--logo {
+  width: auto;
+  max-width: 64px;
+  height: 22px;
+  margin-right: 4px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+// The preview swaps logo and icon with the selected provider.
+.offer-provider [hidden] {
+  display: none;
+}
+
 // A note behind the title of an unpublished offer in the table.
 .resources-table .offers-table--state .fas {
   margin-right: 4px;
+}
+
+// The offers table carries a column per category group, and their values are long lists.
+// From the width of a table on (a phone keeps its two lines) they break into lines, so the
+// table fits the page instead of scrolling sideways; the title keeps a readable width and
+// every row starts at its top. Eight columns only fit a desktop page when long words such as
+// "Nachbarschaftshilfe" may be hyphenated; short words and the title stay whole.
+@container resources-table (min-width: 560px) {
+  body.custom-new-design .offers-list .resources-table--cell {
+    vertical-align: top;
+    white-space: normal;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 5 5;
+
+    &.-title {
+      width: auto;
+      min-width: 160px;
+      hyphens: manual;
+    }
+  }
 }

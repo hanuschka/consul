@@ -44,6 +44,11 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity $transition-base;
+
+      // On a phone the bar is hardly wider than a long name: a slim fade leaves the name readable.
+      @media (max-width: $small-tablet-viewport-start) {
+        width: 28px;
+      }
     }
 
     &::before {

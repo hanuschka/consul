@@ -243,7 +243,7 @@ class SiteCustomization::ContentBlock < ApplicationRecord
   def repair_html_body
     return if body.blank?
 
-    self.body = Nokogiri::HTML::DocumentFragment.parse(body).to_html
+    self.body = Nokogiri::HTML::DocumentFragment.parse(ContentBlocks::ImageCredits.strip(body)).to_html
   end
 
   def sanitize_body

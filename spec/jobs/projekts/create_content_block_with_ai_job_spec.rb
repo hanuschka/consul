@@ -12,11 +12,13 @@ describe Projekts::CreateContentBlockWithAiJob do
   end
 
   def generate(**options)
-    ProjektContentBlocks::Services::DispatchCreateWithAi.call(
-      projekt: projekt,
-      prompt: "Ein Block über das Sommerfest",
-      **options
-    )
+    perform_enqueued_jobs(only: described_class) do
+      ProjektContentBlocks::Services::DispatchCreateWithAi.call(
+        projekt: projekt,
+        prompt: "Ein Block über das Sommerfest",
+        **options
+      )
+    end
   end
 
   before do

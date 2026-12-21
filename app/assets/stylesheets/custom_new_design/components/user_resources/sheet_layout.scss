@@ -635,6 +635,10 @@ body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label
   transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
 }
 
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label[hidden] {
+  display: none !important;
+}
+
 body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label:hover,
 body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment:hover {
   border-color: var(--dt-field-border-hover) !important;
@@ -719,7 +723,8 @@ body.custom-new-design main.user-resources-form.-sheet aside.sidebar a.button.up
   background: var(--dt-tint);
 }
 
-body.custom-new-design main.user-resources-form.-sheet input.dt-input {
+body.custom-new-design main.user-resources-form.-sheet input.dt-input,
+body.custom-new-design main.user-resources-form.-sheet select.dt-input {
   display: block;
   width: 100%;
   height: 48px !important;
@@ -734,14 +739,21 @@ body.custom-new-design main.user-resources-form.-sheet input.dt-input {
   transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
-body.custom-new-design main.user-resources-form.-sheet input.dt-input:hover {
+body.custom-new-design main.user-resources-form.-sheet input.dt-input:hover,
+body.custom-new-design main.user-resources-form.-sheet select.dt-input:hover {
   border-color: var(--dt-field-border-hover);
 }
 
-body.custom-new-design main.user-resources-form.-sheet input.dt-input:focus {
+body.custom-new-design main.user-resources-form.-sheet input.dt-input:focus,
+body.custom-new-design main.user-resources-form.-sheet select.dt-input:focus {
   border-color: var(--dt-brand);
   box-shadow: var(--dt-field-focus);
   outline: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet select.dt-input {
+  max-height: none;
+  appearance: auto;
 }
 
 body.custom-new-design main.user-resources-form.-sheet .dt-field {
@@ -1626,7 +1638,8 @@ body.custom-new-design {
 
 body.custom-new-design main.user-resources-form.-sheet textarea.user-resources-form--banner-editor-title,
 body.custom-new-design main.user-resources-form.-sheet .ck.ck-editor,
-body.custom-new-design main.user-resources-form.-sheet input.dt-input {
+body.custom-new-design main.user-resources-form.-sheet input.dt-input,
+body.custom-new-design main.user-resources-form.-sheet select.dt-input {
   box-shadow: var(--dt-field-shadow-inset);
   transition: border-color 140ms ease, box-shadow 180ms ease, background-color 140ms ease;
 }
@@ -1772,14 +1785,16 @@ body.custom-new-design main.user-resources-form.-sheet .dt-error-text i {
 
 body.custom-new-design main.user-resources-form.-sheet textarea.user-resources-form--banner-editor-title.dt-invalid,
 body.custom-new-design main.user-resources-form.-sheet .ck.ck-editor.dt-invalid,
-body.custom-new-design main.user-resources-form.-sheet input.dt-input.dt-invalid {
+body.custom-new-design main.user-resources-form.-sheet input.dt-input.dt-invalid,
+body.custom-new-design main.user-resources-form.-sheet select.dt-input.dt-invalid {
   border-color: var(--dt-error);
   box-shadow: inset 0 0 0 1px var(--dt-error);
 }
 
 body.custom-new-design main.user-resources-form.-sheet textarea.user-resources-form--banner-editor-title.dt-invalid:focus,
 body.custom-new-design main.user-resources-form.-sheet .ck.ck-editor.dt-invalid:focus-within,
-body.custom-new-design main.user-resources-form.-sheet input.dt-input.dt-invalid:focus {
+body.custom-new-design main.user-resources-form.-sheet input.dt-input.dt-invalid:focus,
+body.custom-new-design main.user-resources-form.-sheet select.dt-input.dt-invalid:focus {
   border-color: var(--dt-error);
   box-shadow: var(--dt-error-focus);
 }

@@ -78,7 +78,7 @@ module CustomHelper
   def process_custom_content_if_needed(content, projekt: nil)
     return content if content.blank?
 
-    new_content = content
+    new_content = content_block_image_credits(content)
 
     if projekt.present?
       new_content = process_shortcodes(new_content, projekt: projekt)
@@ -92,6 +92,18 @@ module CustomHelper
     new_content = process_oembeds(new_content)
 
     new_content
+  end
+
+  # Puts the credit stored with an admin image on the images of an already sanitized
+  # content block body. Display only: the label is never part of a saved body.
+  def content_block_image_credits(html)
+    return html if html.blank?
+
+    labelled = ContentBlocks::ImageCredits.apply(html) do |credits|
+      Shared::ImageCreditComponent.new(credits: credits).render_in(view_render_context)
+    end
+
+    html.html_safe? ? labelled.html_safe : labelled
   end
 
   def process_iframe_embeds(content)

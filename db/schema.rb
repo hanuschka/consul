@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_16_120000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_18_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -107,6 +107,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_16_120000) do
     t.datetime "updated_at", null: false
     t.bigint "user_id"
     t.text "search_text"
+    t.string "credits", default: ""
     t.index ["projekt_id"], name: "index_admin_images_on_projekt_id"
     t.index ["search_text"], name: "index_admin_images_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["tsv"], name: "index_admin_images_on_tsv", using: :gin
@@ -1037,7 +1038,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_16_120000) do
     t.datetime "updated_at", null: false
     t.bigint "deficiency_report_category_id"
     t.bigint "deficiency_report_status_id"
-    t.bigint "deficiency_report_officer_id"
     t.integer "cached_votes_total", default: 0
     t.integer "cached_votes_up", default: 0
     t.integer "cached_votes_down", default: 0
@@ -1066,7 +1066,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_16_120000) do
     t.index ["cached_votes_up"], name: "index_deficiency_reports_on_cached_votes_up"
     t.index ["deficiency_report_category_id"], name: "index_deficiency_reports_on_deficiency_report_category_id"
     t.index ["deficiency_report_intake_channel_id"], name: "index_deficiency_reports_on_intake_channel_id"
-    t.index ["deficiency_report_officer_id"], name: "index_deficiency_reports_on_deficiency_report_officer_id"
     t.index ["deficiency_report_status_id"], name: "index_deficiency_reports_on_deficiency_report_status_id"
     t.index ["deficiency_report_subcategory_id"], name: "index_deficiency_reports_on_subcategory_id"
     t.index ["hidden_at"], name: "index_deficiency_reports_on_hidden_at"
@@ -3816,6 +3815,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_16_120000) do
     t.integer "footer_position"
     t.text "landing_ai_context"
     t.string "landing_navigation_over_header", default: "veil", null: false
+    t.boolean "landing_header_title_large", default: false, null: false
     t.index ["footer_key"], name: "index_site_customization_pages_on_footer_key", unique: true
     t.index ["landing_show_in_top_nav"], name: "pages_landing_show_in_top_nav"
     t.index ["projekt_id"], name: "index_site_customization_pages_on_projekt_id"
@@ -4041,6 +4041,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_16_120000) do
     t.bigint "brevo_contact_id"
     t.datetime "brevo_synced_at"
     t.datetime "welcome_email_sent_at"
+    t.boolean "adm_email_on_new_formular_answer", default: false
     t.index ["bam_street_id"], name: "index_users_on_bam_street_id"
     t.index ["brevo_contact_id"], name: "index_users_on_brevo_contact_id", unique: true, where: "(brevo_contact_id IS NOT NULL)"
     t.index ["city_street_id"], name: "index_users_on_city_street_id"
@@ -4320,7 +4321,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_16_120000) do
   add_foreign_key "deficiency_report_watches", "users"
   add_foreign_key "deficiency_reports", "deficiency_report_categories"
   add_foreign_key "deficiency_reports", "deficiency_report_intake_channels"
-  add_foreign_key "deficiency_reports", "deficiency_report_officers"
   add_foreign_key "deficiency_reports", "deficiency_report_statuses"
   add_foreign_key "deficiency_reports", "deficiency_report_subcategories"
   add_foreign_key "documents", "users"

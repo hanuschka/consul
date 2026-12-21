@@ -73,6 +73,13 @@ class Offer < ApplicationRecord
     published.or(where(provider_id: Offer::Provider.for_user(user).select(:id)))
   end
 
+  # The offers an account answers for: those of its providers and those it created itself.
+  def self.own_for(user)
+    return none if user.blank?
+
+    where(provider_id: Offer::Provider.for_user(user).select(:id)).or(where(author_id: user.id))
+  end
+
   def suspended?
     suspended_at.present?
   end

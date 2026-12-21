@@ -109,7 +109,7 @@ class DeficiencyReport < ApplicationRecord
   scope :not_closed, -> { joins(:status).where(deficiency_report_statuses: { archive_reports: false }) }
   scope :archived, -> { where.not(archived_at: nil) }
   scope :not_archived, -> { where(archived_at: nil) }
-  scope :closed_to_archive, -> { closed.not_archived.where("status_changed_at < ?", 7.days.ago) }
+  scope :closed_to_archive, -> { closed.not_archived.where(status_changed_at: ...7.days.ago) }
 
   # Whichever of the two timestamps sits closer to now is the one the reminder delay counts from.
   OVERDUE_EFFECTIVE_DATE_SQL = <<~SQL.squish.freeze
@@ -326,6 +326,17 @@ class DeficiencyReport < ApplicationRecord
 
   def section_tracking_user
     author
+  end
+
+  def assign_responsible_on_filing(filed_by)
+    officer = filed_by&.deficiency_report_officer
+    return assign_default_responsible if officer.blank? || officer.manage_all?
+
+    update_columns(
+      responsible_type: officer.class.name,
+      responsible_id: officer.id,
+      assigned_at: Time.zone.now
+    )
   end
 
   def assign_default_responsible

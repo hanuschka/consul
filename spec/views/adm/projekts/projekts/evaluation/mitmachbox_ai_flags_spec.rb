@@ -37,7 +37,6 @@ describe "AI flags of a Mitmachbox phase", type: :view do
     )
   end
 
-  # Each render adds to the same output; the checks scope to their own part.
   def render_findings(phase_data = data)
     render partial: "adm/projekts/projekts/evaluation/phase_key_findings",
            locals: { phase: phase_data, accent: "#0E7490", accent_light: "#CFFAFE" }
@@ -76,15 +75,18 @@ describe "AI flags of a Mitmachbox phase", type: :view do
     let(:unverified) { {} }
 
     it "shows no flag for an unflagged one" do
-      render_findings
-      render_summary
-      page = render_cards
+      findings = render_findings
+      summary = render_summary
+      cards = render_cards
 
-      expect(page).to have_css(".insight-card", count: 2)
-      expect(page).to have_css(".report-summary--phase-body")
-      expect(page).to have_css("#phase-#{phase_record.id} p.adm-evaluation-row__summary")
-      expect(page).not_to have_css(".evaluation-ai-unverified")
-      expect(page).not_to have_text flag
+      expect(findings).to have_css(".insight-card", count: 2)
+      expect(summary).to have_css(".report-summary--phase-body")
+      expect(cards).to have_css("#phase-#{phase_record.id} p.adm-evaluation-row__summary")
+
+      [findings, summary, cards].each do |part|
+        expect(part).not_to have_css(".evaluation-ai-unverified")
+        expect(part).not_to have_text flag
+      end
     end
   end
 

@@ -13,6 +13,8 @@
   // What lies over the lower edge of a Mapbox map and would cover a card.
   var MAPBOX_NOTICE = ".mapbox-instruction-overlay";
   var LINK_PATTERN = /^(https?:\/\/|mailto:|tel:)/i;
+  // An address on this site or a full web address, nothing else (no javascript:, no data:).
+  var IMAGE_PATTERN = /^(https?:\/\/|\/(?!\/))/i;
 
   // The popup of a map marker, the same on every map and for every module: a
   // small version of the tiles of the lists. The server says which parts a
@@ -70,6 +72,16 @@
 
       return "<i class=\"" + (style === "far" ? "far" : "fas") + " fa-" + App.MapPopupCard.iconName(name) + "\"" +
         (safeColor ? " style=\"color:" + safeColor + "\"" : "") + " aria-hidden=\"true\"></i>";
+    },
+
+    // A small picture in place of the icon of a row, e.g. the logo of the provider of an offer.
+    rowImageHtml: function(url) {
+      if (typeof url !== "string" || !IMAGE_PATTERN.test(url)) {
+        return "";
+      }
+
+      return "<img class=\"map-popup-card--row-image\" src=\"" + App.MapPopupCard.escapeHtml(url) +
+        "\" alt=\"\" loading=\"lazy\">";
     },
 
     hasImage: function(card) {
@@ -210,7 +222,7 @@
           text = "<span>" + text + "</span>";
         }
 
-        return "<li class=\"map-popup-card--row\">" + self.iconHtml(row.icon) +
+        return "<li class=\"map-popup-card--row\">" + (self.rowImageHtml(row.image) || self.iconHtml(row.icon)) +
           (row.label ? "<span class=\"show-for-sr\">" + escape(row.label) + ": </span>" : "") + text + "</li>";
       }).join("") + "</ul>";
     },

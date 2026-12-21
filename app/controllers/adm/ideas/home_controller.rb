@@ -29,7 +29,8 @@ class Adm::Ideas::HomeController < Adm::Ideas::BaseController
 
         @stats = [
           { value: Idea.count, label: t("adm.ideas.home.stats.total"), icon: "lightbulb" },
-          { value: Idea.where("created_at >= ?", 1.week.ago).count, label: t("adm.ideas.home.stats.new_this_week"), icon: "new_releases" },
+          { value: Idea.where(created_at: Time.current.all_week).count,
+            label: t("adm.ideas.home.stats.new_this_week"), icon: "new_releases" },
           { value: Idea.active.count, label: t("adm.ideas.home.stats.active"), icon: "pending" },
           { value: Idea.archived.count, label: t("adm.ideas.home.stats.archived"), icon: "check_circle" }
         ]

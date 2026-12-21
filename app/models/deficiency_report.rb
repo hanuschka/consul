@@ -328,6 +328,17 @@ class DeficiencyReport < ApplicationRecord
     author
   end
 
+  def assign_responsible_on_filing(filed_by)
+    officer = filed_by&.deficiency_report_officer
+    return assign_default_responsible if officer.blank? || officer.manage_all?
+
+    update_columns(
+      responsible_type: officer.class.name,
+      responsible_id: officer.id,
+      assigned_at: Time.zone.now
+    )
+  end
+
   def assign_default_responsible
     default_responsible = district&.default_deficiency_report_responsible ||
                           subcategory&.default_responsible ||

@@ -14,7 +14,7 @@ class Adm::DeficiencyReports::HomeController < Adm::DeficiencyReports::BaseContr
       SectionActivity.for_section("deficiency_reports")
         .for_trackables("DeficiencyReport", scoped_deficiency_reports.select(:id)),
       limit: 10,
-      page_param: :activity_page
+      page_key: "activity_page"
     )
 
     @stats = [

@@ -25,7 +25,7 @@ class Adm::Officing::HomeController < Adm::Officing::BaseController
                   I18n.t("adm.section_settings.intro_text_defaults.officing", default: nil)
     @notice = Setting["adm.officing.notice_active"].present? ? Setting["adm.officing.notice_message"] : nil
     @contact_persons = SectionContactPerson.for_section("officing")
-    @pagy_activities, @activities = pagy(SectionActivity.for_section("officing"), limit: 10, page_param: :activity_page)
+    @pagy_activities, @activities = pagy(SectionActivity.for_section("officing"), limit: 10, page_key: "activity_page")
 
     @stats = [
       { value: @budgets.size, label: t("adm.officing.home.stats.budgets"), icon: "account_balance_wallet" },

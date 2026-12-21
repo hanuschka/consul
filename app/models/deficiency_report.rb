@@ -109,7 +109,7 @@ class DeficiencyReport < ApplicationRecord
   scope :not_closed, -> { joins(:status).where(deficiency_report_statuses: { archive_reports: false }) }
   scope :archived, -> { where.not(archived_at: nil) }
   scope :not_archived, -> { where(archived_at: nil) }
-  scope :closed_to_archive, -> { closed.not_archived.where("status_changed_at < ?", 7.days.ago) }
+  scope :closed_to_archive, -> { closed.not_archived.where(status_changed_at: ...7.days.ago) }
 
   # Whichever of the two timestamps sits closer to now is the one the reminder delay counts from.
   OVERDUE_EFFECTIVE_DATE_SQL = <<~SQL.squish.freeze

@@ -125,9 +125,9 @@
 //= require leaflet-gesture-handling/dist/leaflet-gesture-handling
 //= require Leaflet.Deflate/dist/L.Deflate
 //= require @geoman-io/leaflet-geoman-free/dist/leaflet-geoman.min
-//= require ckeditor5/ckeditor5.umd
-//= require ckeditor5/translations/de
-//= require ckeditor5/translations/en
+//= require ckeditor5/dist/browser/ckeditor5.umd
+//= require ckeditor5/dist/translations/de.umd
+//= require ckeditor5/dist/translations/en.umd
 //= require ckeditor5/file-upload-plugin
 // require ckeditor5/file-upload-manager
 //= require html2canvas/dist/html2canvas.min
@@ -142,6 +142,8 @@
 //= require vendor_asset_urls
 //= require maps/mapbox_loader
 //= require_tree ./maps
+
+window.UploadFilesPlugin = window.createUploadFilesPlugin(CKEDITOR);
 
 var initialize_modules = function() {
   "use strict";

@@ -12,8 +12,11 @@ class ModalNotification < ApplicationRecord
     )
   end
 
-  scope :active, ->(timestamp = Time.zone.today) {
-    where("? BETWEEN active_from AND active_to", timestamp)
+  # An empty "Aktiv von" means from the moment it is saved, an empty
+  # "Aktiv bis" means without an end.
+  scope :active, ->(day = Time.zone.today) {
+    where("active_from IS NULL OR active_from <= ?", day)
+      .where("active_to IS NULL OR active_to >= ?", day)
       .order(created_at: :desc)
   }
 

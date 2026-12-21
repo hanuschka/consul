@@ -444,7 +444,16 @@ describe "Account page", type: :request do
       sign_in(create(:administrator).user)
       get account_path(view: "settings")
 
-      expect(card(I18n.t("custom.account.show.admin_notifications")).css("button[aria-pressed]").size).to eq(7)
+      expect(card(I18n.t("custom.account.show.admin_notifications")).css("button[aria-pressed]").size).to eq(8)
+    end
+
+    it "let the team switch on emails for new form entries" do
+      staff = create(:administrator).user
+      sign_in(staff)
+
+      patch account_path, params: { account: { adm_email_on_new_formular_answer: "true" }, view: "settings" }
+
+      expect(staff.reload.adm_email_on_new_formular_answer).to be(true)
     end
   end
 

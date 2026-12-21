@@ -6,4 +6,8 @@
           title: t("activerecord.attributes.offer/category.kinds.#{kind}"),
           options: Array(@categories_by_kind[kind]).map { |category| [category.name, category.id] } %>
   <% end %>
+
+  <% if @own_offers_filter %>
+    <%= render "shared/sidebar_filter/box/my_posts", box: box, title: t("custom.offers.index.own_offers") %>
+  <% end %>
 <% end %>

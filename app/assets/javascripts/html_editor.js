@@ -28,6 +28,7 @@
       var { ClassicEditor } = CKEDITOR;
 
       var editorPromise = ClassicEditor.create(textarea, {
+        licenseKey: "GPL",
         language: this.languageFor(textarea),
         plugins: this.toolbarFor(textarea).plugins,
         toolbar: {

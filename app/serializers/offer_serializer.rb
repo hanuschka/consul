@@ -33,7 +33,11 @@ class OfferSerializer < BaseSerializer
     def serialize_provider
       return if offer.provider.blank?
 
-      { id: offer.provider.id, name: offer.provider.name }
+      { id: offer.provider.id, name: offer.provider.name, logo_url: provider_logo_url }
+    end
+
+    def provider_logo_url
+      ImageSerializer.new(offer.provider.logo, include_variants: false).serialize&.dig(:url)
     end
 
     def serialize_categories

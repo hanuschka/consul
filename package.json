@@ -12,7 +12,7 @@
     "ace-builds": "^1.45.2",
     "chart.js": "^4.6.1",
     "chartjs-plugin-datalabels": "^2.2.0",
-    "ckeditor5": "43.3.0",
+    "ckeditor5": "49.3.1",
     "cropperjs": "^2.3.1",
     "esbuild": "^0.28.2",
     "glightbox": "^3.3.1",

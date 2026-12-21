@@ -350,7 +350,7 @@ en:
         Restricts the choice when assigning responsibility (report, category, subcategory) to officer groups; individual people are no longer selectable. In the admin area the assignment field then only shows groups. Enable this when reports should consistently be handled through the intended group processes rather than through individuals.
       intake_channel_required_for_on_behalf_of: Intake channel required for third-party reports
       intake_channel_required_for_on_behalf_of_description: >
-        Makes the intake channel (e.g. phone, email, in person) mandatory whenever a report is filed on behalf of a third person. The form then shows a required select with the configured channel options and a default value, both on the public form and in the admin area. Enable this when it should be traceable how third-party reports came in.
+        Makes the intake channel (e.g. phone, email, in person) mandatory when staff file a report on behalf of another person, in the admin area and on the public form. Only staff see the select, citizens do not. The requirement only applies once at least one intake channel exists. Enable this when it should be traceable how reports came in.
       allow_voting: User rating per deficiency
       allow_voting_description: >
         Enables a rating feature letting users support or prioritize individual deficiency reports. The number of ratings is shown publicly and helps administration identify frequently reported or especially urgent deficiencies sooner and prioritize accordingly.

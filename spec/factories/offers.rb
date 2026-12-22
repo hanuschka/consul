@@ -1,11 +1,25 @@
 FactoryBot.define do
-  factory :offer_category, class: "Offer::Category" do
-    kind { "offer_type" }
-    sequence(:name) { |n| "Kategorie #{n}" }
+  factory :offer_category_group, class: "Offer::CategoryGroup" do
+    sequence(:name) { |n| "Gruppe #{n}" }
+  end
 
-    Offer::Category::KINDS.each do |category_kind|
-      trait category_kind.to_sym do
-        kind { category_kind }
+  factory :offer_category, class: "Offer::Category" do
+    transient do
+      key { "offer_type" }
+    end
+
+    sequence(:name) { |n| "Kategorie #{n}" }
+    group do
+      Offer::CategoryGroup.find_by(key: key) ||
+        association(:offer_category_group,
+                    key: key,
+                    name: key.humanize,
+                    required: key.in?(Offer::CategoryGroup::PREDEFINED_KEYS))
+    end
+
+    %w[offer_type target_group costs accessibility social_area].each do |group_key|
+      trait group_key.to_sym do
+        key { group_key }
       end
     end
   end
@@ -19,10 +33,10 @@ FactoryBot.define do
     short_description { "<p>Kurzbeschreibung</p>" }
 
     after(:build) do |offer|
-      Offer::REQUIRED_CATEGORY_KINDS.each do |kind|
-        next if offer.category_assignments.any? { |assignment| assignment.category&.kind == kind }
+      Offer::CategoryGroup::PREDEFINED_KEYS.each do |key|
+        next if offer.category_assignments.any? { |assignment| assignment.category&.group&.key == key }
 
-        offer.category_assignments.build(category: create(:offer_category, kind: kind))
+        offer.category_assignments.build(category: create(:offer_category, key: key))
       end
     end
   end

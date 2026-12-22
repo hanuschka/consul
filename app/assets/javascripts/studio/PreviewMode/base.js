@@ -12,6 +12,47 @@
 
       const $document = $(document);
       $document.on("click", ".js-studio-preview-mode-button", this.handleViewModeToggle.bind(this));
+      $document.on("turbolinks:load", this.applyStoredViewMode.bind(this));
+
+      this.observer = new MutationObserver(this.applyToLoadedContent.bind(this));
+    },
+
+    // The cookie keeps the user view across pages and reloads: the server
+    // renders the body with -preview-mode, what only scripts hide is hidden
+    // here. A page Turbolinks restores from its cache may show the other view.
+    applyStoredViewMode() {
+      const viewSwitch = this.getViewSwitch();
+
+      if (!viewSwitch) return
+
+      const userView = document.cookie.split("; ").includes(`${viewSwitch.dataset.cookie}=1`);
+      const shownUserView = document.body.classList.contains("-preview-mode");
+
+      if (!userView && !shownUserView) return
+
+      if (userView !== shownUserView && this.reloadsOnViewSwitch()) {
+        this.reloadPage();
+        return;
+      }
+
+      const viewMode = userView ? "user" : "admin";
+
+      this.selectViewModeButton($(`.js-studio-preview-mode-button[data-view-mode="${viewMode}"]`));
+      this.togglePreviewMode(userView);
+    },
+
+    getViewSwitch() {
+      return document.querySelector(".js-studio-view-switch");
+    },
+
+    storeViewMode(userView) {
+      const cookieName = this.getViewSwitch().dataset.cookie;
+
+      if (userView) {
+        document.cookie = `${cookieName}=1; path=/; SameSite=Lax`;
+      } else {
+        document.cookie = `${cookieName}=; path=/; max-age=0; SameSite=Lax`;
+      }
     },
 
     handleViewModeToggle(event) {
@@ -24,16 +65,35 @@
         return;
       }
 
-      const $allViewModeButtons = $(".js-studio-preview-mode-button");
+      this.selectViewModeButton($clickedButton);
+      this.storeViewMode(viewMode === "user");
 
-      $allViewModeButtons.removeClass("-selected").attr("aria-checked", "false");
-      $clickedButton.addClass("-selected").attr("aria-checked", "true");
+      if (this.reloadsOnViewSwitch()) {
+        this.reloadPage();
+        return;
+      }
 
       if (viewMode === "user") {
         this.togglePreviewMode(true);
       } else {
         this.togglePreviewMode(false);
       }
+    },
+
+    // A page whose server lists other records in the user view is loaded again
+    // instead of hiding parts of it. The view switch of the admin topbar carries
+    // the marker: navigation, counts and cards of every page list for the viewer.
+    reloadsOnViewSwitch() {
+      return document.querySelector(".js-studio-reload-on-view-switch") !== null;
+    },
+
+    reloadPage() {
+      Turbolinks.visit(window.location.href, { action: "replace" });
+    },
+
+    selectViewModeButton($button) {
+      $(".js-studio-preview-mode-button").removeClass("-selected").attr("aria-checked", "false");
+      $button.addClass("-selected").attr("aria-checked", "true");
     },
 
     togglePreviewMode(activated) {
@@ -46,7 +106,8 @@
       const categoriesList = document.querySelector(".js-sidebar-card .categories--simple-selector");
       const anyCheckedCategory = categoriesList ? categoriesList.querySelector(".js-add-tag-link.selected") : false;
       const categoriesSidebarCard = categoriesList ? categoriesList.closest(".js-sidebar-card") : null;
-      const deactivatedPhases = document.querySelectorAll(".js-projekt-phase-tab.-deactivated");
+      // Only the tabs of the bar: the name of the phase in its head carries the class too.
+      const deactivatedPhases = document.querySelectorAll(".js-phase-tabs .js-projekt-phase-tab.-deactivated");
 
       $(".js-sidebar-card-edit-link").toggle(!previewModeEnabled);
       $(".projekt-banner-edit-field--controlls").toggle(!previewModeEnabled);
@@ -74,6 +135,66 @@
       }
 
       this.toggleEmptyContentBlocks(previewModeEnabled);
+      this.markEmptyHeadFields(previewModeEnabled);
+      this.markPollPagesLeft(previewModeEnabled);
+      this.watchLoadedContent(previewModeEnabled);
+
+      // Tabs that left or came back change whether the phase bar needs its arrows.
+      if (App.PhaseTabs) App.PhaseTabs.update();
+      // A page loaded in the user view keeps the class of the body, so the sidebar of a
+      // phase tab is measured again once the cards it hides are gone.
+      if (App.PhaseTabSidebar) App.PhaseTabSidebar.update();
+    },
+
+    // A field of the project head without text (mostly the subtitle) is not there for citizens.
+    // Asked on every switch: the field may have been filled in meanwhile.
+    markEmptyHeadFields(previewModeEnabled) {
+      document.querySelectorAll(".custom-page--banner .projekt-banner-edit-field-container").forEach((field) => {
+        const content = field.querySelector(".projekt-banner-edit-field-content");
+        const empty = !content || content.textContent.trim().length === 0;
+
+        field.classList.toggle("-preview-empty", previewModeEnabled && empty);
+      });
+    },
+
+    // The pages of a poll a citizen may open: where only the page shown is left, the list goes,
+    // and the box with it once it holds no number either.
+    markPollPagesLeft(previewModeEnabled) {
+      document.querySelectorAll(".dt-poll-insights").forEach((box) => {
+        const items = box.querySelectorAll(".dt-poll-insights--links > li");
+        const open = Array.prototype.filter.call(items, (item) =>
+          !item.querySelector(".-current, .dt-poll-insights--flag.-hidden-from-public")
+        );
+        const onlyCurrent = previewModeEnabled && open.length === 0;
+
+        box.classList.toggle("-preview-only-current", onlyCurrent);
+        box.classList.toggle("-preview-empty", onlyCurrent && !box.querySelector(".dt-poll-insights--count"));
+      });
+    },
+
+    // What comes later into the page (another phase, a filtered list, the next entries) comes
+    // as the administrator sees it, so the user view hides it again.
+    watchLoadedContent(on) {
+      if (on) {
+        this.observer.observe(document.body, { childList: true, subtree: true });
+      } else {
+        this.observer.disconnect();
+      }
+    },
+
+    applyToLoadedContent(mutations) {
+      const added = mutations.some((mutation) =>
+        Array.prototype.some.call(mutation.addedNodes, (node) => node.nodeType === Node.ELEMENT_NODE)
+      );
+
+      if (!added || this.applyQueued) return;
+
+      this.applyQueued = true;
+      window.requestAnimationFrame(() => {
+        this.applyQueued = false;
+
+        if (document.body.classList.contains("-preview-mode")) this.togglePreviewMode(true);
+      });
     },
 
     toggleEmptyContentBlocks(previewModeEnabled) {

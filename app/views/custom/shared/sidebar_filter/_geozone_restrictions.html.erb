@@ -2,7 +2,7 @@
 
 <h2 class="sidebar-title projekt-tag-chip-geozone-restriction projekt-tag-chip-icon"><%= t("custom.geozones.sidebar_filter.restrictions.title") %></h2>
 
-<div id='geozone_restriction' class='geozone-filter'>
+<div id='geozone_restriction' class='geozone-filter' role="radiogroup" aria-label="<%= t("custom.geozones.sidebar_filter.restrictions.title") %>">
 
   <ul>
     <li <%= "class=label-selected" if @selected_geozone_restriction == 'no_restriction' || @selected_geozone_restriction == '' %> >

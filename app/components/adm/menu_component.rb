@@ -12,7 +12,7 @@ class Adm::MenuComponent < Adm::BaseMenuComponent
       { label: t("adm.menu.items.apps"),              icon: "dashboard",        path: adm_apps_path },
       { label: t("adm.menu.items.api"),               icon: "integration_instructions", path: "#", subitems: api_subitems },
       { label: t("adm.menu.items.developer"),         icon: "logo_dev",         path: "#", subitems: developer_subitems }
-    ]
+    ].compact
   end
 
   private
@@ -29,6 +29,7 @@ class Adm::MenuComponent < Adm::BaseMenuComponent
         { label: t("adm.menu.items.application_subitems.system_user"),           path: edit_adm_system_user_path, active_prefix: "/adm/system_user" },
         { label: t("adm.menu.items.application_subitems.tags"),                  path: adm_tags_path },
         { label: t("adm.menu.items.application_subitems.age_ranges"),            path: adm_age_ranges_path },
+        { label: t("adm.menu.items.application_subitems.sdg_goals"),             path: adm_sdg_goals_path },
         { label: t("adm.menu.items.application_subitems.individual_groups"),     path: adm_individual_groups_path },
         { label: t("adm.menu.items.application_subitems.gdpr_settings"),         path: gdpr_adm_settings_path },
         { label: t("adm.menu.items.application_subitems.pages"),                 path: adm_site_customization_pages_path, active_prefix: "/adm/site_customization/pages" },

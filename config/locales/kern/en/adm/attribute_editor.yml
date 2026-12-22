@@ -3,6 +3,8 @@ en:
     attribute_editor:
       default_description: No description
       projekt_phase:
+        scene_backdrop_image_label: Your own photo for the backdrop
+        scene_backdrop_image_description: "A photo of the location, at least 800 pixels wide. Before the upload it is scaled down and blurred heavily in your browser; the sharp original never leaves your computer, and faces and number plates can no longer be recognised. Without a photo of your own the picture chosen above is used."
         lock_on_label: Lock date
         lock_on_description: "From this date, no more offline votes can be recorded via voting helpers. Votes already submitted are preserved. The lock date limits offline voting in time, e.g. after an event or at the end of a participation phase. Leave the field empty if no time limit is desired."
         phase_tab_name_label: Tab label
@@ -54,8 +56,14 @@ en:
         show_in_sidebar_filter_label: Project in the sidebar filter
         show_in_sidebar_filter_description: Includes the project in the sidebar's project filter, which users use to narrow proposals, debates and polls by project. Disable it if the project should not appear in those filter lists.
       image:
-        attachment_label: Image
-        attachment_description: "The image is shown at the top of the newsletter as a visual lead, directly below the logo and above the title. Use a landscape image with a clear subject that fits thematically with the newsletter content. Recommended format: at least 600 pixels wide, JPG or PNG. The image is required and must be uploaded before sending."
+        newsletter:
+          attachment_label: Image
+          attachment_description: "The image is shown at the top of the newsletter as a visual lead, directly below the logo and above the title. Use a landscape image with a clear subject that fits thematically with the newsletter content. Recommended format: at least 600 pixels wide, JPG or PNG. The image is required and must be uploaded before sending."
+        poll:
+          attachment_label: Poll image
+          attachment_description: "Shown as a thumbnail next to the title in the polls overview to aid quick visual recognition. Use a landscape image with a clear subject that fits the topic of the poll. Recommended format: at least 600 pixels wide, JPG or PNG."
+        ai_generated_label: AI-generated image
+        ai_generated_description: 'Shows the public notice "AI-generated image" on the image. Enable it for images created or edited with AI – this labelling is required by law. Replacing the image removes the label.'
         credits_label: Image credit
         credits_description: 'Shown small at the bottom of the image, in the page banner and on the tile in overviews, e.g. "©Name_stock.adobe.com". Leave empty if no credit is needed. Replacing the image removes the credit.'
       newsletter:
@@ -149,12 +157,20 @@ This logo should be readable on both light and dark backgrounds, since it appear
           subtitle_description: "The subtitle is shown directly below the header title over the background image. If the field is empty, no subtitle is shown."
           landing_hide_title_and_subtitle_label: Hide title and subtitle on topic page
           landing_hide_title_and_subtitle_description: "Hides the topic page's title and subtitle on the frontend. These values are then used only for internal configuration and not shown over the background image."
+          landing_header_title_large_label: Large header title above the subtitle
+          landing_header_title_large_description: "Shows the header title large and in the colour of the platform, with the subtitle small beneath it. Without this setting the header title stands small above the large subtitle. Turn it on when the name of the topic page should be the headline and the subtitle explains it."
 
 
           landing_site_logo_follow_to_landing_page_label: Click on logo leads to this landing page
           landing_site_logo_follow_to_landing_page_description: "When enabled, clicking the logo in the top navigation leads not to the general homepage but to the currently configured topic or area page."
           landing_navigation_link_color_label: Color of links in the top navigation
-          landing_navigation_link_color_description: "Set the font color of the links in the top navigation bar. This matters because the background image on this topic page can differ from the one on the homepage, and readability must be ensured."
+          landing_navigation_link_color_description: "Text colour of the top navigation of this landing page while it sits over the header image: links, language, menu icon and account, with and without the veil. The dropdown menus stay dark on white, and once scrolled the text is always dark. Choose a colour that stands out well against the header image of this page, for example white on a dark image without the veil."
+          landing_navigation_over_header_label: Navigation over the header image
+          landing_navigation_over_header_description: "Sets whether a light veil, a dark veil or none sits behind the top navigation over the header image of this landing page. Without the veil the header image shows up to the top edge. With the dark veil and without a veil the logo for transparent backgrounds replaces the regular logo if one is uploaded. Choose “With dark veil” for a dark or busy header image and set the link colour to white; choose “No veil” if your header image is an illustration or graphic the veil would cover. The text colour of the navigation is a setting of its own, the link colour. Once scrolled, the bar is always white with dark text."
+          landing_navigation_over_header_label_options:
+            veil: With veil
+            veil_dark: With dark veil
+            clear: No veil
           landing_ai_context_label: AI context for this landing page
           landing_ai_context_description: "Store background information that applies only to this landing page, for example the name and form of address of the municipality it represents. The text is never shown publicly; it replaces the platform-wide AI context for all evaluations of this landing page. Fill it in when several municipalities with their own form of address are represented on this platform."
       budget/phase:

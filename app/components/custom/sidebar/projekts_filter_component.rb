@@ -7,7 +7,8 @@ class Sidebar::ProjektsFilterComponent < ApplicationComponent
     scoped_projekt_ids:,
     all_resources:,
     current_tab_phase: nil,
-    current_projekt: nil
+    current_projekt: nil,
+    boxed: false
   )
     @top_level_active_projekts = top_level_active_projekts
     @top_level_archived_projekts = top_level_archived_projekts
@@ -15,6 +16,8 @@ class Sidebar::ProjektsFilterComponent < ApplicationComponent
     @all_resources = all_resources
     @current_tab_phase = current_tab_phase
     @current_projekt = current_projekt
+    # Inside Sidebar::FilterBoxComponent: only the list, applied on every change.
+    @boxed = boxed
   end
 
     def show_filter?

@@ -11,7 +11,8 @@ class ProjektStudio::FileInfoComponent < Files::ResourceAssetComponent
     user_email: nil,
     projekt: nil,
     dimensions: nil,
-    preview_url: nil
+    preview_url: nil,
+    credits: nil
   )
     @title = title
     @filename = filename
@@ -25,13 +26,14 @@ class ProjektStudio::FileInfoComponent < Files::ResourceAssetComponent
     @projekt = projekt
     @dimensions = dimensions
     @preview_url = preview_url
+    @credits = credits
   end
 
   private
 
     attr_reader :title, :filename, :content_type, :file_size, :file_url,
                 :created_at, :updated_at, :user_name, :user_email,
-                :projekt, :dimensions, :preview_url
+                :projekt, :dimensions, :preview_url, :credits
 
     def humanized_size
       return "" if file_size.blank?

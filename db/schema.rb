@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_22_114206) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -86,7 +86,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.tsvector "tsv"
     t.string "alt_text", default: ""
     t.bigint "projekt_id"
+    t.text "search_text"
     t.index ["projekt_id"], name: "index_admin_assets_on_projekt_id"
+    t.index ["search_text"], name: "index_admin_assets_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["type"], name: "index_admin_assets_on_type"
   end
 
@@ -104,7 +106,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id"
+    t.text "search_text"
+    t.string "credits", default: ""
     t.index ["projekt_id"], name: "index_admin_images_on_projekt_id"
+    t.index ["search_text"], name: "index_admin_images_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["tsv"], name: "index_admin_images_on_tsv", using: :gin
     t.index ["user_id"], name: "index_admin_images_on_user_id"
   end
@@ -520,6 +525,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.boolean "selection_email_deferred", default: false, null: false
     t.string "external_source"
     t.string "external_id"
+    t.text "search_text"
     t.index ["administrator_id"], name: "index_budget_investments_on_administrator_id"
     t.index ["author_id"], name: "index_budget_investments_on_author_id"
     t.index ["budget_id", "external_source", "external_id"], name: "index_budget_investments_on_budget_and_external_id", unique: true, where: "(external_id IS NOT NULL)"
@@ -530,6 +536,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.index ["heading_id"], name: "index_budget_investments_on_heading_id"
     t.index ["incompatible"], name: "index_budget_investments_on_incompatible"
     t.index ["masterportal_pin_id"], name: "index_budget_investments_on_masterportal_pin_id"
+    t.index ["search_text"], name: "index_budget_investments_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["selected"], name: "index_budget_investments_on_selected"
     t.index ["sentiment_id"], name: "index_budget_investments_on_sentiment_id"
     t.index ["tsv"], name: "index_budget_investments_on_tsv", using: :gin
@@ -1031,7 +1038,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.datetime "updated_at", null: false
     t.bigint "deficiency_report_category_id"
     t.bigint "deficiency_report_status_id"
-    t.bigint "deficiency_report_officer_id"
     t.integer "cached_votes_total", default: 0
     t.integer "cached_votes_up", default: 0
     t.integer "cached_votes_down", default: 0
@@ -1052,6 +1058,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.bigint "deficiency_report_intake_channel_id"
     t.bigint "deficiency_report_subcategory_id"
     t.bigint "recorded_by_id"
+    t.text "search_text"
     t.index ["cached_anonymous_votes_total"], name: "index_deficiency_reports_on_cached_anonymous_votes_total"
     t.index ["cached_votes_down"], name: "index_deficiency_reports_on_cached_votes_down"
     t.index ["cached_votes_score"], name: "index_deficiency_reports_on_cached_votes_score"
@@ -1059,13 +1066,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.index ["cached_votes_up"], name: "index_deficiency_reports_on_cached_votes_up"
     t.index ["deficiency_report_category_id"], name: "index_deficiency_reports_on_deficiency_report_category_id"
     t.index ["deficiency_report_intake_channel_id"], name: "index_deficiency_reports_on_intake_channel_id"
-    t.index ["deficiency_report_officer_id"], name: "index_deficiency_reports_on_deficiency_report_officer_id"
     t.index ["deficiency_report_status_id"], name: "index_deficiency_reports_on_deficiency_report_status_id"
     t.index ["deficiency_report_subcategory_id"], name: "index_deficiency_reports_on_subcategory_id"
     t.index ["hidden_at"], name: "index_deficiency_reports_on_hidden_at"
     t.index ["hot_score"], name: "index_deficiency_reports_on_hot_score"
     t.index ["recorded_by_id"], name: "index_deficiency_reports_on_recorded_by_id"
     t.index ["responsible_type", "responsible_id"], name: "index_deficiency_reports_on_responsible"
+    t.index ["search_text"], name: "index_deficiency_reports_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["tsv"], name: "index_deficiency_reports_on_tsv", using: :gin
   end
 
@@ -1257,6 +1264,22 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.index ["projekt_phase_id"], name: "index_formulars_on_projekt_phase_id"
   end
 
+  create_table "geocoding_addresses", force: :cascade do |t|
+    t.string "oid", null: false
+    t.string "street", null: false
+    t.string "house_number", null: false
+    t.string "postcode"
+    t.string "place"
+    t.decimal "latitude", precision: 10, scale: 7, null: false
+    t.decimal "longitude", precision: 10, scale: 7, null: false
+    t.string "search_text", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["latitude", "longitude"], name: "index_geocoding_addresses_on_latitude_and_longitude"
+    t.index ["oid"], name: "index_geocoding_addresses_on_oid", unique: true
+    t.index ["search_text"], name: "index_geocoding_addresses_on_search_text", opclass: :gin_trgm_ops, using: :gin
+  end
+
   create_table "geozones", id: :serial, force: :cascade do |t|
     t.string "name"
     t.string "html_map_coordinates"
@@ -1366,9 +1389,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.integer "timeframe", default: 50, null: false
     t.bigint "idea_officer_id"
     t.datetime "admin_accepted_at"
+    t.text "search_text"
     t.index ["author_id"], name: "index_ideas_on_author_id"
     t.index ["idea_category_id"], name: "index_ideas_on_idea_category_id"
     t.index ["idea_officer_id"], name: "index_ideas_on_idea_officer_id"
+    t.index ["search_text"], name: "index_ideas_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["tsv"], name: "index_ideas_on_tsv", using: :gin
   end
 
@@ -1598,6 +1623,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.tsvector "tsv"
     t.bigint "projekt_id"
     t.bigint "projekt_phase_id"
+    t.text "search_text"
     t.index ["allegations_end_date"], name: "index_legislation_processes_on_allegations_end_date"
     t.index ["allegations_start_date"], name: "index_legislation_processes_on_allegations_start_date"
     t.index ["debate_end_date"], name: "index_legislation_processes_on_debate_end_date"
@@ -1610,6 +1636,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.index ["projekt_id"], name: "index_legislation_processes_on_projekt_id"
     t.index ["projekt_phase_id"], name: "index_legislation_processes_on_projekt_phase_id"
     t.index ["result_publication_date"], name: "index_legislation_processes_on_result_publication_date"
+    t.index ["search_text"], name: "index_legislation_processes_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["start_date"], name: "index_legislation_processes_on_start_date"
   end
 
@@ -1641,8 +1668,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.integer "cached_votes_down", default: 0
     t.boolean "selected"
     t.integer "cached_votes_score", default: 0
+    t.text "search_text"
     t.index ["cached_votes_score"], name: "index_legislation_proposals_on_cached_votes_score"
     t.index ["legislation_process_id"], name: "index_legislation_proposals_on_legislation_process_id"
+    t.index ["search_text"], name: "index_legislation_proposals_on_search_text", opclass: :gin_trgm_ops, using: :gin
   end
 
   create_table "legislation_question_option_translations", id: :serial, force: :cascade do |t|
@@ -2068,11 +2097,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.string "legacy_id"
     t.boolean "city_wide", default: false, null: false
     t.bigint "procedure_step_id"
+    t.text "search_text"
     t.index ["given_order"], name: "index_municipal_plans_on_given_order"
     t.index ["legacy_id"], name: "index_municipal_plans_on_legacy_id", unique: true
     t.index ["procedure_step_id"], name: "index_municipal_plans_on_procedure_step_id"
     t.index ["released_plan_id"], name: "index_municipal_plans_on_released_plan_id"
     t.index ["responsible_type", "responsible_id"], name: "index_municipal_plans_on_responsible"
+    t.index ["search_text"], name: "index_municipal_plans_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["status"], name: "index_municipal_plans_on_status"
     t.index ["tsv"], name: "index_municipal_plans_on_tsv", using: :gin
   end
@@ -2126,11 +2157,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
   end
 
   create_table "offer_categories", force: :cascade do |t|
-    t.string "kind", null: false
     t.integer "given_order"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["kind", "given_order"], name: "index_offer_categories_on_kind_and_given_order"
+    t.bigint "offer_category_group_id", null: false
+    t.index ["offer_category_group_id"], name: "index_offer_categories_on_offer_category_group_id"
   end
 
   create_table "offer_category_assignments", force: :cascade do |t|
@@ -2143,12 +2174,33 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.index ["offer_id"], name: "index_offer_category_assignments_on_offer_id"
   end
 
+  create_table "offer_category_group_translations", force: :cascade do |t|
+    t.bigint "offer_category_group_id", null: false
+    t.string "locale", null: false
+    t.string "name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["locale"], name: "index_offer_category_group_translations_on_locale"
+    t.index ["offer_category_group_id"], name: "idx_on_offer_category_group_id_8fb766f5c8"
+  end
+
+  create_table "offer_category_groups", force: :cascade do |t|
+    t.string "key"
+    t.string "icon"
+    t.boolean "required", default: false, null: false
+    t.integer "given_order"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_offer_category_groups_on_key", unique: true
+  end
+
   create_table "offer_category_translations", force: :cascade do |t|
     t.bigint "offer_category_id", null: false
     t.string "locale", null: false
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "keywords"
     t.index ["locale"], name: "index_offer_category_translations_on_locale"
     t.index ["offer_category_id"], name: "index_offer_category_translations_on_offer_category_id"
   end
@@ -2207,9 +2259,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.date "expires_on"
     t.datetime "deactivated_at"
     t.string "location_type", default: "on_site", null: false
+    t.text "search_text"
+    t.tsvector "tsv"
     t.index ["author_id"], name: "index_offers_on_author_id"
     t.index ["provider_id"], name: "index_offers_on_provider_id"
     t.index ["review_status"], name: "index_offers_on_review_status"
+    t.index ["search_text"], name: "index_offers_on_search_text", opclass: :gin_trgm_ops, using: :gin
+    t.index ["tsv"], name: "index_offers_on_tsv", using: :gin
   end
 
   create_table "officing_manager_assignments", force: :cascade do |t|
@@ -2285,12 +2341,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.integer "answer_weight", default: 1
     t.bigint "officing_manager_id"
     t.integer "question_answer_id"
+    t.bigint "row_id"
     t.index ["author_id"], name: "index_poll_answers_on_author_id"
     t.index ["officing_manager_id"], name: "index_poll_answers_on_officing_manager_id"
     t.index ["question_answer_id"], name: "index_poll_answers_on_question_answer_id"
     t.index ["question_id", "answer"], name: "index_poll_answers_on_question_id_and_answer"
+    t.index ["question_id", "author_id", "row_id", "question_answer_id"], name: "index_poll_answers_unique_matrix_vote", unique: true, where: "(row_id IS NOT NULL)"
     t.index ["question_id", "author_id"], name: "index_poll_answers_unique_map_point_answer", unique: true, where: "(answer IS NULL)"
     t.index ["question_id"], name: "index_poll_answers_on_question_id"
+    t.index ["row_id"], name: "index_poll_answers_on_row_id"
   end
 
   create_table "poll_ballot_sheets", id: :serial, force: :cascade do |t|
@@ -2356,12 +2415,14 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.text "officer_assignment_id_log", default: ""
     t.text "author_id_log", default: ""
     t.integer "question_answer_id"
+    t.bigint "row_id"
     t.index ["answer"], name: "index_poll_partial_results_on_answer"
     t.index ["author_id"], name: "index_poll_partial_results_on_author_id"
     t.index ["booth_assignment_id", "date"], name: "index_poll_partial_results_on_booth_assignment_id_and_date"
     t.index ["origin"], name: "index_poll_partial_results_on_origin"
     t.index ["question_answer_id"], name: "index_poll_partial_results_on_question_answer_id"
     t.index ["question_id"], name: "index_poll_partial_results_on_question_id"
+    t.index ["row_id"], name: "index_poll_partial_results_on_row_id"
   end
 
   create_table "poll_question_answer_translations", id: :serial, force: :cascade do |t|
@@ -2425,6 +2486,24 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.index ["poll_question_id"], name: "index_poll_question_translations_on_poll_question_id"
   end
 
+  create_table "poll_question_row_translations", force: :cascade do |t|
+    t.bigint "poll_question_row_id", null: false
+    t.string "locale", null: false
+    t.string "title"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["locale"], name: "index_poll_question_row_translations_on_locale"
+    t.index ["poll_question_row_id"], name: "index_poll_question_row_translations_on_poll_question_row_id"
+  end
+
+  create_table "poll_question_rows", force: :cascade do |t|
+    t.integer "question_id", null: false
+    t.integer "given_order", default: 1, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["question_id"], name: "index_poll_question_rows_on_question_id"
+  end
+
   create_table "poll_questions", id: :serial, force: :cascade do |t|
     t.integer "proposal_id"
     t.integer "poll_id"
@@ -2449,6 +2528,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.boolean "randomize_answers", default: false, null: false
     t.boolean "randomize_position", default: false, null: false
     t.boolean "answers_in_columns", default: false, null: false
+    t.text "search_text"
     t.index ["author_id"], name: "index_poll_questions_on_author_id"
     t.index ["context_id"], name: "index_poll_questions_on_context_id"
     t.index ["contexted_clone_of_poll_question_id"], name: "index_poll_questions_on_contexted_clone_of_poll_question_id"
@@ -2457,6 +2537,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.index ["parent_question_id"], name: "index_poll_questions_on_parent_question_id"
     t.index ["poll_id"], name: "index_poll_questions_on_poll_id"
     t.index ["proposal_id"], name: "index_poll_questions_on_proposal_id"
+    t.index ["search_text"], name: "index_poll_questions_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["tsv"], name: "index_poll_questions_on_tsv", using: :gin
   end
 
@@ -2529,7 +2610,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.index ["officer_assignment_id"], name: "index_poll_voters_on_officer_assignment_id"
     t.index ["officing_manager_id"], name: "index_poll_voters_on_officing_manager_id"
     t.index ["poll_id", "document_number", "document_type"], name: "doc_by_poll"
-    t.index ["poll_id"], name: "index_poll_voters_on_poll_id"
+    t.index ["poll_id", "origin"], name: "index_poll_voters_on_poll_id_and_origin"
     t.index ["user_id"], name: "index_poll_voters_on_user_id"
   end
 
@@ -2561,11 +2642,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.string "ai_stats_refresh_status"
     t.datetime "ai_stats_refreshed_at"
     t.boolean "live", default: true, null: false
+    t.text "search_text"
     t.index ["budget_id"], name: "index_polls_on_budget_id", unique: true
     t.index ["geozone_restricted"], name: "index_polls_on_geozone_restricted"
     t.index ["projekt_id"], name: "index_polls_on_projekt_id"
     t.index ["projekt_phase_id"], name: "index_polls_on_projekt_phase_id"
     t.index ["related_type", "related_id"], name: "index_polls_on_related_type_and_related_id"
+    t.index ["search_text"], name: "index_polls_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["starts_at", "ends_at"], name: "index_polls_on_starts_at_and_ends_at"
   end
 
@@ -2811,6 +2894,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.boolean "show_budget_segments", default: true, null: false
     t.boolean "show_heatmap", default: false, null: false
     t.boolean "show_poll_stats", default: false, null: false
+    t.boolean "show_channels", default: false, null: false
+    t.boolean "show_hours", default: false, null: false
+    t.boolean "show_languages", default: false, null: false
+    t.boolean "show_crosstabs", default: false, null: false
+    t.boolean "show_rounds", default: false, null: false
+    t.boolean "show_open_answer_themes", default: false, null: false
     t.index ["projekt_phase_id"], name: "index_projekt_phase_evaluation_visibilities_on_projekt_phase_id", unique: true
   end
 
@@ -2980,6 +3069,16 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.index ["projekt_point_of_interest_category_id"], name: "projekt_point_of_interest_category"
   end
 
+  create_table "projekt_press_settings", force: :cascade do |t|
+    t.bigint "projekt_id", null: false
+    t.integer "phase_ids", array: true
+    t.jsonb "content", default: {}, null: false
+    t.jsonb "texts", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["projekt_id"], name: "index_projekt_press_settings_on_projekt_id", unique: true
+  end
+
   create_table "projekt_question_answers", force: :cascade do |t|
     t.bigint "projekt_question_id"
     t.bigint "projekt_question_option_id"
@@ -3121,6 +3220,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.datetime "whatsapp_broadcast_sent_at"
     t.string "whatsapp_broadcast_slug"
     t.integer "imported_content_block_template_ids", default: [], null: false, array: true
+    t.text "search_text"
     t.index ["activated"], name: "index_projekts_on_activated"
     t.index ["copied_from_projekt_id"], name: "index_projekts_on_copied_from_projekt_id"
     t.index ["imported_by_ai"], name: "index_projekts_on_imported_by_ai"
@@ -3129,6 +3229,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.index ["on_dt_global_overview"], name: "index_projekts_on_on_dt_global_overview"
     t.index ["parent_id"], name: "index_projekts_on_parent_id"
     t.index ["published_at"], name: "index_projekts_on_published_at"
+    t.index ["search_text"], name: "index_projekts_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["show_in_homepage"], name: "index_projekts_on_show_in_homepage"
     t.index ["show_in_individual_list"], name: "index_projekts_on_show_in_individual_list"
     t.index ["show_in_navigation"], name: "index_projekts_on_show_in_navigation"
@@ -3211,6 +3312,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.jsonb "similar_contributions_matches"
     t.string "external_source"
     t.string "external_id"
+    t.text "search_text"
     t.index ["author_id", "hidden_at"], name: "index_proposals_on_author_id_and_hidden_at"
     t.index ["author_id"], name: "index_proposals_on_author_id"
     t.index ["cached_votes_down"], name: "index_proposals_on_cached_votes_down"
@@ -3225,6 +3327,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.index ["projekt_id"], name: "index_proposals_on_projekt_id"
     t.index ["projekt_phase_id", "external_source", "external_id"], name: "index_proposals_on_phase_and_external_id", unique: true, where: "(external_id IS NOT NULL)"
     t.index ["projekt_phase_id"], name: "index_proposals_on_projekt_phase_id"
+    t.index ["search_text"], name: "index_proposals_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["selected"], name: "index_proposals_on_selected"
     t.index ["sentiment_id"], name: "index_proposals_on_sentiment_id"
     t.index ["tsv"], name: "index_proposals_on_tsv", using: :gin
@@ -3418,10 +3521,24 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.index ["user_id"], name: "index_saved_content_blocks_on_user_id"
   end
 
+  create_table "sdg_goal_translations", force: :cascade do |t|
+    t.bigint "sdg_goal_id", null: false
+    t.string "locale", null: false
+    t.string "own_title"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["locale"], name: "index_sdg_goal_translations_on_locale"
+    t.index ["sdg_goal_id"], name: "index_sdg_goal_translations_on_sdg_goal_id"
+  end
+
   create_table "sdg_goals", force: :cascade do |t|
     t.integer "code", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "own", default: false, null: false
+    t.string "short_code"
+    t.integer "position", default: 0, null: false
+    t.index "lower((short_code)::text)", name: "index_sdg_goals_on_lower_short_code", unique: true
     t.index ["code"], name: "index_sdg_goals_on_code", unique: true
   end
 
@@ -3712,12 +3829,14 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.boolean "landing", default: false
     t.integer "landing_nav_position"
     t.boolean "landing_site_logo_follow_to_landing_page", default: false
-    t.string "landing_navigation_link_color", default: "#000000"
+    t.string "landing_navigation_link_color", default: "#1b1f24"
     t.string "brand_color"
     t.datetime "published_at"
     t.string "footer_key"
     t.integer "footer_position"
     t.text "landing_ai_context"
+    t.string "landing_navigation_over_header", default: "veil", null: false
+    t.boolean "landing_header_title_large", default: false, null: false
     t.index ["footer_key"], name: "index_site_customization_pages_on_footer_key", unique: true
     t.index ["landing_show_in_top_nav"], name: "pages_landing_show_in_top_nav"
     t.index ["projekt_id"], name: "index_site_customization_pages_on_projekt_id"
@@ -3728,6 +3847,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_site_customization_videos_on_name", unique: true
+  end
+
+  create_table "sms_delivery_counts", force: :cascade do |t|
+    t.date "day", null: false
+    t.integer "deliveries", default: 0, null: false
+    t.datetime "limit_reported_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["day"], name: "index_sms_delivery_counts_on_day", unique: true
   end
 
   create_table "stats_versions", id: :serial, force: :cascade do |t|
@@ -3934,6 +4062,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.bigint "brevo_contact_id"
     t.datetime "brevo_synced_at"
     t.datetime "welcome_email_sent_at"
+    t.boolean "adm_email_on_new_formular_answer", default: false
     t.index ["bam_street_id"], name: "index_users_on_bam_street_id"
     t.index ["brevo_contact_id"], name: "index_users_on_brevo_contact_id", unique: true, where: "(brevo_contact_id IS NOT NULL)"
     t.index ["city_street_id"], name: "index_users_on_city_street_id"
@@ -4213,7 +4342,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
   add_foreign_key "deficiency_report_watches", "users"
   add_foreign_key "deficiency_reports", "deficiency_report_categories"
   add_foreign_key "deficiency_reports", "deficiency_report_intake_channels"
-  add_foreign_key "deficiency_reports", "deficiency_report_officers"
   add_foreign_key "deficiency_reports", "deficiency_report_statuses"
   add_foreign_key "deficiency_reports", "deficiency_report_subcategories"
   add_foreign_key "documents", "users"
@@ -4266,6 +4394,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
   add_foreign_key "navbar_items", "projekts"
   add_foreign_key "newsletters", "recipient_groups"
   add_foreign_key "notifications", "users"
+  add_foreign_key "offer_categories", "offer_category_groups"
   add_foreign_key "offer_category_assignments", "offer_categories"
   add_foreign_key "offer_category_assignments", "offers"
   add_foreign_key "offer_managers", "users"
@@ -4281,16 +4410,19 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
   add_foreign_key "poll_answer_map_points", "poll_answers", on_delete: :cascade
   add_foreign_key "poll_answers", "officing_managers"
   add_foreign_key "poll_answers", "poll_question_answers", column: "question_answer_id", on_delete: :nullify
+  add_foreign_key "poll_answers", "poll_question_rows", column: "row_id"
   add_foreign_key "poll_answers", "poll_questions", column: "question_id"
   add_foreign_key "poll_booth_assignments", "polls"
   add_foreign_key "poll_officer_assignments", "poll_booth_assignments", column: "booth_assignment_id"
   add_foreign_key "poll_partial_results", "poll_booth_assignments", column: "booth_assignment_id"
   add_foreign_key "poll_partial_results", "poll_officer_assignments", column: "officer_assignment_id"
   add_foreign_key "poll_partial_results", "poll_question_answers", column: "question_answer_id", on_delete: :nullify
+  add_foreign_key "poll_partial_results", "poll_question_rows", column: "row_id"
   add_foreign_key "poll_partial_results", "poll_questions", column: "question_id"
   add_foreign_key "poll_partial_results", "users", column: "author_id"
   add_foreign_key "poll_question_answer_videos", "poll_question_answers", column: "answer_id"
   add_foreign_key "poll_question_answers", "poll_questions", column: "question_id"
+  add_foreign_key "poll_question_rows", "poll_questions", column: "question_id"
   add_foreign_key "poll_questions", "poll_question_answers", column: "context_id"
   add_foreign_key "poll_questions", "poll_questions", column: "contexted_clone_of_poll_question_id"
   add_foreign_key "poll_questions", "poll_questions", column: "contextualize_by_poll_question_id"
@@ -4328,6 +4460,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
   add_foreign_key "projekt_phase_subscriptions", "users"
   add_foreign_key "projekt_phases", "age_ranges"
   add_foreign_key "projekt_phases", "projekts"
+  add_foreign_key "projekt_press_settings", "projekts"
   add_foreign_key "projekt_questions", "projekt_phases"
   add_foreign_key "projekt_settings", "projekts"
   add_foreign_key "projekt_subscriptions", "projekts"

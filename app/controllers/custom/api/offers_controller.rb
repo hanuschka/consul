@@ -20,7 +20,7 @@ class Api::OffersController < Api::BaseController
   private
 
     def published_offers
-      Offer.published.includes(:translations, :provider, :map_location, :image,
+      Offer.published.includes(:translations, { provider: :image }, :map_location, :image,
                                categories: :translations)
     end
 

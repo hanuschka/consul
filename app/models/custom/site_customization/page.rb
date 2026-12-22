@@ -13,7 +13,17 @@ include MachineTranslatable
   AUDITED_ATTRIBUTES = %i[
     slug status footer_position landing_show_in_top_nav landing_hide_title_and_subtitle
     landing_site_logo_follow_to_landing_page landing_navigation_link_color brand_color
+    landing_navigation_over_header landing_header_title_large
   ].freeze
+
+  # Whether a light veil, a dark veil or none sits behind the top navigation on the header image
+  # of the homepage or a landing page. The colour of the navigation is a setting of its own (link
+  # colour below).
+  NAVIGATION_OVER_HEADER_STYLES = %w[veil veil_dark clear].freeze
+
+  # Link colour of the top navigation over the header image, homepage and landing pages alike:
+  # the dark ink of the new design.
+  DEFAULT_NAVIGATION_LINK_COLOR = "#1b1f24".freeze
 
   # Footer and landing pages are instance configuration; projekt pages are
   # content saved by the studio editor far too often to keep every revision.
@@ -58,6 +68,7 @@ include MachineTranslatable
                    netiquette contact_us open_source accessibility_report].freeze
 
   validates :footer_key, uniqueness: true, inclusion: { in: FOOTER_KEYS }, allow_nil: true
+  validates :landing_navigation_over_header, inclusion: { in: NAVIGATION_OVER_HEADER_STYLES }
 
   scope :footer_pages, -> { where(footer_key: FOOTER_KEYS).reorder(:footer_position, :id) }
 
@@ -86,6 +97,7 @@ include MachineTranslatable
   before_save :set_published_at
   after_update :sync_projekt_name
   after_update :sync_projekt_for_global_overview
+  after_commit :reindex_projekt_search, on: [:create, :update]
   before_destroy :release_landing_projekts
 
   scope :regular, -> {
@@ -195,6 +207,12 @@ include MachineTranslatable
 
   def capture_old_title
     @old_title = projekt&.name if title_changed?
+  end
+
+  def reindex_projekt_search
+    if Current.content_block_touched_projekt_ids.nil?
+      projekt&.reindex_search
+    end
   end
 
   def sync_projekt_name

@@ -1,9 +1,10 @@
-.pagy.nav {
+.pagy.series-nav {
   display: flex;
   justify-content: center;
   gap: 0.5em;
 
-  a {
+  a,
+  button {
     padding: 0.5em;
     border: var(--kern-metric-border-width-light) solid var(--kern-color-layout-border);
     line-height: 1;
@@ -12,7 +13,7 @@
     text-decoration: none;
     color: inherit;
 
-    &.current {
+    &[aria-current="page"] {
       background-color: var(--kern-color-feedback-info-background);
     }
 
@@ -21,9 +22,17 @@
     }
   }
 
+  // Pages of a form are submit buttons, so leaving a page saves it.
+  button {
+    font: inherit;
+    background-color: transparent;
+    cursor: pointer;
+    user-select: none;
+  }
+
   // Pagy renders prev/next as disabled anchors on the first/last page and
   // gap markers — style them so they look inactive and don't respond to hover.
-  a[aria-disabled="true"]:not(.current) {
+  a[aria-disabled="true"]:not([aria-current="page"]) {
     color: var(--kern-color-layout-text-subtle);
     cursor: default;
     pointer-events: none;

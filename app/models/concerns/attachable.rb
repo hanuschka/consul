@@ -3,13 +3,13 @@ module Attachable
 
   included do
     has_one_attached :attachment
-    attr_accessor :cached_attachment
+    attr_reader :cached_attachment
 
     validates :attachment,
       presence: true,
       file_content_type: {
         allow: ->(record) { record.accepted_content_types },
-        if: -> { association_class && attachment.attached? },
+        if: -> { association_class && new_attachment? },
         message: ->(record, *) do
           I18n.t("#{record.model_name.plural}.errors.messages.wrong_content_type",
                  content_type: record.attachment_content_type,
@@ -18,7 +18,7 @@ module Attachable
       },
       file_size: {
         less_than_or_equal_to: ->(record) { record.max_file_size.megabytes },
-        if: -> { association_class && attachment.attached? },
+        if: -> { association_class && new_attachment? },
         message: ->(record, *) do
           I18n.t("#{record.model_name.plural}.errors.messages.in_between",
                  min: "0 Bytes",
@@ -49,6 +49,30 @@ module Attachable
 
   def set_attachment_from_cached_attachment
     self.attachment = cached_attachment
+  end
+
+  # A stored file gives way to an upload that waits in the cache: that is how a file is
+  # replaced on an edit page. It happens on assignment, because a stored record nothing
+  # else changes on is never validated, and the hook above would not run for it.
+  def cached_attachment=(value)
+    @cached_attachment = value
+
+    set_attachment_from_cached_attachment if cached_attachment_replaces_attachment?
+  end
+
+  # The signed id of the stored file itself changes nothing, and neither does the cache
+  # when a file was handed over directly.
+  def cached_attachment_replaces_attachment?
+    return false unless persisted? && cached_attachment.present? && attachment.attached?
+    return false if attachment_changes["attachment"].present?
+
+    blob = ActiveStorage::Blob.find_signed(cached_attachment)
+
+    blob.present? && blob.id != attachment.blob.id
+  end
+
+  def new_attachment?
+    attachment.attached? && attachment_changes["attachment"].present?
   end
 
   def new_cached_attachment?

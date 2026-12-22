@@ -20,6 +20,12 @@
     padding-bottom: calc(10px + env(safe-area-inset-bottom));
     box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.10);
 
+    // A bar with nothing to tap is no bar: a phase without a button, or one that is over,
+    // leaves no white strip at the edge of the screen.
+    &:not(:has(a, button, input, select, textarea)) {
+      display: none;
+    }
+
     // @media(max-height: 400px) {
     //   position: static;
     //   border-top: 1px solid #e0e0e0;
@@ -28,13 +34,14 @@
     //   z-index: 1;
     // }
 
-    .user-resources-form--submit-section--privacy-policy {
-      font-size: 16px !important;
-      padding-bottom: 5px !important;
-    }
-
     .new-resource-cta {
       padding: 0 20px;
+    }
+
+    // The bar holds the button alone. Until when taking part is possible stands in the head of
+    // the phase.
+    .projekt-sidebar-cta--deadline {
+      display: none;
     }
 
     .button {
@@ -80,12 +87,10 @@
   }
 }
 
+// Room below the page, so the bar never covers the end of the footer: as tall as the bar is
+// right now (App.MobileFixedBottomActionComponentCustom measures it).
 body.has-mobile-sticky-cta {
   @media(max-width: $small-tablet-viewport-start) {
-    padding-bottom: 80px;
-
-    @media(max-height: 600px) {
-      padding-bottom: 0;
-    }
+    padding-bottom: var(--dt-bottom-bar-height, 80px);
   }
 }

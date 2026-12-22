@@ -2,7 +2,7 @@
   <div class="resources-list--filter-title">
     <%= @title %>:
   </div>
-  <ul class="no-bullet filter-dropdown-component--item">
+  <div class="filter-dropdown-component--item">
     <dropdown-select-menu title="<%= @title %>" selected="<%= selected_option %>">
       <% @options.each do |option| %>
         <%= link_to link_path(option),
@@ -13,5 +13,5 @@
         <% end %>
       <% end %>
     </dropdown-select-menu>
-  </ul>
+  </div>
 </div>

@@ -1,0 +1,38 @@
+de:
+  custom:
+    legislation_text:
+      version_label: Fassung
+      version_date: "Stand %{date}"
+      whats_new: Was ist neu?
+      all_comments: "Alle Kommentare (%{count})"
+      back_to_text: Zum Text
+      how_to: So kommentieren Sie
+      how_to_text: "Markieren Sie im Text eine Stelle mit der Maus oder dem Finger. Danach schreiben Sie Ihren Kommentar dazu. Gelb hinterlegte Stellen haben schon Kommentare: ein Klick darauf zeigt sie."
+      how_to_close: Hilfe schließen
+      toc: Inhalt
+      text_label: "Text: %{title}"
+      column_label: Inhalt und Kommentare
+      passages_count:
+        zero: Noch keine kommentierte Stelle
+        one: 1 kommentierte Stelle
+        other: "%{count} kommentierte Stellen"
+      hint: Stelle im Text markieren, um sie zu kommentieren.
+      hint_final: Dies ist die endgültige Fassung. Sie kann nicht mehr kommentiert werden.
+      passage_description: Kommentierte Stelle. Die Eingabetaste öffnet ihre Kommentare.
+      back_to_toc: Zurück zum Inhalt
+      close: Schließen
+      loading: Kommentare werden geladen …
+      thread_label: Kommentare zu dieser Stelle
+      passage: Kommentierte Stelle
+      comment_this: Diese Stelle kommentieren
+      new_label: Ihr Kommentar
+      new_sign_in_hint: Melden Sie sich an, um diese Stelle zu kommentieren.
+      cancel: Abbrechen
+      submit: Kommentieren
+      all_title: Alle kommentierten Stellen
+      all_empty: Zu dieser Fassung gibt es noch keine Kommentare.
+      show_in_text: Im Text zeigen
+      read_comments:
+        one: 1 Kommentar lesen
+        other: "%{count} Kommentare lesen"
+      changes_title: Was ist neu in dieser Fassung?

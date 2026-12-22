@@ -112,6 +112,16 @@ describe "Sign-in with SMS code", type: :request do
     expect(response.body).not_to include("aria-invalid")
   end
 
+  it "says sign-in by SMS code is unavailable once the SMS limit is reached" do
+    SmsDeliveryCount.create!(day: Date.current, deliveries: Sms::Gateway::DEFAULT_DAILY_LIMIT)
+
+    request_code
+
+    expect(response).to have_http_status(:service_unavailable)
+    expect(response.body).to include I18n.t("sms_sign_in.errors.unavailable")
+    expect(Sms::Adapters::Log.deliveries).to be_empty
+  end
+
   it "shows the code form once a code was sent" do
     request_code
     get sms_sign_in_code_path
@@ -119,6 +129,17 @@ describe "Sign-in with SMS code", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include(I18n.t("sms_sign_in.edit.title"))
     expect(response.body).not_to include("aria-invalid")
+  end
+
+  it "heads both pages with one main heading" do
+    get new_sms_sign_in_path
+    expect(Capybara.string(response.body)).to have_css("h1#sms-sign-in-title", text: I18n.t("sms_sign_in.new.title"))
+
+    request_code
+    get sms_sign_in_code_path
+    page = Capybara.string(response.body)
+    expect(page).to have_css("h1#sms-sign-in-title", text: I18n.t("sms_sign_in.edit.title"))
+    expect(page).to have_css("h1", count: 1)
   end
 
   it "rejects a wrong code without signing in" do
@@ -206,6 +227,9 @@ describe "Sign-in with SMS code", type: :request do
       expect(response.media_type).to eq "text/javascript"
       expect(response.body).to include("sms-sign-in-modal")
       expect(response.body).to include("phone")
+      expect(response.body).to include('<h2 id=\"sms-sign-in-title\">')
+      expect(response.body).to include(%q(<dialog class=\"dt-poll-gate -sms js-dt-window\"))
+      expect(response.body).not_to include("data-reveal")
     end
 
     it "shows the number error in the modal" do

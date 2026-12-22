@@ -1,0 +1,4 @@
+<% page = ErrorPages::PageComponent.new(status: @status_code) %>
+<% provide :title, page.title %>
+
+<%= render page %>

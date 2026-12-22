@@ -66,6 +66,15 @@ describe "Formular answers" do
       expect { submit(name_field.key => "Lena Vogt") }.not_to change(FormularAnswer, :count)
     end
 
+    context "in a phase open to guests" do
+      before { phase.update!(user_status: "guest") }
+
+      it "holds a signed-in citizen to the submissions limit" do
+        expect { submit(name_field.key => "Lena Vogt") }.to change(FormularAnswer, :count).by(1)
+        expect { submit(name_field.key => "Lena Vogt") }.not_to change(FormularAnswer, :count)
+      end
+    end
+
     context "as an administrator" do
       let(:submitter) { create(:administrator).user }
 

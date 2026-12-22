@@ -1,0 +1,14 @@
+<%# The question an answer jumps to can never be shown on that way: its display
+    condition hangs on a question the jump skips (Mitmachbox::SurveyPath). %>
+<% scope = "adm.projekts.phases.mitmachbox_survey.table" %>
+<%= kern_badge(
+  t("#{scope}.branch_unreachable"),
+  style: :warning,
+  size: :small,
+  title: t(
+    "#{scope}.branch_unreachable_title",
+    number: numbers_by_id[target["id"]],
+    source: numbers_by_id[target.dig("condition", "question_id")]
+  ),
+  data: { mitmachbox_unreachable: "" }
+) %>

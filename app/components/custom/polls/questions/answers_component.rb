@@ -3,10 +3,13 @@ load Rails.root.join("app", "components", "polls", "questions", "answers_compone
 class Polls::Questions::AnswersComponent < ApplicationComponent
   delegate :projekt_feature?, :projekt_phase_feature?, :answer_with_description?, to: :helpers
 
-  def initialize(question, answer_updated: nil, open_answer_updated: nil)
+  attr_reader :row
+
+  def initialize(question, answer_updated: nil, open_answer_updated: nil, row: nil)
     @question = question
     @answer_updated = answer_updated
     @open_answer_updated = open_answer_updated
+    @row = row
   end
 
   def question_answers
@@ -21,9 +24,11 @@ class Polls::Questions::AnswersComponent < ApplicationComponent
     elsif show_additional_info_images?
       classes.push("regular")
       classes.push("regular-with-images")
-
+      classes.push("-multi") if multiple_choice?
+      classes.push("-pair") if image_answers_in_pairs?
     else
       classes.push("regular")
+      classes.push("-multi") if multiple_choice?
       classes.push("answers-in-columns") if question&.show_answers_in_columns?
     end
 
@@ -62,10 +67,22 @@ class Polls::Questions::AnswersComponent < ApplicationComponent
     question.show_images?
   end
 
+  # Pictures stand three in a row. Two or four of them stand as pairs, so that no row
+  # is left with a single picture.
+  def image_answers_in_pairs?
+    [1, 2, 4].include?(question.question_answers.reject(&:open_answer).size)
+  end
+
   def show_additional_info_description?(question_answer)
     return if question&.votation_type&.rating_scale?
 
     answer_with_description?(question_answer)
+  end
+
+  def multiple_choice?
+    return question.max_votes > 1 if question.matrix_question?
+
+    question.votation_type&.multiple? && question.max_votes.present?
   end
 
   def should_show_answer_weight?
@@ -95,7 +112,7 @@ class Polls::Questions::AnswersComponent < ApplicationComponent
 
     !::Polls::AnswerAllowanceQuery.call(
       question: question, user: current_user, title: question_answer.title,
-      recorded_answers: user_answers
+      recorded_answers: user_answers, row: row
     )
   end
 
@@ -109,4 +126,13 @@ class Polls::Questions::AnswersComponent < ApplicationComponent
   def new_design?
     Setting.new_design_enabled?
   end
+
+  private
+
+    def user_answers
+      @user_answers ||= begin
+        answers = helpers.poll_answers_by_question_for_current_user(question.poll)[question.id] || []
+        row ? answers.select { |answer| answer.row_id == row.id } : answers
+      end
+    end
 end

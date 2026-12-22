@@ -64,13 +64,13 @@
                   <td class="kern-table__cell">
                     <% case row.status %>
                     <% when :created %>
-                      <span class="kern-badge kern-badge--success kern-badge--small"><%= t(".table.created") %></span>
+                      <%= kern_badge(t("adm.offers.imports.new.table.created"), style: :success, size: :small) %>
                     <% when :updated %>
-                      <span class="kern-badge kern-badge--info kern-badge--small"><%= t(".table.updated") %></span>
+                      <%= kern_badge(t("adm.offers.imports.new.table.updated"), style: :info, size: :small) %>
                     <% when :unchanged %>
                       <%= t(".table.unchanged") %>
                     <% else %>
-                      <span class="kern-badge kern-badge--danger kern-badge--small"><%= t(".table.failed") %></span>
+                      <%= kern_badge(t("adm.offers.imports.new.table.failed"), style: :danger, size: :small) %>
                       <ul class="kern-list kern-list--bullet kern-list--small mt-2">
                         <% row.errors.each do |error| %>
                           <li><%= error %></li>
@@ -116,10 +116,18 @@
     <section class="kern-accordion__body">
       <ul class="kern-list kern-list--bullet">
         <li><%= Offers::CsvImport.id_header %> <%= t(".id_marker") %></li>
-        <% Offers::CsvImport::COLUMNS.zip(Offers::CsvImport.headers).each do |column, header| %>
+        <% Offers::CsvImport::FIXED_COLUMNS.each do |column| %>
           <li>
-            <%= header %>
+            <%= Offers::CsvImport.column_header(column) %>
             <% if Offers::CsvImport::REQUIRED_COLUMNS.include?(column) %>
+              <%= t(".required_marker") %>
+            <% end %>
+          </li>
+        <% end %>
+        <% Offer::CategoryGroup.filled.each do |group| %>
+          <li>
+            <%= Offers::CsvImport.group_header(group) %>
+            <% if group.required? %>
               <%= t(".required_marker") %>
             <% end %>
           </li>

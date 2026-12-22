@@ -1,19 +1,19 @@
 source "https://rubygems.org"
 
-gem "rails", "7.2.4"
+gem "rails", "8.1.4.1"
 
-gem "acts-as-taggable-on", "~> 11.0.0"
+gem "acts-as-taggable-on", "~> 13.0.0"
 gem "acts_as_votable", "~> 0.14.0"
 gem "airbrake", "~> 13.0.2"
 gem "ancestry", "~> 4.3.3"
-gem "audited", "~> 5.7.0"
+gem "audited", "~> 5.8.0"
 gem "autoprefixer-rails", "~> 8.2.0"
 gem "cancancan", "~> 3.5.0"
 gem "caxlsx", "~> 4.5.0"
 gem "caxlsx_rails", "~> 0.6.3"
 gem "cocoon", "~> 1.2.15"
 gem "daemons", "~> 1.4.1"
-gem "dalli", "~> 3.2.6"
+gem "dalli", "~> 3.2.16"
 gem "delayed_job_active_record", "~> 4.1.11"
 gem "devise", "~> 5.0.4"
 gem "devise-security", "~> 0.18.0"
@@ -21,24 +21,24 @@ gem "exiftool_vendored", "~> 13.57.0"
 gem "file_validators", "~> 3.0.0"
 gem "font-awesome-sass", "~> 5.15.1" # Remember to update vendor/assets/images/fontawesome when updating this gem
 gem "foundation-rails", "~> 6.6.2.0"
-gem "globalize", "~> 7.0.0"
+gem "globalize", "~> 7.1.3"
 gem "globalize-accessors", "~> 0.3.0"
-gem "graphql", "~> 2.6.13"
+gem "graphql", "~> 2.6.16"
 gem "groupdate", "~> 6.5.1"
-gem "image_processing", "~> 1.12.2"
+gem "image_processing", "~> 2.3.1"
 gem "invisible_captcha", "~> 2.2.0"
 gem "jquery-fileupload-rails"
 gem "kaminari", "~> 1.3.1"
-gem "mini_magick", "~> 4.12.0"
+gem "mini_magick", "~> 5.4.1"
 gem "omniauth", "~> 2.4"
 gem "omniauth-facebook", "~> 11.0"
 gem "omniauth-google-oauth2", "~> 1.2.3"
-gem "omniauth-rails_csrf_protection", "~> 1.0.1"
+gem "omniauth-rails_csrf_protection", "~> 2.0.1"
 gem "omniauth-twitter", "~> 1.4.0"
-gem "paranoia", "~> 3.0.1"
+gem "paranoia", "~> 3.1.0"
 gem "pg", "~> 1.4.3"
 gem "pg_search", "~> 2.3.6"
-gem "puma", "~> 7.2.1"
+gem "puma", "~> 8.2.0"
 gem "recipient_interceptor", "~> 0.3.1"
 gem "redcarpet", "~> 3.6.0"
 gem "responders", "~> 3.1.0"
@@ -50,20 +50,19 @@ gem "social-share-button", "~> 1.2.4"
 gem "sprockets", "~> 4.2.2"
 gem "sprockets-rails", "~> 3.5.2"
 gem "turbolinks", "~> 5.2.1"
-gem "turnout", "~> 2.5.0"
 gem "terser", "~> 1.2"
 gem "uuidtools", "~> 2.2.0"
-gem "view_component", "~> 4.20.0"
+gem "view_component", "~> 4.25.0"
 gem "whenever", "~> 1.0.0", require: false
 gem "wicked_pdf", "~> 2.8.2"
 gem "wkhtmltopdf-binary", "~> 0.12.6"
 
 group :development, :test do
-  gem "bullet", "~> 7.2.0"
+  gem "bullet", "~> 8.3.1"
   gem "byebug", "~> 11.1.3"
   gem "factory_bot_rails", "~> 6.4.0"
   gem "faker", "~> 3.2.1"
-  gem "i18n-tasks", "~> 0.9.37"
+  gem "i18n-tasks", "~> 0.9.37", require: false
   gem "knapsack_pro", "~> 5.7.0"
   gem "launchy", "~> 2.5.2"
   gem "letter_opener_web", "~> 2.0.0"
@@ -72,10 +71,10 @@ group :development, :test do
 end
 
 group :test do
-  gem "capybara", "~> 3.39.2"
+  gem "capybara", "~> 3.40.0"
   gem "capybara-webmock", "~> 0.7.0"
   gem "email_spec", "~> 2.2.2"
-  gem "rspec-rails", "~> 7.1.1"
+  gem "rspec-rails", "~> 8.1.0"
   gem "selenium-webdriver", "~> 4.51.0"
   gem "simplecov", "~> 0.22.0", require: false
   gem "simplecov-lcov", "~> 0.8.0", require: false
@@ -94,12 +93,12 @@ group :development do
   gem "pronto-eslint", "~> 0.11.1", require: false
   gem "pronto-rubocop", "~> 0.11.5", require: false
   gem "pronto-scss", "~> 0.11.0", require: false
-  gem "rubocop", "~> 1.57.2", require: false
-  gem "rubocop-capybara", "~> 2.19.0", require: false
-  gem "rubocop-factory_bot", "~> 2.24.0", require: false
-  gem "rubocop-performance", "~> 1.19.1", require: false
-  gem "rubocop-rails", "~> 2.21.2", require: false
-  gem "rubocop-rspec", "~> 2.24.1", require: false
+  gem "rubocop", "~> 1.93.0", require: false
+  gem "rubocop-capybara", "~> 3.1.0", require: false
+  gem "rubocop-factory_bot", "~> 2.28.0", require: false
+  gem "rubocop-performance", "~> 1.27.0", require: false
+  gem "rubocop-rails", "~> 2.38.0", require: false
+  gem "rubocop-rspec", "~> 3.11.0", require: false
   gem "rvm1-capistrano3", "~> 1.4.0", require: false
   gem "scss_lint", "~> 0.60.0", require: false
   gem "web-console", "~> 4.2.1"

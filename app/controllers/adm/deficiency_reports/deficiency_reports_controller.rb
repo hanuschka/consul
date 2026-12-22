@@ -83,7 +83,7 @@ class Adm::DeficiencyReports::DeficiencyReportsController < Adm::DeficiencyRepor
     ai_result = categorize_with_ai(@deficiency_report)
 
     if @deficiency_report.valid? && link_on_behalf_of_account(@deficiency_report) && @deficiency_report.save
-      @deficiency_report.assign_default_responsible
+      @deficiency_report.assign_responsible_on_filing(current_user)
       DeficiencyReports::SubmissionNotificationService.call(@deficiency_report)
       redirect_to adm_deficiency_reports_deficiency_report_path(@deficiency_report),
         notice: create_notice(ai_result)
@@ -395,13 +395,7 @@ class Adm::DeficiencyReports::DeficiencyReportsController < Adm::DeficiencyRepor
     end
 
     def create_params
-      permitted = if params.dig(:deficiency_report, :image_attributes, :cached_attachment).blank?
-                    deficiency_report_params.except(:image_attributes)
-                  else
-                    deficiency_report_params
-                  end
-
-      permitted.merge(params.require(:deficiency_report)
+      deficiency_report_params.merge(params.require(:deficiency_report)
         .permit(:on_behalf_of_company_name, :on_behalf_of_email))
     end
 

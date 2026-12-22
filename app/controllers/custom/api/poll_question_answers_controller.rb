@@ -77,7 +77,7 @@ class Api::PollQuestionAnswersController < Api::BaseController
 
   # Clones of the questions contextualised by this one reference the answer
   # through context_id, so they go first and are rebuilt afterwards, as in
-  # /adm.
+  # /adm. Test votes on the clones go with them.
   def destroy
     check_admin_access!
 
@@ -90,9 +90,7 @@ class Api::PollQuestionAnswersController < Api::BaseController
     end
 
     Poll::Question::Answer.transaction do
-      question.contextualized_dependents.each do |dependent|
-        dependent.contexted_clones.each(&:really_destroy!)
-      end
+      question.contextualized_dependents.each(&:discard_contexted_clones!)
 
       @answer.destroy!
     end

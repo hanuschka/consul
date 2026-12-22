@@ -40,6 +40,10 @@
             label: t(".credits_label"),
             hint: t(".credits_hint"),
             data: { adm__form__image_target: "creditsInput" } %>
+
+      <div class="mt-3" data-adm--form--image-target="aiGenerated">
+        <%= render Images::AiGeneratedFieldComponent.new(image_form) %>
+      </div>
     </div>
 
     <div class="<%= "d-none" if attached? %>" data-adm--form--image-target="empty">

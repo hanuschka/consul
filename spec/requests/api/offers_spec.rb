@@ -18,7 +18,7 @@ RSpec.describe "Offers API", type: :request, openapi_spec: "v1/swagger.yaml" do
       title: { type: :string },
       short_description: { type: :string, description: "HTML" },
       times: { type: :string, nullable: true },
-      costs: { type: :string, nullable: true, description: "Free text in addition to the costs categories" },
+      costs: { type: :string, nullable: true, description: "Free text in addition to the costs category values" },
       registration: { type: :string, nullable: true },
       location_type: { type: :string, enum: Offer::LOCATION_TYPES,
                        description: "Where the offer takes place: on site, online or both" },
@@ -33,12 +33,33 @@ RSpec.describe "Offers API", type: :request, openapi_spec: "v1/swagger.yaml" do
       provider: {
         type: :object, nullable: true,
         description: "The provider (Anbieter) the offer belongs to",
-        properties: { id: { type: :integer }, name: { type: :string }}
+        properties: {
+          id: { type: :integer },
+          name: { type: :string },
+          logo_url: { type: :string, nullable: true,
+                      description: "Address of the logo of the provider, null without a logo" }
+        }
       },
       categories: {
         type: :object,
-        description: "Category values per kind",
-        properties: Offer::Category::KINDS.index_with { category_schema }
+        description: "Category values per category group that has values, keyed by the group key " \
+                     "(offer_type, target_group, costs, accessibility, social_area) or group_<id> for " \
+                     "groups created in the administration",
+        additionalProperties: category_schema
+      },
+      category_groups: {
+        type: :array,
+        description: "The category groups that have values, in their configured order, with the values " \
+                     "of this offer",
+        items: {
+          type: :object,
+          properties: {
+            id: { type: :integer },
+            key: { type: :string, nullable: true, description: "Null for groups created in the administration" },
+            name: { type: :string },
+            categories: category_schema
+          }
+        }
       },
       map_location: {
         type: :object, nullable: true,
@@ -47,7 +68,7 @@ RSpec.describe "Offers API", type: :request, openapi_spec: "v1/swagger.yaml" do
       image: { type: :object, nullable: true,
                description: "Null for an offer without image and while images are switched off for offers" }
     },
-    required: %w[id title categories]
+    required: %w[id title categories category_groups]
   }
 
   path "/api/offers" do
@@ -161,11 +182,42 @@ RSpec.describe "Offers API", type: :request, openapi_spec: "v1/swagger.yaml" do
       expect(data["title"]).to eq("Schwimmen")
       expect(data["contact_email"]).to eq("kurse@traeger.example")
       expect(data["location_type"]).to eq("on_site")
-      expect(data["provider"]).to eq("id" => provider.id, "name" => "Anbieter X")
+      expect(data["provider"]).to eq("id" => provider.id, "name" => "Anbieter X", "logo_url" => nil)
       expect(data["categories"]["offer_type"]).to eq([{ "id" => sport.id, "name" => "Sportkurs" }])
       expect(data["map_location"]).to be_nil
       expect(data.keys).not_to include("author", "author_id", "review_status", "suspended_at")
       expect(body).not_to include("Anna Muster", "anna@traeger.example", "team@traeger.example")
+    end
+
+    it "returns the values of a group created in the administration under its own key and name" do
+      rooms = create(:offer_category_group, name: "Raumart")
+      hall = create(:offer_category, group: rooms, name: "Saal")
+      create(:offer_category_group, name: "Ausstattung")
+      offer = create(:offer, categories: [hall])
+
+      get api_offer_path(offer), headers: headers
+      data = JSON.parse(response.body)["data"]["offer"]
+
+      expect(data["categories"]["group_#{rooms.id}"]).to eq([{ "id" => hall.id, "name" => "Saal" }])
+      expect(data["category_groups"].last)
+        .to eq("id" => rooms.id, "key" => nil, "name" => "Raumart",
+               "categories" => [{ "id" => hall.id, "name" => "Saal" }])
+      expect(data["category_groups"].map { |group| group["name"] }).not_to include("Ausstattung")
+    end
+
+    it "returns the address of the logo of the provider" do
+      provider = create(:offer_provider, name: "Anbieter X")
+      provider.build_image(user: create(:user)).tap do |logo|
+        logo.attachment.attach(io: file_fixture("logo_header.png").open, filename: "logo_header.png",
+                               content_type: "image/png")
+        logo.save!
+      end
+      offer = create(:offer, provider: provider)
+
+      get api_offer_path(offer), headers: headers
+
+      expect(JSON.parse(response.body)["data"]["offer"]["provider"]["logo_url"])
+        .to include("/rails/active_storage/blobs/")
     end
 
     it "returns the pin of the offer, not the centre of its map view" do

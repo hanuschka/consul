@@ -22,3 +22,5 @@ de:
       mic_stop: "Mikrofon stummschalten"
       mic_unmute: "Stummschaltung aufheben"
       close: "Schließen"
+      connection_failed: "Der Sprachassistent konnte keine Verbindung herstellen. Sie können das Formular weiterhin per Tastatur ausfüllen."
+      microphone_failed: "Kein Zugriff auf das Mikrofon. Erlauben Sie den Zugriff im Browser oder füllen Sie das Formular per Tastatur aus."

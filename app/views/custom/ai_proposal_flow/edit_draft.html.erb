@@ -18,20 +18,12 @@
     data-resource-id="<%= @draft_resource.id %>"
   >
     <div class="ai-proposal-flow--body-content js-ai-flow-body-content">
-      <% if @draft_resource.is_a?(Proposal) %>
-        <%= render UserResources::FormComponent.new(
-          @draft_resource,
-          url: @update_draft_url,
-          title: t("proposals.new.start_new"),
-          embbeded_in_ai_flow: true
-        ) %>
-      <% else %>
-        <%= render Budgets::Investments::FormComponent.new(
-          @draft_resource,
-          url: @update_draft_url,
-          embbeded_in_ai_flow: true
-        ) %>
-      <% end %>
+      <%= render UserResources::FormComponent.new(
+        @draft_resource,
+        url: @update_draft_url,
+        title: @draft_resource.is_a?(Proposal) ? t("proposals.new.start_new") : t("custom.budgets.investments.form.start_new"),
+        embbeded_in_ai_flow: true
+      ) %>
 
       <%# Outside the form: the panel carries the matches with their own support
           buttons, and button_to inside a form is dropped by the HTML parser. %>

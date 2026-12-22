@@ -1,82 +1,32 @@
-.municipal-plan-block {
-  .municipal-plan-block--header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 16px;
-    margin-bottom: 20px;
+// The sections of a Vorhaben on its sheet (ResourcePage::SectionComponent, see
+// resource_page/detail.scss): where it stands and how citizens take part. Their texts read
+// like the text of the sheet.
+.municipal-plan-timeline--text,
+.municipal-plan-participation--reason {
+  font-size: 17px;
+  line-height: 1.6;
+  color: #2b3138;
+
+  p,
+  li {
+    font-size: inherit;
+    line-height: inherit;
   }
 
-  // Every content block starts the same way: a symbol and the title.
-  .municipal-plan-block--heading {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 20px;
+  p,
+  ul,
+  ol,
+  blockquote {
+    max-width: 68ch;
   }
 
-  .municipal-plan-block--header .municipal-plan-block--heading {
-    margin-bottom: 0;
-  }
-
-  .municipal-plan-block--icon {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: $radius-base;
-    background-color: color-mix(in srgb, var(--brand-color) 10%, #fff);
-    color: var(--brand-color);
-  }
-
-  // Centred on the 36px symbol while it fits on one line.
-  .municipal-plan-block--title {
-    margin: 0;
-    padding-top: 3px;
-    font-size: 24px;
-    font-weight: 700;
-    line-height: 1.25;
-
-    @media (max-width: $mobile-viewport-start) {
-      padding-top: 5px;
-      font-size: 20px;
-    }
-  }
-
-  .municipal-plan-block--text > :last-child {
-    margin-bottom: 0;
-  }
-
-  // The reading text of every block: slightly larger and in lines of a
-  // comfortable length instead of the full width of the card.
-  .municipal-plan-block--text,
-  .municipal-plan-timeline--text,
-  .municipal-plan-participation--reason {
-    p,
-    li {
-      font-size: 17px;
-      line-height: 1.65;
-    }
-
-    p,
-    ul,
-    ol,
-    blockquote {
-      max-width: 74ch;
-    }
+  @media (max-width: $small-tablet-viewport-start) {
+    font-size: 16px;
   }
 }
 
-.municipal-plan-intro {
-  border-left: 4px solid var(--brand-color);
-}
-
-// Without a text above the header the empty block takes no room, so the link
-// back keeps the same distance to the header as on an offer. Admins keep
-// their editable block.
+// Without a text above the sheet the empty block takes no room, so the link back keeps
+// the same distance to the sheet as on an offer. Admins keep their editable block.
 .municipal-plans-show .common-page-description:has(> :only-child:empty:not(.js-site-content-block)) {
   display: none;
 }
@@ -275,202 +225,9 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    min-height: 44px;
     margin: 0;
     font-weight: 700;
-  }
-}
-
-.municipal-plan-location {
-  .municipal-plan-location--card.main-content-card {
-    min-height: 0;
-    padding: 0;
-    overflow: hidden;
-    border-radius: $radius-large;
-  }
-
-  // The address comes first and the map supplements it, at a height that
-  // leaves the texts the larger part of the page. A map opened to full screen
-  // (.expanded) keeps its own height.
-  .municipal-plan-location--head {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 20px;
-  }
-
-  .municipal-plan-location--head + .municipal-plan-location--map {
-    border-top: 1px solid $border-color;
-  }
-
-  .municipal-plan-location--map .map.map_location {
-    margin: 0;
-    border-radius: 0;
-
-    &:not(.expanded) {
-      height: 340px;
-    }
-  }
-
-  .municipal-plan-location--icon {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background-color: var(--brand-color);
-    color: #fff;
-    font-size: 14px;
-  }
-
-  .municipal-plan-location--label {
-    margin: 0 0 2px;
-    color: var(--brand-color);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    line-height: 1.4;
-    text-transform: uppercase;
-  }
-
-  .municipal-plan-location--address {
-    margin: 0;
-  }
-}
-
-.municipal-plan-block.municipal-plan-notice.main-content-card {
-  min-height: 0;
-  padding: 0;
-  overflow: hidden;
-  border-radius: $radius-large;
-
-  .municipal-plan-notice--header {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 20px 30px;
-    background-color: var(--brand-color);
-    background-image: var(--brand-color-gradient);
-    color: #fff;
-
-    @media (max-width: $mobile-viewport-start) {
-      padding: 16px 20px;
-    }
-  }
-
-  .municipal-plan-notice--icon {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background-color: color-mix(in srgb, #fff 20%, transparent);
-    color: #fff;
-  }
-
-  .municipal-plan-notice--title {
-    padding-top: 0;
-    color: #fff;
-  }
-
-  .municipal-plan-notice--subline {
-    margin: 2px 0 0;
-    color: #fff;
-  }
-
-  .municipal-plan-notice--body {
-    padding: 24px 30px 30px;
-
-    @media (max-width: $mobile-viewport-start) {
-      padding: 20px;
-    }
-  }
-
-  .municipal-plan-notice--row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 24px;
-
-    @media (max-width: $mobile-viewport-start) {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .municipal-plan-notice--field label {
-    font-weight: 700;
-  }
-
-  .municipal-plan-notice--footer {
-    margin-top: 16px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 16px;
-  }
-
-  .municipal-plan-notice--legend {
-    margin: 0;
-    font-size: 14px;
-  }
-
-  .municipal-plan-notice--submit {
-    margin: 0;
-    font-weight: 700;
-  }
-}
-
-.municipal-plan-glance {
-  margin: 0;
-
-  .municipal-plan-glance--row {
-    + .municipal-plan-glance--row {
-      margin-top: 4px;
-    }
-  }
-
-  dt,
-  dd {
-    display: inline;
-    margin: 0;
-  }
-
-  dt {
-    font-weight: 400;
-  }
-
-  dd {
-    font-weight: 700;
-    overflow-wrap: anywhere;
-  }
-}
-
-.municipal-plan-links {
-  margin: 0;
-  list-style: none;
-
-  li + li {
-    margin-top: 6px;
-  }
-
-  .municipal-plan-links--link {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .municipal-plan-links--title {
-    font-weight: 700;
-    overflow-wrap: anywhere;
-  }
-
-  .municipal-plan-links--icon {
-    flex-shrink: 0;
-    margin-top: 4px;
   }
 }
 
@@ -490,8 +247,4 @@
       font-weight: 700;
     }
   }
-}
-
-.municipal-plan-sidebar--button {
-  font-weight: 700;
 }

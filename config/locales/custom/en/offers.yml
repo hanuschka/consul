@@ -8,23 +8,18 @@ en:
         hybrid: On site and online
       index:
         title: Offers
-        intro_text: Here you find offers from local associations, institutions and initiatives. The map shows where the offers take place. Use the filters and the search to narrow the selection, for example by type of offer, target group or social area. Select an offer to see times, costs and contact details.
-        empty_list_title: No offers yet
-        empty_list_text: Offers appear here as soon as they are published.
-        no_matches_title: No matching offers found
-        no_matches_text: Change the filters or the search to see more offers.
+        intro_text: Here you find offers from local associations, institutions and initiatives. The map shows where the offers take place. Use the filters and the search to narrow the selection, for example by type of offer, target group or social area. Select an offer to see times, costs and contact details. Use the bar above the offers to change between tiles, list and table and to show or hide the map.
         to_offer: View offer
+        own_offers: My offers
         updated_on: Updated on %{date}
         suspended_label: Hidden
         deactivated_label: Deactivated
         expired_label: Expired
-        count: Number of offers
-        reset_filters: Reset all filters
-        sidebar_information: Find offers from local providers. Use the filters to narrow down the list and the map.
         search_form:
           placeholder: e.g. swimming
           button_title: Search offers
         orders:
+          relevance: Relevance
           title: Title (A–Z)
           title_desc: Title (Z–A)
           created_at: Newest first
@@ -39,10 +34,7 @@ en:
           region_label: Map of offers
           close_popup: Close popup
           note: The map shows offers that have a location. All offers are also listed below the map.
-          show: Show map
-          hide: Hide map
       show:
-        back: Back to the overview
         edit: Edit
         opens_in_new_tab: (opens in a new tab)
         suspended_notice: The administration has hidden this offer, so it is not publicly visible. You can still edit it.
@@ -54,11 +46,11 @@ en:
         activate_hint: The offer is shown publicly again unless it has expired or the administration has hidden it.
         intro:
           title: About this offer
+        own_title: Your offer
         details:
-          title: At a glance
+          title: Details
           location: Location
-        location:
-          title: Location
+          costs: Costs
         contact:
           title: Contact
           name: Contact person
@@ -89,7 +81,6 @@ en:
         fill_contact: Use the contact of the last offer
         counters:
           title: Short and specific, the most important first.
-          short_description: Two to four sentences are enough.
         times:
           label: When does it take place?
           from_label: from
@@ -152,9 +143,6 @@ en:
           provider: Choose the provider this offer belongs to.
           category_kinds:
             offer_type: What kind of offer is it? Select all that apply.
-            target_group: Who is the offer for? Select all that apply.
-            costs: Is there a fee for the offer? Select all that apply.
-            accessibility: Which accessibility features does the offer provide? Select all that apply.
             social_area: In which social area does the offer take place? Select all that apply.
           address: Press Enter or leave the field to set the marker on the map to this address. If there are several matches, choose the right one from the list.
           online: You can enter the link for taking part under "Contact" as "Website".
@@ -164,6 +152,7 @@ en:
           registration: Whether and how people need to register.
           contact_website: Full address starting with https://
           expires_on: The offer is shown publicly up to and including this day. After that, only your provider can see it until you change the date.
+          ai_generated_image: Only turn this on if your image was created or edited with AI. It then publicly carries a notice saying so.
           image_credits: For example the name of the photographer.
         image_upload:
           title: Choose image

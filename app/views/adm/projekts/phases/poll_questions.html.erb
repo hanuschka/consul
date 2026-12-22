@@ -12,6 +12,10 @@
         <dt class="kern-description-list-item__key"><%= t(".intro_question_types.bundle.title") %></dt>
         <dd class="kern-description-list-item__value"><%= t(".intro_question_types.bundle.description") %></dd>
       </div>
+      <div class="kern-description-list-item">
+        <dt class="kern-description-list-item__key"><%= t(".intro_question_types.matrix.title") %></dt>
+        <dd class="kern-description-list-item__value"><%= t(".intro_question_types.matrix.description") %></dd>
+      </div>
     </dl>
   <% end %>
 <% end %>
@@ -40,9 +44,15 @@
       <% end %>
     <% end %>
 
-    <% if @poll.present? && !@poll.live? %>
+    <% if @poll&.test_mode? %>
+      <% go_live_confirm =
+           if @booth_voters_count.positive?
+             t("adm.projekts.phases.poll_questions.test_mode.go_live_confirm_with_booth_votes", count: @booth_voters_count)
+           else
+             t("adm.projekts.phases.poll_questions.test_mode.go_live_confirm")
+           end %>
       <%= form_with url: go_live_adm_projekts_phase_path(@projekt_phase), method: :patch,
-            data: { turbo_confirm: t(".test_mode.go_live_confirm") } do %>
+            data: { turbo_confirm: go_live_confirm } do %>
         <%= kern_button type: :submit, text: t(".test_mode.go_live"), icon: "rocket_launch", style: :primary %>
       <% end %>
     <% end %>
@@ -80,7 +90,9 @@
                 <% end %>
               </th>
               <td class="kern-table__cell">
-                <% if question.bundle_question? %>
+                <% if question.matrix_question? %>
+                  <%= t(".table.matrix_question") %>
+                <% elsif question.bundle_question? %>
                   <%= t(".table.bundle_question") %>
                 <% else %>
                   <%= I18n.t("activerecord.attributes.votation_type/vote_type.#{question.votation_type.vote_type}") %>
@@ -88,7 +100,14 @@
               </td>
               <td class="kern-table__cell">
                 <%= render Kern::Table::ActionsComponent.new do |actions| %>
-                  <% actions.with_action(label: question.bundle_question? ? t(".table.edit_questions") : t(".table.edit_answers"), url: adm_projekts_phase_poll_question_path(@projekt_phase, question), icon: "list") %>
+                  <% show_label = if question.matrix_question?
+                                   t(".table.matrix_rows_and_answers")
+                                 elsif question.bundle_question?
+                                   t(".table.edit_questions")
+                                 else
+                                   t(".table.edit_answers")
+                                 end %>
+                  <% actions.with_action(label: show_label, url: adm_projekts_phase_poll_question_path(@projekt_phase, question), icon: "list") %>
                   <% actions.with_action(label: question.bundle_question? ? t(".table.edit_bundle_question") : t(".table.edit_question"), url: edit_adm_projekts_phase_poll_question_path(@projekt_phase, question), icon: "edit", style: :edit, divider: true) %>
                   <% actions.with_action(label: t("shared.delete"), url: adm_projekts_phase_poll_question_path(@projekt_phase, question), icon: "delete", style: :delete, data: { turbo_method: :delete, turbo_confirm: t("shared.confirm_delete") }) %>
                 <% end %>

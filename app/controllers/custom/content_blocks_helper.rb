@@ -36,12 +36,18 @@ module ContentBlocksHelper
       block_body = "#{custom_prefix} #{block_body}"
     end
 
+    if inline_urls.nil? && content_block_body_blank?(block_body)
+      return ""
+    end
+
     if inline_urls
       sanitized_body = AdminWYSIWYGSanitizer.new.sanitize(block_body)
 
       if Setting["extended_feature.gdpr.two_click_iframe_solution"].present? && sanitized_body.include?("</iframe>")
         sanitized_body = process_iframe_embeds(sanitized_body)
       end
+
+      sanitized_body = content_block_image_credits(sanitized_body)
 
       sanitized_default_content = prepare_default_content(default_content)
 
@@ -62,7 +68,7 @@ module ContentBlocksHelper
         res = process_iframe_embeds(res)
       end
 
-      res = AdminWYSIWYGSanitizer.new.sanitize(res)
+      res = content_block_image_credits(AdminWYSIWYGSanitizer.new.sanitize(res))
 
       if res.include?("{{projekt_map}}")
         res = process_shortcodes(res, projekt: projekt).html_safe
@@ -138,7 +144,7 @@ module ContentBlocksHelper
     wrapper_classes = "content-block-empty-hint-wrap js-toggle-empty-hint-on-content is-content-empty"
 
     hint = +"<div class=\"content-block-empty-hint js-content-block-empty-hint js-studio-hide-on-preview\" role=\"note\">"
-    hint << "<span class=\"content-block-empty-hint--icon\" aria-hidden=\"true\"><i class=\"fas fa-circle-info\"></i></span>"
+    hint << "<span class=\"content-block-empty-hint--icon\" aria-hidden=\"true\"><i class=\"fas fa-eye-slash\"></i></span>"
     hint << "<span class=\"content-block-empty-hint--text\">"
     hint << "<strong class=\"content-block-empty-hint--title\">#{ERB::Util.html_escape(I18n.t("custom.content_blocks.admin_empty_hint_title"))}</strong>"
     hint << "<span class=\"content-block-empty-hint--description\">#{ERB::Util.html_escape(I18n.t("custom.content_blocks.admin_empty_hint"))}</span>"
@@ -240,8 +246,20 @@ module ContentBlocksHelper
 
     without_empty_tags = body.gsub(/<br\s*\/?>/, "")
     without_empty_tags = without_empty_tags.gsub(/<\/?(p|div|span)(\s[^>]*)?>/, "")
+    # A non-breaking space may be stored as the character or as the entity.
+    without_empty_tags = without_empty_tags.gsub(/&(nbsp|#160|#xa0);/i, "")
     without_empty_tags = without_empty_tags.gsub(/[\s\u00A0]/, "")
     without_empty_tags.blank?
+  end
+
+  # Whether the editors wrote a text of their own into the custom block with this key that this
+  # viewer sees. A block that holds only empty tags counts as none; a block switched off counts
+  # only for those who may edit it, as render_custom_block shows it only to them. Creates no block.
+  def custom_block_text?(key)
+    block = SiteCustomization::ContentBlock.find_custom_block(key)
+    return false if block.blank? || content_block_body_blank?(block.body)
+
+    block.publicly_visible? || site_content_block_inline_urls(block).present?
   end
 
   def convert_br_to_paragraphs(html)

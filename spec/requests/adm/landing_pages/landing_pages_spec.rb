@@ -17,12 +17,12 @@ describe "Adm landing pages", type: :request do
   end
 
   describe "access to the section" do
-    it "sends a citizen back to the section's start page, which sends them back again" do
+    it "sends a citizen to the home page" do
       login_as(create(:user))
 
       get adm_landing_pages_root_path
 
-      expect(response).to redirect_to(adm_landing_pages_root_path)
+      expect(response).to redirect_to(root_path)
     end
   end
 
@@ -110,7 +110,7 @@ describe "Adm landing pages", type: :request do
       expect(page.reload.landing_navigation_link_color).to eq "#1A2B3C"
 
       patch update_navigation_link_color_adm_landing_pages_landing_page_path(page), params: { color: "" }
-      expect(page.reload.landing_navigation_link_color).to eq "#000000"
+      expect(page.reload.landing_navigation_link_color).to eq "#1b1f24"
     end
   end
 

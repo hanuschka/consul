@@ -1,11 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
-import * as CKEditorModule from "../ckeditor5/ckeditor5.umd"
-import { createUploadFilesPlugin } from "../ckeditor5/file-upload-plugin"
+import * as CKEDITOR from "ckeditor5"
+import "../../assets/javascripts/ckeditor5/file-upload-plugin"
 
-const CKEDITOR = CKEditorModule.default || CKEditorModule
 window.CKEDITOR = CKEDITOR
 
-const UploadFilesPlugin = createUploadFilesPlugin(CKEDITOR)
+const UploadFilesPlugin = window.createUploadFilesPlugin(CKEDITOR)
 window.UploadFilesPlugin = UploadFilesPlugin
 
 function removeWrappingParagraphs(html) {
@@ -82,6 +81,7 @@ export default class extends Controller {
     const { plugins, toolbarControls } = this.toolbarConfig()
 
     const editorPromise = ClassicEditor.create(this.element, {
+      licenseKey: "GPL",
       plugins,
       toolbar: {
         items: toolbarControls,

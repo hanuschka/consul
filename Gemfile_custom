@@ -24,8 +24,8 @@ gem 'rgeo', '~> 3.0', '>= 3.0.1'
 gem 'rgeo-geojson', '~> 2.2'
 
 # 5.17+ parses Ruby 3.4 backtraces; older versions send errors without frames.
-gem "sentry-ruby", "~> 5.28.1"
-gem "sentry-rails", "~> 5.28.1"
+gem "sentry-ruby", "~> 7.3.0"
+gem "sentry-rails", "~> 7.3.0"
 
 gem "acts_as_list"
 gem "jwt"
@@ -42,7 +42,7 @@ gem 'cssbundling-rails', '~> 1.4', '>= 1.4.3'
 gem 'turbo-rails'
 
 gem 'pundit', '~> 2.5', '>= 2.5.1'
-gem 'pagy', '~> 9.4'
+gem 'pagy', '~> 43.8'
 # /Adm
 
 gem 'delayed_job', '~> 4.2.0'
@@ -69,7 +69,7 @@ gem 'docx', '0.10.1'
 gem 'rubyzip', '3.7.0'
 
 group :test do
-  gem 'shoulda-matchers', '~> 6.0'
+  gem 'shoulda-matchers', '~> 8.0'
 
   # Distributed object system for Ruby.
   # Ruby 3.4 no longer ships it as a default gem, and Rails 6.1's test helpers

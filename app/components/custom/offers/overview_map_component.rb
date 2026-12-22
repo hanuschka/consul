@@ -67,7 +67,8 @@ class Offers::OverviewMapComponent < ApplicationComponent
       ids = collection[:features].map { |feature| feature[:properties][:id] }
 
       Offer.where(id: ids)
-           .includes(:translations, :provider, categories: :translations, image: { attachment_attachment: :blob })
+           .includes(:translations, categories: :translations, image: { attachment_attachment: :blob },
+                                    provider: { image: { attachment_attachment: :blob }})
            .index_by(&:id)
     end
 

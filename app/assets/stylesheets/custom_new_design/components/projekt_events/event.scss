@@ -413,12 +413,18 @@ body.custom-new-design {
     }
   }
 
-  // Lies above the link of the card.
+  // Lies above the link of the card. A finger needs more than the height of the line.
   .dt-event-card--projekt-link {
     position: relative;
     z-index: 1;
     color: inherit;
     text-decoration: underline;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -6px 0;
+    }
   }
 
   .dt-event-card--chips {
@@ -693,9 +699,24 @@ body.custom-new-design main.dt-detail-event {
     .dt-detail-action > .dt-detail-summary {
       display: none;
     }
+  }
 
-    .dt-detail-meta .dt-event-ical {
-      min-height: 44px;
+  // In the lines below the title the link stands on the line of its neighbours (when, where):
+  // it is as high as its text, and the room to hit it reaches beyond it without moving it.
+  .dt-detail-meta .dt-event-ical {
+    position: relative;
+    min-height: 0;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -6px 0;
+    }
+
+    @media (pointer: coarse), (max-width: $small-tablet-viewport-start) {
+      &::after {
+        inset: -12px 0;
+      }
     }
   }
 }

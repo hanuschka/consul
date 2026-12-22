@@ -518,7 +518,6 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
     end
     let(:with_findings) { phase.merge("key_findings" => [finding]) }
 
-    # Each render adds to the same output, so the negative cases come first.
     it "renders the findings block only with AI and findings" do
       allow(Ai::Settings).to receive(:ai_available?).and_return(false)
       expect(render_section(with_findings)).not_to have_css("section[data-section='key_findings']")
@@ -587,9 +586,11 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
       other = phase.merge("phase_id" => 32, "phase_title" => "Bahnhof")
 
       render_section
+      html = rendered.to_s
       render_section(other)
+      html += rendered.to_s
 
-      ids = Capybara.string(rendered).all("[id]").map { |node| node["id"] }
+      ids = Capybara.string(html).all("[id]").map { |node| node["id"] }
       expect(ids).not_to be_empty
       expect(ids.uniq.size).to eq ids.size
       expect(ids).to include("phase-31-mitmachbox-question-11-figures", "phase-32-mitmachbox-question-11-figures")

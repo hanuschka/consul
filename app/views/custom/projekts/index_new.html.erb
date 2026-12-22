@@ -107,14 +107,16 @@
   </div>
 
   <div class="row">
-    <div class="column show-on-mobile projekt-mobile-share-buttons">
-      <%= render "shared/social_share",
-          share_title: t("custom.pages.social_share.share"),
-          title: t("custom.projekts.index.social_share.title"),
-          url: url_for(only_path: false),
-          description: t("custom.projekts.index.social_share.description", domain: request.domain),
-          mobile: t("custom.projekts.index.social_share.description", domain: request.domain)
-      %>
+    <div class="column show-on-mobile projekt-mobile-share-buttons dt-share-row">
+      <div class="dt-detail-share">
+        <h2 class="dt-detail-share--title"><%= t("custom.pages.social_share.share") %></h2>
+        <%= render "shared/social_share",
+            title: t("custom.projekts.index.social_share.title"),
+            url: url_for(only_path: false),
+            description: t("custom.projekts.index.social_share.description", domain: request.domain),
+            mobile: t("custom.projekts.index.social_share.description", domain: request.domain)
+        %>
+      </div>
     </div>
   </div>
 </main>

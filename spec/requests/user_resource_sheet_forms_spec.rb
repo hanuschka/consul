@@ -147,9 +147,20 @@ describe "The sheet form for budget proposals and reports", type: :request do
       expect(form).not_to have_css("#sheet_field_description textarea[aria-required]", visible: :all)
     end
 
-    it "has no card for filing for somebody else, not for staff either" do
+    it "offers staff the card for filing for somebody else, with the fields of a report" do
       login_as(create(:administrator).user)
 
+      get new_deficiency_report_path
+
+      card = form.find(".js-sheet-side > .dt-checklist + details.dt-behalf:not([open])")
+
+      %w[on_behalf_of on_behalf_of_company_name on_behalf_of_email].each do |field|
+        expect(card).to have_css("label[for='deficiency_report_#{field}']", visible: :all)
+        expect(card).to have_css("input.dt-input[name='deficiency_report[#{field}]']", visible: :all)
+      end
+    end
+
+    it "has no card for filing for somebody else for citizens" do
       get new_deficiency_report_path
 
       expect(form).to have_css("aside.dt-sheet-side .dt-checklist")

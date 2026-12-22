@@ -223,6 +223,16 @@ info:
 
     Notable changes to the Consul Projekt API, most recent first.
 
+    ## 2026-12-17
+
+    ### Large header title on a landing page
+
+    Landing pages have the boolean `landing_header_title_large` (default `false`).
+    When it is `true`, the page shows its header title large on top and the
+    subtitle small below it; otherwise the header title stays the small line above
+    the large subtitle. `GET /api/configuration/landing_pages` returns it and
+    `POST`/`PATCH` accept it like `landing_hide_title_and_subtitle`.
+
     ## 2026-12-10
 
     ### Manual order of the entries inside a content card
@@ -9644,7 +9654,7 @@ paths:
       security:
       - bearer_auth: []
       description: |-
-        Modal notifications, newest first. The newest one whose period covers today is shown to visitors.
+        Modal notifications, newest first. The newest one whose period covers today is shown to visitors; a period without start or end is open on that side.
 
         *Authorization: Requires an `admin` client with the instance configuration access right ("Zugriff auf Instanz-Konfiguration" in /adm). Other clients, including internal ones, receive `403 Forbidden`. Every change is recorded in the audit trail with the client, the time, and the old and new value.*
       parameters:
@@ -9679,9 +9689,13 @@ paths:
                             active_from:
                               type: string
                               format: date
+                              nullable: true
+                              description: 'Empty: from creation on'
                             active_to:
                               type: string
                               format: date
+                              nullable: true
+                              description: 'Empty: without an end'
                             current:
                               type: boolean
                               description: Whether this is the notification shown
@@ -9804,13 +9818,13 @@ paths:
       security:
       - bearer_auth: []
       description: |-
-        Adds a modal notification for a period. The HTML is sanitized before it is stored.
+        Adds a modal notification. Both dates are optional: without active_from it is shown from now on, without active_to it has no end. The HTML is sanitized before it is stored.
 
         *Authorization: Requires an `admin` client with the instance configuration access right ("Zugriff auf Instanz-Konfiguration" in /adm). Other clients, including internal ones, receive `403 Forbidden`. Every change is recorded in the audit trail with the client, the time, and the old and new value.*
       parameters: []
       responses:
         '201':
-          description: modal notification created, scripts removed
+          description: modal notification created without a period, scripts removed
           content:
             application/json:
               schema:
@@ -9827,9 +9841,13 @@ paths:
                           active_from:
                             type: string
                             format: date
+                            nullable: true
+                            description: 'Empty: from creation on'
                           active_to:
                             type: string
                             format: date
+                            nullable: true
+                            description: 'Empty: without an end'
                           current:
                             type: boolean
                             description: Whether this is the notification shown today
@@ -9901,7 +9919,7 @@ paths:
                         - id
                         - translations
         '422':
-          description: period missing or reversed
+          description: period reversed
           content:
             application/json:
               schema:
@@ -9951,9 +9969,11 @@ paths:
                     active_from:
                       type: string
                       format: date
+                      description: First day shown; empty means from now on
                     active_to:
                       type: string
                       format: date
+                      description: Last day shown; empty means without an end
                     translations:
                       type: object
                       description: Texts per language, keyed by locale (`de`, `en`).
@@ -10058,9 +10078,13 @@ paths:
                           active_from:
                             type: string
                             format: date
+                            nullable: true
+                            description: 'Empty: from creation on'
                           active_to:
                             type: string
                             format: date
+                            nullable: true
+                            description: 'Empty: without an end'
                           current:
                             type: boolean
                             description: Whether this is the notification shown today
@@ -10196,9 +10220,13 @@ paths:
                           active_from:
                             type: string
                             format: date
+                            nullable: true
+                            description: 'Empty: from creation on'
                           active_to:
                             type: string
                             format: date
+                            nullable: true
+                            description: 'Empty: without an end'
                           current:
                             type: boolean
                             description: Whether this is the notification shown today
@@ -10314,9 +10342,11 @@ paths:
                     active_from:
                       type: string
                       format: date
+                      description: First day shown; empty means from now on
                     active_to:
                       type: string
                       format: date
+                      description: Last day shown; empty means without an end
                     translations:
                       type: object
                       description: Texts per language, keyed by locale (`de`, `en`).
@@ -10961,6 +10991,8 @@ paths:
                               type: boolean
                             landing_hide_title_and_subtitle:
                               type: boolean
+                            landing_header_title_large:
+                              type: boolean
                             landing_site_logo_follow_to_landing_page:
                               type: boolean
                             landing_navigation_link_color:
@@ -10970,6 +11002,7 @@ paths:
                               type: string
                               enum:
                               - veil
+                              - veil_dark
                               - clear
                               example: veil
                             brand_color:
@@ -11188,6 +11221,8 @@ paths:
                             type: boolean
                           landing_hide_title_and_subtitle:
                             type: boolean
+                          landing_header_title_large:
+                            type: boolean
                           landing_site_logo_follow_to_landing_page:
                             type: boolean
                           landing_navigation_link_color:
@@ -11197,6 +11232,7 @@ paths:
                             type: string
                             enum:
                             - veil
+                            - veil_dark
                             - clear
                             example: veil
                           brand_color:
@@ -11380,6 +11416,8 @@ paths:
                       type: boolean
                     landing_hide_title_and_subtitle:
                       type: boolean
+                    landing_header_title_large:
+                      type: boolean
                     landing_site_logo_follow_to_landing_page:
                       type: boolean
                     landing_navigation_link_color:
@@ -11391,9 +11429,11 @@ paths:
                       type: string
                       enum:
                       - veil
+                      - veil_dark
                       - clear
-                      description: 'Whether a white veil sits behind the navigation on the header
-                        image: veil or clear. The text colour is landing_navigation_link_color'
+                      description: 'Whether a light veil, a dark veil or none sits behind
+                        the navigation on the header image: veil, veil_dark or clear. The text colour
+                        is landing_navigation_link_color'
                     brand_color:
                       type: string
                       nullable: true
@@ -11608,6 +11648,8 @@ paths:
                             type: boolean
                           landing_hide_title_and_subtitle:
                             type: boolean
+                          landing_header_title_large:
+                            type: boolean
                           landing_site_logo_follow_to_landing_page:
                             type: boolean
                           landing_navigation_link_color:
@@ -11617,6 +11659,7 @@ paths:
                             type: string
                             enum:
                             - veil
+                            - veil_dark
                             - clear
                             example: veil
                           brand_color:
@@ -11824,6 +11867,8 @@ paths:
                             type: boolean
                           landing_hide_title_and_subtitle:
                             type: boolean
+                          landing_header_title_large:
+                            type: boolean
                           landing_site_logo_follow_to_landing_page:
                             type: boolean
                           landing_navigation_link_color:
@@ -11833,6 +11878,7 @@ paths:
                             type: string
                             enum:
                             - veil
+                            - veil_dark
                             - clear
                             example: veil
                           brand_color:
@@ -12019,6 +12065,8 @@ paths:
                       type: boolean
                     landing_hide_title_and_subtitle:
                       type: boolean
+                    landing_header_title_large:
+                      type: boolean
                     landing_site_logo_follow_to_landing_page:
                       type: boolean
                     landing_navigation_link_color:
@@ -12030,9 +12078,11 @@ paths:
                       type: string
                       enum:
                       - veil
+                      - veil_dark
                       - clear
-                      description: 'Whether a white veil sits behind the navigation on the header
-                        image: veil or clear. The text colour is landing_navigation_link_color'
+                      description: 'Whether a light veil, a dark veil or none sits behind
+                        the navigation on the header image: veil, veil_dark or clear. The text colour
+                        is landing_navigation_link_color'
                     brand_color:
                       type: string
                       nullable: true
@@ -18607,7 +18657,8 @@ paths:
                             costs:
                               type: string
                               nullable: true
-                              description: Free text in addition to the costs categories
+                              description: Free text in addition to the costs category
+                                values
                             registration:
                               type: string
                               nullable: true
@@ -18653,55 +18704,50 @@ paths:
                                   type: integer
                                 name:
                                   type: string
+                                logo_url:
+                                  type: string
+                                  nullable: true
+                                  description: Address of the logo of the provider,
+                                    null without a logo
                             categories:
                               type: object
-                              description: Category values per kind
-                              properties:
-                                offer_type:
-                                  type: array
-                                  items:
-                                    type: object
-                                    properties:
-                                      id:
-                                        type: integer
-                                      name:
-                                        type: string
-                                target_group:
-                                  type: array
-                                  items:
-                                    type: object
-                                    properties:
-                                      id:
-                                        type: integer
-                                      name:
-                                        type: string
-                                costs:
-                                  type: array
-                                  items:
-                                    type: object
-                                    properties:
-                                      id:
-                                        type: integer
-                                      name:
-                                        type: string
-                                accessibility:
-                                  type: array
-                                  items:
-                                    type: object
-                                    properties:
-                                      id:
-                                        type: integer
-                                      name:
-                                        type: string
-                                social_area:
-                                  type: array
-                                  items:
-                                    type: object
-                                    properties:
-                                      id:
-                                        type: integer
-                                      name:
-                                        type: string
+                              description: Category values per category group that
+                                has values, keyed by the group key (offer_type, target_group,
+                                costs, accessibility, social_area) or group_<id> for
+                                groups created in the administration
+                              additionalProperties:
+                                type: array
+                                items:
+                                  type: object
+                                  properties:
+                                    id:
+                                      type: integer
+                                    name:
+                                      type: string
+                            category_groups:
+                              type: array
+                              description: The category groups that have values, in
+                                their configured order, with the values of this offer
+                              items:
+                                type: object
+                                properties:
+                                  id:
+                                    type: integer
+                                  key:
+                                    type: string
+                                    nullable: true
+                                    description: Null for groups created in the administration
+                                  name:
+                                    type: string
+                                  categories:
+                                    type: array
+                                    items:
+                                      type: object
+                                      properties:
+                                        id:
+                                          type: integer
+                                        name:
+                                          type: string
                             map_location:
                               type: object
                               nullable: true
@@ -18719,6 +18765,7 @@ paths:
                           - id
                           - title
                           - categories
+                          - category_groups
                     required:
                     - offers
                   pagination:
@@ -18802,7 +18849,8 @@ paths:
                           costs:
                             type: string
                             nullable: true
-                            description: Free text in addition to the costs categories
+                            description: Free text in addition to the costs category
+                              values
                           registration:
                             type: string
                             nullable: true
@@ -18848,55 +18896,50 @@ paths:
                                 type: integer
                               name:
                                 type: string
+                              logo_url:
+                                type: string
+                                nullable: true
+                                description: Address of the logo of the provider,
+                                  null without a logo
                           categories:
                             type: object
-                            description: Category values per kind
-                            properties:
-                              offer_type:
-                                type: array
-                                items:
-                                  type: object
-                                  properties:
-                                    id:
-                                      type: integer
-                                    name:
-                                      type: string
-                              target_group:
-                                type: array
-                                items:
-                                  type: object
-                                  properties:
-                                    id:
-                                      type: integer
-                                    name:
-                                      type: string
-                              costs:
-                                type: array
-                                items:
-                                  type: object
-                                  properties:
-                                    id:
-                                      type: integer
-                                    name:
-                                      type: string
-                              accessibility:
-                                type: array
-                                items:
-                                  type: object
-                                  properties:
-                                    id:
-                                      type: integer
-                                    name:
-                                      type: string
-                              social_area:
-                                type: array
-                                items:
-                                  type: object
-                                  properties:
-                                    id:
-                                      type: integer
-                                    name:
-                                      type: string
+                            description: Category values per category group that has
+                              values, keyed by the group key (offer_type, target_group,
+                              costs, accessibility, social_area) or group_<id> for
+                              groups created in the administration
+                            additionalProperties:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  id:
+                                    type: integer
+                                  name:
+                                    type: string
+                          category_groups:
+                            type: array
+                            description: The category groups that have values, in
+                              their configured order, with the values of this offer
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                key:
+                                  type: string
+                                  nullable: true
+                                  description: Null for groups created in the administration
+                                name:
+                                  type: string
+                                categories:
+                                  type: array
+                                  items:
+                                    type: object
+                                    properties:
+                                      id:
+                                        type: integer
+                                      name:
+                                        type: string
                           map_location:
                             type: object
                             nullable: true
@@ -18914,6 +18957,7 @@ paths:
                         - id
                         - title
                         - categories
+                        - category_groups
                     required:
                     - offer
                 required:
@@ -33470,6 +33514,7 @@ components:
           type: string
           enum:
           - veil
+          - veil_dark
           - clear
           description: select (homepage)
         extended_option.general.homepage_navigation_link_color:

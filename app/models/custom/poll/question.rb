@@ -204,6 +204,31 @@ class Poll::Question < ApplicationRecord
     poll.questions.where(contextualize_by_poll_question_id: id)
   end
 
+  # Questions that use this question, or one deleted along with it, as their
+  # contextualisation source. While one exists this question must not be deleted:
+  # its answers are what those questions are asked per.
+  def context_dependents_blocking_deletion
+    family_ids = deletion_family.map(&:id)
+
+    poll.questions.where(contextualize_by_poll_question_id: family_ids).where.not(id: family_ids)
+  end
+
+  # Deleting a question removes its answers for good, and the database refuses that
+  # while another question still points at one of them as its context. Once no
+  # question uses this one as its source any more, such questions are leftovers:
+  # clones deleted earlier, which keep their row, and clones of a question whose
+  # contextualisation was removed, which nothing cleans up. They can no longer be
+  # asked, so the ones still shown are deleted as well, and all of them let go of
+  # the reference. Votes cast on them stay stored.
+  def release_context_references!
+    family_ids = deletion_family.map(&:id)
+    answer_ids = Poll::Question::Answer.where(question_id: family_ids).select(:id)
+    leftovers = Poll::Question.with_deleted.where(context_id: answer_ids).where.not(id: family_ids)
+
+    leftovers.where(hidden_at: nil).find_each(&:destroy!)
+    leftovers.update_all(context_id: nil)
+  end
+
   def contexted_variants
     return contexted_clones.to_a if contexted_clones.any?
     return [] if parent_question.nil?
@@ -226,15 +251,53 @@ class Poll::Question < ApplicationRecord
   # the clone questions, which would discard any votes already cast on them. The
   # manual admin action (#regenerate_contexted_clones) stays available to force a
   # rebuild deliberately. Returns true when it regenerated, false when it skipped.
+  # The clones are rebuilt completely or not at all.
   def regenerate_contexted_clones_if_safe
     return false unless contextualize_by_question
     return false unless poll.safe_to_delete_answer?
 
-    regenerate_contexted_clones
+    transaction do
+      discard_contexted_clones!
+      regenerate_contexted_clones
+    end
+
     true
   end
 
+  # Votes cast on the contexted clones and on the sub-questions cloned with them.
+  def contexted_clone_votes
+    Poll::Answer.where(question_id: contexted_clone_family_ids)
+  end
+
+  # Removes the contexted clones for good. The database refuses to delete a question
+  # that still has votes. In test mode these are test data that going live removes
+  # anyway, so they go with the clones. Votes of a live poll are never deleted here:
+  # should one exist, the database keeps refusing.
+  def discard_contexted_clones!
+    if poll.test_mode?
+      family_ids = contexted_clone_family_ids
+
+      Poll::Answer.where(question_id: family_ids).delete_all
+      Poll::PartialResult.where(question_id: family_ids).delete_all
+    end
+
+    contexted_clones.each(&:really_destroy!)
+    contexted_clones.reset
+  end
+
+  # This question and every question its deletion takes along: its sub-questions
+  # and its contexted clones, each with theirs.
+  def deletion_family
+    taken_along = nested_questions.to_a + contexted_clones.to_a
+
+    [self, *taken_along.flat_map(&:deletion_family)]
+  end
+
   protected
+
+    def contexted_clone_family_ids
+      contexted_clones.flat_map(&:deletion_family).map(&:id)
+    end
 
     def clone_for_context(context, nested: false)
       new_question = dup

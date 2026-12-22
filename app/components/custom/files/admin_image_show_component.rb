@@ -24,6 +24,10 @@ class Files::AdminImageShowComponent < Files::AssetShowComponent
     "#{admin_image.width} × #{admin_image.height}"
   end
 
+  def credits
+    admin_image.credits
+  end
+
   def image_display_url
     return nil if !has_attachment?
 

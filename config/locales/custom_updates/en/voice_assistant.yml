@@ -22,3 +22,5 @@ en:
       mic_stop: "Mute microphone"
       mic_unmute: "Unmute microphone"
       close: "Close"
+      connection_failed: "The voice assistant could not connect. You can still fill in the form by typing."
+      microphone_failed: "No access to the microphone. Allow access in your browser or fill in the form by typing."

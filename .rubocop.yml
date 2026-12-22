@@ -1,7 +1,11 @@
-require:
+plugins:
+  - rubocop-capybara
+  - rubocop-factory_bot
   - rubocop-performance
   - rubocop-rails
   - rubocop-rspec
+
+require:
   - ./.rubocop/cops/image_attachment_variant.rb
 
 AllCops:
@@ -370,7 +374,7 @@ RSpec/AroundBlock:
 RSpec/BeforeAfterAll:
   Enabled: true
 
-RSpec/Capybara/CurrentPathExpectation:
+Capybara/RSpec/CurrentPathExpectation:
   Enabled: true
 
 # RSpec/Capybara/FeatureMethods:
@@ -379,7 +383,7 @@ RSpec/Capybara/CurrentPathExpectation:
 #     - scenario
 #     - xscenario
 
-RSpec/Capybara/VisibilityMatcher:
+Capybara/RSpec/VisibilityMatcher:
   Enabled: true
 
 RSpec/ContextMethod:
@@ -408,10 +412,13 @@ RSpec/EmptyLineAfterExampleGroup:
 RSpec/ExampleWording:
   Enabled: true
 
-RSpec/FactoryBot/FactoryClassName:
+FactoryBot/FactoryClassName:
   Enabled: true
 
-RSpec/FilePath:
+RSpec/SpecFilePathFormat:
+  Enabled: true
+
+RSpec/SpecFilePathSuffix:
   Enabled: true
 
 RSpec/Focus:

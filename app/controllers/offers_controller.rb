@@ -8,18 +8,20 @@ class OffersController < ApplicationController
 
   before_action :authenticate_user!, except: [:index, :show]
 
-  has_orders %w[title title_desc created_at updated_at], only: :index
+  has_orders %w[relevance title title_desc created_at updated_at], only: :index
 
   def index
     authorize! :index, Offer
 
-    @categories_by_kind = Offer::Category.includes(:translations).group_by(&:kind)
+    @category_groups = Offer::CategoryGroup.filled
+    @own_offers_filter = own_offers_filter?
     @filters_active = filter_params.values.any?(&:present?)
     listed_offers = Offer.listed_for(current_user)
-    @filtered_offers = OffersQuery.new(listed_offers, filter_params).call
+    @filtered_offers = OffersQuery.new(listed_offers, filter_params, current_user).call
     @overview_map = Offers::OverviewMapService.new(@filtered_offers, all_offers: listed_offers)
-    @offers = apply_order(@filtered_offers.includes(:translations, :image, :provider, categories: :translations))
-                .page(params[:page])
+    @offers = apply_order(
+      @filtered_offers.includes(:translations, :image, { provider: :image }, categories: :translations)
+    ).page(params[:page])
   end
 
   def show
@@ -95,15 +97,15 @@ class OffersController < ApplicationController
     def prepare_form
       @offer.build_image(user: current_user) if helpers.offers_images? && @offer.image.nil?
       @offer.build_map_location unless @offer.map_location
-      @categories_by_kind = Offer::Category.includes(:translations).group_by(&:kind)
+      @category_groups = Offer::CategoryGroup.filled
       @providers = available_providers
     end
 
     def available_providers
       @available_providers ||= if current_user.administrator?
-                                 Offer::Provider.order(:name)
+                                 Offer::Provider.includes(:image).order(:name)
                                else
-                                 Offer::Provider.for_user(current_user).order(:name)
+                                 Offer::Provider.for_user(current_user).includes(:image).order(:name)
                                end
     end
 
@@ -123,6 +125,7 @@ class OffersController < ApplicationController
 
     def apply_order(scope)
       case @current_order
+      when "relevance" then scope
       when "title_desc" then scope.sort_by_title(:desc)
       when "created_at" then scope.reorder(created_at: :desc, id: :desc)
       when "updated_at" then scope.reorder(updated_at: :desc, id: :desc)
@@ -131,7 +134,18 @@ class OffersController < ApplicationController
     end
 
     def filter_params
-      params.permit(:search, **Offer::Category::KINDS.to_h { |kind| [kind.to_sym, []] }).to_h.symbolize_keys
+      category_filters = Offer::CategoryGroup.all.to_h { |group| [group.param_key.to_sym, []] }
+      permitted = params.permit(:search, :my_posts_filter, **category_filters).to_h.symbolize_keys
+
+      own_offers_filter? ? permitted : permitted.except(:my_posts_filter)
+    end
+
+    # "Meine Angebote" exists only for an account with offers of its own. For everyone else
+    # the group is not shown and the param in an address is ignored.
+    def own_offers_filter?
+      return @own_offers_filter if defined?(@own_offers_filter)
+
+      @own_offers_filter = Offer.own_for(current_user).exists?
     end
 
     def offer_params

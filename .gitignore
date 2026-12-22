@@ -13,7 +13,6 @@
 /config/deploy-secrets-cli_wit.yml
 /config/deploy-secrets-cli_kir.yml
 /config/deploy-secrets/*
-/config/maintenance.yml
 /config/secret_emails.yml
 
 # Logfiles and tempfiles.

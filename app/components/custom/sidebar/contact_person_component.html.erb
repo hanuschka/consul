@@ -15,8 +15,10 @@
 
   <% if who? %>
     <div class="sidebar-contact-person--who">
-      <span class="sidebar-contact-person--initials" aria-hidden="true">
-        <% if icon.present? %>
+      <span class="sidebar-contact-person--initials<%= " sidebar-contact-person--logo" if image_url.present? %>" aria-hidden="true">
+        <% if image_url.present? %>
+          <%= image_tag image_url, alt: "", loading: "lazy" %>
+        <% elsif icon.present? %>
           <i class="fas fa-<%= icon %>"></i>
         <% elsif initials.present? %>
           <%= initials %>

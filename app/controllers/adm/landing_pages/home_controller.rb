@@ -20,7 +20,7 @@ class Adm::LandingPages::HomeController < Adm::LandingPages::BaseController
       SectionActivity.for_section("landing_pages")
         .for_trackables("SiteCustomization::Page", @landing_pages.reorder(nil).select(:id)),
       limit: 10,
-      page_param: :activity_page
+      page_key: "activity_page"
     )
 
     landing_pages_for_stats = ::SiteCustomization::Page.landing

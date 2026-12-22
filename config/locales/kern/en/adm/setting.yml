@@ -17,7 +17,14 @@ en:
         first_name: "First name (Hello Max)"
         full_name: "Full name (Hello Max Mustermann)"
         formal: "Formal (Dear Ms Mustermann)"
+    sdg_own_goals:
+      active: "Own goals instead of the UN Sustainable Development Goals"
+      active_description: "Shows your municipality's own sustainability goals or guidelines on projects instead of the 17 UN Sustainable Development Goals. On the public site their icons appear on the project cards, on the project page and in the filter of the project overview. Activate this feature if your municipality works with its own goals, and create them first."
+      heading: "Heading of the own goals"
+      heading_description: "This heading stands above the icons of your own goals on the public site, for example on the project page and above the filter of the project overview. Enter the name the goals are known by in your municipality, such as “Urban development guidelines”. If the field is empty, the heading is “Sustainability goals”. While the UN Sustainable Development Goals are shown, it has no effect."
     feature:
+      sdg: "Show sustainability goals"
+      sdg_description: "Shows the sustainability goals on the platform. On the public site their icons appear on the project cards, on the project page and as a filter in the project overview, and the goals can be assigned to projects in the project administration. While the option is off, icons, filter and selection are hidden everywhere. Existing assignments stay saved."
       bund_id_login: "Enable BundID login"
       bund_id_login_description: "Adds a BundID button to the sign-in and registration pages for signing in with a BundID account. Residence verification is independent of this. Enable it for existing accounts. Requires the credentials to be configured on the server."
       twitter_login: "Enable Twitter login"
@@ -207,9 +214,10 @@ en:
         homepage_button_link: Homepage button link
         homepage_button_link_description: "Target URL opened when the homepage button is clicked. Allowed are internal paths starting with / (e.g. /projekts) and full addresses with http:// or https://, which open in a new tab. With any other value the button is not shown; if the field is empty, the button leads nowhere. The link only takes effect when a button text is entered as well."
         homepage_navigation_over_header: Navigation over the header image
-        homepage_navigation_over_header_description: "Sets whether a light veil sits behind the top navigation over the header image. Without the veil the header image shows up to the top edge, and the logo for transparent backgrounds replaces the regular logo if one is uploaded. Choose “No veil” if your header image is an illustration or graphic the veil would cover. The text colour of the navigation is a setting of its own, the link colour. Once scrolled, the bar is always white with dark text."
+        homepage_navigation_over_header_description: "Sets whether a light veil, a dark veil or none sits behind the top navigation over the header image. Without the veil the header image shows up to the top edge. With the dark veil and without a veil the logo for transparent backgrounds replaces the regular logo if one is uploaded. Choose “With dark veil” for a dark or busy header image and set the link colour to white; choose “No veil” if your header image is an illustration or graphic the veil would cover. The text colour of the navigation is a setting of its own, the link colour. Once scrolled, the bar is always white with dark text."
         homepage_navigation_over_header_options:
           veil: With veil
+          veil_dark: With dark veil
           clear: No veil
         homepage_navigation_link_color: Top navigation link color
         homepage_navigation_link_color_description: "Text colour of the top navigation of the homepage while it sits over the header image: links, language, menu icon and account, with and without the veil. The dropdown menus stay dark on white, and once scrolled the text is always dark. Choose a colour that stands out well against the header image, for example white on a dark image without the veil. Landing pages have a setting of their own."
@@ -342,7 +350,7 @@ en:
         Restricts the choice when assigning responsibility (report, category, subcategory) to officer groups; individual people are no longer selectable. In the admin area the assignment field then only shows groups. Enable this when reports should consistently be handled through the intended group processes rather than through individuals.
       intake_channel_required_for_on_behalf_of: Intake channel required for third-party reports
       intake_channel_required_for_on_behalf_of_description: >
-        Makes the intake channel (e.g. phone, email, in person) mandatory whenever a report is filed on behalf of a third person. The form then shows a required select with the configured channel options and a default value, both on the public form and in the admin area. Enable this when it should be traceable how third-party reports came in.
+        Makes the intake channel (e.g. phone, email, in person) mandatory when staff file a report on behalf of another person, in the admin area and on the public form. Only staff see the select, citizens do not. The requirement only applies once at least one intake channel exists. Enable this when it should be traceable how reports came in.
       allow_voting: User rating per deficiency
       allow_voting_description: >
         Enables a rating feature letting users support or prioritize individual deficiency reports. The number of ratings is shown publicly and helps administration identify frequently reported or especially urgent deficiencies sooner and prioritize accordingly.

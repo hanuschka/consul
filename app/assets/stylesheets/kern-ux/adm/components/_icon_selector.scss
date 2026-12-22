@@ -21,6 +21,10 @@
     cursor: pointer;
     transition: all 0.15s ease-in-out;
 
+    &[hidden] {
+      display: none;
+    }
+
     &:hover {
       border-color: var(--kern-primary, #0d6efd);
       background-color: var(--kern-primary-subtle, #e7f1ff);
@@ -55,4 +59,8 @@
       transition: color 0.15s ease-in-out;
     }
   }
+}
+
+.icon-selector-status:empty {
+  margin: 0;
 }

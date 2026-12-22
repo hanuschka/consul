@@ -80,11 +80,21 @@ en:
             actions: Actions
         destroy:
           success: Question deleted successfully.
+          context_in_use:
+            one: >
+              This question cannot be deleted because the question %{questions} uses its answers as
+              context. Choose "%{none}" under "%{field}" there first, then delete this question.
+            other: >
+              This question cannot be deleted because the questions %{questions} use its answers as
+              context. Choose "%{none}" under "%{field}" there first, then delete this question.
         contexted_clones:
           skipped: >
             The contextualized copies were not updated automatically because this poll already has
             votes. While real votes exist, the contextualized questions can no longer be updated
             automatically.
+          test_votes_discarded: >
+            The contextualized questions were rebuilt. The test votes already cast on them were
+            discarded.
         form:
           bundle_title: Topic bundle
           title_placeholder: "e.g. Which measure do you support?"

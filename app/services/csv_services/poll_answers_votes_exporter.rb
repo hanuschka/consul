@@ -36,6 +36,11 @@ module CsvServices
           csv << []
 
           root_question.nested_questions.map do |nested_question|
+            if nested_question.matrix_question?
+              process_matrix(nested_question, csv)
+              next
+            end
+
             csv << question_headers(nested_question)
 
             nested_question.question_answers.each do |question_answer|

@@ -3,8 +3,6 @@ class Offer < ApplicationRecord
   include Imageable
   include SectionTrackable
 
-  REQUIRED_CATEGORY_KINDS = %w[offer_type social_area].freeze
-
   translates :title, touch: true
   translates :short_description, touch: true
   translates :times, touch: true
@@ -120,8 +118,13 @@ class Offer < ApplicationRecord
     update_column(:suspended_at, nil)
   end
 
-  def categories_of(kind)
-    categories.select { |category| category.kind == kind.to_s }
+  def categories_of(group_or_key)
+    if group_or_key.is_a?(Offer::CategoryGroup)
+      categories.select { |category| category.offer_category_group_id == group_or_key.id }
+    else
+      group_id = Offer::CategoryGroup.where(key: group_or_key.to_s).pick(:id)
+      categories.select { |category| category.offer_category_group_id == group_id }
+    end
   end
 
   def section_tracking_section
@@ -179,11 +182,12 @@ class Offer < ApplicationRecord
     end
 
     def required_categories_present
-      selected_kinds = category_assignments.reject(&:marked_for_destruction?).map { |a| a.category&.kind }
+      selected_categories = category_assignments.reject(&:marked_for_destruction?).filter_map(&:category)
+      selected_group_ids = selected_categories.map(&:offer_category_group_id)
 
-      (REQUIRED_CATEGORY_KINDS - selected_kinds).each do |kind|
-        errors.add(:base, I18n.t("activerecord.errors.models.offer.category_required",
-                                 category: I18n.t("activerecord.attributes.offer/category.kinds.#{kind}")))
+      missing = Offer::CategoryGroup.required.active.where.not(id: selected_group_ids).includes(:translations)
+      missing.to_a.each do |group|
+        errors.add(:base, I18n.t("activerecord.errors.models.offer.category_required", category: group.name))
       end
     end
 end

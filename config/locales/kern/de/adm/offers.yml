@@ -127,7 +127,7 @@ de:
           home: Home
           offers: Angebote
           imports: Import
-          categories: Kategorien
+          categories: Kategoriegruppen
           providers: Anbieter
           managers: Team
           settings: Konfiguration
@@ -205,7 +205,7 @@ de:
           image_label: Bild
           provider_blank: Kein Anbieter
           no_categories_title: Keine Werte vorhanden
-          no_categories_description: Legen Sie zunächst unter „Kategorien" Werte für diese Kategorie an.
+          no_categories_description: Legen Sie zunächst unter „Kategoriegruppen“ Werte für diese Gruppe an.
           sections:
             basics: Grunddaten
             categories: Kategorien
@@ -218,10 +218,7 @@ de:
             short_description: "Die Kurzbeschreibung erscheint in der Übersicht unter dem Titel und auf der Detailseite. Beschreiben Sie in wenigen Sätzen, was die Teilnehmenden erwartet und was das Angebot ausmacht. Der Text wird bei der Suche berücksichtigt und, sofern die automatische Übersetzung aktiv ist, in die aktivierten Sprachen übersetzt."
             image: "Optional. Das Bild erscheint in der Übersicht und auf der Detailseite. Ohne Bild wird dort ein Platzhalter angezeigt. Verwenden Sie nur Bilder, für die Nutzungsrechte vorliegen, und holen Sie bei Fotos, auf denen Personen erkennbar sind, deren Einverständnis ein."
             category_kinds:
-              offer_type: "Um welche Art von Angebot handelt es sich? Wählen Sie alle passenden Werte aus, mindestens einen. Besucherinnen und Besucher können die Übersicht nach diesen Werten filtern; ein Angebot mit mehreren Werten erscheint bei jedem davon. Fehlt ein passender Wert, legen Sie ihn unter „Kategorien“ an."
-              target_group: "Für wen ist das Angebot gedacht? Wählen Sie alle Zielgruppen aus, die das Angebot ansprechen soll. Besucherinnen und Besucher können die Übersicht nach Zielgruppen filtern; ein Angebot mit mehreren Zielgruppen erscheint bei jeder davon. Fehlt ein passender Wert, legen Sie ihn unter „Kategorien“ an."
-              costs: "Fällt für das Angebot ein Beitrag an? Wählen Sie die passende Kostenangabe aus, nach der Besucherinnen und Besucher die Übersicht filtern können. Genaue Beträge, Ermäßigungen oder Zahlungswege tragen Sie zusätzlich im Feld „Kosten (Details)“ im Abschnitt „Details“ ein."
-              accessibility: "Welche Merkmale der Zugänglichkeit erfüllt das Angebot? Wählen Sie nur Merkmale aus, die tatsächlich und dauerhaft gegeben sind, denn Menschen mit Einschränkungen verlassen sich auf diese Angaben. Besucherinnen und Besucher können die Übersicht danach filtern. Trifft keines zu, lassen Sie die Auswahl leer."
+              offer_type: "Um welche Art von Angebot handelt es sich? Wählen Sie alle passenden Werte aus, mindestens einen. Besucherinnen und Besucher können die Übersicht nach diesen Werten filtern; ein Angebot mit mehreren Werten erscheint bei jedem davon. Fehlt ein passender Wert, legen Sie ihn unter „Kategoriegruppen“ an."
               social_area: "In welchem Sozialraum findet das Angebot statt? Wählen Sie mindestens einen Sozialraum aus, bei Angeboten für mehrere Stadtteile auch mehrere. Besucherinnen und Besucher können die Übersicht nach Sozialräumen filtern; das Angebot erscheint dann bei jedem ausgewählten Sozialraum."
             location_type: "Legt fest, ob das Angebot vor Ort, online oder beides stattfindet. Die Angabe erscheint in der Übersicht und auf der Detailseite. Bei „Online“ werden Adresse und Kartenmarkierung beim Speichern entfernt, das Angebot erscheint dann nicht auf der Karte."
             address: "Optional. Die Adresse, unter der das Angebot stattfindet, mit Straße, Hausnummer und Ort, bei Bedarf ergänzt um Raum oder Eingang. Sie erscheint auf der Detailseite und wird bei der Suche berücksichtigt."
@@ -245,10 +242,40 @@ de:
             contact_phone: z. B. 0123 456-0
             contact_email: z. B. angebote@example.org
             contact_website: https://
+      category_groups:
+        index:
+          title: Kategoriegruppen
+          page_hint: "Hier legen Sie fest, nach welchen Gruppen Angebote eingeordnet und gefiltert werden, zum Beispiel Angebotsart oder Zielgruppe. Per Drag & Drop bestimmen Sie die Reihenfolge der Gruppen im Eingabeformular, in den Filtern und auf der Detailseite. Die Werte einer Gruppe verwalten Sie über „Werte bearbeiten“; eine Gruppe ohne Werte wird nirgends angezeigt. Angebotsart und Sozialraum sind vorgegeben und können nicht gelöscht werden."
+          new_group: Neue Gruppe
+          edit_values: Werte bearbeiten
+          no_items_title: Keine Gruppen vorhanden
+          no_items_description: Legen Sie eine Gruppe an und anschließend ihre Werte.
+          table:
+            order: Reihenfolge
+            name: Name
+            required: Pflichtangabe
+            values_count: Anzahl Werte
+          required_yes: Ja
+          required_no: Nein
+        new:
+          title: Neue Kategoriegruppe
+        edit:
+          title: Kategoriegruppe bearbeiten
+        create:
+          success: Die Gruppe wurde erstellt.
+        update:
+          success: Die Gruppe wurde aktualisiert.
+        destroy:
+          success: Die Gruppe wurde gelöscht.
+        form:
+          name_label: Name der Gruppe
+          name_hint: "Der Name erscheint als Feldbezeichnung im Eingabeformular, als Überschrift des Filters in der Übersicht, auf der Detailseite und als Spaltenname im CSV-Export. Eine Umbenennung gilt sofort überall, ohne dass Angebote neu gespeichert werden müssen. Sofern die automatische Übersetzung aktiv ist, wird der Name in die aktivierten Sprachen übersetzt."
+          required_label: Pflichtangabe
+          required_hint: "Ist die Gruppe eine Pflichtangabe, muss beim Anlegen und Bearbeiten eines Eintrags mindestens ein Wert aus dieser Gruppe gewählt werden."
+          submit: Speichern
       categories:
         index:
-          title: Kategorien
-          page_hint: "Hier verwalten Sie die Werte der fünf Kategorien, nach denen Angebote eingeordnet und gefiltert werden. Wählen Sie oben die Kategorie aus. Neue Werte stehen sofort im Eingabeformular der Anbieter zur Auswahl. Per Drag & Drop legen Sie die Reihenfolge fest. Werte, die noch einem Angebot zugeordnet sind, können nicht gelöscht werden."
+          page_hint: "Hier verwalten Sie die Werte einer Kategoriegruppe. Wählen Sie oben die Gruppe aus. Neue Werte stehen sofort im Eingabeformular der Anbieter zur Auswahl. Per Drag & Drop legen Sie die Reihenfolge fest. Werte, die noch einem Angebot zugeordnet sind, können nicht gelöscht werden."
           new_category: Neuer Wert
           no_items_title: Keine Werte vorhanden
           no_items_description: Legen Sie einen Wert an, damit Anbieter ihn ihren Angeboten zuordnen können.
@@ -267,7 +294,7 @@ de:
           success: Der Wert wurde gelöscht.
           cannot_destroy: Der Wert kann nicht gelöscht werden, da ihm noch Angebote zugeordnet sind.
         form:
-          kind_label: Kategorie
+          group_label: Kategoriegruppe
           name_label: Name
           name_hint: "Der Name erscheint im Eingabeformular, als Filter in der Angebotsübersicht und bei jedem Angebot, dem der Wert zugeordnet ist. Wählen Sie einen kurzen, allgemein verständlichen Begriff. Eine Umbenennung gilt sofort für alle zugeordneten Angebote. Sofern die automatische Übersetzung aktiv ist, wird der Name in die aktivierten Sprachen übersetzt."
           submit: Speichern

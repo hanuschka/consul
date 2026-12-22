@@ -1,20 +1,18 @@
 class Offer::Category < ApplicationRecord
-  KINDS = %w[offer_type target_group costs accessibility social_area].freeze
-
   translates :name, touch: true
   include Globalizable
   include MachineTranslatable
+
+  belongs_to :group, class_name: "Offer::CategoryGroup", foreign_key: :offer_category_group_id,
+    inverse_of: :categories
 
   has_many :category_assignments, class_name: "Offer::CategoryAssignment",
     foreign_key: :offer_category_id, dependent: :destroy, inverse_of: :category
   has_many :offers, through: :category_assignments
 
-  validates :kind, inclusion: { in: KINDS }
   validates_translation :name, presence: true
 
   default_scope { order(given_order: :asc, id: :asc) }
-
-  scope :of_kind, ->(kind) { where(kind: kind.to_s) }
 
   before_destroy :ensure_not_in_use, prepend: true
 

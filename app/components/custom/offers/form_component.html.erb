@@ -124,28 +124,33 @@
 
             <%= hidden_field_tag "offer[category_ids][]", "", id: nil %>
 
-            <% Offer::Category::KINDS.each do |kind| %>
+            <% category_groups.each do |group| %>
+              <% kind = group.param_key %>
+              <% hint = category_hint(group) %>
               <% hint_id = "offer-form-hint-#{kind}" %>
-              <fieldset class="offer-form--kind" id="<%= kind_id(kind) %>" aria-describedby="<%= hint_id %>"
+              <fieldset class="offer-form--kind" id="<%= kind_id(kind) %>"
                         data-offer-kind="<%= kind %>"
-                        <%= tag.attributes("data-offer-required": ("categories" if required_kind?(kind)),
-                                           "data-offer-required-key": (kind if required_kind?(kind))) %>>
+                        <%= tag.attributes("aria-describedby": (hint_id if hint),
+                                           "data-offer-required": ("categories" if group.required?),
+                                           "data-offer-required-key": (kind if group.required?)) %>>
                 <legend class="offer-form--legend">
-                  <%= t("activerecord.attributes.offer/category.kinds.#{kind}") %>
-                  <%= required_tag if required_kind?(kind) %>
+                  <%= group.name %>
+                  <%= required_tag if group.required? %>
                 </legend>
-                <p class="offer-form--hint" id="<%= hint_id %>"><%= t("custom.offers.form.hints.category_kinds.#{kind}") %></p>
-
-                <% if categories_for(kind).any? %>
-                  <div class="offer-form--chips">
-                    <%= f.collection_check_boxes :category_ids, categories_for(kind), :id, :name, { include_hidden: false } do |cb| %>
-                      <%= cb.label(class: "offer-form--chip") { cb.check_box + tag.span(cb.text, class: "offer-form--chip-text") } %>
-                    <% end %>
-                  </div>
-                <% else %>
-                  <p class="offer-form--hint"><%= t("custom.offers.form.no_categories") %></p>
+                <% if hint %>
+                  <p class="offer-form--hint" id="<%= hint_id %>"><%= hint %></p>
                 <% end %>
+
+                <div class="offer-form--chips">
+                  <%= f.collection_check_boxes :category_ids, group.categories, :id, :name, { include_hidden: false } do |cb| %>
+                    <%= cb.label(class: "offer-form--chip") { cb.check_box + tag.span(cb.text, class: "offer-form--chip-text") } %>
+                  <% end %>
+                </div>
               </fieldset>
+            <% end %>
+
+            <% if category_groups.none? %>
+              <p class="offer-form--hint"><%= t("custom.offers.form.no_categories") %></p>
             <% end %>
           </section>
 

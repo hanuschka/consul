@@ -1,3 +1,3 @@
 <% provide :title do %><%= t("custom.offers.edit.title") %><% end %>
 
-<%= render Offers::FormComponent.new(@offer, categories_by_kind: @categories_by_kind, providers: @providers) %>
+<%= render Offers::FormComponent.new(@offer, category_groups: @category_groups, providers: @providers) %>

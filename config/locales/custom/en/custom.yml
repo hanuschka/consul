@@ -98,15 +98,12 @@ en:
         short_description: "Short description"
       offer/category:
         name: "Name"
-        kind: "Category"
-        kinds:
-          offer_type: "Offer type"
-          target_group: "Target group"
-          costs: "Costs"
-          accessibility: "Accessibility"
-          social_area: "Social area"
       offer/category/translation:
         name: "Name"
+      offer/category_group:
+        name: "Group name"
+      offer/category_group/translation:
+        name: "Group name"
     errors:
       models:
         municipal_plan:
@@ -118,6 +115,11 @@ en:
           nested_working_copy: "A working copy cannot carry a working copy of its own."
         offer:
           category_required: "Please select at least one value for “%{category}”."
+        offer/category_group:
+          in_use: "This group cannot be deleted because its values are still used in entries."
+          attributes:
+            name:
+              reserved_for_csv: "is already the name of a fixed column in the CSV export"
         offer/provider:
           invalid_emails: "These e-mail addresses are invalid: %{emails}"
   deficiency_reports:

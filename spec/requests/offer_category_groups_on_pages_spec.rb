@@ -63,7 +63,15 @@ describe "Angebote category groups on the forms and public pages", type: :reques
       .to eq ["Tagungshaus"]
   end
 
-  it "follows the configured order and names in the filters and on the detail page" do
+  def public_form_groups
+    page.css("fieldset[data-offer-kind] legend").map { |legend| legend.xpath("text()").text.squish }
+  end
+
+  def admin_form_groups(names)
+    page.css(".kern-title--small").map { |title| title.text.squish.delete_suffix("*").strip } & names
+  end
+
+  it "follows the configured order and names in the filters, the forms and on the detail page" do
     children = create(:offer_category, :target_group, name: "Kinder")
     offer = create(:offer, categories: [sport, north, hall, children])
     social_area = north.group
@@ -73,6 +81,13 @@ describe "Angebote category groups on the forms and public pages", type: :reques
 
     get offers_path
     expect(filter_titles.first(2)).to eq ["Stadtteil", "Offer type"]
+
+    get edit_offer_path(offer)
+    expect(public_form_groups).to eq ["Stadtteil", "Offer type", "Target group", "Raumart"]
+
+    get edit_adm_offers_offer_path(offer)
+    expect(admin_form_groups(["Stadtteil", "Offer type", "Target group", "Raumart"]))
+      .to eq ["Stadtteil", "Offer type", "Target group", "Raumart"]
 
     get offer_path(offer)
     facts = page.css(".offer-hero--fact").map { |fact| fact.text.squish }

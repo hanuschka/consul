@@ -9,5 +9,9 @@
     <%= f.text_field :name, label: false, placeholder: t(".name_label") %>
   <% end %>
 
+  <%= render Kern::FormFieldComponent.new(label: t(".keywords_label"), hint: t(".keywords_hint"), form: f, attribute: :keywords) do %>
+    <%= f.text_field :keywords, label: false, placeholder: t(".keywords_label") %>
+  <% end %>
+
   <%= form_submit_button(text: f.object.new_record? ? t("shared.create") : t(".submit")) %>
 <% end %>

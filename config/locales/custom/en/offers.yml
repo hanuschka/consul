@@ -19,6 +19,7 @@ en:
           placeholder: e.g. swimming
           button_title: Search offers
         orders:
+          relevance: Relevance
           title: Title (A–Z)
           title_desc: Title (Z–A)
           created_at: Newest first

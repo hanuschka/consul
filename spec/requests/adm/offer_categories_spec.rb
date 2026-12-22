@@ -65,6 +65,21 @@ describe "Angebote categories in /adm", type: :request do
       expect(category.group.key).to eq "costs"
     end
 
+    it "saves search keywords that find the offers of the value right away" do
+      allow(SearchDictionarySelector).to receive(:call).and_return("german")
+      category = create(:offer_category, :accessibility, name: "Barrierefrei")
+      create(:offer, title: "Saal am Markt", categories: [category])
+
+      get edit_adm_offers_category_path(category)
+      expect(response.body).to include(I18n.t("adm.offers.categories.form.keywords_label"))
+
+      patch adm_offers_category_path(category),
+            params: { offer_category: { name: "Barrierefrei", keywords: "rollstuhlgerecht, stufenlos" }}
+
+      expect(category.reload.keywords).to eq "rollstuhlgerecht, stufenlos"
+      expect(Offer.search("stufenlos").map(&:title)).to eq ["Saal am Markt"]
+    end
+
     it "deletes an unused value" do
       category = create(:offer_category, :target_group)
 

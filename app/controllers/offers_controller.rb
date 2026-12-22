@@ -8,7 +8,7 @@ class OffersController < ApplicationController
 
   before_action :authenticate_user!, except: [:index, :show]
 
-  has_orders %w[title title_desc created_at updated_at], only: :index
+  has_orders %w[relevance title title_desc created_at updated_at], only: :index
 
   def index
     authorize! :index, Offer
@@ -125,6 +125,7 @@ class OffersController < ApplicationController
 
     def apply_order(scope)
       case @current_order
+      when "relevance" then scope
       when "title_desc" then scope.sort_by_title(:desc)
       when "created_at" then scope.reorder(created_at: :desc, id: :desc)
       when "updated_at" then scope.reorder(updated_at: :desc, id: :desc)

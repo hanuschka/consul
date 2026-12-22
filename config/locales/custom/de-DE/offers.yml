@@ -19,6 +19,7 @@ de:
           placeholder: z. B. Schwimmen
           button_title: Angebote durchsuchen
         orders:
+          relevance: Relevanz
           title: Titel (A–Z)
           title_desc: Titel (Z–A)
           created_at: Neueste zuerst

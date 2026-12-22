@@ -296,6 +296,8 @@ de:
         form:
           group_label: Kategoriegruppe
           name_label: Name
+          keywords_label: Schlagworte für die Suche
+          keywords_hint: "Begriffe, über die Angebote dieser Kategorie zusätzlich gefunden werden, durch Komma getrennt. Beispiel: rollstuhlgerecht, stufenlos, ohne Barrieren."
           name_hint: "Der Name erscheint im Eingabeformular, als Filter in der Angebotsübersicht und bei jedem Angebot, dem der Wert zugeordnet ist. Wählen Sie einen kurzen, allgemein verständlichen Begriff. Eine Umbenennung gilt sofort für alle zugeordneten Angebote. Sofern die automatische Übersetzung aktiv ist, wird der Name in die aktivierten Sprachen übersetzt."
           submit: Speichern
       providers:

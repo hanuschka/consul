@@ -135,7 +135,7 @@ class Offer < ApplicationRecord
     {
       provider&.name => "B",
       address => "C"
-    }.merge!(searchable_globalized_values)
+    }.merge!(searchable_category_values).merge!(searchable_globalized_values)
   end
 
   def searchable_translations_definitions
@@ -152,6 +152,20 @@ class Offer < ApplicationRecord
     author
   end
 
+  def searchable_category_values
+    Offer::Category.joins(:category_assignments)
+                   .where(offer_category_assignments: { offer_id: id })
+                   .includes(:translations)
+                   .each_with_object({}) do |category, values|
+      category_search_locales(category).each do |locale|
+        Globalize.with_locale(locale) do
+          values[category.name] = "A"
+          values[category.keywords] = "A"
+        end
+      end
+    end
+  end
+
   private
 
     def log_section_activity_updated
@@ -166,6 +180,12 @@ class Offer < ApplicationRecord
       end
 
       log_section_activity("updated", metadata: { "changed_fields" => changed }) if changed.any?
+    end
+
+    def category_search_locales(category)
+      return category.translations.map(&:locale) unless MachineTranslation.enabled?
+
+      [MachineTranslation.authored_locale(category)].compact
     end
 
     def forget_place

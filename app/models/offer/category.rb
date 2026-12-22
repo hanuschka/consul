@@ -1,5 +1,6 @@
 class Offer::Category < ApplicationRecord
   translates :name, touch: true
+  translates :keywords, touch: true
   include Globalizable
   include MachineTranslatable
 
@@ -15,6 +16,7 @@ class Offer::Category < ApplicationRecord
   default_scope { order(given_order: :asc, id: :asc) }
 
   before_destroy :ensure_not_in_use, prepend: true
+  after_commit :reindex_offers_search, on: :update
 
   def safe_to_destroy?
     !offers.exists?
@@ -27,6 +29,10 @@ class Offer::Category < ApplicationRecord
   end
 
   private
+
+    def reindex_offers_search
+      offers.includes(:translations, :provider).find_each(&:calculate_tsvector)
+    end
 
     def ensure_not_in_use
       return if safe_to_destroy?

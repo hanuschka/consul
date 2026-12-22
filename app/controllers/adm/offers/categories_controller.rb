@@ -82,6 +82,6 @@ class Adm::Offers::CategoriesController < Adm::Offers::BaseController
     end
 
     def category_params
-      params.require(:offer_category).permit(:name)
+      params.require(:offer_category).permit(:name, :keywords)
     end
 end

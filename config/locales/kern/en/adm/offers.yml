@@ -294,6 +294,8 @@ en:
         form:
           group_label: Category group
           name_label: Name
+          keywords_label: Search keywords
+          keywords_hint: "Terms through which offers of this category are also found, separated by commas. Example: wheelchair accessible, step-free, barrier-free."
           name_hint: "The name appears in the entry form, as a filter in the offers overview and on every offer it is assigned to. Use a short, generally understandable term. Renaming applies immediately to all assigned offers. If automatic translation is active, the name is translated into the enabled languages."
           submit: Save
       providers:

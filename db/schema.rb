@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_22_100440) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_22_114206) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -2200,6 +2200,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_22_100440) do
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "keywords"
     t.index ["locale"], name: "index_offer_category_translations_on_locale"
     t.index ["offer_category_id"], name: "index_offer_category_translations_on_offer_category_id"
   end

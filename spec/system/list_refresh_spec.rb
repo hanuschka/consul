@@ -37,8 +37,9 @@ describe "A list page shows another selection without a page load", type: :syste
     expect(page).to have_css(".resources-list--inner > li", count: 1)
     expect(page).to have_css(".resources-list--inner > li", text: "Lesecafe")
     expect(page).to have_no_css(".js-resources-list[aria-busy]")
+    hits = I18n.t("custom.list_toolbar.count.offers", count: 1)
     expect(page).to have_css("#list-refresh-status[role='status']",
-                             text: I18n.t("custom.list_refresh.updated", shown: 1), visible: :all)
+                             text: I18n.t("custom.list_refresh.updated_with_count", count: hits), visible: :all)
     expect(same_page?).to be true
     expect(page.evaluate_script("document.activeElement.id")).to eq "search_text"
     expect(find("#search_text").value).to eq "Lesecafe"

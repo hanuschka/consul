@@ -36,6 +36,11 @@ $homepage-image-header-max-width: 1920px;
     left: 0;
     right: 0;
     z-index: 1002;
+
+    // The room above the page (body padding) stays, the bar leaves it on scrolling.
+    @media (max-height: $short-viewport-max-height) {
+      position: absolute;
+    }
   }
 
   header {
@@ -492,7 +497,7 @@ body.custom-new-design .wrapper > header .locale.locale-custom {
     background-color: white !important;
     box-shadow: $top-bar-banner-shadow !important;
 
-    @media (max-width: 480px) {
+    @media (max-width: 480px), (max-height: $short-viewport-max-height) {
       position: static;
     }
 

@@ -195,8 +195,10 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
   .resource-item--sentiment-pill,
   .resource-item--pill {
     flex: 0 1 auto;
-    height: 20px;
+    min-height: 20px;
+    padding-top: 2px;
     padding-right: 9px;
+    padding-bottom: 2px;
     background: #f1f3f5;
     box-shadow: none;
     font-size: 12.5px;
@@ -221,26 +223,23 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
   }
 
   .resource-topics {
-    flex-wrap: nowrap;
     gap: 0;
     min-width: 0;
   }
 
-  // The topics as plain words with a comma between them.
+  // The topics as plain words with a comma between them. Words that do not fit go to a
+  // further line instead of being cut (WCAG 1.4.12).
   .resource-topic {
     flex: 0 1 auto;
-    height: auto;
+    min-height: 0;
     min-width: 0;
     padding: 0;
-    overflow: hidden;
     background: none;
     border-radius: 0;
     font-size: 12.5px;
     font-weight: 400;
     line-height: 22px;
     color: var(--dt-muted, #5b6470);
-    text-overflow: ellipsis;
-    white-space: nowrap;
 
     i {
       display: none;
@@ -417,7 +416,7 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
   // A status as the line of the row is a little larger than a pill of the foot line.
   .resource-item--row-status .resource-item--pill,
   .resource-item--row-status .resource-item--sentiment-pill {
-    height: 24px;
+    min-height: 24px;
     font-size: 13px;
   }
 
@@ -758,7 +757,7 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
 
     .resource-item--sentiment-pill,
     .resource-item--pill {
-      height: 24px;
+      min-height: 24px;
     }
 
     .resource-item--topics {

@@ -26,8 +26,11 @@ class Shared::TextSearchFormComponent < ApplicationComponent
     @placeholder.presence || t("placeholder", scope: i18n_namespace)
   end
 
+  # The visible placeholder without its trailing dots: the name a screen reader announces
+  # holds the words a speech user sees (WCAG 2.5.3).
   def input_label
-    @placeholder.presence || t("custom.accessibility.search.search_input.aria-label")
+    placeholder.to_s.sub(/\s*(\.\.\.|…)\z/, "").presence ||
+      t("custom.accessibility.search.search_input.aria-label")
   end
 
   def standalone?

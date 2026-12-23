@@ -153,6 +153,21 @@ describe Projekts::CopyJob do
       expect(matrix.reload.rows.size).to eq 2
     end
 
+    it "hangs a copied sub-question under the copied parent, not under the one of the source" do
+      poll = poll_of(create(:voting_phase, projekt: source))
+      bundle = create(:poll_question, poll: poll, title: "Der Spielplatz", bundle_question: true)
+      nested = create(:poll_question, poll: poll, title: "Wie oft kommen Sie?", parent_question: bundle)
+
+      copy = copy_of(source)
+
+      questions = poll_of(copy.projekt_phases.sole).questions
+      copied_bundle = questions.find_by!(title: "Der Spielplatz")
+      copied_nested = questions.find_by!(title: "Wie oft kommen Sie?")
+      expect(copied_bundle).not_to eq bundle
+      expect(copied_nested.parent_question).to eq copied_bundle
+      expect(nested.reload.parent_question).to eq bundle
+    end
+
     it "copies the events of a phase" do
       phase = create(:projekt_phase, projekt: source, type: "ProjektPhase::EventPhase")
       create(:projekt_event, projekt_phase: phase, title: "Ortstermin")

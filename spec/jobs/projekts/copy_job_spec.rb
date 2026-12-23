@@ -116,6 +116,20 @@ describe Projekts::CopyJob do
       expect(copied.individual_group_values).to eq [group_value]
     end
 
+    it "takes over every language of a question and never has the authored one translated back" do
+      allow(Deepl).to receive(:configured?).and_return(true)
+      allow_any_instance_of(RemoteTranslation).to receive(:enqueue_remote_translation)
+      phase = create(:voting_phase, projekt: source)
+      question = create(:poll_question, poll: poll_of(phase), title: "Which colour?")
+      MachineTranslation.suppress { Globalize.with_locale(:de) { question.update!(title: "Welche Farbe?") } }
+
+      copied = poll_of(copy_of(source).projekt_phases.sole).questions.sole
+
+      expect(copied.translations.order(:created_at, :id).pluck(:locale, :title))
+        .to eq [["en", "Which colour?"], ["de", "Welche Farbe?"]]
+      expect(RemoteTranslation.where(remote_translatable: copied, locale: %w[en de])).to be_empty
+    end
+
     it "copies the polls of a voting phase with their questions and answers" do
       phase = create(:voting_phase, projekt: source)
       question = create(:poll_question, poll: poll_of(phase), title: "Welche Farbe?")
@@ -151,6 +165,21 @@ describe Projekts::CopyJob do
       expect(copied.rows.map(&:title)).to eq %w[Parken Radwege]
       expect(copied.question_answers.sort_by(&:given_order).map(&:title)).to eq %w[gut mittel schlecht]
       expect(matrix.reload.rows.size).to eq 2
+    end
+
+    it "hangs a copied sub-question under the copied parent, not under the one of the source" do
+      poll = poll_of(create(:voting_phase, projekt: source))
+      bundle = create(:poll_question, poll: poll, title: "Der Spielplatz", bundle_question: true)
+      nested = create(:poll_question, poll: poll, title: "Wie oft kommen Sie?", parent_question: bundle)
+
+      copy = copy_of(source)
+
+      questions = poll_of(copy.projekt_phases.sole).questions
+      copied_bundle = questions.find_by!(title: "Der Spielplatz")
+      copied_nested = questions.find_by!(title: "Wie oft kommen Sie?")
+      expect(copied_bundle).not_to eq bundle
+      expect(copied_nested.parent_question).to eq copied_bundle
+      expect(nested.reload.parent_question).to eq bundle
     end
 
     it "copies the events of a phase" do
@@ -231,6 +260,69 @@ describe Projekts::CopyJob do
 
       expect(ContentBlocks::ImageCredits.apply(copied_block.body) { |credits| "<i>#{credits}</i>" })
         .to include("<i>©Stadt Jena</i>")
+    end
+  end
+
+  describe "content that breaks a rule introduced after it was saved" do
+    let(:source_poll) { poll_of(create(:voting_phase, projekt: source)) }
+
+    def store_poll_image(filename)
+      image = source_poll.build_image(user: admin, title: "Stadtpark")
+      image.attachment.attach(io: file_fixture(filename).open, filename: filename)
+      image.save!(validate: false)
+    end
+
+    it "takes over a subtitle that is too long" do
+      source.page.translations.first.update_columns(subtitle: "a" * 250)
+
+      copy = copy_of(source)
+
+      expect(copy.copy_status).to eq "completed"
+      expect(copy.page.subtitle).to eq("a" * 250)
+      expect(copy.page.title).to eq copy.name
+    end
+
+    it "takes over the header image of a page whose subtitle is too long" do
+      source.page.landing_desktop_header_image.attach(io: file_fixture("clippy.jpg").open,
+                                                      filename: "clippy.jpg")
+      source.page.translations.first.update_columns(subtitle: "a" * 250)
+
+      copy = copy_of(source)
+
+      expect(copy.page.landing_desktop_header_image).to be_attached
+    end
+
+    it "takes over a poll image that is too small" do
+      store_poll_image("logo_header.png")
+
+      copy = copy_of(source)
+
+      expect(copy.copy_status).to eq "completed"
+      expect(poll_of(copy.projekt_phases.sole).image.attachment.filename.to_s).to eq "logo_header.png"
+    end
+
+    it "takes over a poll image that is too large" do
+      store_poll_image("clippy.jpg")
+      allow_any_instance_of(Image).to receive(:max_file_size).and_return(0.001)
+
+      copy = copy_of(source)
+
+      expect(copy.copy_status).to eq "completed"
+      expect(poll_of(copy.projekt_phases.sole).image.attachment.filename.to_s).to eq "clippy.jpg"
+    end
+
+    it "is still refused when the projekt comes from another instance" do
+      source.page.translations.first.update_columns(subtitle: "a" * 250)
+      bundle = Projekts::Exporting::SanitizeBundle.call(
+        bundle: Projekts::SerializeForCopy.call(source: source)
+      )
+      target = create(:projekt, name: "Import")
+
+      result = Projekts::CrossInstanceImport::ImportService.call(bundle: bundle, target: target)
+
+      expect(result).not_to be_success
+      expect(result.error).to include(I18n.t("errors.messages.too_long", count: 200))
+      expect(target.page.reload.subtitle).to be_blank
     end
   end
 

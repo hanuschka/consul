@@ -1,4 +1,6 @@
 class FileManager::ImagesController < FileManager::BaseController
+  include UnreadableImageUpload
+
   def index
     authorize [:adm, :admin_image], :index?
 

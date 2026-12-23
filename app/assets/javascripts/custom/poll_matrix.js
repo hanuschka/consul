@@ -18,7 +18,8 @@
     initialize: function() {
       App.PollMatrix.destroy();
 
-      if (!document.querySelector(".js-poll-matrix")) {
+      // The wizard fetches its later questions, a matrix may be among them.
+      if (!document.querySelector(".js-poll-matrix, .js-question-wizard")) {
         return;
       }
 
@@ -52,6 +53,12 @@
 
     layoutAll: function() {
       App.PollMatrix.matrices().forEach(App.PollMatrix.layout);
+    },
+
+    // Called by App.QuestionWizard for the question it shows: a matrix that has just been
+    // fetched, or one that could not be measured while it was hidden.
+    layoutIn: function(node) {
+      Array.prototype.forEach.call(node.querySelectorAll(".js-poll-matrix"), App.PollMatrix.layout);
     },
 
     isTable: function(matrix) {

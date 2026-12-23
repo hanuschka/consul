@@ -34,7 +34,8 @@ class Projekts::CopyService < ApplicationService
       Projekts::Copying::RecordCopier.new(
         id_map: id_map,
         reader: Projekts::Copying::AttributeReader.new(author: copy.author),
-        blob_copier: Projekts::Copying::BlobCopier.new(id_map: id_map)
+        blob_copier: Projekts::Copying::BlobCopier.new(id_map: id_map),
+        enforce_validations: false
       )
     end
 end

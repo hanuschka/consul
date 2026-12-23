@@ -86,7 +86,7 @@ class Adm::Offers::OffersController < Adm::Offers::BaseController
     def prepare_form
       @offer.build_image(user: current_user) if helpers.offers_images? && @offer.image.nil?
       @offer.build_map_location unless @offer.map_location
-      @categories_by_kind = Offer::Category.includes(:translations).group_by(&:kind)
+      @category_groups = Offer::CategoryGroup.filled
       @providers = Offer::Provider.order(:name)
 
       @breadcrumbs = [

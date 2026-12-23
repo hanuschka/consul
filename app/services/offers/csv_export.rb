@@ -8,6 +8,14 @@ module Offers
       new(offers).call
     end
 
+    def self.reserved_headers
+      I18n.with_locale(I18n.default_locale) do
+        [CsvImport.id_header, Offer.human_attribute_name(:location_type)] +
+          CsvImport::FIXED_COLUMNS.map { |column| CsvImport.column_header(column) } +
+          INFO_COLUMNS.map { |column| I18n.t("adm.offers.offers.index.table.#{column}") }
+      end
+    end
+
     def self.plain_text(html)
       return if html.blank?
 
@@ -36,11 +44,16 @@ module Offers
       # The import columns, plus the kind of place in front of the address. The
       # import does not read that column, so an exported file still imports.
       def columns
-        CsvImport::COLUMNS.flat_map { |column| column == :address ? [:location_type, :address] : [column] }
+        CsvImport::FIXED_COLUMNS.flat_map { |column| column == :address ? [:location_type, :address] : [column] }
+      end
+
+      def groups
+        @groups ||= Offer::CategoryGroup.filled.to_a
       end
 
       def headers
         [CsvImport.id_header] + columns.map { |column| header(column) } +
+          groups.map { |group| CsvImport.group_header(group) } +
           INFO_COLUMNS.map { |column| I18n.t("adm.offers.offers.index.table.#{column}") }
       end
 
@@ -52,7 +65,7 @@ module Offers
 
       def row(offer)
         values = import_values(offer)
-        [offer.id] + columns.map { |column| values[column] } +
+        [offer.id] + columns.map { |column| values[column] } + category_values(offer) +
           [I18n.t("adm.offers.offers.index.review_status.#{offer.review_status}"), visibility(offer)]
       end
 
@@ -75,12 +88,12 @@ module Offers
           expires_on: offer.expires_on&.strftime("%d.%m.%Y"),
           latitude: decimal(coordinates[:latitude]),
           longitude: decimal(coordinates[:longitude])
-        }.merge(category_values(offer))
+        }
       end
 
       def category_values(offer)
-        CsvImport::CATEGORY_COLUMNS.to_h do |column, kind|
-          [column, offer.categories_of(kind).map(&:name).join("#{CsvImport::VALUE_SEPARATOR} ").presence]
+        groups.map do |group|
+          offer.categories_of(group).map(&:name).join("#{CsvImport::VALUE_SEPARATOR} ").presence
         end
       end
 

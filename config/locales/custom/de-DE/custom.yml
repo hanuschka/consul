@@ -85,6 +85,7 @@ de:
         success: Alle Inhaltsblöcke gelöscht
     list_refresh:
       updated: "Die Liste wurde aktualisiert. Einträge auf dieser Seite: %{shown}"
+      updated_with_count: "Die Liste wurde aktualisiert: %{count}"
     list_toolbar:
       search_form:
         placeholder: Suchen…

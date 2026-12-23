@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_18_150000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_22_114206) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -2157,11 +2157,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_18_150000) do
   end
 
   create_table "offer_categories", force: :cascade do |t|
-    t.string "kind", null: false
     t.integer "given_order"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["kind", "given_order"], name: "index_offer_categories_on_kind_and_given_order"
+    t.bigint "offer_category_group_id", null: false
+    t.index ["offer_category_group_id"], name: "index_offer_categories_on_offer_category_group_id"
   end
 
   create_table "offer_category_assignments", force: :cascade do |t|
@@ -2174,12 +2174,33 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_18_150000) do
     t.index ["offer_id"], name: "index_offer_category_assignments_on_offer_id"
   end
 
+  create_table "offer_category_group_translations", force: :cascade do |t|
+    t.bigint "offer_category_group_id", null: false
+    t.string "locale", null: false
+    t.string "name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["locale"], name: "index_offer_category_group_translations_on_locale"
+    t.index ["offer_category_group_id"], name: "idx_on_offer_category_group_id_8fb766f5c8"
+  end
+
+  create_table "offer_category_groups", force: :cascade do |t|
+    t.string "key"
+    t.string "icon"
+    t.boolean "required", default: false, null: false
+    t.integer "given_order"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_offer_category_groups_on_key", unique: true
+  end
+
   create_table "offer_category_translations", force: :cascade do |t|
     t.bigint "offer_category_id", null: false
     t.string "locale", null: false
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "keywords"
     t.index ["locale"], name: "index_offer_category_translations_on_locale"
     t.index ["offer_category_id"], name: "index_offer_category_translations_on_offer_category_id"
   end
@@ -4373,6 +4394,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_18_150000) do
   add_foreign_key "navbar_items", "projekts"
   add_foreign_key "newsletters", "recipient_groups"
   add_foreign_key "notifications", "users"
+  add_foreign_key "offer_categories", "offer_category_groups"
   add_foreign_key "offer_category_assignments", "offer_categories"
   add_foreign_key "offer_category_assignments", "offers"
   add_foreign_key "offer_managers", "users"

@@ -159,7 +159,7 @@ module MapPopupCardsHelper
 
     def map_popup_offer_card(offer)
       names = ->(kind) { offer.categories_of(kind).map(&:name).compact_blank }
-      social_area_label = t("activerecord.attributes.offer/category.kinds.social_area")
+      social_area_label = offer_category_group(:social_area)&.name
 
       {
         type: "offer",

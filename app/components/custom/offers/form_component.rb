@@ -20,12 +20,12 @@ class Offers::FormComponent < ApplicationComponent
 
   CONTACT_FIELDS = %i[contact_name contact_phone contact_email contact_website].freeze
 
-  attr_reader :offer, :categories_by_kind, :providers
+  attr_reader :offer, :category_groups, :providers
   delegate :back_link_to, :ck_editor_class, :offers_images?, to: :helpers
 
-  def initialize(offer, categories_by_kind:, providers:)
+  def initialize(offer, category_groups:, providers:)
     @offer = offer
-    @categories_by_kind = categories_by_kind
+    @category_groups = category_groups
     @providers = providers
   end
 
@@ -102,8 +102,8 @@ class Offers::FormComponent < ApplicationComponent
       [:short_description, Offer.human_attribute_name(:short_description), "offer-form-field-short_description"]
     ]
     items << [:provider, Offer.human_attribute_name(:provider), "offer-form-field-provider"] if provider_required?
-    Offer::REQUIRED_CATEGORY_KINDS.each do |kind|
-      items << [kind.to_sym, t("activerecord.attributes.offer/category.kinds.#{kind}"), kind_id(kind)]
+    required_category_groups.each do |group|
+      items << [group.param_key.to_sym, group.name, kind_id(group.param_key)]
     end
     items
   end
@@ -113,7 +113,9 @@ class Offers::FormComponent < ApplicationComponent
     when :title then offer.title.present?
     when :short_description then !short_description_blank?
     when :provider then offer.provider_id.present?
-    else offer.categories_of(key).any?
+    else
+      group = required_category_groups.find { |required_group| required_group.param_key == key.to_s }
+      group.present? && offer.categories_of(group).any?
     end
   end
 
@@ -150,7 +152,7 @@ class Offers::FormComponent < ApplicationComponent
     when :offer
       [offer.title.blank?, short_description_blank?, provider_required? && offer.provider_id.blank?].count(true)
     when :categories
-      Offer::REQUIRED_CATEGORY_KINDS.count { |kind| offer.categories_of(kind).none? }
+      required_category_groups.count { |group| offer.categories_of(group).none? }
     else
       0
     end
@@ -308,12 +310,12 @@ class Offers::FormComponent < ApplicationComponent
     name.to_s.split(/[\s-]+/).reject(&:blank?).first(2).map { |word| word[0] }.join.upcase
   end
 
-  def categories_for(kind)
-    categories_by_kind.fetch(kind, [])
+  def required_category_groups
+    category_groups.select(&:required?)
   end
 
-  def required_kind?(kind)
-    Offer::REQUIRED_CATEGORY_KINDS.include?(kind)
+  def category_hint(group)
+    t("custom.offers.form.hints.category_kinds.#{group.key}") if group.predefined?
   end
 
   def show_provider_select?

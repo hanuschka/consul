@@ -116,6 +116,20 @@ describe Projekts::CopyJob do
       expect(copied.individual_group_values).to eq [group_value]
     end
 
+    it "takes over every language of a question and never has the authored one translated back" do
+      allow(Deepl).to receive(:configured?).and_return(true)
+      allow_any_instance_of(RemoteTranslation).to receive(:enqueue_remote_translation)
+      phase = create(:voting_phase, projekt: source)
+      question = create(:poll_question, poll: poll_of(phase), title: "Which colour?")
+      MachineTranslation.suppress { Globalize.with_locale(:de) { question.update!(title: "Welche Farbe?") } }
+
+      copied = poll_of(copy_of(source).projekt_phases.sole).questions.sole
+
+      expect(copied.translations.order(:created_at, :id).pluck(:locale, :title))
+        .to eq [["en", "Which colour?"], ["de", "Welche Farbe?"]]
+      expect(RemoteTranslation.where(remote_translatable: copied, locale: %w[en de])).to be_empty
+    end
+
     it "copies the polls of a voting phase with their questions and answers" do
       phase = create(:voting_phase, projekt: source)
       question = create(:poll_question, poll: poll_of(phase), title: "Welche Farbe?")

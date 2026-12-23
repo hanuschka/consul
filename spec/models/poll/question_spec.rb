@@ -189,6 +189,56 @@ describe Poll::Question do
       expect(titles).to include([MachineTranslation.source_locale.to_s, "Source title"])
     end
 
+    context "when content is translated by machine" do
+      let(:matrix) do
+        create(:poll_question, :matrix, poll: poll, contextualize_by_poll_question_id: source.id)
+      end
+
+      def translate(record, values)
+        MachineTranslation.suppress do
+          Globalize.with_locale(target_locale) { record.update!(values) }
+        end
+      end
+
+      def wordings(record)
+        record.translations.order(:created_at, :id).pluck(:locale, :title)
+      end
+
+      before do
+        allow(Deepl).to receive(:configured?).and_return(true)
+        allow_any_instance_of(RemoteTranslation).to receive(:enqueue_remote_translation)
+        Polls::MatrixBuilder.new(matrix, rows: "Parking\nCycling", answers: "good\nbad",
+                                         vote_type: "unique").call
+        translate(matrix, title: "Übersetzte Frage")
+        matrix.rows.zip(%w[Parken Radfahren]) { |row, title| translate(row, title: title) }
+        matrix.question_answers.zip(%w[gut schlecht]) { |answer, title| translate(answer, title: title) }
+        create(:poll_question_answer, question: source)
+      end
+
+      it "never has the authored wording of a clone translated back" do
+        matrix.reload.regenerate_contexted_clones
+
+        clone = matrix.contexted_clones.reload.first
+        records = [clone, *clone.rows, *clone.question_answers]
+        back = RemoteTranslation.where(remote_translatable: records,
+                                       locale: [MachineTranslation.source_locale.to_s, target_locale.to_s])
+
+        expect(back).to be_empty
+      end
+
+      it "gives the clone every language of the question, its rows and its answers" do
+        matrix.reload
+        I18n.with_locale(target_locale) { matrix.regenerate_contexted_clones }
+
+        clone = matrix.contexted_clones.reload.first
+
+        expect(wordings(clone)).to eq wordings(matrix)
+        expect(clone.rows.map { |row| wordings(row) }).to eq(matrix.rows.map { |row| wordings(row) })
+        expect(clone.question_answers.map { |answer| wordings(answer) })
+          .to eq(matrix.question_answers.map { |answer| wordings(answer) })
+      end
+    end
+
     it "gives the clone of a matrix question its rows" do
       matrix = create(:poll_question, :matrix, poll: poll, contextualize_by_poll_question_id: source.id)
       Polls::MatrixBuilder.new(matrix, rows: "Parken\nRadwege", answers: "gut\nschlecht", vote_type: "unique").call

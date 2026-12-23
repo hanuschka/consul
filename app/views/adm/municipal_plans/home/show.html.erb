@@ -55,6 +55,9 @@
   <div class="adm-dashboard__feed-row">
     <%= render Adm::ActivityFeedComponent.new(activities: @activities, pagy: @pagy_activities) %>
 
-    <%= render Adm::Dashboard::TeamComponent.new(members: @team_members, add_url: adm_municipal_plans_officers_path) %>
+    <%= render Adm::Dashboard::TeamComponent.new(
+          members: @team_members,
+          add_url: (adm_municipal_plans_officers_path if Adm::MunicipalPlans::OfficerPolicy.new(current_user, nil).index?)
+        ) %>
   </div>
 </div>

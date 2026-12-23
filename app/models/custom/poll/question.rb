@@ -197,6 +197,15 @@ class Poll::Question < ApplicationRecord
     end
   end
 
+  # The question whose contexted clones repeat this one: the question itself or the
+  # bundle it belongs to. Read afresh, because it is asked for after a change to the
+  # sub-questions, rows or answers the clones are made from.
+  def contexted_template
+    template = [self, parent_question].compact.find(&:contextualize_by_poll_question_id)
+
+    Poll::Question.find_by(id: template.id) if template
+  end
+
   # Questions in the same poll that use this question as their contextualisation
   # source. Their contexted clones depend on this question's answer set, so they
   # must be regenerated whenever this question's answers change.

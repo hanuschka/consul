@@ -54,7 +54,14 @@ describe "A matrix question in a later step of the wizard", type: :system do
     expect(page).to have_css("#{box} .js-question-answered", visible: :all, wait: 15)
   end
 
+  # The questions are swiped like cards: a click before the swipe is over goes astray.
+  def expect_shown(question)
+    expect(page).to have_css(".js-question-wizard-item.-visible #poll_question_#{question.id}")
+    expect(page).to have_no_css(".question-wizard--questions > [aria-hidden='true']", visible: :all)
+  end
+
   def expect_open(question, title)
+    expect_shown(question.parent_question || question)
     within(".js-question-wizard-item.-visible #poll_question_#{question.id}") do
       expect(page).to have_css(".dt-matrix.-accordion")
       expect(page).to have_css(".dt-matrix--row.-open", count: 1)
@@ -91,13 +98,13 @@ describe "A matrix question in a later step of the wizard", type: :system do
     end
 
     it "keeps a matrix as it was left when the citizen goes back to it" do
-      matrix("Second matrix", 2, rows: %w[Forest River])
+      second_matrix = matrix("Second matrix", 2, rows: %w[Forest River])
       visit_poll(360)
       answer(first_matrix, "Cinema", "Poor")
       expect_open(first_matrix, "Theatre")
 
       go_on
-      expect(page).to have_css(".js-question-wizard-item.-visible", text: "Second matrix")
+      expect_shown(second_matrix)
       find(".js-question-wizard-prev", match: :first).click
 
       expect_open(first_matrix, "Theatre")

@@ -307,21 +307,16 @@ class Poll::Question < ApplicationRecord
 
       new_question.comments_count = 0
 
-      new_question.title = title
-      new_question.description = description
-      new_question.min_rating_scale_label = min_rating_scale_label
-      new_question.max_rating_scale_label = max_rating_scale_label
-      new_question.intro = intro
+      new_question.copy_translations_from(self)
 
       question_answers.each do |question_answer|
         new_question_answer = question_answer.dup
-        new_question_answer.title = question_answer.title
-        new_question_answer.description = question_answer.description
+        new_question_answer.copy_translations_from(question_answer)
         new_question.question_answers << new_question_answer
       end
 
       rows.each do |row|
-        new_question.rows.build(title: row.title, given_order: row.given_order)
+        new_question.rows.build(given_order: row.given_order).copy_translations_from(row)
       end
 
       new_votation_type = votation_type.dup

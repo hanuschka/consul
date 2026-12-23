@@ -230,7 +230,7 @@ describe "Angebote list in /adm", type: :request do
         expect(response).to have_http_status(:unprocessable_entity)
         expect(response.body).to include(
           I18n.t("activerecord.errors.models.offer.category_required",
-                 category: I18n.t("activerecord.attributes.offer/category.kinds.social_area"))
+                 category: Offer::CategoryGroup.find_by!(key: "social_area").name)
         )
         expect(offer.reload.categories).to match_array [sport, north]
       end

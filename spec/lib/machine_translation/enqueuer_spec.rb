@@ -70,6 +70,40 @@ describe MachineTranslation::Enqueuer do
     end
   end
 
+  describe "a record saved with several languages at once" do
+    def enqueued_locales_for(record)
+      RemoteTranslation.where(remote_translatable: record).pluck(:locale)
+    end
+
+    it "translates into the languages that are missing and leaves the ones it came with" do
+      question = build(:poll_question, title: "Written title")
+      question.globalize.write(foreign, :title, "Titel von Hand")
+      question.save!
+
+      expected = MachineTranslation.translatable_locales_from(source) - [foreign]
+
+      expect(enqueued_locales_for(question)).to match_array expected.map(&:to_s)
+    end
+
+    it "does not translate back when a further language is added later" do
+      comment = Globalize.with_locale(source) { create(:comment) }
+      RemoteTranslation.where(remote_translatable: comment).delete_all
+
+      Globalize.with_locale(foreign) { comment.update!(body: "Von Hand ergänzt") }
+
+      expect(enqueued_locales_for(comment)).to be_empty
+    end
+
+    it "keeps translating a changed text into the other languages" do
+      comment = Globalize.with_locale(source) { create(:comment) }
+      RemoteTranslation.where(remote_translatable: comment).delete_all
+
+      Globalize.with_locale(source) { comment.update!(body: "A new wording") }
+
+      expect(enqueued_locales_for(comment)).to include foreign.to_s
+    end
+  end
+
   describe "RemoteTranslation validation" do
     let(:comment) { Globalize.with_locale(foreign) { create(:comment) } }
 

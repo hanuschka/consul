@@ -77,6 +77,24 @@
               <% end %>
               <p class="dt-help" id="sheet_behalf_email_hint"><%= t("custom.on_behalf_of_account.email.description") %></p>
             </div>
+
+            <% if show_intake_channel_select? %>
+              <div class="dt-behalf-field">
+                <%= label_tag f.field_id(:deficiency_report_intake_channel_id),
+                      t("custom.deficiency_reports.form.intake_channel.label"), class: "dt-label" %>
+                <%= select_tag f.field_name(:deficiency_report_intake_channel_id),
+                      options_for_select(intake_channel_options, resource.deficiency_report_intake_channel_id),
+                      include_blank: t("custom.deficiency_reports.form.intake_channel.placeholder"),
+                      id: f.field_id(:deficiency_report_intake_channel_id),
+                      class: "dt-input#{" dt-invalid" if intake_channel_error}",
+                      aria: intake_channel_error ? { invalid: true, describedby: "sheet_behalf_intake_channel_error" } : {} %>
+                <% if intake_channel_error %>
+                  <p class="dt-error-text" id="sheet_behalf_intake_channel_error">
+                    <i class="fas fa-exclamation-circle" aria-hidden="true"></i><span><%= intake_channel_error %></span>
+                  </p>
+                <% end %>
+              </div>
+            <% end %>
           </div>
         </details>
       <% end %>

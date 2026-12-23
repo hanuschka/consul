@@ -19,7 +19,7 @@ class Adm::Offers::HomeController < Adm::Offers::BaseController
     @stats = [
       { value: scoped_offers.count, label: t("adm.offers.home.stats.total"),
         icon: Adm::Section::ICONS["offers"][:material] },
-      { value: scoped_offers.where("offers.created_at >= ?", 1.week.ago).count,
+      { value: scoped_offers.where(offers: { created_at: Time.current.all_week }).count,
         label: t("adm.offers.home.stats.new_this_week"), icon: "new_releases" },
       { value: scoped_offers.where(review_status: [:added, :changed]).count,
         label: t("adm.offers.home.stats.to_review"), icon: "rate_review" },

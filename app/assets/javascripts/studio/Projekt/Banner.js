@@ -11,7 +11,10 @@ App.Studio.Projekt.Banner = {
   NON_BREAKING_SPACE_REGEX: /\u00A0/g,
 
   initialize() {
+    if (this.initialized) return;
+
     this.initEventListeners()
+    this.initialized = true;
   },
 
   initEventListeners() {

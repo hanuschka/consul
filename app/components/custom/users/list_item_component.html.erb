@@ -1,6 +1,6 @@
 <div class="user-list-item new-card -no-padding">
   <div class="user-list-item--background-image">
-    <% if user.background_image.attached? %>
+    <% if user.background_image.variable? %>
       <%= image_tag(user.background_image.variant(resize_to_fill: [700, 200])) %>
     <% end %>
   </div>

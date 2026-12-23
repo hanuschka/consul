@@ -19,7 +19,8 @@ class Adm::DeficiencyReports::HomeController < Adm::DeficiencyReports::BaseContr
 
     @stats = [
       { value: DeficiencyReport.count, label: t("adm.deficiency_reports.home.stats.total"), icon: "report" },
-      { value: DeficiencyReport.where("created_at >= ?", 1.week.ago).count, label: t("adm.deficiency_reports.home.stats.new_this_week"), icon: "new_releases" },
+      { value: DeficiencyReport.where(created_at: Time.current.all_week).count,
+        label: t("adm.deficiency_reports.home.stats.new_this_week"), icon: "new_releases" },
       *open_status_stats,
       { value: DeficiencyReport.closed.count, label: t("adm.deficiency_reports.home.stats.closed"), icon: "check_circle" }
     ]

@@ -342,14 +342,16 @@
 }
 
 // The results of a matrix question: one table from 768px, below it the bars of every
-// row as for any bundle. A cell is tinted with the brand colour by its share.
+// row as for any bundle; the same for a question inside a bundle. A cell is tinted with
+// the brand colour by its share.
 body.custom-new-design main.dt-poll {
   .dt-result-matrix-wrap {
     display: none;
   }
 
   @media (min-width: 768px) {
-    .dt-result-card.-matrix {
+    .dt-result-card.-matrix,
+    .dt-result-sub.-matrix {
       .dt-result-matrix-wrap {
         display: block;
         margin-top: 12px;

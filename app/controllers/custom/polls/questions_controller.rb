@@ -169,6 +169,7 @@ class Polls::QuestionsController < ApplicationController
       has_next: has_next,
       html: render_to_string(
         partial: "polls/wizard_item",
+        formats: [:html],
         layout: false,
         locals: { question: following, has_next: has_next }
       )

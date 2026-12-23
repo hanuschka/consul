@@ -50,22 +50,21 @@
   <section class="kern-accordion__body">
     <%= hidden_field_tag "offer[category_ids][]", "", id: nil %>
 
-    <% Offer::Category::KINDS.each do |kind| %>
+    <% @category_groups.each do |group| %>
       <%= render Kern::FormFieldComponent.new(divider: false,
-                                              label: t("activerecord.attributes.offer/category.kinds.#{kind}"),
-                                              hint: t(".hints.category_kinds.#{kind}"),
-                                              required: Offer::REQUIRED_CATEGORY_KINDS.include?(kind),
+                                              label: group.name,
+                                              hint: (t(".hints.category_kinds.#{group.key}") if group.predefined?),
+                                              required: group.required?,
                                               stacked: true) do %>
-        <% categories = @categories_by_kind.fetch(kind, []) %>
-        <% if categories.any? %>
-          <div class="mb-2">
-            <%= form.collection_check_boxes :category_ids, categories, :id, :name, { include_hidden: false } %>
-          </div>
-        <% else %>
-          <%= empty_state(title: t(".no_categories_title"), description: t(".no_categories_description"),
-                          icon: "category") %>
-        <% end %>
+        <div class="mb-2">
+          <%= form.collection_check_boxes :category_ids, group.categories, :id, :name, { include_hidden: false } %>
+        </div>
       <% end %>
+    <% end %>
+
+    <% if @category_groups.none? %>
+      <%= empty_state(title: t(".no_categories_title"), description: t(".no_categories_description"),
+                      icon: "category") %>
     <% end %>
   </section>
 <% end %>

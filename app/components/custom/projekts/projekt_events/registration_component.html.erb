@@ -53,8 +53,10 @@
 
     <% if open? %>
       <% form = capture do %>
+        <%# The namespace keeps ids and labels apart where a page shows several events. %>
         <%= form_with model: ProjektEventRegistration.new,
                       url: projekt_event_projekt_event_registrations_path(projekt_event),
+                      namespace: block_id,
                       method: :post, local: false, class: "dt-event-registration--form" do |f| %>
           <%= f.invisible_captcha :subtitle %>
 

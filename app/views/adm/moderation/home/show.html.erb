@@ -27,6 +27,9 @@
   <div class="adm-dashboard__feed-row">
     <%= render Adm::ActivityFeedComponent.new(activities: @activities, pagy: @pagy_activities) %>
 
-    <%= render Adm::Dashboard::TeamComponent.new(members: @team_members, add_url: new_adm_moderator_path) %>
+    <%= render Adm::Dashboard::TeamComponent.new(
+          members: @team_members,
+          add_url: (new_adm_moderator_path if Adm::ModeratorPolicy.new(current_user, nil).index?)
+        ) %>
   </div>
 </div>

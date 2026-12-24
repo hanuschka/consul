@@ -142,6 +142,8 @@ de:
               invalid: Bitte den Farbwert als HEX-code eingeben
         user:
           attributes:
+            background_image:
+              invalid_content_type: muss eine JPG-, PNG-, GIF- oder WebP-Datei sein
             password:
               low_complexity: "muss mindestens drei der nachfolgenden Kriterien erfüllen: Großbuchstaben, Kleinbuchstaben, Ziffern, Sonderzeichen."
             confirmation_token:
@@ -296,6 +298,7 @@ de:
           regular: default
           wms: WMS
       user:
+        background_image: Hintergrundbild
         first_name: Vorname
         last_name: Nachname
         city_street_id: Straße

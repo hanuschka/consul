@@ -19,6 +19,7 @@ en:
           placeholder: e.g. swimming
           button_title: Search offers
         orders:
+          relevance: Relevance
           title: Title (A–Z)
           title_desc: Title (Z–A)
           created_at: Newest first
@@ -49,6 +50,7 @@ en:
         details:
           title: Details
           location: Location
+          costs: Costs
         contact:
           title: Contact
           name: Contact person
@@ -141,9 +143,6 @@ en:
           provider: Choose the provider this offer belongs to.
           category_kinds:
             offer_type: What kind of offer is it? Select all that apply.
-            target_group: Who is the offer for? Select all that apply.
-            costs: Is there a fee for the offer? Select all that apply.
-            accessibility: Which accessibility features does the offer provide? Select all that apply.
             social_area: In which social area does the offer take place? Select all that apply.
           address: Press Enter or leave the field to set the marker on the map to this address. If there are several matches, choose the right one from the list.
           online: You can enter the link for taking part under "Contact" as "Website".

@@ -75,14 +75,14 @@ $filter-box-control-border: #8a929c;
   line-height: 22px;
 }
 
+// A long choice wraps beside the label instead of being cut (WCAG 1.4.12).
 .filter-box--summary {
   min-width: 0;
   max-width: 60%;
-  overflow: hidden;
   font-size: 13px;
   color: $dt-muted;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 // An open group shows its choices, so the state on the right is only read out.

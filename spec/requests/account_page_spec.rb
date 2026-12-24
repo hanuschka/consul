@@ -198,6 +198,16 @@ describe "Account page", type: :request do
       expect(response.body).not_to include("toast")
     end
 
+    it "refuses a title picture that cannot be resized" do
+      picture = Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/poi_category_icon.svg"),
+                                             "image/svg+xml")
+
+      patch account_path, params: { account: { background_image: picture } }, xhr: true
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(user.reload.background_image).not_to be_attached
+    end
+
     it "carries the word the button shows then" do
       get account_path
 

@@ -18657,7 +18657,8 @@ paths:
                             costs:
                               type: string
                               nullable: true
-                              description: Free text in addition to the costs categories
+                              description: Free text in addition to the costs category
+                                values
                             registration:
                               type: string
                               nullable: true
@@ -18710,53 +18711,43 @@ paths:
                                     null without a logo
                             categories:
                               type: object
-                              description: Category values per kind
-                              properties:
-                                offer_type:
-                                  type: array
-                                  items:
-                                    type: object
-                                    properties:
-                                      id:
-                                        type: integer
-                                      name:
-                                        type: string
-                                target_group:
-                                  type: array
-                                  items:
-                                    type: object
-                                    properties:
-                                      id:
-                                        type: integer
-                                      name:
-                                        type: string
-                                costs:
-                                  type: array
-                                  items:
-                                    type: object
-                                    properties:
-                                      id:
-                                        type: integer
-                                      name:
-                                        type: string
-                                accessibility:
-                                  type: array
-                                  items:
-                                    type: object
-                                    properties:
-                                      id:
-                                        type: integer
-                                      name:
-                                        type: string
-                                social_area:
-                                  type: array
-                                  items:
-                                    type: object
-                                    properties:
-                                      id:
-                                        type: integer
-                                      name:
-                                        type: string
+                              description: Category values per category group that
+                                has values, keyed by the group key (offer_type, target_group,
+                                costs, accessibility, social_area) or group_<id> for
+                                groups created in the administration
+                              additionalProperties:
+                                type: array
+                                items:
+                                  type: object
+                                  properties:
+                                    id:
+                                      type: integer
+                                    name:
+                                      type: string
+                            category_groups:
+                              type: array
+                              description: The category groups that have values, in
+                                their configured order, with the values of this offer
+                              items:
+                                type: object
+                                properties:
+                                  id:
+                                    type: integer
+                                  key:
+                                    type: string
+                                    nullable: true
+                                    description: Null for groups created in the administration
+                                  name:
+                                    type: string
+                                  categories:
+                                    type: array
+                                    items:
+                                      type: object
+                                      properties:
+                                        id:
+                                          type: integer
+                                        name:
+                                          type: string
                             map_location:
                               type: object
                               nullable: true
@@ -18774,6 +18765,7 @@ paths:
                           - id
                           - title
                           - categories
+                          - category_groups
                     required:
                     - offers
                   pagination:
@@ -18857,7 +18849,8 @@ paths:
                           costs:
                             type: string
                             nullable: true
-                            description: Free text in addition to the costs categories
+                            description: Free text in addition to the costs category
+                              values
                           registration:
                             type: string
                             nullable: true
@@ -18910,53 +18903,43 @@ paths:
                                   null without a logo
                           categories:
                             type: object
-                            description: Category values per kind
-                            properties:
-                              offer_type:
-                                type: array
-                                items:
-                                  type: object
-                                  properties:
-                                    id:
-                                      type: integer
-                                    name:
-                                      type: string
-                              target_group:
-                                type: array
-                                items:
-                                  type: object
-                                  properties:
-                                    id:
-                                      type: integer
-                                    name:
-                                      type: string
-                              costs:
-                                type: array
-                                items:
-                                  type: object
-                                  properties:
-                                    id:
-                                      type: integer
-                                    name:
-                                      type: string
-                              accessibility:
-                                type: array
-                                items:
-                                  type: object
-                                  properties:
-                                    id:
-                                      type: integer
-                                    name:
-                                      type: string
-                              social_area:
-                                type: array
-                                items:
-                                  type: object
-                                  properties:
-                                    id:
-                                      type: integer
-                                    name:
-                                      type: string
+                            description: Category values per category group that has
+                              values, keyed by the group key (offer_type, target_group,
+                              costs, accessibility, social_area) or group_<id> for
+                              groups created in the administration
+                            additionalProperties:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  id:
+                                    type: integer
+                                  name:
+                                    type: string
+                          category_groups:
+                            type: array
+                            description: The category groups that have values, in
+                              their configured order, with the values of this offer
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                key:
+                                  type: string
+                                  nullable: true
+                                  description: Null for groups created in the administration
+                                name:
+                                  type: string
+                                categories:
+                                  type: array
+                                  items:
+                                    type: object
+                                    properties:
+                                      id:
+                                        type: integer
+                                      name:
+                                        type: string
                           map_location:
                             type: object
                             nullable: true
@@ -18974,6 +18957,7 @@ paths:
                         - id
                         - title
                         - categories
+                        - category_groups
                     required:
                     - offer
                 required:

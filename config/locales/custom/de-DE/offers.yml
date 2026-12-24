@@ -19,6 +19,7 @@ de:
           placeholder: z. B. Schwimmen
           button_title: Angebote durchsuchen
         orders:
+          relevance: Relevanz
           title: Titel (A–Z)
           title_desc: Titel (Z–A)
           created_at: Neueste zuerst
@@ -49,6 +50,7 @@ de:
         details:
           title: Informationen
           location: Ort
+          costs: Kosten
         contact:
           title: Kontakt
           name: Ansprechperson
@@ -141,9 +143,6 @@ de:
           provider: Wählen Sie den Anbieter, zu dem das Angebot gehört.
           category_kinds:
             offer_type: Um welche Art von Angebot handelt es sich? Mehrfachauswahl möglich.
-            target_group: Für wen ist das Angebot gedacht? Mehrfachauswahl möglich.
-            costs: Fällt für das Angebot ein Beitrag an? Mehrfachauswahl möglich.
-            accessibility: Welche Merkmale der Zugänglichkeit erfüllt das Angebot? Mehrfachauswahl möglich.
             social_area: In welchem Sozialraum findet das Angebot statt? Mehrfachauswahl möglich.
           address: Mit Enter oder beim Verlassen des Feldes wird die Markierung auf der Karte an diese Adresse gesetzt. Gibt es mehrere Treffer, wählen Sie den passenden aus der Liste.
           online: Den Link zur Teilnahme können Sie unter „Kontakt“ bei „Website“ angeben.

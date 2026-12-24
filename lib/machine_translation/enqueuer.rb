@@ -1,6 +1,7 @@
 class MachineTranslation::Enqueuer
-  def initialize(translation)
+  def initialize(translation, created: false)
     @translation = translation
+    @created = created
   end
 
   def call
@@ -9,13 +10,14 @@ class MachineTranslation::Enqueuer
     return if resource.nil?
     return unless content_changed?
     return if hidden_resource?
+    return if added_language?
 
     target_locales.each { |target_locale| enqueue(target_locale) }
   end
 
   private
 
-    attr_reader :translation
+    attr_reader :translation, :created
 
     def resource
       @resource ||= translation.globalized_model
@@ -37,8 +39,22 @@ class MachineTranslation::Enqueuer
       resource.respond_to?(:hidden?) && resource.hidden?
     end
 
+    # A language added to a text that was written in another one, by hand or because
+    # the record was copied with all its languages, is no source for the others.
+    def added_language?
+      created && MachineTranslation.authored_locale(resource).to_s != source_locale.to_s
+    end
+
     def target_locales
-      MachineTranslation.translatable_locales_from(source_locale)
+      locales = MachineTranslation.translatable_locales_from(source_locale)
+
+      created ? locales - worded_locales : locales
+    end
+
+    def worded_locales
+      MachineTranslation.all_translations(resource).select do |row|
+        translated_attribute_names.any? { |name| row[name].present? }
+      end.map { |row| row.locale.to_sym }
     end
 
     def enqueue(target_locale)

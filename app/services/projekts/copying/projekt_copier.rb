@@ -123,7 +123,7 @@ class Projekts::Copying::ProjektCopier < ApplicationService
         end
       end
 
-      page.save!
+      record_copier.save_copy(page)
       copy.reload
     end
 
@@ -177,7 +177,7 @@ class Projekts::Copying::ProjektCopier < ApplicationService
       copy.tag_list = Array(tag_lists["tag_list"])
       copy.ml_tag_list = Array(tag_lists["ml_tag_list"])
       copy.milestone_tag_list = Array(tag_lists["milestone_tag_list"])
-      copy.save!
+      record_copier.save_copy(copy)
     end
 
     def copy_sdg_relations

@@ -57,7 +57,7 @@ gem 'liquid'
 # without adding the SDK as another dependency.
 gem 'ruby_llm', '2.0.0'
 
-gem 'pdf-reader', '2.15.1'
+gem 'pdf-reader', '2.17.0'
 
 # 0.10.1 turns off the Zip64 format rubyzip 3 writes by default, which some
 # readers reject.
@@ -66,7 +66,7 @@ gem 'docx', '0.10.1'
 # rubyzip is a ruby module for reading and writing zip files
 # Already resolved transitively through docx; declared explicitly because
 # DocumentImageExtractor uses Zip::File directly.
-gem 'rubyzip', '3.7.0'
+gem 'rubyzip', '3.9.0'
 
 group :test do
   gem 'shoulda-matchers', '~> 8.0'

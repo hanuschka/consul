@@ -1,8 +1,8 @@
 name: Dependency audit on new-connection
 
-# Runs daily. The public log shows no findings: new high and critical ones go
-# only to Jira (CON) through the same webhook as the weekly specs. The cache
-# holds hashes of findings already reported, so each one is reported once.
+# Runs daily. The public log shows no findings: new high, critical and unrated
+# ones go only to Jira (CON) through the same webhook as the weekly specs. The
+# cache holds hashes of findings already reported, so each one is reported once.
 
 on:
   schedule:
@@ -67,7 +67,7 @@ jobs:
 
           touch reported.txt
           : > new.tsv
-          jq -r '.[] | select(.severity == "critical" or .severity == "high")
+          jq -r '.[] | select(.severity == "critical" or .severity == "high" or .severity == "unrated")
             | [.severity, .package, .id, .title, .fix] | @tsv' findings.json | sort > urgent.tsv
           while IFS= read -r line; do
             hash=$(printf '%s' "$line" | cut -f2,3 | sha256sum | cut -d' ' -f1)
@@ -96,9 +96,9 @@ jobs:
             COUNT=$(wc -l < new.tsv)
             OPEN=$(jq -r 'group_by(.severity) | map("\(length) \(.[0].severity)") | join(", ")' findings.json)
             LIST=$(head -60 new.tsv | awk -F'\t' '{ printf "%s  %s  %s\n    %s\n    fixed in: %s\n", $1, $2, $3, $4, ($5 == "" ? "no fix listed" : $5) }')
-            SUMMARY="[Technical improvement] ${COUNT} new high or critical dependency advisories on new-connection (${DATE})"
+            SUMMARY="[Technical improvement] ${COUNT} new high, critical or unrated dependency advisories on new-connection (${DATE})"
             INTRO=$(printf '%s\n' \
-              "The dependency audit on ${DATE} (commit ${HEAD}) found ${COUNT} new high or critical advisories. All open findings: ${OPEN}." \
+              "The dependency audit on ${DATE} (commit ${HEAD}) found ${COUNT} new high, critical or unrated advisories. All open findings: ${OPEN}." \
               "{noformat}" "$LIST" "{noformat}")
             TODO=$(printf '%s\n' \
               "* Update each package above, or note in a comment why the advisory does not affect us." \

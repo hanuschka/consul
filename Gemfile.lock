@@ -529,11 +529,10 @@ GEM
       ast (~> 2.4.1)
       racc
     pdf-core (0.10.0)
-    pdf-reader (2.15.1)
-      Ascii85 (>= 1.0, < 3.0, != 2.0.0)
+    pdf-reader (2.17.0)
+      Ascii85 (>= 1.0, < 4.0, != 2.0.0)
       afm (>= 0.2.1, < 2)
       hashery (~> 2.0)
-      ruby-rc4
       ttfunk
     pg (1.4.6)
     pg_search (2.3.7)
@@ -741,7 +740,6 @@ GEM
       lint_roller (~> 1.1)
       rubocop (~> 1.92)
     ruby-progressbar (1.13.0)
-    ruby-rc4 (0.1.5)
     ruby-saml (1.18.1)
       nokogiri (>= 1.13.10)
       rexml
@@ -756,7 +754,7 @@ GEM
       marcel (>= 1.0, < 3)
       schematist (~> 1.1)
       zeitwerk (~> 2)
-    rubyzip (3.7.0)
+    rubyzip (3.9.0)
     rugged (1.7.1)
     rvm1-capistrano3 (1.4.0)
       capistrano (~> 3.0)
@@ -1004,7 +1002,7 @@ DEPENDENCIES
   ostruct (= 0.6.3)
   pagy (~> 43.8)
   paranoia (~> 3.1.0)
-  pdf-reader (= 2.15.1)
+  pdf-reader (= 2.17.0)
   pg (~> 1.4.3)
   pg_search (~> 2.3.6)
   prawn (= 2.5.0)
@@ -1041,7 +1039,7 @@ DEPENDENCIES
   rubocop-rspec (~> 3.11.0)
   ruby-saml (~> 1.18, >= 1.18.1)
   ruby_llm (= 2.0.0)
-  rubyzip (= 3.7.0)
+  rubyzip (= 3.9.0)
   rvm1-capistrano3 (~> 1.4.0)
   sassc-rails (~> 2.1.2)
   savon (~> 2.17.5)

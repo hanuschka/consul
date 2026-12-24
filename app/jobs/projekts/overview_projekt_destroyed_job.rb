@@ -1,4 +1,4 @@
-class Projekts::SyncProjektDestroyedJob < ApplicationJob
+class Projekts::OverviewProjektDestroyedJob < ApplicationJob
   queue_as :default
 
   def perform(projekt_id)

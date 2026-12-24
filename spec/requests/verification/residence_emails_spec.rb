@@ -125,6 +125,21 @@ describe "Emails sent by the form a citizen uses to get verified", type: :reques
       expect(user.reload.verified_at).to be_nil
     end
 
+    it "keeps the verification and counts no failed attempt when the register cannot be reached" do
+      user = create(:user, :verified)
+      set_setting("feature.melderegister", "active")
+      allow_any_instance_of(RemoteCensusApi).to receive(:call).and_raise(RemoteCensusApi::Unavailable)
+      login_as(user)
+
+      expect { send_form }.to failure_mails
+
+      expect(response).to have_http_status(:ok)
+      message = I18n.t("custom.verification.residence.create.flash.register_unavailable")
+      expect(response.body).to include message
+      expect(user.reload.verified_at).to be_present
+      expect(FailedCensusCall.where(user: user)).to be_empty
+    end
+
     it "sends nothing while the account is locked after too many attempts" do
       user = create(:user)
       Lock.create!(user: user, tries: Lock.max_tries, locked_until: 1.day.from_now)

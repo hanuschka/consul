@@ -20,3 +20,5 @@ de:
           flash:
             success_manual: Vielen Dank, Ihre Daten wurden gespeichert
             error: Wir konnten Ihre Daten nicht verifizieren, bitte kontaktieren Sie uns.
+            register_unavailable: Das Melderegister ist gerade nicht erreichbar. Ihre Daten wurden nicht geprüft. Bitte versuchen Sie es später noch einmal.
+            saved_without_check: Ihre Daten wurden gespeichert, konnten aber nicht geprüft werden, weil das Melderegister gerade nicht erreichbar ist. Bitte verifizieren Sie sich später erneut.

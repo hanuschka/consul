@@ -39,9 +39,12 @@ module OfficingActions
       else
         existing_user_with_unique_stamp = User.find_by(unique_stamp: unique_stamp)
 
+        verified = params["mark_as_verified"].present? ||
+          (Setting["feature.melderegister"] &&
+            (existing_user_with_unique_stamp || @offline_user).send(:residency_valid?))
         @offline_user = existing_user_with_unique_stamp if existing_user_with_unique_stamp.present?
 
-        if (Setting["feature.melderegister"] && @offline_user.send(:residency_valid?)) || params["mark_as_verified"].present?
+        if verified
           if @offline_user.new_record?
             @offline_user.verified_at = Time.current
             @offline_user.unique_stamp = unique_stamp
@@ -63,6 +66,9 @@ module OfficingActions
         redirect_to action: :officing_desk, offline_user_id: @offline_user.id
       end
     end
+  rescue RemoteCensusApi::Unavailable
+    flash.now[:error] = t("adm.officing.verification.errors.register_unavailable")
+    render "officing/shared/verify_user"
   end
 
   private

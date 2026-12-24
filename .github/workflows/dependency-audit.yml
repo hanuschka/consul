@@ -1,0 +1,135 @@
+name: Dependency audit on new-connection
+
+# Runs daily. The public log shows no findings: new high, critical and unrated
+# ones go only to Jira (CON) through the same webhook as the weekly specs. The
+# cache holds hashes of findings already reported, so each one is reported once.
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-audit
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: new-connection
+
+      - uses: ruby/setup-ruby@v1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: Restore reported findings
+        uses: actions/cache/restore@v4
+        with:
+          path: reported.txt
+          key: dependency-audit-${{ github.run_id }}
+          restore-keys: dependency-audit-
+
+      # Both tools exit non-zero on findings, so the reports are checked instead.
+      - name: Audit gems and npm packages
+        id: audit
+        run: |
+          gem install bundler-audit -v 0.9.3 --no-document > /dev/null
+          bundle-audit update > /dev/null 2>&1
+          bundle-audit check --format json > gems.json 2> /dev/null || true
+          npm audit --package-lock-only --omit=dev --json > npm.json 2> /dev/null || true
+          jq -e '.results | type == "array"' gems.json > /dev/null
+          jq -e '.vulnerabilities | type == "object"' npm.json > /dev/null
+
+          jq -n --slurpfile gems gems.json --slurpfile npm npm.json '
+            [$gems[0].results[] | {
+              severity: (.advisory.criticality // "unrated"),
+              package: "\(.gem.name) \(.gem.version) (gem)",
+              id: (.advisory.id // .type),
+              title: (.advisory.title // "insecure source"),
+              fix: ((.advisory.patched_versions // []) | join(" or "))
+            }] +
+            [$npm[0].vulnerabilities[] | .via[] | objects | {
+              severity,
+              package: "\(.name) \(.range) (npm)",
+              id: (.url | split("/") | last),
+              title,
+              fix: "see npm audit"
+            }] | unique_by([.package, .id])' > findings.json
+
+          touch reported.txt
+          : > new.tsv
+          jq -r '.[] | select(.severity == "critical" or .severity == "high" or .severity == "unrated")
+            | [.severity, .package, .id, .title, .fix] | @tsv' findings.json | sort > urgent.tsv
+          while IFS= read -r line; do
+            hash=$(printf '%s' "$line" | cut -f2,3 | sha256sum | cut -d' ' -f1)
+            grep -qx "$hash" reported.txt && continue
+            printf '%s\n' "$line" >> new.tsv
+            echo "$hash" >> reported.txt
+          done < urgent.tsv
+          echo "Audit finished."
+
+      - name: Report to Jira
+        if: always()
+        env:
+          WEBHOOK_URL: ${{ secrets.JIRA_WEBHOOK_URL }}
+          WEBHOOK_SECRET: ${{ secrets.JIRA_WEBHOOK_SECRET }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          AUDIT_OUTCOME: ${{ steps.audit.outcome }}
+        run: |
+          DATE=$(date +%Y-%m-%d)
+          HEAD=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
+          if [ "$AUDIT_OUTCOME" != "success" ]; then
+            SUMMARY="[Technical improvement] Dependency audit on new-connection did not finish (${DATE})"
+            INTRO="The dependency audit on ${DATE} (commit ${HEAD}) stopped before it had results, so new vulnerabilities would go unnoticed. Run: ${RUN_URL}"
+            TODO="* Fix the failing step in .github/workflows/dependency-audit.yml."
+            DONE="* [ ] A manual run of the dependency audit finishes."
+          elif [ -s new.tsv ]; then
+            COUNT=$(wc -l < new.tsv)
+            OPEN=$(jq -r 'group_by(.severity) | map("\(length) \(.[0].severity)") | join(", ")' findings.json)
+            LIST=$(head -60 new.tsv | awk -F'\t' '{ printf "%s  %s  %s\n    %s\n    fixed in: %s\n", $1, $2, $3, $4, ($5 == "" ? "no fix listed" : $5) }')
+            SUMMARY="[Technical improvement] ${COUNT} new high, critical or unrated dependency advisories on new-connection (${DATE})"
+            INTRO=$(printf '%s\n' \
+              "The dependency audit on ${DATE} (commit ${HEAD}) found ${COUNT} new high, critical or unrated advisories. All open findings: ${OPEN}." \
+              "{noformat}" "$LIST" "{noformat}")
+            TODO=$(printf '%s\n' \
+              "* Update each package above, or note in a comment why the advisory does not affect us." \
+              "* Decide whether the fix can wait for the next client branch sync.")
+            DONE="* [ ] A local bundle-audit and npm audit list none of these advisories, or the reason is in a comment on this ticket."
+          else
+            echo "Done."
+            exit 0
+          fi
+
+          BODY=$(printf '%s\n' \
+            "*Requested by:* Technical" \
+            "*Instance:* new-connection (all instances)" \
+            "*Release:* open" \
+            "" "$INTRO" "" \
+            "h2. To do" "$TODO" "" \
+            "*Visible to users*" "* Nothing." "" \
+            "h2. Acceptance Criteria" "$DONE")
+
+          jq -n --arg summary "$SUMMARY" --arg description "$BODY" \
+            '{summary: $summary, description: $description}' \
+            | curl -s --fail -o /dev/null -X POST "$WEBHOOK_URL" \
+                -H "Content-Type: application/json" \
+                -H "X-Automation-Webhook-Token: ${WEBHOOK_SECRET}" \
+                -d @-
+          echo "Done."
+
+      # Only after a delivered report, so a failed one is sent again next day.
+      - name: Remember reported findings
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: reported.txt
+          key: dependency-audit-${{ github.run_id }}

@@ -20,6 +20,7 @@ class ErrorsController < ApplicationController
                      :normalize_tags_param, :sanitize_html_params
   prepend_before_action :forget_failed_route
   rescue_from StandardError, with: :static_page
+  helper_method :current_path_with_query_params
 
   def show
     if turbolinks_visit?
@@ -35,6 +36,11 @@ class ErrorsController < ApplicationController
   end
 
   private
+
+    def current_path_with_query_params(query_parameters)
+      path = request.original_fullpath.split("?").first.sub(%r{\A/+}, "/")
+      "#{path}?#{request.query_parameters.merge(query_parameters).to_query}"
+    end
 
     def status_code
       @status_code ||= begin

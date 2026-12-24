@@ -38,6 +38,11 @@ en:
           other: "There are deficiency reports with the term '%{query}', you can contribute to these instead of creating a new one"
         message: "You see %{limit} of %{count} DeficiencyReports with the term \"%{query}\""
         see_all: "View all"
+      idea:
+        found:
+          one: "There is already an idea with the term '%{query}'. You can support it instead of submitting a new one."
+          other: "There are already ideas with the term '%{query}'. You can support them instead of submitting a new one."
+        see_all: "View all"
   search:
     go_to_discusstion: "open discussion..."
     search_form:

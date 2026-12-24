@@ -1,4 +1,5 @@
 App.Studio.Projekt.AiFileImport = {
+  initialized: false,
   maxFileSize: 524288000,
   allowedExtensions: ['pdf', 'docx', 'odt'],
   statusCheckTimeout: 7000,
@@ -6,6 +7,8 @@ App.Studio.Projekt.AiFileImport = {
   selectedFile: null,
 
   initialize() {
+    if (this.initialized) return;
+
     const $document = $(document);
 
     $document.on("click", ".js-projekt-file-import-trigger", this.handleButtonClick.bind(this));
@@ -18,6 +21,8 @@ App.Studio.Projekt.AiFileImport = {
     $document.on("drop", ".js-projekt-file-import-drop", this.handleDrop.bind(this));
     $document.on("click", ".js-projekt-prompt-suggestion", this.handleSuggestion.bind(this));
     $document.on("turbolinks:before-visit", () => { this.stopStatusCheck(); });
+
+    this.initialized = true;
   },
 
   handleButtonClick(e) {

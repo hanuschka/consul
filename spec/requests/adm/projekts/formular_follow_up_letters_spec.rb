@@ -238,6 +238,18 @@ describe "Adm formular follow-up letters", type: :request do
       expect(recipients_cell).to eq "1"
       expect { send_letter(letter) }.to change { ActionMailer::Base.deliveries.size }.by(1)
     end
+
+    it "offers deleting a draft but not a letter that was sent" do
+      get emails_path
+
+      expect(letter_row.at_css("a[data-turbo-method='delete']")).to be_present
+
+      add_recipient(letter, answer_with("anna@consul.dev"))
+      send_letter(letter)
+      get emails_path
+
+      expect(letter_row.at_css("a[data-turbo-method='delete']")).to be_nil
+    end
   end
 
   describe "the recipient choice" do

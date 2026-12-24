@@ -11,10 +11,13 @@ class Projekts::Copying::ReferenceRewirer < ApplicationService
     "context_id" => Poll::Question::Answer
   }.freeze
 
-  def initialize(bundle:, copy:, id_map:)
+  # `source_hosts` are the hosts the source projekt answers on: a phase link
+  # written with its full address is only one of ours on those.
+  def initialize(bundle:, copy:, id_map:, source_hosts: [])
     @bundle = bundle
     @copy = copy
     @id_map = id_map
+    @source_hosts = source_hosts
   end
 
   # Every reference below named a record of the source and was left null while
@@ -27,11 +30,12 @@ class Projekts::Copying::ReferenceRewirer < ApplicationService
     rewire_navbar_items
     rewire_content_blocks
     rewire_page_content
+    rewire_phase_links
   end
 
   private
 
-    attr_reader :bundle, :copy, :id_map
+    attr_reader :bundle, :copy, :id_map, :source_hosts
 
     def poll_nodes
       @poll_nodes ||= Array(bundle["phases"])
@@ -160,6 +164,58 @@ class Projekts::Copying::ReferenceRewirer < ApplicationService
       id_map.blob_keys.reduce(html) do |result, (source_key, copy_key)|
         result.gsub(source_key, copy_key)
       end
+    end
+
+    # An editor can link to a phase from any text of a projekt, not only from a
+    # content block: a phase description, a milestone, the link of an event. So
+    # every text column of every copied record is looked at, in one query per
+    # table that only returns the rows holding a phase link.
+    def rewire_phase_links
+      id_map.copy_ids_by_model.each do |model_name, ids|
+        model = model_name.constantize
+        translated_names = translated_names_of(model)
+
+        rewrite_link_columns(model.unscoped.where(id: ids), except: translated_names)
+        next if translated_names.empty?
+
+        translations = model.translation_class
+        foreign_key = model.reflect_on_association(:translations).foreign_key
+        rewrite_link_columns(translations.unscoped.where(foreign_key => ids))
+      end
+    end
+
+    def rewrite_link_columns(records, except: [])
+      model = records.klass
+      text_columns = model.columns.select { |column| column.type.in?(%i[string text]) && !column.array? }
+      names = text_columns.map(&:name) - except
+      return if names.empty?
+
+      holds_a_link = names
+        .map { |name| model.arel_table[name].matches("%#{Projekts::Copying::PhaseLinkRewriter::PARAMETER}%") }
+        .reduce(:or)
+
+      records.where(holds_a_link).find_each do |record|
+        changes = names.index_with { |name| phase_link_rewriter.call(record.read_attribute(name)) }
+          .reject { |name, text| text == record.read_attribute(name) }
+
+        record.update_columns(changes) if changes.any?
+      end
+    end
+
+    def translated_names_of(model)
+      return [] if !model.respond_to?(:translated_attribute_names)
+
+      model.translated_attribute_names.map(&:to_s)
+    end
+
+    def phase_link_rewriter
+      @phase_link_rewriter ||= Projekts::Copying::PhaseLinkRewriter.new(
+        id_map: id_map,
+        source_slug: bundle.dig("source", "page_slug"),
+        source_hosts: source_hosts,
+        copy_slug: copy.page&.slug,
+        copy_base_url: Setting["url"]
+      )
     end
 
     def mapped(model_class, source_id)

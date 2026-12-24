@@ -26,7 +26,7 @@ resources :proposals do
     end
   end
 
-  resources :polls, only: [:show, :results], controller: "polls" do
+  resources :polls, only: [:show], controller: "polls" do
     member do
       get :results
     end
@@ -40,7 +40,6 @@ resources :proposals do
     put :unflag
     get :retire_form
     get :share
-    get :created
     get :json_data
     patch :retire
     patch :publish

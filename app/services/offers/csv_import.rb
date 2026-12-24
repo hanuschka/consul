@@ -2,15 +2,14 @@ require "csv"
 
 module Offers
   class CsvImport < ApplicationService
-    COLUMNS = %i[
+    FIXED_COLUMNS = %i[
       provider title short_description times costs registration address
       contact_name contact_phone contact_email contact_website expires_on latitude longitude
-      offer_type target_group costs_category accessibility social_area
     ].freeze
-    REQUIRED_COLUMNS = %i[provider title short_description offer_type social_area].freeze
-    CATEGORY_COLUMNS = {
-      offer_type: "offer_type", target_group: "target_group", costs_category: "costs",
-      accessibility: "accessibility", social_area: "social_area"
+    REQUIRED_COLUMNS = %i[provider title short_description].freeze
+    GROUP_COLUMNS = {
+      "offer_type" => :offer_type, "target_group" => :target_group, "costs" => :costs_category,
+      "accessibility" => :accessibility, "social_area" => :social_area
     }.freeze
     TEXT_ATTRIBUTES = %i[address contact_name contact_phone contact_email contact_website].freeze
     TRANSLATED_ATTRIBUTES = %i[title times costs registration].freeze
@@ -30,8 +29,20 @@ module Offers
       end
     end
 
-    def self.headers
-      COLUMNS.map { |column| I18n.t("adm.offers.imports.columns.#{column}", locale: I18n.default_locale) }
+    def self.headers(groups = Offer::CategoryGroup.filled)
+      FIXED_COLUMNS.map { |column| column_header(column) } + groups.map { |group| group_header(group) }
+    end
+
+    def self.column_header(column, locale: I18n.default_locale)
+      I18n.t("adm.offers.imports.columns.#{column}", locale: locale)
+    end
+
+    def self.group_header(group)
+      Globalize.with_locale(I18n.default_locale) { group.name.to_s }
+    end
+
+    def self.group_column(group)
+      GROUP_COLUMNS[group.key]
     end
 
     def self.id_header
@@ -40,10 +51,14 @@ module Offers
 
     def self.sample
       rows = I18n.t("adm.offers.imports.sample_rows", locale: I18n.default_locale)
+      groups = Offer::CategoryGroup.filled.to_a
 
       "\uFEFF" + CSV.generate(col_sep: ";") do |csv|
-        csv << headers
-        rows.each { |row| csv << COLUMNS.map { |column| row[column] } }
+        csv << headers(groups)
+        rows.each do |row|
+          csv << (FIXED_COLUMNS.map { |column| row[column] } +
+                  groups.map { |group| row[group_column(group)] })
+        end
       end
     end
 
@@ -84,9 +99,50 @@ module Offers
         header_line.count(";") >= header_line.count(",") ? ";" : ","
       end
 
+      def groups
+        @groups ||= Offer::CategoryGroup.filled.to_a
+      end
+
       def header_keys
-        @header_keys ||= COLUMNS.zip(self.class.headers).to_h { |key, header| [normalize_header(header), key] }
-                                .merge(normalize_header(self.class.id_header) => :id)
+        @header_keys ||= former_header_keys
+                         .merge(former_group_header_keys)
+                         .merge(group_header_keys)
+                         .merge(current_header_keys)
+                         .merge(normalize_header(self.class.id_header) => :id)
+      end
+
+      def current_header_keys
+        FIXED_COLUMNS.to_h { |column| [normalize_header(self.class.column_header(column)), column] }
+      end
+
+      def group_header_keys
+        groups.to_h { |group| [normalize_header(self.class.group_header(group)), group] }
+      end
+
+      # The names a column had before, in any language: a file exported before a column was
+      # renamed still imports all its values instead of emptying that column.
+      def former_header_keys
+        former_headers.each_with_object({}) do |(column, header), keys|
+          keys[normalize_header(header)] = column if FIXED_COLUMNS.include?(column)
+        end
+      end
+
+      def former_group_header_keys
+        groups.each_with_object({}) do |group, keys|
+          column = self.class.group_column(group)
+          next if column.nil?
+
+          keys[normalize_header(self.class.column_header(column))] = group
+          former_headers.each { |former, header| keys[normalize_header(header)] = group if former == column }
+        end
+      end
+
+      def former_headers
+        @former_headers ||= I18n.available_locales.flat_map do |locale|
+          I18n.t("adm.offers.imports.former_columns", locale: locale, default: {}).map do |key, header|
+            [key.to_sym, header]
+          end
+        end
       end
 
       def normalize_header(header)
@@ -95,7 +151,10 @@ module Offers
 
       def missing_columns(headers)
         present = headers.compact.map { |header| header_keys[normalize_header(header)] }
-        (REQUIRED_COLUMNS - present).map { |column| I18n.t("adm.offers.imports.columns.#{column}") }
+        missing_groups = groups.select(&:required?) - present
+
+        (REQUIRED_COLUMNS - present).map { |column| I18n.t("adm.offers.imports.columns.#{column}") } +
+          missing_groups.map { |group| self.class.group_header(group) }
       end
 
       def normalized(row)
@@ -121,6 +180,7 @@ module Offers
         return failed_row(line, values, errors) if errors.any?
 
         if existing
+          categories = categories_with_untouched_groups(existing, values, categories)
           update_offer(existing, values, provider, categories, expires_on, map_location, line)
         else
           create_offer(values, provider, categories, expires_on, map_location, line)
@@ -230,22 +290,30 @@ module Offers
       end
 
       def find_categories(values, errors)
-        CATEGORY_COLUMNS.flat_map do |column, kind|
-          values[column].to_s.split(VALUE_SEPARATOR).map(&:strip).compact_blank.filter_map do |name|
-            category = categories_by_kind_and_name[[kind, name.downcase]]
+        groups.select { |group| values.key?(group) }.flat_map do |group|
+          values[group].to_s.split(VALUE_SEPARATOR).map(&:strip).compact_blank.filter_map do |name|
+            category = categories_by_group_and_name[[group.id, name.downcase]]
             if category.nil?
-              errors << t("errors.unknown_category", name: name,
-                                                     kind: I18n.t("activerecord.attributes.offer/category.kinds.#{kind}"))
+              errors << t("errors.unknown_category", name: name, kind: self.class.group_header(group))
             end
             category
           end
         end.uniq
       end
 
-      def categories_by_kind_and_name
-        @categories_by_kind_and_name ||= Globalize.with_locale(I18n.default_locale) do
+      def categories_with_untouched_groups(offer, values, categories)
+        imported_group_ids = groups.select { |group| values.key?(group) }.map(&:id)
+        untouched = offer.categories.reject do |category|
+          category.offer_category_group_id.in?(imported_group_ids)
+        end
+
+        (untouched + categories).uniq
+      end
+
+      def categories_by_group_and_name
+        @categories_by_group_and_name ||= Globalize.with_locale(I18n.default_locale) do
           Offer::Category.includes(:translations).to_h do |category|
-            [[category.kind, category.name.to_s.strip.downcase], category]
+            [[category.offer_category_group_id, category.name.to_s.strip.downcase], category]
           end
         end
       end

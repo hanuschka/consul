@@ -1,4 +1,2 @@
-Pagy::DEFAULT[:limit] = 10
-
-require "pagy/extras/overflow"
-Pagy::DEFAULT[:overflow] = :last_page
+Pagy::OPTIONS[:limit] = 10
+Pagy::OPTIONS[:raise_range_error] = true

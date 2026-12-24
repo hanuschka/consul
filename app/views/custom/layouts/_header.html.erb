@@ -6,7 +6,7 @@
     <%= render "layouts/admin_topbar" %>
   <% end %>
 
-  <div class="js-sticky-header top-bar-wrapper">
+  <div class="js-sticky-header top-bar-wrapper <%= navigation_over_header_class %>">
     <div class="top-bar">
         <%= link_to (@ui_site_homepage_path.presence || root_path), class: "top-bar--title" do %>
           <% transparent_background_logo =
@@ -39,7 +39,7 @@
 
           <% if !launch_page && !user_signed_in? %>
             <div class='header--account-buttons show-on-desktop hide-on-mobile'>
-              <%= link_to t('devise_views.menu.login_items.login'), new_user_session_path, class: 'button sign-in-button -brand flex-centered-content', role: 'button' %>
+              <%= link_to t('devise_views.menu.login_items.login'), new_user_session_path, class: 'button sign-in-button -brand flex-centered-content' %>
             </div>
           <% end %>
         </div>
@@ -66,7 +66,7 @@
               <%= link_to current_user.name, user_path(current_user), class: "header--responsive-menu--user-name" %>
             </div>
             <% if adm_menu_access? %>
-              <ul class="header--responsive-menu--adm">
+              <ul class="header--responsive-menu--adm js-studio-hide-on-preview">
                 <li class="nav-element" aria-expanded="false">
                   <button type="button"
                           class="header--responsive-menu--user-admin-button"
@@ -96,8 +96,8 @@
             <% if !launch_page && !user_signed_in? %>
               <div class="show-on-mobile">
                 <div class='header--responsive-menu-sign-in-section'>
-                  <%= link_to t('devise_views.menu.login_items.login'), new_user_session_path, class: 'header--responsive-menu-sign-auth-button', role: 'button' %>
-                  <%= link_to(t("devise_views.shared.links.signup_link"), new_user_registration_path, class: 'header--responsive-menu-sign-auth-button -secondary', role: "button") %>
+                  <%= link_to t('devise_views.menu.login_items.login'), new_user_session_path, class: 'header--responsive-menu-sign-auth-button' %>
+                  <%= link_to(t("devise_views.shared.links.signup_link"), new_user_registration_path, class: 'header--responsive-menu-sign-auth-button -secondary') %>
                 </div>
               </div>
             <% end %>

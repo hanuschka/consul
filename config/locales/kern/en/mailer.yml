@@ -104,6 +104,10 @@ en:
       title: Notification of new proposal
       description: Sent to subscribers when a new proposal has been submitted.
       recipient: All users subscribed to the project.
+    new_formular_answer:
+      title: Notification of new form entry
+      description: Sent to staff when somebody submits the form of this phase. The answers are not part of the email.
+      recipient: Administrators, officers and project managers of the project who switched on "new form entries" in their account.
     new_poll:
       title: Notification of new vote
       description: Sent to subscribers when a new vote has been created.
@@ -205,6 +209,11 @@ en:
       title: Change to a followed report
       description: Sent to everyone following a report as soon as it changes. Whoever made the change does not receive an e-mail.
       recipient: Everyone following the report.
+  idea_mailer:
+    notify_author_about_official_answer:
+      title: Official answer to an idea
+      description: Sent to the submitting person as soon as their idea gets an official answer for the first time. Later changes to the answer send no further email. It can be switched off in the idea platform settings with “Email notification on official answer”.
+      recipient: The person who submitted the idea.
   mailers:
     welcome:
       subject: "Welcome to %{org_name}"

@@ -1,7 +1,7 @@
 class Adm::BaseController < ActionController::Base
   include Pundit::Authorization
   include Adm::PolicyLookup
-  include Pagy::Backend
+  include Pagy::Method
   include LocaleSwitching
 
   default_form_builder KernFormBuilder
@@ -16,6 +16,12 @@ class Adm::BaseController < ActionController::Base
 
   rescue_from Pundit::NotAuthorizedError do |exception|
     handle_not_authorized(exception, root_path)
+  end
+
+  rescue_from Pagy::RangeError do |exception|
+    page_key = exception.pagy.options[:page_key] || Pagy::DEFAULT[:page_key]
+    query = request.query_parameters.merge(page_key => exception.pagy.last)
+    redirect_to "#{request.path}?#{query.to_query}"
   end
 
   helper KernHelper

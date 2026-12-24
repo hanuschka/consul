@@ -82,7 +82,7 @@
     flex-grow: 2;
 }
 .ckbox-view.upldFls__view {
-    padding: 15px var(--ck-spacing-large);
+    padding: 15px var(--ck-spacing-lg);
     display: flex;
     flex-direction: column;
     height: calc(100% - 158px);
@@ -92,7 +92,7 @@
 .upldFls__viewItems {
     display: grid;
     grid-template-columns: repeat(auto-fit, 190px);
-    gap: var(--ck-spacing-large);
+    gap: var(--ck-spacing-lg);
     overflow-y: auto;
 }
 .upldFls__viewItems .upldFls__item {
@@ -151,7 +151,7 @@
 .upldFls__pagination {
     display: flex;
     justify-content: center;
-    gap: var(--ck-spacing-small);
+    gap: var(--ck-spacing-sm);
     padding: 0 10%;
     flex-wrap: wrap;
     margin-top: 15px;

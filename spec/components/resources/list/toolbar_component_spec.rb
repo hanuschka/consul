@@ -138,7 +138,7 @@ describe Resources::List::ToolbarComponent, type: :component do
 
       field = page.find(".list-toolbar--search input[name='search']")
       expect(field["placeholder"]).to eq I18n.t("custom.list_toolbar.search_form.placeholder")
-      expect(field["aria-label"]).to eq I18n.t("custom.accessibility.search.search_input.aria-label")
+      expect(field["aria-label"]).to eq I18n.t("custom.list_toolbar.search_form.placeholder").sub(/(\.\.\.|…)\z/, "")
     end
 
     it "says how many entries of all the selection shows" do

@@ -38,13 +38,11 @@ class ProposalsController < ApplicationController
   def create
     @proposal = Proposal.new(proposal_params.merge(author: current_user))
     if @proposal.save
-      redirect_to created_proposal_path(@proposal), notice: I18n.t("flash.actions.create.proposal")
+      redirect_to proposal_path(@proposal), notice: I18n.t("flash.actions.create.proposal")
     else
       render :new
     end
   end
-
-  def created; end
 
   def index_customization
     discard_draft

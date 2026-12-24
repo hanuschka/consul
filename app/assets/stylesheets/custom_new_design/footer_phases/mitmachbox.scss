@@ -703,6 +703,11 @@ $mitmachbox-aside-from: 900px;
     > :last-child {
       margin-bottom: 0;
     }
+
+    // The introduction of the phase below it keeps the gap of two blocks.
+    &:has(> *) + .phase-intro {
+      margin-top: 20px;
+    }
   }
 
   // --- The window with the box (as on app.mitmachboxen.de) -----------------------------

@@ -7,6 +7,7 @@ class PollsController < ApplicationController
   include Takeable
   include GuestUsers
   include LandingPageResolvable
+  include HiddenSDGFilters
 
   before_action :set_geo_limitations, only: [:show, :results, :stats, :report, :evaluation, :ai_analysis]
 
@@ -38,7 +39,7 @@ class PollsController < ApplicationController
     related_projekt_ids = @resources.pluck("projekt_phases.projekt_id").uniq
     related_projekts = Projekt.where(id: related_projekt_ids)
 
-    @scoped_projekt_ids = Projekt.visible_for(current_user).joins(voting_phases: :polls).select(:id)
+    @scoped_projekt_ids = Projekt.visible_for(helpers.listing_user).joins(voting_phases: :polls).select(:id)
 
     if @landing_page.present?
       lp_projekt_ids = landing_page_scoped_projekt_ids
@@ -81,6 +82,8 @@ class PollsController < ApplicationController
   end
 
   def show
+    raise ActiveRecord::RecordNotFound if @poll.projekt.blank?
+
     auto_sign_in_guest_for(@poll.projekt_phase)
 
     @projekt_phase = @poll.projekt_phase

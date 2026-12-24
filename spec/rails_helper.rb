@@ -29,7 +29,8 @@ module ActiveJob
   module TestHelper
     # Rails 7.2 keeps the configured delayed_job adapter in tests that include
     # this helper; give them the test adapter like earlier Rails versions did.
-    # Other specs keep running jobs inline through delayed_job.
+    # rspec-rails includes the helper in every Rails spec type, so jobs there
+    # are only enqueued; wrap the code in perform_enqueued_jobs to run them.
     def queue_adapter_for_test
       ActiveJob::QueueAdapters::TestAdapter.new
     end

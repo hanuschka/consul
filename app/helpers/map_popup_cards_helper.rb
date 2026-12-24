@@ -143,7 +143,8 @@ module MapPopupCardsHelper
         id: plan.id,
         title: plan.title,
         url: municipal_plan_path(plan),
-        image: map_popup_image(plan.image),
+        image: (map_popup_image(plan.image) if municipal_plans_images?),
+        image_area: ("none" unless municipal_plans_images?),
         eyebrow: map_popup_names_eyebrow(plan.sorted_topic_names),
         rows: [
           map_popup_row("map-marker-alt", "place", plan.sorted_district_names.join(", ")),
@@ -158,7 +159,7 @@ module MapPopupCardsHelper
 
     def map_popup_offer_card(offer)
       names = ->(kind) { offer.categories_of(kind).map(&:name).compact_blank }
-      social_area_label = t("activerecord.attributes.offer/category.kinds.social_area")
+      social_area_label = offer_category_group(:social_area)&.name
 
       {
         type: "offer",
@@ -172,10 +173,17 @@ module MapPopupCardsHelper
         rows: [
           ({ icon: "map-marker-alt", label: social_area_label, text: names.call(:social_area).join(", ") } if
             names.call(:social_area).any?),
-          ({ icon: "building", label: Offer.human_attribute_name(:provider), text: offer.provider.name } if
-            offer.provider&.name.present?)
+          (map_popup_offer_provider_row(offer.provider) if offer.provider&.name.present?)
         ].compact
       }
+    end
+
+    # The logo of the provider stands in place of the building icon where there is one.
+    def map_popup_offer_provider_row(provider)
+      logo = provider.logo
+
+      { icon: "building", image: (url_for(logo.variant(:logo)) if logo),
+        label: Offer.human_attribute_name(:provider), text: provider.name }.compact
     end
 
     # A point of interest shows only what is filled in and has no page of its own. A pin

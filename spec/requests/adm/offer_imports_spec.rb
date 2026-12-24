@@ -16,10 +16,13 @@ describe "Offer import in /adm", type: :request do
   end
 
   def csv_with(*rows)
-    columns = Offers::CsvImport::COLUMNS
+    groups = Offer::CategoryGroup.filled.to_a
     CSV.generate(col_sep: ";") do |csv|
-      csv << Offers::CsvImport.headers
-      rows.each { |row| csv << columns.map { |column| row[column] } }
+      csv << Offers::CsvImport.headers(groups)
+      rows.each do |row|
+        csv << (Offers::CsvImport::FIXED_COLUMNS.map { |column| row[column] } +
+                groups.map { |group| row[Offers::CsvImport.group_column(group)] })
+      end
     end
   end
 

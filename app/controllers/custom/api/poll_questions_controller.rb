@@ -40,13 +40,14 @@ class Api::PollQuestionsController < Api::BaseController
     question.votation_type ||= VotationType.new(vote_type: :unique)
     question.given_order ||= @poll.questions.maximum(:given_order).to_i + 1
     translations = assign_question_translations(question)
+    setup = matrix_setup(question)
 
-    if save_with_translations(question, translations)
-      question.regenerate_contexted_clones_if_safe
+    if save_question(question, translations, setup)
+      question.contexted_template&.regenerate_contexted_clones_if_safe
 
       render json: { data: { question: serialize_question(question) }}, status: :created
     else
-      render json: { error: { messages: TranslatedRecordErrors.full_messages(question) }}, status: :unprocessable_entity
+      render json: { error: { messages: error_messages(question, setup) }}, status: :unprocessable_entity
     end
   end
 
@@ -61,15 +62,25 @@ class Api::PollQuestionsController < Api::BaseController
     check_admin_access!
 
     inject_votation_type_id
+    was_matrix = @question.matrix_question?
+    previous_bundle = @question.parent_question
     @question.assign_attributes(question_params)
-    translations = assign_question_translations(@question)
 
-    if save_with_translations(@question, translations)
-      @question.regenerate_contexted_clones_if_safe
+    if was_matrix != @question.matrix_question?
+      message = "votation_type_attributes.vote_type: a question cannot be changed into or out of a matrix"
+      return render json: { error: { messages: [message] }}, status: :unprocessable_entity
+    end
+
+    translations = assign_question_translations(@question)
+    setup = matrix_setup(@question)
+
+    if save_question(@question, translations, setup)
+      [@question, previous_bundle].compact.filter_map(&:contexted_template).uniq
+        .each(&:regenerate_contexted_clones_if_safe)
 
       render json: { data: { question: serialize_question(@question) }}
     else
-      render json: { error: { messages: TranslatedRecordErrors.full_messages(@question) }}, status: :unprocessable_entity
+      render json: { error: { messages: error_messages(@question, setup) }}, status: :unprocessable_entity
     end
   end
 
@@ -77,6 +88,8 @@ class Api::PollQuestionsController < Api::BaseController
     check_admin_access!
 
     if @question.destroy
+      @question.parent_question&.contexted_template&.regenerate_contexted_clones_if_safe
+
       render json: { message: "Poll question destroyed" }
     else
       render json: { error: { messages: @question.errors.messages }}, status: :unprocessable_entity
@@ -99,7 +112,6 @@ class Api::PollQuestionsController < Api::BaseController
         :contextualize_by_poll_question_id,
         :randomize_answers,
         :answers_in_columns,
-        :matrix,
         :randomize_position,
         translation_params(Poll::Question, only: [:title, :description, :intro]),
         votation_type_attributes: [
@@ -128,6 +140,40 @@ class Api::PollQuestionsController < Api::BaseController
       end
 
       translations.merge(label_translations) { |_locale, texts, labels| texts.merge(labels) }
+    end
+
+    def matrix_setup(question)
+      return unless question.matrix_question?
+
+      setup_params = params.dig(:question, :matrix_setup)
+      return if setup_params.blank? && question.persisted?
+
+      attributes = (setup_params || ActionController::Parameters.new)
+        .permit(:vote_type, :max_votes, :mandatory, :rows, :answers, rows: [], answers: []).to_h
+      %w[rows answers].each do |key|
+        attributes[key] = attributes[key].join("\n") if attributes[key].is_a?(Array)
+      end
+
+      Polls::MatrixSetup.new(attributes)
+    end
+
+    def save_question(question, translations, setup)
+      saved = false
+
+      ActiveRecord::Base.transaction do
+        saved = save_with_translations(question, translations) && (setup.nil? || setup.apply(question))
+        raise ActiveRecord::Rollback unless saved
+      end
+
+      saved
+    end
+
+    def error_messages(question, setup)
+      setup_messages = (setup&.errors || []).map do |error|
+        "matrix_setup.#{error.attribute}: #{error.message}"
+      end
+
+      TranslatedRecordErrors.full_messages(question) + setup_messages
     end
 
     def serialize_question(question)

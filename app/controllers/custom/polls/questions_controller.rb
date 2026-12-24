@@ -7,6 +7,7 @@ class Polls::QuestionsController < ApplicationController
     return head(:bad_request) if @question.map_points?
 
     @question_answer = @question.question_answers.find(params[:question_answer_id])
+    @row = @question.rows.find(params[:row_id]) if @question.matrix_question?
     weight = params[:answer_weight].presence || 1
 
     # The maximum the question allows, checked before the write rather than only in
@@ -21,7 +22,7 @@ class Polls::QuestionsController < ApplicationController
       return respond_to { |format| format.js { render "polls/questions/answers" } }
     end
 
-    @answer = @question.find_or_initialize_user_answer(current_user, @question_answer)
+    @answer = @question.find_or_initialize_user_answer(current_user, @question_answer, row: @row)
     @answer.answer_weight = weight
 
     begin
@@ -154,7 +155,7 @@ class Polls::QuestionsController < ApplicationController
   # because the button under it says either "next question" or "finish", and only
   # this side can tell which.
   def wizard_next
-    return head(:not_found) if !wizard_navigable?(@question)
+    return head(:not_found) if @question.poll.blank? || !wizard_navigable?(@question)
     return head(:forbidden) if !wizard_readable?(@question)
 
     following = traversal.next_after(@question)
@@ -168,6 +169,7 @@ class Polls::QuestionsController < ApplicationController
       has_next: has_next,
       html: render_to_string(
         partial: "polls/wizard_item",
+        formats: [:html],
         layout: false,
         locals: { question: following, has_next: has_next }
       )
@@ -240,7 +242,7 @@ class Polls::QuestionsController < ApplicationController
 
     def answer_allowed_for?(title, weight: 1)
       ::Polls::AnswerAllowanceQuery.call(
-        question: @question, user: current_user, title: title, weight: weight
+        question: @question, user: current_user, title: title, weight: weight, row: @row
       )
     end
 

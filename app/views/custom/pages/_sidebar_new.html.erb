@@ -60,7 +60,7 @@
   <% end %>
 
   <% if feature?("sdg") && (projekt.sdg_goals.any? || show_admin_controls_for_projekt?(@projekt)) %>
-    <%= render Shared::SidebarCardComponent.new(title: t("custom.projekts.page.sidebar.sdgs.title"), icon_name: "tag") do |c| %>
+    <%= render Shared::SidebarCardComponent.new(title: SDG.goals_heading(t("custom.projekts.page.sidebar.sdgs.title")), icon_name: "tag") do |c| %>
       <% if show_admin_controls_for_projekt?(@projekt) %>
         <%= form_for(@projekt, url: update_taxonomy_adm_projekts_projekt_path(@projekt), method: :patch, html: { data: {resource: "projekt", id: @projekt.id}, class: "js-update-projekt-form"}) do |f| %>
           <%= render SDG::SimpleEditSelectorComponent.new(f) %>

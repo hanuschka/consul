@@ -222,11 +222,11 @@ body.custom-new-design {
     }
   }
 
-  // A long name is cut by the rule of every sorting (_resources_list.scss).
+  // A long name wraps by the rule of every sorting (_resources_list.scss), the button grows.
   .list-toolbar .dropdown-select-container .dropdown-select-menu-toggle {
-    height: $list-toolbar-control;
+    min-height: $list-toolbar-control;
     max-width: 240px;
-    padding: 0 30px 0 36px;
+    padding: 4px 30px 4px 36px;
     border-radius: 10px;
     color: $dt-ink;
     font-size: 15px;
@@ -510,8 +510,8 @@ body.custom-new-design {
       @include element-invisible;
     }
 
-    // The sorting has the line to itself up to the switches: its name ends in dots at the
-    // width that is left for it.
+    // The sorting has the line to itself up to the switches: its name wraps at the width
+    // that is left for it.
     .list-toolbar .dropdown-select-container .dropdown-select-menu-toggle {
       max-width: 100%;
     }

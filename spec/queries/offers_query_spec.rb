@@ -22,6 +22,15 @@ describe OffersQuery do
       .to eq ["Schwimmen für Kinder"]
   end
 
+  it "filters by a value of a group created in /adm under its own parameter" do
+    rooms = create(:offer_category_group, name: "Raumart")
+    hall = create(:offer_category, group: rooms, name: "Saal")
+    create(:offer, title: "Tagungshaus", categories: [sport, north, hall])
+    create(:offer, title: "Werkstatt", categories: [sport, north])
+
+    expect(results("group_#{rooms.id}": [hall.id])).to eq ["Tagungshaus"]
+  end
+
   it "finds an offer in two Sozialräume by either of them" do
     create(:offer, title: "Stadtteilfest", categories: [culture, north, south])
 
@@ -59,6 +68,37 @@ describe OffersQuery do
     create(:offer, title: "Malkurs", short_description: "<p>Gr&ouml;&szlig;e egal &ndash; f&uuml;r alle</p>")
 
     expect(results(search: "Größe für")).to eq ["Malkurs"]
+  end
+
+  describe "Meine Angebote" do
+    let(:provider) { create(:offer_provider) }
+    let(:member) { create(:user).tap { |user| provider.add_email(user.email) } }
+
+    def own_results(user, **params)
+      described_class.new(Offer.all, params, user).call.map(&:title).sort
+    end
+
+    before do
+      create(:offer, title: "Eigenes Angebot", provider: provider, categories: [sport])
+      create(:offer, title: "Selbst angelegt", author: member, categories: [culture])
+      create(:offer, title: "Fremdes Angebot", provider: create(:offer_provider), categories: [sport])
+    end
+
+    it "keeps the offers of the providers of the account and those it created" do
+      expect(own_results(member, my_posts_filter: "true")).to eq ["Eigenes Angebot", "Selbst angelegt"]
+    end
+
+    it "combines with the other filters" do
+      expect(own_results(member, my_posts_filter: "true", offer_type: [sport.id])).to eq ["Eigenes Angebot"]
+    end
+
+    it "changes nothing without an account or while the filter is off" do
+      everything = ["Eigenes Angebot", "Fremdes Angebot", "Selbst angelegt"]
+
+      expect(own_results(nil, my_posts_filter: "true")).to eq everything
+      expect(own_results(member)).to eq everything
+      expect(own_results(member, my_posts_filter: "false")).to eq everything
+    end
   end
 
   it "treats search wildcards as plain text" do

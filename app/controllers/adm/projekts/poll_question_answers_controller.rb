@@ -67,13 +67,22 @@ class Adm::Projekts::PollQuestionAnswersController < Adm::Projekts::BaseControll
 
     if @question.poll.safe_to_delete_answer?
       # Clones of questions contextualised by this one reference this answer via
-      # context_id, so drop them before deleting the answer, then rebuild.
+      # context_id, so drop them before deleting the answer, then rebuild. Test
+      # votes on the clones go with them.
       dependents = @question.contextualized_dependents.to_a
-      dependents.each { |dependent| dependent.contexted_clones.each(&:really_destroy!) }
-      @answer.destroy!
+      votes_discarded = contexted_clone_votes_to_discard?(dependents)
+
+      ActiveRecord::Base.transaction do
+        dependents.each(&:discard_contexted_clones!)
+        @answer.destroy!
+      end
       # Reload so regeneration doesn't re-destroy the now-stale clone objects
       # already removed above.
       regenerate_contexted_clones_for(@question, *dependents.map(&:reload))
+
+      if votes_discarded
+        flash[:alert] = t("adm.projekts.poll_questions.contexted_clones.test_votes_discarded")
+      end
 
       redirect_to adm_projekts_phase_poll_question_path(@projekt_phase, @question),
         notice: t(".success")
@@ -87,6 +96,7 @@ class Adm::Projekts::PollQuestionAnswersController < Adm::Projekts::BaseControll
     authorize [:adm, :projekts, @question], :update?, policy_class: Adm::Projekts::PollQuestionPolicy
     ordered_ids = params[:tree].map { |item| item[:id] }
     Poll::Question::Answer.order_answers(ordered_ids)
+    regenerate_contexted_clones_for(@question, *@question.contextualized_dependents)
     head :ok
   end
 

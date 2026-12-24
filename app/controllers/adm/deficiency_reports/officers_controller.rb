@@ -1,5 +1,5 @@
 class Adm::DeficiencyReports::OfficersController < Adm::DeficiencyReports::BaseController
-  include Pagy::Backend
+  include Pagy::Method
 
   def index
     authorize DeficiencyReport::Officer, policy_class: Adm::DeficiencyReports::OfficerPolicy

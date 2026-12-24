@@ -6,7 +6,7 @@ class Api::IdeasController < Api::BaseController
   include DocumentAttributes
   include MapLocationAttributes
 
-  TRANSLATED_ATTRIBUTES = IdeaSerializer::ADMIN_TRANSLATED_ATTRIBUTES
+  TRANSLATED_ATTRIBUTES = IdeaSerializer::TRANSLATED_ATTRIBUTES
 
   ACCEPTANCE_FILTERS = %w[accepted pending all].freeze
 
@@ -77,8 +77,9 @@ class Api::IdeasController < Api::BaseController
     assign_document_authors(@idea)
     assign_acceptance(@idea)
     translations = assign_requested_translations(@idea, :idea, TRANSLATED_ATTRIBUTES)
+    saved = Ideas::OfficialAnswerNotifier.call(@idea) { save_with_translations(@idea, translations) }
 
-    if save_with_translations(@idea, translations)
+    if saved
       process_image_with_base64(@idea, params[:idea][:image_attributes])
       serialized_idea = IdeaSerializer.new(@idea, client: current_client).serialize
 

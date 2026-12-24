@@ -1,9 +1,13 @@
 <%# Places are names and get a tick list, everything else is a keyword and gets chips. %>
 <%= render Sidebar::FilterBoxComponent.new do |box| %>
-  <% Offer::Category::KINDS.each do |kind| %>
-    <%= render "shared/sidebar_filter/box/#{kind == "social_area" ? "checkboxes" : "chips"}", box: box,
-          identifier: kind, id_prefix: "filter_#{kind}",
-          title: t("activerecord.attributes.offer/category.kinds.#{kind}"),
-          options: Array(@categories_by_kind[kind]).map { |category| [category.name, category.id] } %>
+  <% @category_groups.each do |group| %>
+    <%= render "shared/sidebar_filter/box/#{group.key == "social_area" ? "checkboxes" : "chips"}", box: box,
+          identifier: group.param_key, id_prefix: "filter_#{group.param_key}",
+          title: group.name,
+          options: group.categories.map { |category| [category.name, category.id] } %>
+  <% end %>
+
+  <% if @own_offers_filter %>
+    <%= render "shared/sidebar_filter/box/my_posts", box: box, title: t("custom.offers.index.own_offers") %>
   <% end %>
 <% end %>

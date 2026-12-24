@@ -21,11 +21,14 @@ body.custom-new-design li.resource-item > .resource-item--header {
   align-items: center;
   justify-content: space-between;
   width: auto;
-  height: 28px;
+  min-height: 28px;
+  height: auto;
   margin: 0;
   padding: 0;
   overflow: visible;
   background: transparent !important;
+  // The single line of the old header bar (_resource_item.scss) would cut the pill.
+  white-space: normal;
   pointer-events: none;
 }
 
@@ -33,24 +36,24 @@ body.custom-new-design li.resource-item > .resource-item--header > * {
   pointer-events: auto;
 }
 
+// A pill grows by a line where its words do not fit (narrow cards, wider text spacing,
+// WCAG 1.4.12) instead of cutting them.
 body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--sentiment-pill,
 body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--pill {
   display: inline-flex;
   gap: 7px;
   align-items: center;
   min-width: 0;
-  height: 28px;
-  padding: 0 11px 0 9px;
+  min-height: 28px;
+  padding: 4px 11px 4px 9px;
   overflow: hidden;
   background: #fff;
   border-radius: 999px;
   box-shadow: 0 1px 2px rgba(27, 31, 36, 0.18);
   font-size: 13px;
-  line-height: 1;
+  line-height: 1.25;
   font-weight: 600;
   color: var(--dt-ink, #1b1f24);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--sentiment-pill::before,
@@ -159,6 +162,12 @@ body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--pill i 
   margin: 0;
   font-size: 12px;
   color: var(--dt-pill-symbol, var(--dt-muted, #5b6470));
+}
+
+// The words of a pill in their own box, so that they wrap beside the symbol.
+body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--pill-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 // A holder a module leaves empty in its header takes no room.
@@ -276,20 +285,18 @@ body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--author-
   color: var(--dt-brand-text, #004a83);
 }
 
-// Who and when: the name, below it "Eingereicht am" and the date. A long name is cut,
-// it never pushes the line apart.
+// Who and when: the name, below it "Eingereicht am" and the date. A long name wraps, it
+// never pushes the line apart and loses no words with wider text spacing (WCAG 1.4.12).
 body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--author-name {
   flex: 1 1 auto;
   min-width: 0;
 }
 
 body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--author .resource-item--author-full-name {
-  overflow: hidden;
   font-size: 14px;
   font-weight: 500;
   color: var(--dt-ink, #1b1f24);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--author.-dated {
@@ -307,10 +314,12 @@ body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--author.
     font-size: 15px;
   }
 
-  // The name and the office of the author share the first line.
+  // The name and the office of the author share the first line, the office wraps below
+  // where both do not fit.
   .resource-item--author-head {
     display: flex;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 2px 8px;
     align-items: center;
     min-width: 0;
   }
@@ -327,11 +336,11 @@ body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--author.
     flex: 0 1000 auto;
     min-width: 3.5em;
     padding: 2px 6px;
-    overflow: hidden;
     font-size: 11px;
     line-height: 1.3;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    // Foundation's .label keeps one line.
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -663,8 +672,11 @@ body.custom-new-design li.resource-item .resource-item--topics[hidden] {
   display: none;
 }
 
+// Topics that do not fit take a further line, a long name wraps in its chip: nothing is cut
+// with wider text spacing (WCAG 1.4.12).
 body.custom-new-design :is(li.resource-item, .dt-detail) .resource-topics {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   align-items: center;
   min-width: 0;
@@ -675,15 +687,14 @@ body.custom-new-design :is(li.resource-item, .dt-detail) .resource-topic {
   gap: 6px;
   align-items: center;
   min-width: 0;
-  height: 24px;
-  padding: 0 9px;
+  min-height: 24px;
+  padding: 3px 9px;
   background: #eef1f4;
   border-radius: 6px;
   font-size: 12.5px;
-  line-height: 1;
+  line-height: 1.25;
   font-weight: 600;
   color: #374151;
-  white-space: nowrap;
 }
 
 body.custom-new-design :is(li.resource-item, .dt-detail) .resource-topic i {
@@ -695,8 +706,7 @@ body.custom-new-design :is(li.resource-item, .dt-detail) .resource-topic i {
 
 body.custom-new-design :is(li.resource-item, .dt-detail) .resource-topic--name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 body.custom-new-design :is(li.resource-item, .dt-detail) .resource-topic.-more {
@@ -711,4 +721,49 @@ body.custom-new-design :is(li.resource-item, .dt-detail) .resource-topic.-more {
 // bound to single places it showed as plain text in every place that was not named.
 body.custom-new-design .dt-sr {
   @include element-invisible;
+}
+
+// The foot of a card that leads on: one line over the whole width, the words on the left,
+// the arrow on the right (Projekts::ListItemComponent, MunicipalPlans::ListItemComponent).
+// The title stays the link for keyboard and screen reader; the line takes the click. The row
+// view makes it a quiet button (list_item_row.scss).
+body.custom-new-design li.resource-item:has(.dt-card-go) {
+  .resource-item--footer-section {
+    align-items: stretch;
+    min-height: 0;
+    padding: 0;
+    border-top: 1px solid #e6e9ed;
+  }
+
+  .dt-card-go {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 22px;
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 700;
+    text-align: left;
+    color: var(--dt-brand-text, #004a83);
+    transition: background-color 160ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    i {
+      flex: none;
+      margin: 0;
+      font-size: 14px;
+      color: var(--dt-brand, #004a83);
+    }
+  }
+
+  // Over a phase of a project only the phase lights up: it leads elsewhere than the foot.
+  &:hover:not(:has(.projekt-list-item--phases:hover)) .dt-card-go,
+  &:has(.resource-item--title:focus-visible) .dt-card-go {
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 7%, #fff);
+  }
 }

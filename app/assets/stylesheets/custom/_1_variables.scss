@@ -4,6 +4,9 @@ $big-tablet-viewport-start: 1245px;
 $medium-tablet-viewport-start: 850px;
 $small-tablet-viewport-start: 750px;
 $mobile-viewport-start: 640px;
+// A window this low (a page zoomed to 400 %, a phone held sideways) keeps no room for bars
+// that stay in place: the menu and the cookie notice scroll away with the page.
+$short-viewport-max-height: 30em;
 $mobile-side-padding: 20px;
 
 $main-column-max-width: 925px;

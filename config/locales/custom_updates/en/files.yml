@@ -76,6 +76,7 @@ en:
         filter_documentable_type: Filter by assignment
         sort: Sort by
     upload_failed: Upload failed
+    upload_unreadable_image: The image file is empty or damaged. Please check the file and upload it again.
     upload_loading: Uploading file…
     upload_success: Uploaded
     upload_success_with_name: 'File "%{filename}" uploaded.'
@@ -119,6 +120,7 @@ en:
       alt_text: Alt text
       alt_text_missing_hint: Alt text is missing. Add it so screen readers can describe this image.
       edit_alt_text: Edit alt text
+      credits: Image credit
       alt_badge_tooltip: Click to open the editor and add or edit the alt text for this image.
       alt_edit:
         description: The alt text describes the image for people who use screen readers and is shown when the image cannot load. It improves accessibility and search engine visibility.
@@ -131,6 +133,9 @@ en:
       description: Description
       alt_text: Alt text
       cancel: Cancel
+      credits: Image credit
+      credits_placeholder: e.g. © City of Sampletown
+      credits_hint: Shown as a small label on the image wherever a content block displays it. Very small images such as logos and pictograms get no label.
       save: Save
       close: Close
       update_failed: Update failed
@@ -145,6 +150,7 @@ en:
       last_edited: Last edited
       uploaded_by: Uploaded by
       projekt: Project
+      credits: Image credit
       open_file: Open file
       download_file: Download
     fullsize_preview:

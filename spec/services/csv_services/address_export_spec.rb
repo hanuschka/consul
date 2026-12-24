@@ -48,4 +48,34 @@ describe "Addresses in contribution exports" do
       expect(address_in_export).to eq "Hauptstraße 5"
     end
   end
+
+  describe "proposals" do
+    let(:proposal) { create(:proposal) }
+
+    def export
+      parse(CsvServices::ProposalsExporter.call(Proposal.where(id: proposal.id)))
+    end
+
+    def address_in_export
+      export.first["address"]
+    end
+
+    it "exports the address of the location next to its geometry" do
+      locate(proposal, "Hauptstraße 5")
+
+      expect(address_in_export).to eq "Hauptstraße 5"
+      expect(export.headers.index("address")).to eq export.headers.index("geometry") + 1
+    end
+
+    it "guards an address that starts like a spreadsheet formula" do
+      locate(proposal, "=SUM(A1:A9)")
+
+      expect(address_in_export).to eq "^SUM(A1:A9)"
+    end
+
+    it "leaves the address empty for a proposal without a location" do
+      expect(proposal.map_location).to be_nil
+      expect(address_in_export).to be_blank
+    end
+  end
 end

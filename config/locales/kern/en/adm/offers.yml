@@ -125,7 +125,7 @@ en:
           home: Home
           offers: Offers
           imports: Import
-          categories: Categories
+          categories: Category groups
           providers: Providers
           managers: Team
           settings: Configuration
@@ -203,7 +203,7 @@ en:
           image_label: Image
           provider_blank: No provider
           no_categories_title: No values yet
-          no_categories_description: Create values for this category under "Categories" first.
+          no_categories_description: Create values for this group under “Category groups” first.
           sections:
             basics: Basics
             categories: Categories
@@ -216,10 +216,7 @@ en:
             short_description: "The short description appears in the overview below the title and on the detail page. Describe in a few sentences what participants can expect and what makes the offer special. The text is included in the search and, if automatic translation is active, translated into the enabled languages."
             image: "Optional. The image appears in the overview and on the detail page. Without an image, a placeholder is shown there. Only use images you have the rights to, and get the consent of anyone recognisable in a photo."
             category_kinds:
-              offer_type: "What kind of offer is it? Select all matching values, at least one. Visitors can filter the overview by these values; an offer with several values appears under each of them. If a matching value is missing, add it under \"Categories\"."
-              target_group: "Who is the offer for? Select all target groups the offer is meant to reach. Visitors can filter the overview by target group; an offer with several target groups appears under each of them. If a matching value is missing, add it under \"Categories\"."
-              costs: "Is there a fee for the offer? Select the matching cost option, which visitors can use to filter the overview. Enter exact amounts, reductions or payment methods in the \"Costs (details)\" field in the \"Details\" section as well."
-              accessibility: "Which accessibility features does the offer provide? Only select features that are actually and permanently in place, because people with disabilities rely on this information. Visitors can filter the overview by them. If none applies, leave the selection empty."
+              offer_type: "What kind of offer is it? Select all matching values, at least one. Visitors can filter the overview by these values; an offer with several values appears under each of them. If a matching value is missing, add it under “Category groups”."
               social_area: "In which social area does the offer take place? Select at least one social area, or several for offers covering more than one district. Visitors can filter the overview by social area; the offer then appears under each selected one."
             location_type: "Sets whether the offer takes place on site, online or both. It appears in the overview and on the detail page. With \"Online\", the address and the map marker are removed on saving and the offer does not appear on the map."
             address: "Optional. The address where the offer takes place, with street, house number and town, plus room or entrance if needed. It appears on the detail page and is included in the search."
@@ -243,10 +240,40 @@ en:
             contact_phone: e.g. +49 3641 49-0
             contact_email: e.g. offers@provider.example
             contact_website: https://
+      category_groups:
+        index:
+          title: Category groups
+          page_hint: "Define the groups used to classify and filter offers, for example offer type or target group. Use drag and drop to set the order of the groups in the entry form, the filters and the detail page. Manage the values of a group via “Edit values”; a group without values is not shown anywhere. Offer type and social area are predefined and cannot be deleted."
+          new_group: New group
+          edit_values: Edit values
+          no_items_title: No groups yet
+          no_items_description: Create a group, then add its values.
+          table:
+            order: Order
+            name: Name
+            required: Required
+            values_count: Number of values
+          required_yes: "Yes"
+          required_no: "No"
+        new:
+          title: New category group
+        edit:
+          title: Edit category group
+        create:
+          success: The group was created.
+        update:
+          success: The group was updated.
+        destroy:
+          success: The group was deleted.
+        form:
+          name_label: Group name
+          name_hint: "The name appears as the field label in the entry form, as the filter heading in the overview, on the detail page and as the column name in the CSV export. Renaming applies everywhere right away, without re-saving offers. If automatic translation is active, the name is translated into the enabled languages."
+          required_label: Required
+          required_hint: "If the group is required, at least one of its values must be selected when an entry is created or edited."
+          submit: Save
       categories:
         index:
-          title: Categories
-          page_hint: "Manage the values of the five categories used to classify and filter offers. Choose the category above. New values are available in the providers' entry form right away. Use drag and drop to set the order. Values still assigned to an offer cannot be deleted."
+          page_hint: "Manage the values of a category group. Choose the group above. New values are available in the providers' entry form right away. Use drag and drop to set the order. Values still assigned to an offer cannot be deleted."
           new_category: New value
           no_items_title: No values yet
           no_items_description: Create a value so providers can assign it to their offers.
@@ -265,8 +292,10 @@ en:
           success: The value was deleted.
           cannot_destroy: The value cannot be deleted because offers are still assigned to it.
         form:
-          kind_label: Category
+          group_label: Category group
           name_label: Name
+          keywords_label: Search keywords
+          keywords_hint: "Terms through which offers of this category are also found, separated by commas. Example: wheelchair accessible, step-free, barrier-free."
           name_hint: "The name appears in the entry form, as a filter in the offers overview and on every offer it is assigned to. Use a short, generally understandable term. Renaming applies immediately to all assigned offers. If automatic translation is active, the name is translated into the enabled languages."
           submit: Save
       providers:
@@ -302,6 +331,7 @@ en:
           hints:
             name: "The name identifies the provider in the administration, in the selection list of the entry form and in the reminder email. It is delivered through the open API and included in the search of the offers overview. The CSV import assigns the provider by exactly this name, so it should be unique."
             email_list: "One email address per line. People with these addresses can add offers for this provider and edit all of its offers once their account is confirmed. Addresses of people who have not registered yet are kept and apply automatically once they register. Removing an address withdraws the permission from that account immediately."
+            logo: "Optional. The logo appears wherever the provider is named: on the page of an offer, in the offers overview, on the map and in the entry form. It is shown in full and never cropped. A file with a transparent or white background works best."
           placeholders:
             name: e.g. Youth centre North
             email_list: |-

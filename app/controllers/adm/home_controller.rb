@@ -8,7 +8,7 @@ module Adm
 
       # Users — "aktiv" = nicht gelöscht, keine Gäste, bestätigter Account.
       @users_total    = User.actual.count
-      @users_new_week = User.actual.where("users.created_at >= ?", 7.days.ago).count
+      @users_new_week = User.actual.where(users: { created_at: Time.current.all_week }).count
 
       # Verwaltungsbereiche — same source of truth as the left icon rail.
       # We drop the "administration" entry (self-link onto this very page).

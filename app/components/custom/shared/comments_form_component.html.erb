@@ -20,7 +20,10 @@
   <p class="dt-comment-note"><%= t("custom.projekt_phases.permission_problem.commenting.budget_phase.too_late") %></p>
 
 <% elsif sheet? && can?(:create, Comment.new(commentable: record)) %>
-  <%= render "comments/sheet_form", { commentable: record, parent_id: nil } %>
+  <% if user_view_permission_problem_key.present? %>
+    <p class="dt-comment-note js-studio-show-on-preview"><%= cannot_vote_text(user_view_permission_problem_key) %></p>
+  <% end %>
+  <%= render "comments/sheet_form", { commentable: record, parent_id: nil, form_class: staff_form_class } %>
 
 <% elsif sheet? %>
   <%# Nothing to write here, and nothing to say about it. %>

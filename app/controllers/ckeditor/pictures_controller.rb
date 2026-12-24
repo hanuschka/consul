@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Ckeditor::PicturesController < ApplicationController
+  include UnreadableImageUpload
+
   def create
     picture = AdminImage.new(user: current_user)
     authorize! :create, picture
@@ -65,10 +67,13 @@ class Ckeditor::PicturesController < ApplicationController
   private
 
     def picture_params
-      params.require(:picture).permit(:title, :description, :alt_text)
+      params.require(:picture).permit(:title, :description, :alt_text, :credits)
     end
 
     def allowed_attributes
-      %i[id data_file_name data_content_type data_file_size width height title description alt_text url thumb_url]
+      %i[
+        id data_file_name data_content_type data_file_size width height title description alt_text credits
+        url thumb_url
+      ]
     end
 end

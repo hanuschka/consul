@@ -21,15 +21,58 @@ describe Offer do
   end
 
   it "requires at least one offer type and at least one Sozialraum" do
+    create(:offer_category, :offer_type)
+    create(:offer_category, :social_area)
     offer = Offer.new(title: "Schwimmkurs", short_description: "<p>Text</p>")
 
     expect(offer).not_to be_valid
     expect(offer.errors[:base]).to contain_exactly(
       I18n.t("activerecord.errors.models.offer.category_required",
-             category: I18n.t("activerecord.attributes.offer/category.kinds.offer_type")),
+             category: Offer::CategoryGroup.find_by!(key: "offer_type").name),
       I18n.t("activerecord.errors.models.offer.category_required",
-             category: I18n.t("activerecord.attributes.offer/category.kinds.social_area"))
+             category: Offer::CategoryGroup.find_by!(key: "social_area").name)
     )
+  end
+
+  it "ignores a required group without values" do
+    create(:offer_category, :offer_type)
+    offer = Offer.new(title: "Schwimmkurs", short_description: "<p>Text</p>")
+
+    expect(Offer::CategoryGroup.find_by!(key: "social_area"))
+      .to have_attributes(required: true, categories: [])
+    expect(offer).not_to be_valid
+    expect(offer.errors[:base]).to eq [
+      I18n.t("activerecord.errors.models.offer.category_required",
+             category: Offer::CategoryGroup.find_by!(key: "offer_type").name)
+    ]
+  end
+
+  it "requires a value from any group marked as required, named after the group" do
+    rooms = create(:offer_category_group, name: "Raumart", required: true)
+    hall = create(:offer_category, group: rooms, name: "Saal")
+
+    expect(offer).not_to be_valid
+    expect(offer.errors[:base]).to eq [I18n.t("activerecord.errors.models.offer.category_required",
+                                              category: "Raumart")]
+
+    offer.category_assignments.build(category: hall)
+    expect(offer).to be_valid
+  end
+
+  it "no longer requires a predefined group once it is not marked as required" do
+    offer.save!
+    offer.categories_of(:social_area).first.group.update!(required: false)
+    offer.category_assignments.select { |assignment| assignment.category.group.key == "social_area" }
+         .each(&:mark_for_destruction)
+
+    expect(offer).to be_valid
+  end
+
+  it "finds its values by group as well as by key" do
+    offer.save!
+    group = offer.categories_of(:offer_type).first.group
+
+    expect(offer.categories_of(group)).to eq offer.categories_of(:offer_type)
   end
 
   it "does not require a location, target group, costs or accessibility" do
@@ -130,10 +173,6 @@ describe "Machine translation of offers" do
 end
 
 describe Offer::Category do
-  it "only accepts the known kinds" do
-    expect(build(:offer_category, kind: "colour")).not_to be_valid
-  end
-
   it "cannot be deleted while an offer uses it" do
     category = create(:offer_category, :social_area)
     create(:offer, categories: [create(:offer_category, :offer_type), category])

@@ -3,7 +3,7 @@
         url: update_official_answer_adm_deficiency_reports_deficiency_report_path(deficiency_report),
         multipart: true do |f| %>
 
-    <% templates = DeficiencyReport::OfficialAnswerTemplate.all.to_a %>
+    <% templates = DeficiencyReport::OfficialAnswerTemplate.alphabetical.to_a %>
 
     <% if DeficiencyReport.separate_reporter_answer? %>
       <% same_public_answer = deficiency_report.public_answer_same_as_reporter? %>

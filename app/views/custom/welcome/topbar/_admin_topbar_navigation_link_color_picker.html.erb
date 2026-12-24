@@ -5,15 +5,15 @@
   - current_color:  current hex value
   - update_url:     PATCH endpoint
   - css_variable:   CSS custom property the live preview drives
-                    (default: "--homepage-nav-link-color")
+                    (default: "--dt-nav-link-color", read by _navigation.scss)
   - input_id:       id for the <input>/<label for> pair
                     (default: "admin-topbar-nav-link-color-picker")
-  - fallback_color: hex used when the color is reset (default: "#000000")
+  - fallback_color: hex used when the color is reset (default: the dark ink of the new design)
 %>
 <%
-  fallback_color ||= "#000000"
+  fallback_color ||= SiteCustomization::Page::DEFAULT_NAVIGATION_LINK_COLOR
   current_color  = current_color.to_s
-  css_variable   ||= "--homepage-nav-link-color"
+  css_variable   ||= "--dt-nav-link-color"
   input_id       ||= "admin-topbar-nav-link-color-picker"
   default_color  = current_color.presence || fallback_color
 %>

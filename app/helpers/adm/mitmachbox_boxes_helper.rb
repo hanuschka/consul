@@ -110,7 +110,7 @@ module Adm::MitmachboxBoxesHelper
     value = [percent, 100].min.round
     return t("#{I18N_SCOPE}.battery.percent", n: value) unless percent < LOW_BATTERY_PERCENT
 
-    content_tag(:span, t("#{I18N_SCOPE}.battery.low", n: value), class: "kern-badge kern-badge--danger")
+    kern_badge(t("#{I18N_SCOPE}.battery.low", n: value), style: :danger)
   end
 
   def mitmachbox_battery_forecast(days)

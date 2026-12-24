@@ -81,12 +81,12 @@ describe "Adm ideas", type: :request do
       expect(idea.reload.title).to eq("Better bike lanes")
     end
 
-    it "redirects a plain user to the ideas start page" do
+    it "redirects a plain user to the home page" do
       login_as(create(:user))
 
       patch update_path, params: { idea: { title: "Better bike lanes" }}
 
-      expect(response).to redirect_to(adm_ideas_root_path)
+      expect(response).to redirect_to(root_path)
       expect(idea.reload.title).not_to eq("Better bike lanes")
     end
   end
@@ -126,12 +126,12 @@ describe "Adm ideas", type: :request do
       expect(Idea.find_by(id: idea.id)).to be_nil
     end
 
-    it "redirects a plain user to the ideas start page" do
+    it "redirects a plain user to the home page" do
       login_as(create(:user))
 
       delete destroy_path
 
-      expect(response).to redirect_to(adm_ideas_root_path)
+      expect(response).to redirect_to(root_path)
       expect(Idea.find_by(id: idea.id)).to be_present
     end
   end
@@ -173,12 +173,12 @@ describe "Adm ideas", type: :request do
       expect(idea.reload.admin_accepted_at).to be_nil
     end
 
-    it "redirects a plain user to the ideas start page" do
+    it "redirects a plain user to the home page" do
       login_as(create(:user))
 
       toggle_accepted("1")
 
-      expect(response).to redirect_to(adm_ideas_root_path)
+      expect(response).to redirect_to(root_path)
       expect(idea.reload.admin_accepted_at).to be_nil
     end
   end
@@ -220,13 +220,13 @@ describe "Adm ideas", type: :request do
       expect { patch toggle_image_path }.to raise_error(NoMethodError)
     end
 
-    it "redirects a plain user to the ideas start page" do
+    it "redirects a plain user to the home page" do
       image = attach_image(idea)
       login_as(create(:user))
 
       patch toggle_image_path
 
-      expect(response).to redirect_to(adm_ideas_root_path)
+      expect(response).to redirect_to(root_path)
       expect(image.reload.concealed).to be false
     end
   end
@@ -238,22 +238,23 @@ describe "Adm ideas", type: :request do
       patch answer_path, params: { idea: { official_answer: text }}, as: :turbo_stream
     end
 
-    it "stores the answer for an idea manager and mails nobody" do
+    it "stores the answer for an idea manager and mails it to the author" do
       login_as(manager)
 
-      expect { save_official_answer("<p>The city will build it</p>") }.not_to have_enqueued_mail
+      expect { save_official_answer("<p>The city will build it</p>") }
+        .to have_enqueued_mail(IdeaMailer, :notify_author_about_official_answer).with(idea)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("action=\"#{answer_path}\"")
       expect(idea.reload.official_answer).to include("The city will build it")
     end
 
-    it "redirects a plain user to the ideas start page" do
+    it "redirects a plain user to the home page" do
       login_as(create(:user))
 
       save_official_answer("<p>The city will build it</p>")
 
-      expect(response).to redirect_to(adm_ideas_root_path)
+      expect(response).to redirect_to(root_path)
       expect(idea.reload.official_answer).to be_blank
     end
   end

@@ -74,11 +74,21 @@ class UserResources::FormComponent < ApplicationComponent
   # A contribution filed for somebody else carries that name on its card, so
   # the tile does too. The script follows the name field from here on.
   def preview_author_name
-    on_behalf_of_name || preview_author.name
+    on_behalf_of_name || preview_own_name
   end
 
   def preview_author_initial
-    on_behalf_of_name&.first&.upcase || preview_author.first_letter_of_name
+    on_behalf_of_name&.first&.upcase || preview_own_initial
+  end
+
+  # What the card says when nobody else is named. A guest is "Guest" there, as on the
+  # published card: the username of a guest is the key of its session.
+  def preview_own_name
+    preview_author.guest? ? User.human_attribute_name(:guest) : preview_author.name
+  end
+
+  def preview_own_initial
+    preview_author.guest? ? preview_own_name.first.upcase : preview_author.first_letter_of_name
   end
 
   # The AI flow's step-2 loader hangs off the form it wraps, so the hook only
@@ -308,10 +318,23 @@ class UserResources::FormComponent < ApplicationComponent
     end
   end
 
-  # The controller of reports takes no one to post for.
   def show_on_behalf_of?
-    !@embbeded_in_ai_flow && !resource.is_a?(DeficiencyReport) &&
-      helpers.allowed_to_post_on_behalf_of?(current_user, resource)
+    !@embbeded_in_ai_flow && helpers.allowed_to_post_on_behalf_of?(current_user, resource)
+  end
+
+  def show_intake_channel_select?
+    resource.is_a?(DeficiencyReport) &&
+      Setting["deficiency_reports.intake_channel_required_for_on_behalf_of"].present? &&
+      DeficiencyReport::IntakeChannel.exists?
+  end
+
+  def intake_channel_options
+    DeficiencyReport::IntakeChannel.all.map { |channel| [channel.name, channel.id] }
+  end
+
+  def intake_channel_error
+    @intake_channel_error ||= resource.errors.full_messages_for(:deficiency_report_intake_channel_id)
+                                             .to_sentence.presence
   end
 
   # The card is a line until it holds something: a name, or an address the

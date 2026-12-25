@@ -1,0 +1,95 @@
+de:
+  adm:
+    projekts:
+      templates:
+        survey_section: "Teil %{position} von %{total}: %{title}"
+        survey_duration: "Dauer: %{duration}"
+        too_short: "Der Zeitraum ist zu kurz: Die Phase „%{phase}“ muss einen Monat offen sein, mindestens aber %{days} Tage."
+        new:
+          title: "Projekt aus einer Vorlage"
+          intro: "Eine Vorlage bringt Phasen, Fragen und Texte fertig mit. Sie geben Ihre Eckdaten an, sehen das Ergebnis und passen es an. Das Projekt entsteht erst, wenn Sie es bestätigen."
+          use: "Vorlage verwenden"
+          form_intro: "Ihre Angaben werden überall im Projekt eingesetzt. Sie können sie ändern, solange das Projekt noch nicht angelegt ist."
+          submit: "Weiter"
+          section_title: "Aus einer Vorlage"
+          section_hint: "Mit fertigen Phasen, Fragen und Texten beginnen und sie danach anpassen."
+          empty_title: "Leer beginnen"
+        form:
+          details_title: "Ihre Angaben"
+          period_hint: "Die Phasen werden im Verhältnis der Vorlage auf diesen Zeitraum verteilt. Einzelne Daten können Sie danach ändern."
+          required_hint: "Mit * markierte Felder sind Pflichtfelder."
+        details:
+          title: "Angaben ändern"
+          intro: "Geänderte Angaben werden überall im Projekt übernommen. Von Hand gesetzte Daten außerhalb des neuen Zeitraums werden neu berechnet."
+          submit: "Angaben speichern"
+          saved: "Angaben gespeichert"
+        review:
+          title: "Projekt prüfen"
+          intro: "Das Projekt wurde noch nicht angelegt. Prüfen Sie die Zusammenfassung. Alle Texte, Fragen und Phasen können Sie nach dem Anlegen bearbeiten."
+        summary:
+          template: "Vorlage"
+          open_places:
+            one: "1 Stelle ist noch offen"
+            other: "%{count} Stellen sind noch offen"
+          open_places_hint: "Diese Angaben fehlen noch. Im Text stehen sie in eckigen Klammern. Ergänzen Sie sie, bevor Sie das Projekt aktivieren."
+          hidden_until_activated: "Das Projekt bleibt für Besucherinnen und Besucher unsichtbar, bis Sie es aktivieren. Umfragen starten im Testmodus."
+        start_message:
+          title: "Ihr Projekt aus der Vorlage „%{template}“"
+          intro: "Ich habe Ihre Angaben überall eingesetzt und die Phasen auf Ihren Zeitraum verteilt."
+          open_places:
+            one: "Diese Angabe fehlt noch. Nennen Sie sie mir oder ergänzen Sie sie später:"
+            other: "Diese %{count} Angaben fehlen noch. Nennen Sie sie mir oder ergänzen Sie sie später:"
+          outro: "Was möchten Sie anpassen? Ich kann Texte umschreiben, Zeiträume verschieben, Phasen umbenennen und Phasen oder Fragen weglassen. Wenn alles passt, klicken Sie unten auf „Projekt anlegen“."
+        applied_edits:
+          update_template_texts:
+            one: "1 Text geändert"
+            other: "%{count} Texte geändert"
+          update_template_details: "Angaben geändert (%{fields})"
+          period: "Zeitraum"
+          update_template_dates: "Termin geändert (%{parts})"
+          remove_template_parts: "Weggelassen: %{parts}"
+          restore_template_parts: "Wieder aufgenommen: %{parts}"
+        warnings:
+          open_places:
+            one: "Im Projekt ist noch 1 Stelle offen: %{names}. Suchen Sie im Text nach den eckigen Klammern."
+            other: "Im Projekt sind noch %{count} Stellen offen: %{names}. Suchen Sie im Text nach den eckigen Klammern."
+        errors:
+          placeholder_blank: "%{field}: Bitte ausfüllen."
+          placeholder_too_long: "%{field}: Höchstens %{count} Zeichen."
+          placeholder_brackets: "%{field}: Bitte ohne Klammern schreiben."
+          starts_on_blank: "Bitte geben Sie den Beginn an."
+          ends_on_blank: "Bitte geben Sie das Ende an."
+          ends_on_not_after_start: "Das Ende muss nach dem Beginn liegen."
+          create_failed: "Das Projekt konnte nicht aus der Vorlage angelegt werden."
+        chat:
+          title: "Projekt aus Vorlage anpassen"
+          input_placeholder: "Was soll sich ändern? Zum Beispiel ein Text, ein Termin oder eine Frage, die wegfällt"
+          confirm_import: "Damit wird ein neues Projekt mit allen Phasen und Inhaltsblöcken angelegt."
+          import_dialog:
+            title: "Projekt anlegen?"
+            confirm: "Jetzt anlegen"
+          confirm_start_over: "Diesen Entwurf verwerfen und neu beginnen?"
+          created_banner_title: "Aus diesem Entwurf ist dieses Projekt entstanden:"
+          tooltips:
+            start_over:
+              title: "Neu starten"
+              text: "Verwirft diesen Entwurf und führt zurück zum Formular der Vorlage."
+            details:
+              title: "Angaben ändern"
+              text: "Öffnet das Formular mit Gemeinde, Zeitraum und den weiteren Angaben."
+            import:
+              title: "Projekt anlegen"
+              text: "Legt das Projekt mit allen Phasen, Fragen und Texten an. Es bleibt für Besucherinnen und Besucher unsichtbar, bis Sie es aktivieren."
+              busy_text: "Die KI antwortet noch. Sie können das Projekt anlegen, sobald die aktuelle Nachricht abgeschlossen ist."
+          commands:
+            import: "Projekt anlegen"
+            import_again: "Als neues Projekt anlegen"
+          import_overlay_title: "Projekt wird angelegt…"
+          errors:
+            import_failed: "Das Projekt konnte nicht angelegt werden."
+            summary_failed: "Die Zusammenfassung konnte nicht geladen werden. Sie können das Projekt trotzdem anlegen."
+      imports:
+        sources:
+          template:
+            label: "Aus einer Vorlage"
+            description: "Mit fertigen Phasen, Fragen und Texten beginnen"

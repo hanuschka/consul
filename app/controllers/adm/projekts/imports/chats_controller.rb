@@ -22,7 +22,7 @@ class Adm::Projekts::Imports::ChatsController < Adm::Projekts::BaseController
     @breadcrumbs = [
       { name: t("adm.projekts.home.title"), url: adm_projekts_root_path },
       { name: t("adm.projekts.imports.index.title"), url: adm_projekts_imports_path },
-      { name: t(".title") }
+      { name: helpers.import_chat_text(@projekt_import, "title") }
     ]
   end
 
@@ -53,6 +53,11 @@ class Adm::Projekts::Imports::ChatsController < Adm::Projekts::BaseController
   # rewrites ai_result, so a summary rendered at page load would describe a
   # projekt the import no longer creates.
   def summary
+    if @projekt_import.from_template?
+      render json: { html: template_summary_html }
+      return
+    end
+
     result = ProjektImports::BuildImportSummaryService.call(projekt_import: @projekt_import)
 
     if !result.success?
@@ -197,6 +202,12 @@ class Adm::Projekts::Imports::ChatsController < Adm::Projekts::BaseController
 
   def authorize_create
     authorize [:adm, :projekts, Projekt], :create?
+  end
+
+  def template_summary_html
+    view_context.render(
+      Adm::Projekts::Imports::TemplateSummaryComponent.new(draft: @projekt_import.template_draft)
+    )
   end
 
   # The bubble is re-rendered server side and handed back, so the proposal's

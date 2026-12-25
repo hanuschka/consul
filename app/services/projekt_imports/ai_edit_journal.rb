@@ -100,6 +100,22 @@ class ProjektImports::AiEditJournal
       translate(:remove_phase, type: phase_label(details["type"]))
     when "replace_content_blocks"
       translate(:replace_content_blocks, count: details["count"])
+    else
+      describe_template_edit(entry["action"], details)
+    end
+  end
+
+  def self.describe_template_edit(action, details)
+    scope = "adm.projekts.templates.applied_edits"
+
+    case action
+    when "update_template_texts"
+      I18n.t("#{scope}.#{action}", count: details["count"])
+    when "update_template_details"
+      fields = Array(details["fields"]).map { |field| field == "period" ? I18n.t("#{scope}.period") : field }
+      I18n.t("#{scope}.#{action}", fields: fields.join(", "))
+    when "update_template_dates", "remove_template_parts", "restore_template_parts"
+      I18n.t("#{scope}.#{action}", parts: Array(details["labels"]).join(", "))
     end
   end
 

@@ -1,0 +1,95 @@
+en:
+  adm:
+    projekts:
+      templates:
+        survey_section: "Part %{position} of %{total}: %{title}"
+        survey_duration: "Duration: %{duration}"
+        too_short: "The period is too short: the phase “%{phase}” has to stay open for one month, and never less than %{days} days."
+        new:
+          title: "Project from a template"
+          intro: "A template brings its phases, questions and texts with it. You enter your key details, see the result and adapt it. The project is only created once you confirm it."
+          use: "Use template"
+          form_intro: "Your answers are filled in everywhere in the project. You can change them for as long as the project has not been created."
+          submit: "Continue"
+          section_title: "From a template"
+          section_hint: "Start with ready-made phases, questions and texts and adapt them afterwards."
+          empty_title: "Start empty"
+        form:
+          details_title: "Your details"
+          period_hint: "The phases are spread over this period in the proportions of the template. You can change single dates afterwards."
+          required_hint: "Fields marked with * are required."
+        details:
+          title: "Change details"
+          intro: "Changed details are applied everywhere in the project. Dates set by hand that lie outside the new period are calculated again."
+          submit: "Save details"
+          saved: "Details saved"
+        review:
+          title: "Check project"
+          intro: "The project has not been created yet. Check the summary. You can edit all texts, questions and phases after it has been created."
+        summary:
+          template: "Template"
+          open_places:
+            one: "1 place is still open"
+            other: "%{count} places are still open"
+          open_places_hint: "These details are still missing. In the text they stand in square brackets. Fill them in before you activate the project."
+          hidden_until_activated: "The project stays hidden from visitors until you activate it. Surveys start in test mode."
+        start_message:
+          title: "Your project from the template “%{template}”"
+          intro: "I have filled in your details everywhere and spread the phases over your period."
+          open_places:
+            one: "This detail is still missing. Tell me or add it later:"
+            other: "These %{count} details are still missing. Tell me or add them later:"
+          outro: "What would you like to adapt? I can rewrite texts, move dates, rename phases and leave out phases or questions. When everything fits, click “Create project” below."
+        applied_edits:
+          update_template_texts:
+            one: "1 text changed"
+            other: "%{count} texts changed"
+          update_template_details: "Details changed (%{fields})"
+          period: "period"
+          update_template_dates: "Date changed (%{parts})"
+          remove_template_parts: "Left out: %{parts}"
+          restore_template_parts: "Taken back in: %{parts}"
+        warnings:
+          open_places:
+            one: "1 place in the project is still open: %{names}. Look for the square brackets in the text."
+            other: "%{count} places in the project are still open: %{names}. Look for the square brackets in the text."
+        errors:
+          placeholder_blank: "%{field}: please fill in."
+          placeholder_too_long: "%{field}: %{count} characters at most."
+          placeholder_brackets: "%{field}: please write without brackets."
+          starts_on_blank: "Please enter the start."
+          ends_on_blank: "Please enter the end."
+          ends_on_not_after_start: "The end has to be after the start."
+          create_failed: "The project could not be created from the template."
+        chat:
+          title: "Adapt project from template"
+          input_placeholder: "What should change? For example a text, a date or a question to leave out"
+          confirm_import: "This creates a new project with all phases and content blocks."
+          import_dialog:
+            title: "Create project?"
+            confirm: "Create now"
+          confirm_start_over: "Discard this draft and start again?"
+          created_banner_title: "This draft became this project:"
+          tooltips:
+            start_over:
+              title: "Start over"
+              text: "Discards this draft and leads back to the form of the template."
+            details:
+              title: "Change details"
+              text: "Opens the form with the municipality, the period and the other details."
+            import:
+              title: "Create project"
+              text: "Creates the project with all phases, questions and texts. It stays hidden from visitors until you activate it."
+              busy_text: "The AI is still answering. You can create the project once the current message is complete."
+          commands:
+            import: "Create project"
+            import_again: "Create as a new project"
+          import_overlay_title: "Creating project…"
+          errors:
+            import_failed: "The project could not be created."
+            summary_failed: "The summary could not be loaded. You can create the project anyway."
+      imports:
+        sources:
+          template:
+            label: "From a template"
+            description: "Start with ready-made phases, questions and texts"

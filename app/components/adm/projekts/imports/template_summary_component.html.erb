@@ -1,0 +1,69 @@
+<div class="projekt-import-summary">
+  <div class="projekt-import-summary--head">
+    <span class="projekt-import-summary--cover">
+      <span class="material-symbols-outlined" aria-hidden="true"><%= draft.template.icon %></span>
+    </span>
+
+    <div class="projekt-import-summary--head-text">
+      <p class="projekt-import-summary--title"><%= draft.name %></p>
+      <p class="projekt-import-summary--subtitle"><%= draft.text("projekt.subtitle") %></p>
+    </div>
+  </div>
+
+  <% if draft.too_short_notice %>
+    <%= helpers.kern_alert(title: draft.too_short_notice, style: :warning) %>
+  <% end %>
+
+  <% if draft.open_placeholders.any? %>
+    <%= helpers.kern_alert(
+          title: t("adm.projekts.templates.summary.open_places", count: draft.open_placeholders.size),
+          style: :info
+        ) do %>
+      <p class="kern-body"><%= t("adm.projekts.templates.summary.open_places_hint") %></p>
+      <p class="kern-body"><%= draft.open_placeholders.join("; ") %></p>
+    <% end %>
+  <% end %>
+
+  <dl class="kern-description-list projekt-import-summary--meta">
+    <div class="kern-description-list-item">
+      <dt class="kern-description-list-item__key"><%= t("adm.projekts.templates.summary.template") %></dt>
+      <dd class="kern-description-list-item__value"><%= draft.template.title %></dd>
+    </div>
+
+    <div class="kern-description-list-item">
+      <dt class="kern-description-list-item__key"><%= t("adm.projekts.imports.summary.period") %></dt>
+      <dd class="kern-description-list-item__value"><%= period(draft.starts_on..draft.ends_on) %></dd>
+    </div>
+
+    <div class="kern-description-list-item">
+      <dt class="kern-description-list-item__key"><%= t("adm.projekts.imports.summary.content_blocks") %></dt>
+      <dd class="kern-description-list-item__value"><%= t("adm.projekts.imports.summary.content_blocks_count", count: content_block_count) %></dd>
+    </div>
+  </dl>
+
+  <div class="projekt-import-summary--phases">
+    <p class="projekt-import-summary--section-title">
+      <%= t("adm.projekts.imports.summary.phases_count", count: phases.size) %>
+    </p>
+
+    <ul class="projekt-import-summary--phase-list">
+      <% phases.each do |phase| %>
+        <li class="projekt-import-summary--phase">
+          <span class="projekt-import-summary--phase-name"><%= phase.name %></span>
+
+          <% if phase.period %>
+            <span class="projekt-import-summary--phase-dates"><%= phase_period(phase) %></span>
+          <% end %>
+
+          <% if phase.question_count %>
+            <span class="projekt-import-summary--phase-questions">
+              <%= t("adm.projekts.imports.initial_message.poll_questions_count", count: phase.question_count) %>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+
+  <p class="kern-body kern-body--small projekt-import-summary--note"><%= t("adm.projekts.templates.summary.hidden_until_activated") %></p>
+</div>

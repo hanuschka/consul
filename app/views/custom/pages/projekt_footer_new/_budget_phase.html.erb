@@ -18,8 +18,8 @@
     stays in the head of the phase where no list is shown (one entry at a time) and while
     only the editors may still add. %>
 <% new_button_in_list = false %>
-<% if @budget.present? && (@budget.current_phase.kind == "accepting" || (@budget.current_phase.kind == "reviewing" && current_user&.has_pm_permission_to?("manage", @projekt_phase.projekt))) && !params[:section].in?(%w[results stats evaluation ai_evaluation key_metrics analysis]) %>
-  <% new_button_in_list = @budget.current_phase.kind == "accepting" && !browse_mode_in_projekt_footer_tab?(@projekt_phase) %>
+<% if @budget.present? && (@budget.accepting? || (@budget.reviewing? && current_user&.has_pm_permission_to?("manage", @projekt_phase.projekt))) && !params[:section].in?(%w[results stats evaluation ai_evaluation key_metrics analysis]) %>
+  <% new_button_in_list = @budget.accepting? && !browse_mode_in_projekt_footer_tab?(@projekt_phase) %>
   <% unless new_button_in_list %>
     <% content_for :phase_head_action do %>
       <div class="new-resource-cta <%= 'js-studio-hide-on-preview' if @budget.current_phase.kind == 'reviewing' %>">
@@ -37,15 +37,22 @@
   <% elsif params[:section].in?(%w[evaluation ai_evaluation]) %>
     <%= render "custom/pages/projekt_footer_new/footer_evaluation_dispatch" %>
   <% else %>
-  <% if @budget.current_phase.kind == 'informing' %>
-    <%# Nothing to see yet: the empty list of all lists, with the day the proposals begin. %>
-    <% accepting_start = @budget.phases.accepting.starts_at %>
+  <% if @budget.informing? || @budget.not_started? %>
+    <%# Nothing to see yet: the empty list of all lists, with the day the proposals begin,
+        or the first stage where the budget collects none. %>
+    <% accepting = @budget.phases.accepting %>
+    <% accepting_start = accepting.starts_at if accepting.enabled? || !@budget.not_started? %>
+    <% first_stage = @budget.current_phase %>
     <%= render Resources::List::EmptyComponent.new(
           kind: :budget_informing,
           filtered: false,
           sentence: (if accepting_start.present?
                        t("custom.budgets.investments.index.informing.starts_on",
                          date: I18n.l(accepting_start, format: :new_date_with_year))
+                     elsif @budget.not_started?
+                       t("custom.budgets.phase_head.starts",
+                         date: I18n.l(first_stage.starts_at, format: :new_date_with_year),
+                         name: first_stage.name)
                      end)
         ) %>
   <% else %>
@@ -122,7 +129,7 @@
               views: Resources::List::Views::ALL
             ) do |c| %>
               <%# The same condition as the button above the list. %>
-              <% if @budget.current_phase.kind == "accepting" || (@budget.current_phase.kind == "reviewing" && current_user&.has_pm_permission_to?("manage", @projekt_phase.projekt)) %>
+              <% if @budget.accepting? || (@budget.reviewing? && current_user&.has_pm_permission_to?("manage", @projekt_phase.projekt)) %>
                 <% c.with_empty_action do %>
                   <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
                 <% end %>

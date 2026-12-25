@@ -38,15 +38,45 @@ module Budgets
       private
 
         def load_ballot
-          user = User.find_by(id: params[:offline_user_id]) || current_user
-          @ballot = Budget::Ballot.where(user: user, budget: @budget).first_or_create!
+          @ballot = Budget::Ballot.where(user: voter, budget: @budget).first_or_create!
         end
 
-        def permission_problem
-          permission_problem = @investment.reason_for_not_being_ballotable_by(current_user, @line.ballot)
-          return if permission_problem.nil?
+        # Everybody votes for themselves. Only staff who record the votes of this budget on site
+        # name somebody else, the person in front of them.
+        def voter
+          return current_user unless recording_on_site?
+          raise CanCan::AccessDenied unless records_votes_of_budget?
 
-          permission_problem == :not_verified && @line.ballot.conditional? ? nil : @permission_problem
+          User.find(params[:offline_user_id])
+        end
+
+        def recording_on_site?
+          params[:offline_user_id].present?
+        end
+
+        def records_votes_of_budget?
+          officing_manager = current_user.officing_manager
+
+          officing_manager.present? && @budget.in?(officing_manager.balloting_budgets)
+        end
+
+        # Why the vote cannot change. It is asked once, before anything is written.
+        def permission_problem
+          return @permission_problem if defined?(@permission_problem)
+
+          @permission_problem = recording_on_site? ? problem_on_site : problem_of_voter
+        end
+
+        # The officing desk opens under the same condition.
+        def problem_on_site
+          @budget.projekt_phase.permission_problem(@ballot.user, location: :officing)
+        end
+
+        # A person who is not verified yet may vote provisionally where the phase allows it.
+        def problem_of_voter
+          problem = @investment.reason_for_not_being_ballotable_by(current_user, @ballot)
+
+          problem unless problem == :not_verified && @ballot.conditional?
         end
 
         def set_filters

@@ -55,6 +55,23 @@ describe "Adm officing budget desk", type: :request do
 
       expect(listed_ids).to eq investments.map(&:id).sort
     end
+
+    it "records the points of the voter and takes them back, but never more than are left" do
+      budget.update!(voting_style: "distributed")
+      budget.heading.update!(max_ballot_lines: 5)
+      first, second = create_investments(2, selected: true)
+      open_desk
+      ballot = Budget::Ballot.find_by!(user: offline_user, budget: budget)
+
+      post adm_officing_budget_ballot_lines_path(budget, investment_id: first.id, line_weight: 3,
+                                                         offline_user_id: offline_user.id)
+      post adm_officing_budget_ballot_lines_path(budget, investment_id: second.id, line_weight: 3,
+                                                         offline_user_id: offline_user.id)
+      expect(ballot.lines.pluck(:investment_id, :line_weight)).to eq [[first.id, 3]]
+
+      delete adm_officing_budget_ballot_line_path(budget, ballot.lines.first, offline_user_id: offline_user.id)
+      expect(ballot.lines.reload).to be_empty
+    end
   end
 
   describe "while selecting" do

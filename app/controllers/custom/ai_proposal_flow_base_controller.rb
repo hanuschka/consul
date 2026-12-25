@@ -1,5 +1,6 @@
 class AiProposalFlowBaseController < ApplicationController
   include SimilarContributionsCheck
+  include PhaseSubmissionGuard
   include Translatable
   include DocumentAttributes
   include MapLocationAttributes
@@ -13,6 +14,8 @@ class AiProposalFlowBaseController < ApplicationController
   before_action :load_draft_resource,
                 only: [:edit_draft, :update_draft, :publish_checked, :evaluation, :publish]
   before_action :load_published_resource, only: [:success]
+  before_action :require_admission_to_phase,
+                only: [:new_flow, :generate_draft, :update_draft, :publish_checked, :publish]
   before_action :require_checked_draft, only: [:publish_checked, :publish]
   before_action :assign_evaluation, only: [:evaluation]
 
@@ -97,6 +100,12 @@ class AiProposalFlowBaseController < ApplicationController
 
     def draft_key
       "#{resource_class.name}-#{@draft_resource.id}"
+    end
+
+    def require_admission_to_phase
+      projekt_phase = @projekt_phase || @draft_resource.projekt_phase
+
+      respond_with_refused_submission(projekt_phase) if submission_refused?(projekt_phase)
     end
 
     # The steps behind the form are only open to a draft that went through its check.

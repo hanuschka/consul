@@ -80,16 +80,19 @@ class Budget < ApplicationRecord
 
   def self.update_cached_current_phase
     where.not(phase: "finished").find_each(&:update_cached_current_phase)
-    # Cached as finished while it was still waiting for its first stage.
-    where(phase: "finished").find_each { |budget| budget.update_cached_current_phase if budget.not_started? }
+    # Cached as finished although its dates say otherwise, e.g. because they were moved later on.
+    where(phase: "finished").find_each do |budget|
+      budget.update_cached_current_phase if budget.not_started? || budget.running_stage.present?
+    end
   end
 
   def current_phase
-    @current_phase ||= begin
-      phases.published.where("starts_at < ? AND ends_at > ?", Time.zone.today, Time.zone.today).last ||
-        stage_out_of_range ||
-        phases.first
-    end
+    @current_phase ||= running_stage || stage_out_of_range || phases.first
+  end
+
+  # The stage whose dates include today, nil before the first, after the last and in a gap.
+  def running_stage
+    phases.published.where("starts_at < ? AND ends_at > ?", Time.zone.today, Time.zone.today).last
   end
 
   # Before any of its stages begins nothing runs yet: nobody can take part, nothing is decided.

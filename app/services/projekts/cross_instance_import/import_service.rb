@@ -6,9 +6,13 @@ class Projekts::CrossInstanceImport::ImportService < ApplicationService
 
   SUPPORTED_FORMAT_VERSIONS = [Projekts::SerializeForCopy::FORMAT_VERSION].freeze
 
-  def initialize(bundle:, target:)
+  # `source_url` is the address the bundle was fetched from. The bundle itself
+  # does not say which host it came from, and without it only the phase links
+  # written without a host can be told apart from links to somewhere else.
+  def initialize(bundle:, target:, source_url: nil)
     @bundle = bundle
     @target = target
+    @source_url = source_url
     @id_map = Projekts::Copying::IdMap.new
   end
 
@@ -20,7 +24,8 @@ class Projekts::CrossInstanceImport::ImportService < ApplicationService
       bundle: sanitized_bundle,
       copy: target,
       record_copier: record_copier,
-      id_map: id_map
+      id_map: id_map,
+      source_hosts: [source_url.to_s[%r{\Ahttps?://([^/?#]+)}i, 1]]
     )
     return result if !result.success?
 
@@ -38,7 +43,7 @@ class Projekts::CrossInstanceImport::ImportService < ApplicationService
 
   private
 
-    attr_reader :bundle, :target, :id_map
+    attr_reader :bundle, :target, :source_url, :id_map
 
     # Sanitized again on arrival. The sending instance already did it, but that
     # is the wrong side of the trust boundary to be the only one enforcing it:

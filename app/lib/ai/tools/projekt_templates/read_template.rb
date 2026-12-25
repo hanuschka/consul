@@ -52,6 +52,12 @@ class Ai::Tools::ProjektTemplates::ReadTemplate < Ai::Tools::ProjektTemplates::E
       result = {}
       result[section] = { start_date: period.begin.iso8601, end_date: period.end.iso8601 } if period
 
+      phase.dig("budget", "stages").to_a.each_index do |index|
+        stage = draft.schedule.stage_period(section, index + 1)
+        result["#{section}.#{index + 1}"] = {
+          start_date: stage.begin.iso8601, end_date: stage.end.iso8601
+        }
+      end
       phase["events"].to_a.each_index do |index|
         starts_at, ends_at = draft.schedule.event_period(section, index + 1)
         result["#{section}.#{index + 1}"] = {

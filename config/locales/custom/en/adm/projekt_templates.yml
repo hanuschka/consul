@@ -57,6 +57,7 @@ en:
           placeholder_blank: "%{field}: please fill in."
           placeholder_too_long: "%{field}: %{count} characters at most."
           placeholder_brackets: "%{field}: please write without brackets."
+          placeholder_amount: "%{field}: Please enter an amount in whole euros, for example 50.000."
           starts_on_blank: "Please enter the start."
           ends_on_blank: "Please enter the end."
           ends_on_not_after_start: "The end has to be after the start."

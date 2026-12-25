@@ -5,7 +5,8 @@
 #
 # `overrides` holds the dates the admin set by hand, by the id of what they
 # belong to: a phase ("survey") or a numbered entry ("events.1"), which has a
-# start_date only.
+# start_date only. The stages of a budget are such entries: each one lasts until
+# the next one begins.
 class ProjektTemplate::Schedule
   attr_reader :template, :starts_on, :ends_on
 
@@ -33,12 +34,20 @@ class ProjektTemplate::Schedule
     return Date.iso8601(override) if override.present?
 
     milestone = template.phase(key)["milestones"][number - 1]
-    return phase_period(milestone["with_start_of"]).begin if part_of_projekt?(milestone["with_start_of"])
+    return start_of(milestone["with_start_of"]) if part_of_projekt?(milestone["with_start_of"])
 
     date = scaled(milestone["date"])
     return date if !part_of_projekt?(milestone["not_before_end_of"])
 
     [date, phase_period(milestone["not_before_end_of"]).end].max
+  end
+
+  def stage_period(key, number)
+    starts = stage_starts(key)
+    first_day = starts[number - 1]
+    last_day = starts[number] ? starts[number] - 1 : [phase_period(key).end, first_day].max
+
+    first_day..last_day
   end
 
   def event_date(key, number)
@@ -79,8 +88,10 @@ class ProjektTemplate::Schedule
     return if template.phase(key).blank?
     return template.phase_id(key).to_s if path == ["id"]
 
-    number = path.first.match?(/\A[1-9]\d*\z/) ? path.shift.to_i : 1
-    entry_value(key, number, path.first)
+    number = path.shift.to_i if path.first.match?(/\A[1-9]\d*\z/)
+    return stage_value(key, number, path.first) if number && template.phase(key)["budget"].present?
+
+    entry_value(key, number || 1, path.first)
   end
 
   private
@@ -97,6 +108,12 @@ class ProjektTemplate::Schedule
       elsif phase["starts_on"].present?
         period_value(phase_period(key), name)
       end
+    end
+
+    def stage_value(key, number, name)
+      return if number > template.phase(key)["budget"]["stages"].size
+
+      period_value(stage_period(key, number), name)
     end
 
     def event_value(key, number, name)
@@ -124,8 +141,42 @@ class ProjektTemplate::Schedule
       template.phase(key)["events"][number - 1]
     end
 
-    def part_of_projekt?(key)
-      key.present? && removed_phases.exclude?(key)
+    # The id of a phase or of one of its stages ("budget.3").
+    def part_of_projekt?(id)
+      id.present? && removed_phases.exclude?(id.split(".").first)
+    end
+
+    def start_of(id)
+      key, number = id.split(".")
+
+      number ? stage_period(key, number.to_i).begin : phase_period(key).begin
+    end
+
+    # Every stage gets at least a day and they stay in order, whatever the length
+    # of the phase and the dates set by hand.
+    def stage_starts(key)
+      period = phase_period(key)
+      stages = template.phase(key)["budget"]["stages"]
+
+      stages.each_with_index.with_object([]) do |(stage, index), starts|
+        next starts << period.begin if index.zero?
+
+        latest = period.end - (stages.size - 1 - index)
+        starts << [[stage_start(key, stage, index + 1), latest].min, starts.last + 1].max
+      end
+    end
+
+    # In proportion to the phase, so the stages move along when it is moved.
+    def stage_start(key, stage, number)
+      override = overrides.dig("#{key}.#{number}", "start_date")
+      return Date.iso8601(override) if override.present?
+
+      first_day, last_day = template.phase(key).values_at("starts_on", "ends_on")
+        .map { |day| Date.iso8601(day) }
+      period = phase_period(key)
+      share = (Date.iso8601(stage["starts_on"]) - first_day) / (last_day - first_day)
+
+      period.begin + (share * (period.end - period.begin)).round
     end
 
     def scaled_period(phase)

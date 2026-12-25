@@ -36,6 +36,7 @@ class ProjektTemplate::Texts
           .merge(survey_texts(key, phase["survey"]))
           .merge(numbered(phase["milestones"], "#{key}.", %w[title text]))
           .merge(numbered(phase["events"], "#{key}.", %w[title text location]))
+          .merge(numbered(phase.dig("budget", "stages"), "#{key}.", %w[name summary]))
           .merge(field_texts(key, phase["fields"]))
       end
     end

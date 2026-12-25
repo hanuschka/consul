@@ -47,3 +47,8 @@
 .projekt-template-form .kern-form-input .kern-error {
   position: static;
 }
+
+// The bar of a field with an error would otherwise run into the next label.
+.projekt-template-form .kern-form-input--error {
+  margin-bottom: var(--kern-metric-space-default);
+}

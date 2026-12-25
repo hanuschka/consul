@@ -77,6 +77,7 @@ class ProjektTemplates::BuildBundle < ApplicationService
         "milestones" => milestone_nodes(key, phase["milestones"].to_a),
         "plain" => { "ProjektEvent" => event_nodes(key, phase["events"].to_a) },
         "polls" => phase["survey"].present? ? [poll_node(key, phase["survey"])] : [],
+        "budgets" => phase["budget"].present? ? [budget_node(key, phase["budget"])] : [],
         "formular" => phase["fields"].present? ? { "fields" => field_nodes(key, phase["fields"]) } : nil
       }
     end
@@ -109,6 +110,61 @@ class ProjektTemplates::BuildBundle < ApplicationService
           "description" => paragraph(draft.text("#{id}.text"))
         )
       end
+    end
+
+    def budget_node(key, budget)
+      price = ProjektTemplate::Amount.parse(draft.placeholders[budget["amount"]])
+
+      node(
+        Budget,
+        { "currency_symbol" => "€", "voting_style" => "knapsack", "published" => true },
+        "name" => draft.name
+      ).merge(
+        "group" => node(Budget::Group, {}, "name" => "default_group"),
+        "heading" => node(Budget::Heading, { "price" => price.to_i }, "name" => "default_heading"),
+        "phases" => stage_nodes(key, budget["stages"])
+      )
+    end
+
+    # A budget always has a stage of every kind; the ones the template does not
+    # use are switched off and wait behind the last stage before them.
+    def stage_nodes(key, stages)
+      last_day = schedule.phase_period(key).begin
+
+      Budget::Phase::PHASE_KINDS.map do |kind|
+        index = stages.index { |stage| stage["kind"] == kind }
+        next unused_stage_node(kind, last_day) if index.nil?
+
+        period = schedule.stage_period(key, index + 1)
+        last_day = period.end + 1
+        id = "#{key}.#{index + 1}"
+
+        stage_node(
+          kind, period.begin, last_day,
+          enabled: true,
+          translations: {
+            "name" => draft.text("#{id}.name"), "summary" => paragraph(draft.text("#{id}.summary"))
+          }
+        )
+      end
+    end
+
+    def unused_stage_node(kind, starts_on)
+      stage_node(kind, starts_on, starts_on + 1.month, enabled: false)
+    end
+
+    # The end is the moment the next stage begins.
+    def stage_node(kind, starts_on, ends_before, enabled:, translations: nil)
+      node(
+        Budget::Phase,
+        {
+          "kind" => kind,
+          "starts_at" => starts_on.in_time_zone.iso8601,
+          "ends_at" => ends_before.in_time_zone.iso8601,
+          "enabled" => enabled
+        },
+        translations
+      )
     end
 
     def poll_node(key, survey)

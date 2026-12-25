@@ -38,7 +38,7 @@ class ProjektTemplates::ChatSystemPromptService < ApplicationService
         ## What you can change
         - Every text: update_template_texts
         - Period, name of the municipality and all other placeholders: update_template_details
-        - Dates of a single phase, event or milestone: update_template_dates
+        - Dates of a single phase, event, milestone or budget stage: update_template_dates
         - Leave out phases, survey questions, single answers or statements:
           remove_template_parts, and take them back with restore_template_parts
 
@@ -94,8 +94,18 @@ class ProjektTemplates::ChatSystemPromptService < ApplicationService
         "name" => phase.name,
         "start_date" => phase.period&.begin&.iso8601,
         "end_date" => phase.period&.end&.iso8601,
-        "questions" => phase.question_count
+        "questions" => phase.question_count,
+        "stages" => phase.stages.map { |stage| stage_overview(stage) }.presence
       }.compact
+    end
+
+    def stage_overview(stage)
+      {
+        "id" => stage.id,
+        "name" => stage.name,
+        "start_date" => stage.period.begin.iso8601,
+        "end_date" => stage.period.end.iso8601
+      }
     end
 
     def instructions

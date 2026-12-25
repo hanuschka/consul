@@ -1,7 +1,8 @@
 class Ai::Tools::ProjektTemplates::UpdateTemplateDates < Ai::Tools::ProjektTemplates::EditorTool
-  description "Sets the dates of one phase, event or milestone, by the id read_template lists " \
-              "under dates. A phase has start_date and end_date, an event start_date and " \
-              "start_time, a milestone only start_date. Send null for what stays."
+  description "Sets the dates of one phase, event, milestone or budget stage, by the id " \
+              "read_template lists under dates. A phase has start_date and end_date, an event " \
+              "start_date and start_time, a milestone only start_date. A budget stage has only " \
+              "start_date too: it ends when the next stage starts. Send null for what stays."
 
   parameters(
     type: "object",

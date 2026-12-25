@@ -57,6 +57,7 @@ de:
           placeholder_blank: "%{field}: Bitte ausfüllen."
           placeholder_too_long: "%{field}: Höchstens %{count} Zeichen."
           placeholder_brackets: "%{field}: Bitte ohne Klammern schreiben."
+          placeholder_amount: "%{field}: Bitte einen Betrag in ganzen Euro angeben, zum Beispiel 50.000."
           starts_on_blank: "Bitte geben Sie den Beginn an."
           ends_on_blank: "Bitte geben Sie das Ende an."
           ends_on_not_after_start: "Das Ende muss nach dem Beginn liegen."

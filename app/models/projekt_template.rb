@@ -6,7 +6,7 @@ class ProjektTemplate
   DIRECTORY = Rails.root.join("config", "projekt_templates")
 
   # One question of the form that is filled in before the projekt is created.
-  Field = Struct.new(:placeholder, :label, :hint, :required, keyword_init: true)
+  Field = Struct.new(:placeholder, :label, :hint, :required, :amount, keyword_init: true)
 
   attr_reader :key, :definition, :content_blocks
 
@@ -119,7 +119,8 @@ class ProjektTemplate
         placeholder: field["placeholder"],
         label: field["label"],
         hint: field["hint"],
-        required: field["required"].present?
+        required: field["required"].present?,
+        amount: field["amount"].present?
       )
     end
   end

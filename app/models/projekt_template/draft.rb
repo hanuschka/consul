@@ -10,7 +10,8 @@ class ProjektTemplate::Draft
     "dates" => {}
   }.freeze
 
-  PhaseSummary = Struct.new(:key, :type, :name, :period, :question_count, keyword_init: true)
+  PhaseSummary = Struct.new(:key, :type, :name, :period, :question_count, :stages, keyword_init: true)
+  StageSummary = Struct.new(:id, :name, :period, keyword_init: true)
 
   attr_reader :template, :state
 
@@ -102,7 +103,8 @@ class ProjektTemplate::Draft
         type: phase["type"],
         name: text("#{key}.name"),
         period: schedule.phase_period(key) || (event_date && (event_date..event_date)),
-        question_count: (question_ids(key).size if phase["survey"].present?)
+        question_count: (question_ids(key).size if phase["survey"].present?),
+        stages: stage_summaries(phase)
       )
     end
   end
@@ -137,6 +139,15 @@ class ProjektTemplate::Draft
   end
 
   private
+
+    def stage_summaries(phase)
+      key = phase["key"]
+
+      phase.dig("budget", "stages").to_a.each_index.map do |index|
+        id = "#{key}.#{index + 1}"
+        StageSummary.new(id: id, name: text("#{id}.name"), period: schedule.stage_period(key, index + 1))
+      end
+    end
 
     def visible_texts(value)
       case value

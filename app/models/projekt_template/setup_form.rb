@@ -8,6 +8,7 @@ class ProjektTemplate::SetupForm
 
   validate :required_placeholders_filled
   validate :placeholders_readable
+  validate :amounts_readable
   validate :period_complete
   validate :ends_after_start
 
@@ -36,6 +37,9 @@ class ProjektTemplate::SetupForm
     @placeholders = placeholders.to_h
       .slice(*template.fields.map(&:placeholder))
       .transform_values { |value| value.to_s.squish }
+    amount_fields.each do |field|
+      @placeholders[field.placeholder] = ProjektTemplate::Amount.normalize(@placeholders[field.placeholder])
+    end
 
     define_placeholder_readers
   end
@@ -82,6 +86,19 @@ message(:placeholder_too_long, field: field.label, count: limit))
         elsif value.match?(/[\[\]{}]/)
           errors.add(self.class.attribute_for(index), message(:placeholder_brackets, field: field.label))
         end
+      end
+    end
+
+    def amount_fields
+      template.fields.select { |field| field.amount && placeholders.key?(field.placeholder) }
+    end
+
+    def amounts_readable
+      template.fields.each_with_index do |field, index|
+        value = placeholders[field.placeholder]
+        next if !field.amount || value.blank? || ProjektTemplate::Amount.parse(value)
+
+        errors.add(self.class.attribute_for(index), message(:placeholder_amount, field: field.label))
       end
     end
 

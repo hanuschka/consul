@@ -12,6 +12,10 @@
 # named phases is part of the projekt. In this file a text can be a list whose
 # entries name a phase, which works the same way.
 #
+# A budget phase has stages instead of one long period: {{budget.3.start}} is a
+# value of its third stage, and with_start_of can name one ("budget.3"). A field
+# with `amount: true` takes a sum in whole euros.
+#
 # All dates lie inside reference_period and are stretched to the period the
 # projekt gets.
 version: 1

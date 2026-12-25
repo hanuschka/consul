@@ -55,7 +55,8 @@ class ProjektTemplates::DraftEditor
     end
   end
 
-  # A phase has a start and an end, an event a day and a time, a milestone a day.
+  # A phase has a start and an end, an event a day and a time, a milestone and a
+  # stage of a budget a day.
   def update_dates(id, start_date: nil, end_date: nil, start_time: nil)
     edit("update_template_dates", id: id) do |draft, state|
       dates = dates_for(draft, id, start_date, end_date, start_time)
@@ -137,7 +138,9 @@ class ProjektTemplates::DraftEditor
       unknown = changes.keys - draft.template.placeholder_names
       raise EditError, "Unknown placeholders: #{unknown.join(", ")}." if unknown.any?
 
-      values = changes.compact.transform_values { |value| value.to_s.squish }
+      values = with_readable_amounts(
+        draft.template, changes.compact.transform_values { |value| value.to_s.squish }
+      )
       required = draft.template.fields.select(&:required).map(&:placeholder)
       values.each do |name, value|
         raise EditError, "#{name} must not be empty." if value.blank? && required.include?(name)
@@ -146,6 +149,18 @@ class ProjektTemplates::DraftEditor
       end
 
       current.merge(values).compact_blank
+    end
+
+    def with_readable_amounts(template, values)
+      amounts = template.fields.select(&:amount).map(&:placeholder)
+
+      values.to_h do |name, value|
+        next [name, value] if value.blank? || amounts.exclude?(name)
+        raise EditError, "#{name} has to be a whole number such as 50.000." if
+          ProjektTemplate::Amount.parse(value).nil?
+
+        [name, ProjektTemplate::Amount.normalize(value)]
+      end
     end
 
     def dates_within?(dates, period)
@@ -158,6 +173,9 @@ class ProjektTemplates::DraftEditor
 
       if phase && number.nil? && phase["starts_on"].present?
         phase_dates(draft, key, start_date, end_date)
+      elsif phase && phase["budget"].present? && phase["budget"]["stages"][number.to_i - 1] &&
+            number.to_i.positive?
+        stage_dates(draft, key, number.to_i, start_date)
       elsif phase && phase["events"].to_a[number.to_i - 1] && number.to_i.positive?
         event_dates(draft, start_date, start_time)
       elsif phase && phase["milestones"].to_a[number.to_i - 1] && number.to_i.positive?
@@ -178,6 +196,21 @@ class ProjektTemplates::DraftEditor
       check_within_projekt(draft, first_day, last_day)
 
       { "start_date" => first_day.iso8601, "end_date" => last_day.iso8601 }
+    end
+
+    # A stage ends when the next one begins, so its start is all there is to set.
+    def stage_dates(draft, key, number, start_date)
+      raise EditError, "A stage needs a start_date. It ends when the next stage starts." if start_date.blank?
+      raise EditError, "The first stage starts with its phase. Change the dates of #{key} instead." if
+        number == 1
+
+      day = parse_date(start_date)
+      earliest = draft.schedule.stage_period(key, number - 1).begin + 1
+      latest = draft.schedule.stage_period(key, number).end
+      raise EditError, "Stage #{number} has to start between #{earliest.iso8601} and #{latest.iso8601}. " \
+                       "Move the neighbouring stage or the phase first." if !day.between?(earliest, latest)
+
+      { "start_date" => day.iso8601 }
     end
 
     def event_dates(draft, start_date, start_time)

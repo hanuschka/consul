@@ -32,8 +32,14 @@ class ProjektTemplates::BuildStartMessage < ApplicationService
 
     def phase_lines
       draft.phase_summaries.map do |phase|
-        "- **#{escape(phase.name)}**#{" (#{period(phase.period)})" if phase.period}"
+        "- **#{escape(phase.name)}**#{" (#{period(phase.period)})" if phase.period}#{stages(phase)}"
       end.join("\n")
+    end
+
+    def stages(phase)
+      return if phase.stages.empty?
+
+      ": #{phase.stages.map { |stage| "#{escape(stage.name)} (#{period(stage.period)})" }.join(", ")}"
     end
 
     def warning

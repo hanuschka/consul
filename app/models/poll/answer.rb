@@ -17,8 +17,13 @@ class Poll::Answer < ApplicationRecord
   validates :author, presence: true
   validates :answer, presence: true, unless: :map_points?
   validates :question_answer, presence: true, unless: :map_points?
+  validates :answer_weight, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validate :row_matches_question
   validate :max_votes
+
+  # The weight arrives with the request, so it is settled here, where every way of
+  # voting saves its answer, and not in the forms that offer it.
+  before_validation :count_as_one_vote, unless: :weighted?
 
   scope :by_author, ->(author_id) { where(author_id: author_id) }
   scope :by_question, ->(question_id) { where(question_id: question_id) }
@@ -43,9 +48,18 @@ class Poll::Answer < ApplicationRecord
 
   private
 
+    def weighted?
+      question&.votation_type&.multiple_with_weight?
+    end
+
+    def count_as_one_vote
+      self.answer_weight = 1
+    end
+
     def max_votes
       return if !question || question&.unique? || question.votation_type&.rating_scale?
       return if map_points?
+      return if answer_weight.nil?
 
       author.lock!
 

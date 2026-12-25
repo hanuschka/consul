@@ -199,6 +199,8 @@ describe "Selection in the /adm investment form", type: :request do
     it "keeps the mail back when a date gap makes a later phase look current" do
       save_selection(true)
       phases = investment.budget.phases
+      phases.where(kind: "accepting")
+            .update_all(enabled: true, starts_at: 3.weeks.ago, ends_at: 2.weeks.ago)
       phases.where(kind: "valuating").update_all(starts_at: 1.week.from_now, ends_at: 2.weeks.from_now)
       phases.where(kind: "publishing_prices")
             .update_all(starts_at: 2.weeks.from_now, ends_at: 3.weeks.from_now)

@@ -44,4 +44,65 @@ describe "Supporting a budget investment" do
     expect(response.body).not_to include("-voted")
     expect(investment.reload.total_votes).to eq 0
   end
+
+  describe "the number of supports in the request" do
+    def support_with(weight)
+      post budget_investment_votes_path(budget, investment), params: { vote_weight: weight }, xhr: true
+
+      expect(response).to have_http_status(:ok)
+      investment.reload.total_votes
+    end
+
+    %w[1000 2 0 -5 1.9 many].each do |weight|
+      it "refuses #{weight} where a support counts once" do
+        expect(support_with(weight)).to eq 0
+        expect(investment.votes_for).to be_empty
+      end
+    end
+
+    it "refuses anything but a plain number" do
+      expect(support_with(["1000"])).to eq 0
+      expect(support_with({ a: "1000" })).to eq 0
+    end
+
+    it "counts once when the number is one or left empty" do
+      expect(support_with("1")).to eq 1
+      expect(support_with("")).to eq 1
+    end
+
+    it "does not raise a support that is already there" do
+      investment.vote_by(voter: user, vote: "yes")
+
+      expect(support_with("1000")).to eq 1
+    end
+
+    it "does not thank for a support it refused" do
+      post budget_investment_votes_path(budget, investment), params: { vote_weight: 1000 }
+
+      expect(response).to redirect_to(budget_investments_path(budget, heading_id: investment.heading.id))
+      expect(flash[:notice]).to be_blank
+    end
+
+    it "thanks for a support it counted" do
+      post budget_investment_votes_path(budget, investment)
+
+      expect(flash[:notice]).to eq I18n.t("flash.actions.create.support")
+    end
+
+    context "where people hand out points" do
+      before { budget.update!(voting_style: "distributed") }
+
+      [1, 2, 3].each do |weight|
+        it "counts #{weight}" do
+          expect(support_with(weight)).to eq weight
+        end
+      end
+
+      %w[1000 4 0 -5].each do |weight|
+        it "refuses #{weight}" do
+          expect(support_with(weight)).to eq 0
+        end
+      end
+    end
+  end
 end

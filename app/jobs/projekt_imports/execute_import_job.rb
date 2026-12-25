@@ -19,6 +19,11 @@ class ProjektImports::ExecuteImportJob < ApplicationJob
       return
     end
 
+    if projekt_import.from_template?
+      create_from_template(projekt_import)
+      return
+    end
+
     projekt_import.advance_submit_stage!("creating_projekt")
     create_result = ProjektImports::CreateProjektFromImportService.call(projekt_import: projekt_import)
     if !create_result.success?
@@ -97,6 +102,32 @@ class ProjektImports::ExecuteImportJob < ApplicationJob
     Array(result.data[:skipped_blobs]).each do |blob|
       projekt_import.add_warning!(
         I18n.t("adm.projekts.imports.warnings.blob_skipped", name: blob.to_s)
+      )
+    end
+
+    projekt_import.update!(status: "completed", image_status: "skipped", error_message: nil)
+  end
+
+  # A template is complete as well. What nobody filled in stands in the projekt
+  # in square brackets, so the admin is told what to look for.
+  def create_from_template(projekt_import)
+    projekt_import.advance_submit_stage!("creating_projekt")
+    result = ProjektTemplates::CreateProjektService.call(projekt_import: projekt_import)
+
+    if !result.success?
+      projekt_import.mark_failed!(result.error, stage: "create_projekt", details: result.error_details)
+      return
+    end
+
+    open_placeholders = result.data[:open_placeholders]
+
+    if open_placeholders.any?
+      projekt_import.add_warning!(
+        I18n.t(
+          "adm.projekts.templates.warnings.open_places",
+          count: open_placeholders.size,
+          names: open_placeholders.join("; ")
+        )
       )
     end
 

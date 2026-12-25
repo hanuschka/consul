@@ -14,14 +14,14 @@ module Budgets
       load_and_authorize_resource through: :investment, through_association: :votes_for, only: :destroy
 
       def create
-        @investment.register_selection(current_user, params[:vote_weight])
+        registered = @investment.register_selection(current_user, params[:vote_weight])
 
         prepare_cards_to_refresh
 
         respond_to do |format|
           format.html do
             redirect_to budget_investments_path(heading_id: @investment.heading.id),
-              notice: t("flash.actions.create.support")
+              notice: (t("flash.actions.create.support") if registered)
           end
 
           format.js { render :show }

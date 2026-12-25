@@ -96,5 +96,39 @@ describe "Adm officing budget desk", type: :request do
 
       expect(response.body).to include(I18n.t("adm.officing.budgets.investment_vote.weight", count: 3))
     end
+
+    def record_support(investment, weight)
+      voter = { offline_user_id: offline_user.id }
+      post adm_officing_budget_investment_votes_path(budget, investment_id: investment.id, **voter),
+           params: { vote_weight: weight }
+
+      expect(response).to redirect_to(officing_desk_adm_officing_budget_path(budget, voter))
+      investment.reload.total_votes
+    end
+
+    it "records a support that counts once and takes it back" do
+      investment = create_investments(1).first
+
+      expect(record_support(investment, nil)).to eq 1
+
+      delete adm_officing_budget_investment_vote_path(budget, investment, offline_user_id: offline_user.id)
+      expect(investment.reload.total_votes).to eq 0
+    end
+
+    it "refuses any other number where a support counts once" do
+      investment = create_investments(1).first
+
+      [1000, 2, 0, -5].each { |weight| expect(record_support(investment, weight)).to eq 0 }
+    end
+
+    it "records one to three points where people hand out points, nothing else" do
+      budget.update!(voting_style: "distributed")
+      investments = create_investments(3)
+
+      [1000, 4, 0, -5].each { |weight| expect(record_support(investments.first, weight)).to eq 0 }
+      investments.each.with_index(1) do |investment, weight|
+        expect(record_support(investment, weight)).to eq weight
+      end
+    end
   end
 end

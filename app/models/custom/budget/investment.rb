@@ -54,8 +54,20 @@ to: :budget
         .order(id: :desc)
     end
 
-    def register_selection(user, vote_weight = 1)
-      vote_by(voter: user, vote: "yes", vote_weight:) if selectable_by?(user)
+    def register_selection(user, vote_weight = nil)
+      add_support(user, vote_weight) if selectable_by?(user)
+    end
+
+    # Every total adds up the weights, so only the ones the page offers count.
+    # A request without a weight is a single support.
+    def add_support(user, vote_weight = nil)
+      weight = vote_weight.blank? ? 1 : Integer(vote_weight, exception: false)
+
+      vote_by(voter: user, vote: "yes", vote_weight: weight) if weight.in?(offered_support_weights)
+    end
+
+    def offered_support_weights
+      budget.distributed_voting? ? [1, 2, 3] : [1]
     end
 
     def sentiment_required?

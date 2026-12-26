@@ -4,7 +4,7 @@
       <% support.with_lead do %>
         <div class="dt-support-weight">
           <%= label_tag weight_field_id, t("custom.budgets.investments.investment.line_weight_label") %>
-          <%= select_tag :vote_weight, options_for_select([1, 2, 3]), id: weight_field_id, form: support_form_id %>
+          <%= select_tag :vote_weight, options_for_select(investment.offered_support_weights), id: weight_field_id, form: support_form_id %>
         </div>
       <% end %>
     <% end %>
@@ -49,7 +49,7 @@
         <% if investment.budget.distributed_voting? %>
           <%= form_with(url: support_path, local: display_support_alert?, html: { style: "display:block;" }) do |f| %>
             <%= f.label :vote_weight, t("custom.budgets.investments.investment.line_weight_label"), style: "font-weight:normal;margin-top:15px;"  %>
-            <%= f.select :vote_weight, [[1, 1], [2, 2], [3, 3]], label: false %>
+            <%= f.select :vote_weight, investment.offered_support_weights, label: false %>
             <%= f.submit t("budgets.investments.votes.support"),
               class: "button button-support expanded",
               title: t("budgets.investments.investment.support_title"),

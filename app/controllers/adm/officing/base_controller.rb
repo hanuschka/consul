@@ -36,9 +36,11 @@ class Adm::Officing::BaseController < Adm::BaseController
         render "adm/officing/shared/verify_user", status: :unprocessable_entity
       else
         existing_user = User.find_by(unique_stamp: unique_stamp)
+        verified = params[:mark_as_verified].present? ||
+          (Setting["feature.melderegister"] && (existing_user || @offline_user).send(:residency_valid?))
         @offline_user = existing_user if existing_user.present?
 
-        if (Setting["feature.melderegister"] && @offline_user.send(:residency_valid?)) || params[:mark_as_verified].present?
+        if verified
           if @offline_user.new_record?
             @offline_user.verified_at = Time.current
             @offline_user.unique_stamp = unique_stamp
@@ -60,6 +62,9 @@ class Adm::Officing::BaseController < Adm::BaseController
         redirect_to officing_desk_path(@offline_user)
       end
     end
+  rescue RemoteCensusApi::Unavailable
+    flash.now[:error] = t("adm.officing.verification.errors.register_unavailable")
+    render "adm/officing/shared/verify_user", status: :unprocessable_entity
   end
 
   private

@@ -1,0 +1,126 @@
+# The marks used in the texts are explained in kommunale_waermeplanung/template.yml.
+version: 1
+locale: de
+title: "Bürgerbudget"
+description: "Ein Budget, über das die Menschen vor Ort entscheiden: Vorschläge einreichen, Prüfung durch die Verwaltung, Abstimmung und Ergebnis, dazu ein Infoabend und fertige Texte für die Projektseite."
+icon: "savings"
+reference_period:
+  starts_on: "2027-03-01"
+  ends_on: "2027-12-17"
+
+fields:
+  - placeholder: "Gemeinde"
+    label: "Name der Gemeinde oder Stadt"
+    hint: "Nur der Name, so wie er in den Texten stehen soll, zum Beispiel Musterstadt."
+    required: true
+  - placeholder: "Budgetsumme"
+    label: "Höhe des Budgets in Euro"
+    hint: "Nur die Zahl, zum Beispiel 50.000."
+    required: true
+    amount: true
+  - placeholder: "Höchstbetrag je Vorschlag"
+    label: "Höchstbetrag je Vorschlag"
+    hint: "Zum Beispiel 10.000 Euro. Kann später ergänzt werden."
+  - placeholder: "Ansprechperson der Gemeinde"
+    label: "Ansprechperson der Gemeinde"
+    hint: "Vor- und Nachname für den Kontaktbereich. Kann später ergänzt werden."
+
+# Read by the assistant only.
+guidance: |
+  - The phase "Bürgerbudget" has four stages: submitting, checking, voting and
+    the result. A stage ends when the next one starts. They cannot be left out
+    one by one.
+  - Recommend at least four weeks for submitting, enough time for the
+    administration to check every proposal (often two to three months) and at
+    least three weeks for the vote. No law prescribes these durations.
+  - The council decides about the budget and usually about the rules too. Ask
+    whether both have been decided when the user has not said so, and never
+    claim that the vote is legally binding.
+  - The rules (the block "Die Regeln") are a proposal. They have to match what
+    the council has decided: who may take part, the highest amount for one
+    proposal, what is excluded.
+  - Voters choose proposals until the budget is used up. Another way of voting
+    is set in the administration after the projekt has been created.
+
+projekt:
+  name: "Bürgerbudget [Gemeinde]"
+  subtitle: "[Budgetsumme] Euro für gute Ideen vor Ort"
+  settings:
+    projekt_feature.sidebar.show_notification_subscription_toggler: "active"
+    projekt_feature.sidebar.show_phases_in_projekt_page_sidebar: "active"
+    projekt_feature.sidebar.show_map: "active"
+    projekt_feature.sidebar.projekt_page_sharing: "active"
+
+phases:
+  - key: timeline
+    type: "ProjektPhase::MilestonePhase"
+    name: "Ablauf"
+    user_status: registered
+    milestones:
+      - title: "Vorschläge einreichen"
+        date: "2027-03-01"
+        with_start_of: budget.1
+        text: "Alle Ideen werden hier gesammelt. Sie können die Vorschläge der anderen lesen und kommentieren."
+      - title: "Vorschläge prüfen"
+        date: "2027-05-03"
+        with_start_of: budget.2
+        text: "Die Verwaltung prüft jeden Vorschlag und schätzt die Kosten. Wird ein Vorschlag nicht zugelassen, nennen wir den Grund."
+      - title: "Abstimmen"
+        date: "2027-09-06"
+        with_start_of: budget.3
+        text: "Alle zugelassenen Vorschläge stehen mit ihren Kosten zur Wahl."
+      - title: "Ergebnis"
+        date: "2027-10-11"
+        with_start_of: budget.4
+        text: "Hier sehen Sie, welche Vorschläge gewonnen haben."
+      - title: "Umsetzung beginnt"
+        date: "2027-12-01"
+        text: "Die Verwaltung setzt die Gewinner um und berichtet hier über den Stand."
+
+  - key: budget
+    type: "ProjektPhase::BudgetPhase"
+    name: "Bürgerbudget"
+    user_status: registered
+    starts_on: "2027-03-01"
+    ends_on: "2027-11-30"
+    budget:
+      # The field that holds the sum.
+      amount: "Budgetsumme"
+      stages:
+        - kind: accepting
+          starts_on: "2027-03-01"
+          name: "Vorschläge einreichen"
+          summary: "Beschreiben Sie Ihre Idee und reichen Sie sie ein."
+        - kind: reviewing
+          starts_on: "2027-05-03"
+          name: "Vorschläge prüfen"
+          summary: "Die Verwaltung prüft gerade alle Vorschläge und schätzt die Kosten."
+        - kind: balloting
+          starts_on: "2027-09-06"
+          name: "Abstimmen"
+          summary: "Wählen Sie die Vorschläge aus, die umgesetzt werden sollen."
+        - kind: finished
+          starts_on: "2027-10-11"
+          name: "Ergebnis"
+          summary: "Die Abstimmung ist beendet. Diese Vorschläge werden umgesetzt."
+
+  - key: events
+    type: "ProjektPhase::EventPhase"
+    name: "Infoabend"
+    user_status: registered
+    events:
+      - title: "Infoabend zum Bürgerbudget"
+        date: "2027-03-16"
+        start_time: "18:30"
+        end_time: "20:00"
+        location: "[Ort der Veranstaltung]"
+        text: "Wir erklären die Regeln, beantworten Ihre Fragen und helfen beim Formulieren. Bringen Sie Ihre Idee einfach mit. Eine Anmeldung ist nicht nötig."
+
+content_blocks:
+  - 01_introduction
+  - 02_about
+  - 03_schedule
+  - 04_participation
+  - 05_scope
+  - 06_faq
+  - 07_contact

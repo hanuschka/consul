@@ -8,6 +8,7 @@ class DebatesController < ApplicationController
   include RandomSeed
   include GuestUsers
   include LandingPageResolvable
+  include PhaseSubmissionGuard
 
   before_action :authenticate_user!, except: [:index, :show], unless: -> { current_user&.guest? }
   before_action :set_projekts_for_selector, only: [:new, :edit, :create, :update]
@@ -120,6 +121,10 @@ class DebatesController < ApplicationController
     @debate = Debate.new(custom_debate_params)
     @debate.author = current_user
 
+    if submission_refused?(@debate.projekt_phase)
+      return respond_with_refused_submission(@debate.projekt_phase)
+    end
+
     if @debate.save
       NotificationServices::NewDebateNotifier.new(@debate.id).call
 
@@ -148,6 +153,9 @@ class DebatesController < ApplicationController
   end
 
   def update
+    refused_phase = refused_phase_change(resource, debate_params[:projekt_phase_id])
+    return respond_with_refused_submission(refused_phase) if refused_phase
+
     if resource.update(debate_params)
       redirect_to resource, notice: t("flash.actions.update.#{resource_name.underscore}")
     else

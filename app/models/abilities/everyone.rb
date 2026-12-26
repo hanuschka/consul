@@ -32,7 +32,7 @@ module Abilities
       end
 
       can :read_stats, Budget do |budget|
-        budget.accepting_or_later? && budget.stats_enabled?
+        !budget.not_started? && budget.accepting_or_later? && budget.stats_enabled?
       end
 
       can :read_executions, Budget do |budget|
@@ -100,7 +100,7 @@ module Abilities
           projekt_phase = investment.budget.projekt_phase
 
           projekt_phase.present? &&
-            investment.budget.current_phase&.kind == "accepting" &&
+            investment.budget.accepting? &&
             projekt_phase.selectable_by_users?
         end
 

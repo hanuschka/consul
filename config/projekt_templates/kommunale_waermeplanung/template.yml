@@ -1,0 +1,285 @@
+# A projekt template: a complete projekt with its phases, survey, form and page
+# texts, filled in with the answers of a short form when somebody picks it.
+#
+# Texts may hold two kinds of marks:
+#   [Gemeinde]          a placeholder. Whatever nobody fills in stays as it is
+#                       and is listed before the projekt is created.
+#   {{survey.end}}      a value of a phase: its id, start, start_short, end, or
+#                       for events date and time, for milestones date and month
+#                       ({{timeline.3.month}}).
+#
+# An element with data-template-phase="survey map" is left out once none of the
+# named phases is part of the projekt. In this file a text can be a list whose
+# entries name a phase, which works the same way.
+#
+# A budget phase has stages instead of one long period: {{budget.3.start}} is a
+# value of its third stage, and with_start_of can name one ("budget.3"). A field
+# with `amount: true` takes a sum in whole euros.
+#
+# All dates lie inside reference_period and are stretched to the period the
+# projekt gets.
+version: 1
+locale: de
+title: "Kommunale Wärmeplanung"
+description: "Beteiligung zum Wärmeplan der Gemeinde: Umfrage, Hinweise auf der Karte, Infoveranstaltung und Stellungnahmen zum Entwurf, mit fertigen Texten für die Projektseite."
+icon: "local_fire_department"
+reference_period:
+  starts_on: "2026-12-17"
+  ends_on: "2027-06-30"
+
+fields:
+  - placeholder: "Gemeinde"
+    label: "Name der Gemeinde oder Stadt"
+    hint: "Nur der Name, so wie er in den Texten stehen soll, zum Beispiel Musterstadt."
+    required: true
+  - placeholder: "Planungsbüro"
+    label: "Planungsbüro"
+    hint: "Das Büro, das den Wärmeplan erarbeitet. Kann später ergänzt werden."
+  - placeholder: "Ansprechperson der Gemeinde"
+    label: "Ansprechperson der Gemeinde"
+    hint: "Vor- und Nachname für den Kontaktbereich. Kann später ergänzt werden."
+
+# Read by the assistant only.
+guidance: |
+  - The public display of the draft plan is required by § 13 (4) WPG: one month,
+    at least 30 days. Never shorten the phase "Stellungnahme" below that, and
+    say so when the user asks for it or wants to remove the phase.
+  - According to § 23 (4) WPG the plan creates no obligations for citizens. Do
+    not write texts that promise or announce an obligation, a connection to a
+    heating network or a funding amount.
+  - The municipality has to confirm all legal statements itself before the
+    projekt goes online.
+
+projekt:
+  name: "Kommunale Wärmeplanung [Gemeinde]"
+  subtitle: "Wie heizt [Gemeinde] in Zukunft?"
+  settings:
+    projekt_feature.sidebar.show_notification_subscription_toggler: "active"
+    projekt_feature.sidebar.show_phases_in_projekt_page_sidebar: "active"
+    projekt_feature.sidebar.show_map: "active"
+    projekt_feature.sidebar.projekt_page_sharing: "active"
+
+phases:
+  - key: timeline
+    type: "ProjektPhase::MilestonePhase"
+    name: "Ablauf"
+    user_status: registered
+    milestones:
+      - title: "Bestand erfassen"
+        date: "2026-09-30"
+        text: "Wie wird in [Gemeinde] heute geheizt? Erfasst werden Gebäude, Heizungen, Netze und der Wärmebedarf, zusammengefasst nach Straßenzügen."
+      - title: "Möglichkeiten ermitteln"
+        date: "2026-11-30"
+        text: "Welche erneuerbaren Wärmequellen und welche Abwärme stehen vor Ort zur Verfügung, und wo lässt sich Wärme einsparen?"
+      - title: "Ziel und Gebiete festlegen"
+        date: "2027-02-26"
+        text:
+          - text: "Für jedes Gebiet wird ermittelt, welche Wärmeversorgung sich voraussichtlich eignet."
+          - text: "Die Antworten aus der Umfrage fließen hier ein."
+            phase: survey
+      - title: "Entwurf liegt aus"
+        date: "2027-04-12"
+        with_start_of: statement
+        text:
+          - text: "Der Entwurf des Wärmeplans wird hier veröffentlicht."
+          - text: "Mindestens 30 Tage lang können Sie ihn einsehen und eine Stellungnahme abgeben."
+            phase: statement
+      - title: "Beschluss und Veröffentlichung"
+        date: "2027-06-24"
+        not_before_end_of: statement
+        text:
+          - text: "Die Stellungnahmen werden ausgewertet."
+            phase: statement
+          - text: "Der [Gemeinderat oder Stadtrat] beschließt den Wärmeplan, und er wird im Internet veröffentlicht."
+
+  - key: survey
+    type: "ProjektPhase::VotingPhase"
+    name: "Umfrage"
+    user_status: guest
+    starts_on: "2026-12-17"
+    ends_on: "2027-02-21"
+    survey:
+      name: "Wie heizen Sie heute, und was ist Ihnen wichtig?"
+      summary: "[Gemeinde] erarbeitet einen Wärmeplan. Er zeigt, wie die Gebäude im Ort bis [Zieljahr] ohne Öl und Erdgas beheizt werden können. Ihre Antworten helfen dem Planungsbüro einzuschätzen, was in den Ortsteilen gebraucht wird. Die Umfrage dauert etwa fünf Minuten. Alle Fragen sind freiwillig, eine Anmeldung ist nicht nötig."
+      sections:
+        - title: "Ihr Gebäude"
+          text: "Zuerst ein paar Angaben zu dem Gebäude, in dem Sie wohnen oder das Ihnen gehört. Wenn Sie mehrere Gebäude haben, antworten Sie bitte für das, in dem Sie selbst wohnen."
+          duration: "ca. 1 Minute"
+          questions:
+            - title: "In welchem Ortsteil liegt das Gebäude?"
+              answers:
+                - title: "[Ortsteil 1]"
+                - title: "[Ortsteil 2]"
+                - title: "[Ortsteil 3]"
+                - title: "Ich wohne nicht in [Gemeinde]"
+            - title: "Wie wohnen Sie?"
+              answers:
+                - title: "Im eigenen Haus"
+                - title: "In der eigenen Wohnung"
+                - title: "Zur Miete"
+                - title: "Ich vermiete Wohnungen oder Häuser in [Gemeinde]"
+                - title: "Keine Angabe"
+            - title: "Um was für ein Gebäude handelt es sich?"
+              answers:
+                - title: "Einfamilienhaus oder Doppelhaushälfte"
+                - title: "Reihenhaus"
+                - title: "Mehrfamilienhaus"
+                - title: "Gewerbe oder gemischt genutztes Gebäude"
+                - title: "Weiß nicht / keine Angabe"
+            - title: "Wann wurde das Gebäude gebaut?"
+              hint: "Eine grobe Einschätzung genügt."
+              answers:
+                - title: "Vor 1950"
+                - title: "1950 bis 1979"
+                - title: "1980 bis 2001"
+                - title: "2002 oder später"
+                - title: "Weiß nicht"
+        - title: "So heizen Sie heute"
+          text: "Das Planungsbüro kennt die Heizungen im Ort nur aus Statistiken. Ihre Angaben zeigen, wie es in den Häusern wirklich aussieht."
+          duration: "ca. 2 Minuten"
+          questions:
+            - title: "Womit wird das Gebäude überwiegend beheizt?"
+              answers:
+                - title: "Erdgas"
+                - title: "Heizöl"
+                - title: "Wärmepumpe"
+                - title: "Holz, Pellets oder Hackschnitzel"
+                - title: "Fern- oder Nahwärme"
+                - title: "Strom (Nachtspeicher, Direktheizung)"
+                - title: "Flüssiggas"
+                - title: "Etwas anderes"
+                  free_text: true
+                - title: "Weiß nicht"
+            - title: "Wie alt ist die Heizung?"
+              answers:
+                - title: "Jünger als 10 Jahre"
+                - title: "10 bis 20 Jahre"
+                - title: "Älter als 20 Jahre"
+                - title: "Weiß nicht"
+            - title: "Was wurde am Gebäude schon gemacht?"
+              hint: "Mehrere Antworten sind möglich."
+              multiple: true
+              answers:
+                - title: "Dach oder oberste Geschossdecke gedämmt"
+                - title: "Fassade gedämmt"
+                - title: "Fenster erneuert"
+                - title: "Photovoltaik auf dem Dach"
+                - title: "Solarthermie für Warmwasser oder Heizung"
+                - title: "Bisher nichts davon"
+                - title: "Weiß nicht"
+            - title: "Planen Sie in den nächsten fünf Jahren eine neue Heizung?"
+              hint: "Mieterinnen und Mieter überspringen diese Frage."
+              answers:
+                - title: "Ja, das ist fest geplant"
+                - title: "Ja, wenn klar ist, was in meiner Straße kommt"
+                - title: "Nein, die Heizung ist neu genug"
+                - title: "Nein, aus anderen Gründen"
+                - title: "Weiß noch nicht"
+        - title: "Was Ihnen wichtig ist"
+          text: "Der Wärmeplan muss viele Ziele zusammenbringen. Sagen Sie uns, worauf es Ihnen ankommt."
+          duration: "ca. 2 Minuten"
+          questions:
+            - title: "Wie wichtig sind Ihnen diese Punkte bei der Wärmeversorgung der Zukunft?"
+              scale: 7
+              items:
+                - title: "Bezahlbare und planbare Heizkosten"
+                  hint: "1 = unwichtig, 7 = sehr wichtig"
+                - title: "Sichere Versorgung, auch im kalten Winter"
+                  hint: "1 = unwichtig, 7 = sehr wichtig"
+                - title: "Klimaschutz"
+                  hint: "1 = unwichtig, 7 = sehr wichtig"
+                - title: "Unabhängigkeit von Öl- und Gaslieferungen"
+                  hint: "1 = unwichtig, 7 = sehr wichtig"
+                - title: "Wenig Aufwand und Umbau im eigenen Haus"
+                  hint: "1 = unwichtig, 7 = sehr wichtig"
+                - title: "Wärme, die hier vor Ort erzeugt wird"
+                  hint: "1 = unwichtig, 7 = sehr wichtig"
+            - title: "Angenommen, in Ihrer Straße würde ein Wärmenetz gebaut: Würden Sie Ihr Gebäude anschließen?"
+              hint: "Ein Wärmenetz bringt warmes Wasser aus einer gemeinsamen Heizzentrale über Leitungen ins Haus. Eine eigene Heizung im Keller ist dann nicht mehr nötig. Die Frage ist unverbindlich."
+              answers:
+                - title: "Ja, auf jeden Fall"
+                - title: "Ja, wenn die Kosten stimmen"
+                - title: "Eher nicht"
+                - title: "Nein"
+                - title: "Das entscheide nicht ich (ich wohne zur Miete)"
+                - title: "Weiß nicht"
+            - title: "Was hält Sie bisher von einem Heizungstausch ab?"
+              hint: "Bis zu drei Antworten sind möglich."
+              multiple: true
+              max_votes: 3
+              answers:
+                - title: "Die Kosten"
+                - title: "Ich weiß nicht, welche Heizung zu meinem Haus passt"
+                - title: "Ich warte ab, was der Wärmeplan für meine Straße vorsieht"
+                - title: "Die Regeln und Förderungen ändern sich zu oft"
+                - title: "Ich finde keinen Handwerksbetrieb"
+                - title: "Nichts, die Heizung ist schon erneuert"
+                - title: "Das betrifft mich nicht"
+                - title: "Etwas anderes"
+                  free_text: true
+            - title: "Kennen Sie eine Wärmequelle im Ort, die bisher ungenutzt ist?"
+              hint: "Zum Beispiel Abwärme aus einem Betrieb, einer Kläranlage oder einem Rechenzentrum, oder ein geeigneter Platz für eine Heizzentrale."
+              free_text: "Ihre Antwort"
+            - title: "Was möchten Sie der Gemeinde für den Wärmeplan noch mitgeben?"
+              free_text: "Ihre Antwort"
+
+  - key: map
+    type: "ProjektPhase::ProposalPhase"
+    name: "Hinweise auf der Karte"
+    user_status: registered
+    starts_on: "2026-12-17"
+    ends_on: "2027-02-21"
+
+  - key: events
+    type: "ProjektPhase::EventPhase"
+    name: "Termine"
+    user_status: registered
+    events:
+      - title: "Infoveranstaltung zur Wärmeplanung"
+        date: "2027-02-10"
+        start_time: "18:30"
+        end_time: "20:30"
+        location: "[Ort der Veranstaltung]"
+        text: "Die Gemeinde und [Planungsbüro] stellen den Stand der Wärmeplanung vor und beantworten Ihre Fragen. Eine Anmeldung ist nicht nötig."
+
+  - key: statement
+    type: "ProjektPhase::FormularPhase"
+    name: "Stellungnahme"
+    user_status: guest
+    starts_on: "2027-04-12"
+    ends_on: "2027-05-24"
+    # One month, and never less than 30 days (§ 13 Abs. 4 WPG).
+    minimum_months: 1
+    minimum_days: 30
+    fields:
+      - name: "Name"
+        kind: string
+        required: true
+      - name: "Anschrift"
+        kind: string
+      - name: "E-Mail"
+        kind: email
+        hint: "An diese Adresse schicken wir Ihnen eine Eingangsbestätigung."
+        confirmation:
+          subject: "Ihre Stellungnahme zum Wärmeplan [Gemeinde]"
+          text: "Vielen Dank für Ihre Stellungnahme zum Entwurf des Wärmeplans. Sie ist bei uns eingegangen und wird vor dem Beschluss ausgewertet."
+      - name: "Worauf bezieht sich Ihre Stellungnahme?"
+        kind: dropdown
+        choices:
+          - "Auf den ganzen Plan"
+          - "Auf ein bestimmtes Gebiet oder eine Straße"
+          - "Auf einen anderen Punkt"
+      - name: "Ihre Stellungnahme"
+        kind: textarea
+        required: true
+      - name: "Anlagen"
+        kind: document
+
+content_blocks:
+  - 01_introduction
+  - 02_about
+  - 03_schedule
+  - 04_participation
+  - 05_public_display
+  - 06_faq
+  - 07_contact

@@ -1,6 +1,6 @@
-<%= content_for :title, t(".title") %>
+<%= content_for :title, import_chat_text(@projekt_import, "title") %>
 
-<%= render Adm::HeaderComponent.new(title: t(".title"), breadcrumbs: @breadcrumbs, back_button_url: adm_projekts_imports_path, ultracompact: true) do |header| %>
+<%= render Adm::HeaderComponent.new(title: import_chat_text(@projekt_import, "title"), breadcrumbs: @breadcrumbs, back_button_url: adm_projekts_imports_path, ultracompact: true) do |header| %>
   <% if @created_projekts.any? %>
     <% header.with_actions do %>
       <%= link_to projekt_path(@created_projekts.last),
@@ -24,12 +24,12 @@
        data-projekt-imports--chat-apply-proposal-url-value="<%= apply_proposal_adm_projekts_import_chat_path(@projekt_import) %>"
        data-projekt-imports--chat-discard-proposal-url-value="<%= discard_proposal_adm_projekts_import_chat_path(@projekt_import) %>"
        data-projekt-imports--chat-summary-url-value="<%= summary_adm_projekts_import_chat_path(@projekt_import) %>"
-       data-projekt-imports--chat-error-summary-failed-value="<%= t('.errors.summary_failed') %>"
+       data-projekt-imports--chat-error-summary-failed-value="<%= import_chat_text(@projekt_import, "errors.summary_failed") %>"
        data-projekt-imports--chat-status-url-value="<%= status_adm_projekts_import_path(@projekt_import) %>"
        data-projekt-imports--chat-import-id-value="<%= @projekt_import.id %>"
        data-projekt-imports--chat-csrf-value="<%= form_authenticity_token %>"
        data-projekt-imports--chat-poll-interval-value="3500"
-       data-projekt-imports--chat-confirm-start-over-value="<%= t('.confirm_start_over') %>"
+       data-projekt-imports--chat-confirm-start-over-value="<%= import_chat_text(@projekt_import, "confirm_start_over") %>"
        data-projekt-imports--chat-progress-labels-value="<%= t('.progress').to_json %>"
        data-projekt-imports--chat-error-extract-failed-value="<%= t('.errors.extract_failed') %>"
        data-projekt-imports--chat-user-initials-value="<%= @chat_user_initials %>"
@@ -41,7 +41,7 @@
     <div class="projekt-import-chat--banner -error -hidden"
          role="alert"
          data-projekt-imports--chat-target="importError"
-         data-fallback="<%= t('.errors.import_failed') %>">
+         data-fallback="<%= import_chat_text(@projekt_import, "errors.import_failed") %>">
       <span class="material-symbols-outlined" aria-hidden="true">error</span>
       <span class="projekt-import-chat--banner-body"
             data-projekt-imports--chat-target="importErrorMessage"></span>
@@ -89,7 +89,7 @@
           <span class="material-symbols-outlined projekt-import-chat--created-banner-icon" aria-hidden="true">celebration</span>
           <div class="projekt-import-chat--created-banner-body">
             <p class="projekt-import-chat--created-banner-title">
-              <%= t("adm.projekts.imports.chats.show.created_banner_title") %>
+              <%= import_chat_text(@projekt_import, "created_banner_title") %>
             </p>
             <% @created_projekts.each do |projekt| %>
               <%= link_to projekt_path(projekt),
@@ -128,37 +128,51 @@
             <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
             <%= t(".commands.start_over") %>
           </button>
-          <%= render "adm/projekts/imports/chats/action_tooltip", key: "start_over" %>
+          <%= render "adm/projekts/imports/chats/action_tooltip", projekt_import: @projekt_import, key: "start_over" %>
         </rich-tooltip>
-        <rich-tooltip delay="700">
-          <button
-             type="button"
-             class="projekt-import-chat--topbar-button"
-             data-action="click->projekt-imports--chat#regenerate"
-          >
-            <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
-            <%= t(".commands.regenerate") %>
-          </button>
-          <%= render "adm/projekts/imports/chats/action_tooltip", key: "regenerate" %>
-        </rich-tooltip>
-        <rich-tooltip delay="700">
-          <%= link_to source_text_adm_projekts_import_path(@projekt_import),
-                class: "projekt-import-chat--topbar-button",
-                data: { turbo: false } do %>
-            <span class="material-symbols-outlined" aria-hidden="true">description</span>
-            <%= t("adm.projekts.imports.source_text.open") %>
+        <% if @projekt_import.from_template? %>
+          <% if @projekt_import.chatting? %>
+            <rich-tooltip delay="700">
+              <%= link_to edit_adm_projekts_import_template_details_path(@projekt_import),
+                    class: "projekt-import-chat--topbar-button",
+                    data: { turbo: false } do %>
+                <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                <%= t("adm.projekts.templates.details.title") %>
+              <% end %>
+              <%= render "adm/projekts/imports/chats/action_tooltip", projekt_import: @projekt_import, key: "details" %>
+            </rich-tooltip>
           <% end %>
-          <%= render "adm/projekts/imports/chats/action_tooltip", key: "source_text" %>
-        </rich-tooltip>
-        <rich-tooltip delay="700">
-          <button type="button"
-                  class="projekt-import-chat--topbar-button"
-                  data-action="click->projekt-imports--chat#summarize">
-            <span class="material-symbols-outlined" aria-hidden="true">format_list_bulleted</span>
-            <%= t(".commands.summarize") %>
-          </button>
-          <%= render "adm/projekts/imports/chats/action_tooltip", key: "summarize" %>
-        </rich-tooltip>
+        <% else %>
+          <rich-tooltip delay="700">
+            <button
+               type="button"
+               class="projekt-import-chat--topbar-button"
+               data-action="click->projekt-imports--chat#regenerate"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+              <%= t(".commands.regenerate") %>
+            </button>
+            <%= render "adm/projekts/imports/chats/action_tooltip", projekt_import: @projekt_import, key: "regenerate" %>
+          </rich-tooltip>
+          <rich-tooltip delay="700">
+            <%= link_to source_text_adm_projekts_import_path(@projekt_import),
+                  class: "projekt-import-chat--topbar-button",
+                  data: { turbo: false } do %>
+              <span class="material-symbols-outlined" aria-hidden="true">description</span>
+              <%= t("adm.projekts.imports.source_text.open") %>
+            <% end %>
+            <%= render "adm/projekts/imports/chats/action_tooltip", projekt_import: @projekt_import, key: "source_text" %>
+          </rich-tooltip>
+          <rich-tooltip delay="700">
+            <button type="button"
+                    class="projekt-import-chat--topbar-button"
+                    data-action="click->projekt-imports--chat#summarize">
+              <span class="material-symbols-outlined" aria-hidden="true">format_list_bulleted</span>
+              <%= t(".commands.summarize") %>
+            </button>
+            <%= render "adm/projekts/imports/chats/action_tooltip", projekt_import: @projekt_import, key: "summarize" %>
+          </rich-tooltip>
+        <% end %>
       </div>
 
       <% if @saved_prompts.present? %>
@@ -200,7 +214,7 @@
                  hidden
                  data-action="change->projekt-imports--chat#filesPicked">
         </label>
-        <%= render "adm/projekts/imports/chats/action_tooltip", key: "attach" %>
+        <%= render "adm/projekts/imports/chats/action_tooltip", projekt_import: @projekt_import, key: "attach" %>
       </rich-tooltip>
 
       <div class="projekt-import-chat--input-wrapper">
@@ -212,7 +226,7 @@
                   rows="1"
                   data-projekt-imports--chat-target="textarea"
                   data-projekt-imports--saved-prompts-target="field"
-                  placeholder="<%= t('.input_placeholder') %>"
+                  placeholder="<%= import_chat_text(@projekt_import, "input_placeholder") %>"
                   data-action="keydown->projekt-imports--chat#textareaKeydown input->projekt-imports--chat#textareaInput"></textarea>
       </div>
 
@@ -226,28 +240,30 @@
 
     <%# Import action %>
     <div class="projekt-import-chat--import-action">
-      <%# Status, not a second control: the choice itself is made in the picker
-          message, and this button scrolls back to it. %>
-      <rich-tooltip delay="700">
-        <button type="button"
-                class="projekt-import-chat--title-image-summary"
-                data-action="click->projekt-imports--chat#revealTitleImagePicker">
-          <span class="projekt-import-chat--title-image-summary-thumb"
-                data-projekt-imports--chat-target="titleImageSummaryThumb">
-            <% summary_url = import_title_image_summary_url(@projekt_import) %>
-            <% if summary_url.present? %>
-              <%= image_tag summary_url, alt: "" %>
-            <% else %>
-              <span class="material-symbols-outlined" aria-hidden="true">image</span>
-            <% end %>
-          </span>
-          <span class="projekt-import-chat--title-image-summary-label"
-                data-projekt-imports--chat-target="titleImageSummary">
-            <%= import_title_image_summary(@projekt_import) %>
-          </span>
-        </button>
-        <%= render "adm/projekts/imports/chats/action_tooltip", key: "title_image" %>
-      </rich-tooltip>
+      <% if !@projekt_import.from_template? %>
+        <%# Status, not a second control: the choice itself is made in the picker
+            message, and this button scrolls back to it. %>
+        <rich-tooltip delay="700">
+          <button type="button"
+                  class="projekt-import-chat--title-image-summary"
+                  data-action="click->projekt-imports--chat#revealTitleImagePicker">
+            <span class="projekt-import-chat--title-image-summary-thumb"
+                  data-projekt-imports--chat-target="titleImageSummaryThumb">
+              <% summary_url = import_title_image_summary_url(@projekt_import) %>
+              <% if summary_url.present? %>
+                <%= image_tag summary_url, alt: "" %>
+              <% else %>
+                <span class="material-symbols-outlined" aria-hidden="true">image</span>
+              <% end %>
+            </span>
+            <span class="projekt-import-chat--title-image-summary-label"
+                  data-projekt-imports--chat-target="titleImageSummary">
+              <%= import_title_image_summary(@projekt_import) %>
+            </span>
+          </button>
+          <%= render "adm/projekts/imports/chats/action_tooltip", projekt_import: @projekt_import, key: "title_image" %>
+        </rich-tooltip>
+      <% end %>
 
       <div class="projekt-import-chat--import-confirm"
            data-controller="shared--confirm-dialog"
@@ -258,13 +274,13 @@
                   data-projekt-imports--chat-target="importButton"
                   data-action="click->projekt-imports--chat#guardImport click->shared--confirm-dialog#open click->projekt-imports--chat#loadImportSummary">
             <span class="material-symbols-outlined" aria-hidden="true">upload</span>
-            <%= @created_projekts.any? ? t(".commands.import_again") : t(".commands.import") %>
+            <%= @created_projekts.any? ? import_chat_text(@projekt_import, "commands.import_again") : import_chat_text(@projekt_import, "commands.import") %>
           </button>
           <template>
             <span class="projekt-import-chat--tooltip">
-              <span class="projekt-import-chat--tooltip-title"><%= t(".tooltips.import.title") %></span>
-              <span class="projekt-import-chat--tooltip-text projekt-import-chat--tooltip-text-default"><%= t(".tooltips.import.text") %></span>
-              <span class="projekt-import-chat--tooltip-text projekt-import-chat--tooltip-text-busy"><%= t(".tooltips.import.busy_text") %></span>
+              <span class="projekt-import-chat--tooltip-title"><%= import_chat_text(@projekt_import, "tooltips.import.title") %></span>
+              <span class="projekt-import-chat--tooltip-text projekt-import-chat--tooltip-text-default"><%= import_chat_text(@projekt_import, "tooltips.import.text") %></span>
+              <span class="projekt-import-chat--tooltip-text projekt-import-chat--tooltip-text-busy"><%= import_chat_text(@projekt_import, "tooltips.import.busy_text") %></span>
             </span>
           </template>
         </rich-tooltip>
@@ -285,8 +301,8 @@
             </button>
 
             <div class="projekt-import-confirm--header">
-              <h2 class="kern-title kern-title--large projekt-import-confirm--title"><%= t(".import_dialog.title") %></h2>
-              <p class="kern-body projekt-import-confirm--message"><%= t(".confirm_import") %></p>
+              <h2 class="kern-title kern-title--large projekt-import-confirm--title"><%= import_chat_text(@projekt_import, "import_dialog.title") %></h2>
+              <p class="kern-body projekt-import-confirm--message"><%= import_chat_text(@projekt_import, "confirm_import") %></p>
             </div>
 
             <div class="projekt-import-confirm--body"
@@ -302,7 +318,7 @@
                 <span class="kern-label"><%= t(".import_dialog.cancel") %></span>
               </button>
               <button type="button" class="projekt-import-confirm--button -confirm" data-action="click->shared--confirm-dialog#confirm">
-                <span class="kern-label"><%= t(".import_dialog.confirm") %></span>
+                <span class="kern-label"><%= import_chat_text(@projekt_import, "import_dialog.confirm") %></span>
               </button>
             </div>
           </div>
@@ -315,11 +331,11 @@
          data-projekt-imports--chat-target="overlay">
       <div class="projekt-import-chat--overlay-content">
         <h3 class="projekt-import-chat--overlay-title">
-          <%= t("adm.projekts.imports.chats.show.import_overlay_title") %>
+          <%= import_chat_text(@projekt_import, "import_overlay_title") %>
         </h3>
 
         <div class="projekt-import-chat--overlay-progress">
-          <div class="projekt-import-chat--overlay-progress-bar" role="progressbar" aria-label="<%= t('adm.projekts.imports.chats.show.import_overlay_title') %>">
+          <div class="projekt-import-chat--overlay-progress-bar" role="progressbar" aria-label="<%= import_chat_text(@projekt_import, "import_overlay_title") %>">
             <div class="projekt-import-chat--overlay-progress-fill"
                  data-projekt-imports--chat-target="overlayFill"></div>
           </div>

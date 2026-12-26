@@ -106,12 +106,12 @@ class Budgets::Investments::BallotComponent < ApplicationComponent
   end
 
   # Why somebody cannot vote. Staff who enter votes for others see none, and neither does
-  # a voter whose votes wait for verification.
+  # a voter whose votes wait for nothing but verification.
   def notice_text
     return @notice_text if defined?(@notice_text)
 
     @notice_text =
-      if staff_entering_votes? || ballot&.conditional?
+      if staff_entering_votes? || waiting_for_verification?
         nil
       elsif reason.blank? || I18n.exists?(path_to_key)
         cannot_vote_text
@@ -145,8 +145,13 @@ class Budgets::Investments::BallotComponent < ApplicationComponent
     end
 
     def staff_entering_votes?
-      (current_user&.administrator? || current_user&.officing_manager?) &&
+      params[:offline_user_id].present? &&
+        (current_user&.administrator? || current_user&.officing_manager?) &&
         controller_path.in?(["officing/budgets", "budgets/ballot/lines"])
+    end
+
+    def waiting_for_verification?
+      ballot&.conditional? && reason == :not_verified
     end
 
     def line_params
@@ -163,9 +168,7 @@ class Budgets::Investments::BallotComponent < ApplicationComponent
     end
 
     def user
-      if (current_user&.administrator? || current_user&.officing_manager?) &&
-          controller_path.in?(["officing/budgets", "budgets/ballot/lines"]) &&
-          params[:offline_user_id]
+      if staff_entering_votes?
         User.find(params[:offline_user_id])
       else
         current_user

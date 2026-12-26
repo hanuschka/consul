@@ -1,0 +1,21 @@
+<ul class="projekt-template-picker">
+  <% templates.each do |template| %>
+    <li class="projekt-template-picker--item">
+      <span class="material-symbols-outlined projekt-template-picker--icon" aria-hidden="true"><%= template.icon %></span>
+
+      <div class="projekt-template-picker--body">
+        <h3 class="kern-title kern-title--small projekt-template-picker--title" id="projekt-template-<%= template.key %>">
+          <%= template.title %>
+        </h3>
+        <p class="kern-body projekt-template-picker--description"><%= template.description %></p>
+        <p class="kern-body kern-body--small projekt-template-picker--meta"><%= phases_label(template) %></p>
+
+        <%= helpers.kern_link_button new_adm_projekts_imports_from_template_path(template: template.key),
+              text: t("adm.projekts.templates.new.use"),
+              style: :secondary,
+              id: "projekt-template-#{template.key}-use",
+              aria: { labelledby: "projekt-template-#{template.key}-use projekt-template-#{template.key}" } %>
+      </div>
+    </li>
+  <% end %>
+</ul>

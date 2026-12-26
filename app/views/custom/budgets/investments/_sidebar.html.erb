@@ -1,6 +1,6 @@
 <aside class='margin-bottom' id='sidebar'>
 
-  <% if @budget.current_phase.kind == "accepting" %>
+  <% if @budget.accepting? %>
     <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
   <% end %>
 

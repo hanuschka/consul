@@ -1,0 +1,245 @@
+# The marks used in the texts are explained in kommunale_waermeplanung/template.yml.
+version: 1
+locale: de
+title: "Lärmaktionsplan"
+description: "Beteiligung zum Lärmaktionsplan: Umfrage, laute und ruhige Orte auf der Karte, Infoveranstaltung und Stellungnahmen zum Entwurf, mit fertigen Texten für die Projektseite."
+icon: "volume_up"
+reference_period:
+  starts_on: "2027-03-01"
+  ends_on: "2027-12-17"
+
+fields:
+  - placeholder: "Gemeinde"
+    label: "Name der Gemeinde oder Stadt"
+    hint: "Nur der Name, so wie er in den Texten stehen soll, zum Beispiel Musterstadt."
+    required: true
+  - placeholder: "Planungsbüro"
+    label: "Planungsbüro"
+    hint: "Das Büro, das den Lärmaktionsplan erarbeitet. Kann später ergänzt werden."
+  - placeholder: "Ansprechperson der Gemeinde"
+    label: "Ansprechperson der Gemeinde"
+    hint: "Vor- und Nachname für den Kontaktbereich. Kann später ergänzt werden."
+
+# Read by the assistant only.
+guidance: |
+  - § 47d (3) BImSchG requires that the public is heard on the proposals, can
+    take part in drafting and reviewing the plan in good time, that the results
+    are taken into account and that the public is told about the decision. Say
+    so when the user wants to remove the phase "Stellungnahme".
+  - The law asks for "angemessene Fristen mit einer ausreichenden Zeitspanne"
+    and names no number of days. Never claim a fixed legal minimum. Recommend
+    about four weeks or more when a phase gets shorter than that.
+  - The plan does not order anything by itself. Do not write texts that promise
+    a speed limit, a noise barrier, soundproof windows or money.
+  - Noise from neighbours, from inside homes and at work is not covered
+    (§ 47a BImSchG).
+  - The municipality has to confirm all legal statements itself before the
+    projekt goes online.
+
+projekt:
+  name: "Lärmaktionsplan [Gemeinde]"
+  subtitle: "Wo ist es zu laut, und was hilft dagegen?"
+  settings:
+    projekt_feature.sidebar.show_notification_subscription_toggler: "active"
+    projekt_feature.sidebar.show_phases_in_projekt_page_sidebar: "active"
+    projekt_feature.sidebar.show_map: "active"
+    projekt_feature.sidebar.projekt_page_sharing: "active"
+
+phases:
+  - key: timeline
+    type: "ProjektPhase::MilestonePhase"
+    name: "Ablauf"
+    user_status: registered
+    milestones:
+      - title: "Lärmkarten auswerten"
+        date: "2027-02-15"
+        text: "Wo liegen die am stärksten belasteten Straßen, und wie viele Menschen wohnen dort?"
+      - title: "Hinweise sammeln"
+        date: "2027-03-01"
+        with_start_of: survey
+        text:
+          - text: "Wir möchten wissen, wo der Lärm stört und wo es angenehm ruhig ist."
+          - text: "Die Umfrage ist geöffnet."
+            phase: survey
+      - title: "Maßnahmen ausarbeiten"
+        date: "2027-06-30"
+        text: "Für die belasteten Stellen wird geprüft, was wirkt, was es kostet und wer zuständig ist."
+      - title: "Entwurf liegt aus"
+        date: "2027-09-06"
+        with_start_of: statement
+        text:
+          - text: "Der Entwurf des Lärmaktionsplans wird hier veröffentlicht."
+          - text: "Sie können ihn lesen und eine Stellungnahme abgeben."
+            phase: statement
+      - title: "Beschluss und Veröffentlichung"
+        date: "2027-12-09"
+        not_before_end_of: statement
+        text:
+          - text: "Die Stellungnahmen werden ausgewertet."
+            phase: statement
+          - text: "Der [Gemeinderat oder Stadtrat] entscheidet über den Plan. Danach informieren wir hier über das Ergebnis."
+
+  - key: survey
+    type: "ProjektPhase::VotingPhase"
+    name: "Umfrage"
+    user_status: guest
+    starts_on: "2027-03-01"
+    ends_on: "2027-04-25"
+    survey:
+      name: "Welcher Lärm stört Sie, und was würde helfen?"
+      summary: "[Gemeinde] erarbeitet einen Lärmaktionsplan. Lärmkarten zeigen, wie laut es rechnerisch ist. Ihre Antworten zeigen, wie der Lärm im Alltag wirkt und wo zuerst etwas geschehen sollte. Die Umfrage dauert etwa fünf Minuten. Alle Fragen sind freiwillig, eine Anmeldung ist nicht nötig."
+      sections:
+        - title: "Ihre Wohnung"
+          text: "Zuerst ein paar Angaben dazu, wo und wie Sie wohnen. So können wir die Antworten den Ortsteilen zuordnen."
+          duration: "ca. 1 Minute"
+          questions:
+            - title: "In welchem Ortsteil wohnen Sie?"
+              answers:
+                - title: "[Ortsteil 1]"
+                - title: "[Ortsteil 2]"
+                - title: "[Ortsteil 3]"
+                - title: "Ich wohne nicht in [Gemeinde]"
+            - title: "Wo liegt Ihre Wohnung oder Ihr Haus?"
+              answers:
+                - title: "Direkt an einer Hauptstraße"
+                - title: "In der Nähe einer Hauptstraße"
+                - title: "An einer Bahnstrecke"
+                - title: "An einer ruhigen Nebenstraße"
+                - title: "Weiß nicht / keine Angabe"
+            - title: "Wohin zeigt das Fenster, an dem Sie schlafen?"
+              answers:
+                - title: "Zu einer lauten Straße oder Bahnstrecke"
+                - title: "Zu einer ruhigen Seite"
+                - title: "Keine Angabe"
+        - title: "Lärm in Ihrem Alltag"
+          text: "Denken Sie bitte an die vergangenen zwölf Monate bei Ihnen zu Hause."
+          duration: "ca. 2 Minuten"
+          questions:
+            - title: "Wie stark stören Sie diese Geräusche?"
+              scale: 5
+              items:
+                - title: "Autos, Lastwagen und Motorräder"
+                  hint: "1 = gar nicht, 5 = sehr stark"
+                - title: "Züge und Straßenbahnen"
+                  hint: "1 = gar nicht, 5 = sehr stark"
+                - title: "Flugzeuge und Hubschrauber"
+                  hint: "1 = gar nicht, 5 = sehr stark"
+                - title: "Gewerbe und Industrie"
+                  hint: "1 = gar nicht, 5 = sehr stark"
+            - title: "Wann stört Sie der Lärm am meisten?"
+              hint: "Mehrere Antworten sind möglich."
+              multiple: true
+              answers:
+                - title: "Tagsüber"
+                - title: "Am Abend"
+                - title: "In der Nacht"
+                - title: "Am frühen Morgen"
+                - title: "Am Wochenende"
+                - title: "Der Lärm stört mich nicht"
+            - title: "Was stört Sie beim Straßenverkehr besonders?"
+              hint: "Bis zu drei Antworten sind möglich."
+              multiple: true
+              max_votes: 3
+              answers:
+                - title: "Die Menge der Fahrzeuge"
+                - title: "Lastwagen"
+                - title: "Zu schnelles Fahren"
+                - title: "Laute Motorräder oder Autos"
+                - title: "Anfahren und Bremsen an Ampeln und Kreuzungen"
+                - title: "Schlechter Straßenbelag"
+                - title: "Der Straßenverkehr stört mich nicht"
+                - title: "Etwas anderes"
+                  free_text: true
+            - title: "Wie wirkt sich der Lärm bei Ihnen aus?"
+              hint: "Mehrere Antworten sind möglich."
+              multiple: true
+              answers:
+                - title: "Ich halte die Fenster geschlossen"
+                - title: "Ich schlafe schlechter"
+                - title: "Ich nutze Balkon, Terrasse oder Garten weniger"
+                - title: "Ich denke über einen Umzug nach"
+                - title: "Gar nicht"
+                - title: "Keine Angabe"
+        - title: "Was sich ändern soll"
+          text: "Nicht alles lässt sich überall umsetzen. Ihre Einschätzung hilft uns, die richtigen Schwerpunkte zu setzen."
+          duration: "ca. 2 Minuten"
+          questions:
+            - title: "Was sollte aus Ihrer Sicht zuerst geschehen?"
+              hint: "Bis zu drei Antworten sind möglich."
+              multiple: true
+              max_votes: 3
+              answers:
+                - title: "Niedrigere Geschwindigkeit an lauten Straßen"
+                - title: "Mehr Geschwindigkeitskontrollen"
+                - title: "Leiser Straßenbelag"
+                - title: "Weniger Lastwagen in Wohngebieten"
+                - title: "Bessere Angebote für Bus, Bahn und Fahrrad"
+                - title: "Schallschutz an Gebäuden oder entlang der Strecke"
+                - title: "Etwas anderes"
+                  free_text: true
+            - title: "Welche Straße oder Stelle sollte zuerst leiser werden?"
+              free_text: "Ihre Antwort"
+            - title: "Wo in [Gemeinde] genießen Sie die Ruhe?"
+              hint: "Zum Beispiel ein Park, ein Weg am Wasser oder ein Waldstück. Solche Orte kann der Plan schützen."
+              free_text: "Ihre Antwort"
+            - title: "Was möchten Sie uns für den Lärmaktionsplan noch mitgeben?"
+              free_text: "Ihre Antwort"
+
+  - key: map
+    type: "ProjektPhase::ProposalPhase"
+    name: "Laute und ruhige Orte"
+    user_status: registered
+    starts_on: "2027-03-01"
+    ends_on: "2027-04-25"
+
+  - key: events
+    type: "ProjektPhase::EventPhase"
+    name: "Termine"
+    user_status: registered
+    events:
+      - title: "Infoveranstaltung zum Lärmaktionsplan"
+        date: "2027-03-24"
+        start_time: "18:30"
+        end_time: "20:30"
+        location: "[Ort der Veranstaltung]"
+        text: "Die Verwaltung und [Planungsbüro] zeigen die Lärmkarten, erklären den Ablauf und beantworten Ihre Fragen. Eine Anmeldung ist nicht nötig."
+
+  - key: statement
+    type: "ProjektPhase::FormularPhase"
+    name: "Stellungnahme"
+    user_status: guest
+    starts_on: "2027-09-06"
+    ends_on: "2027-10-10"
+    fields:
+      - name: "Name"
+        kind: string
+        required: true
+      - name: "Anschrift"
+        kind: string
+      - name: "E-Mail"
+        kind: email
+        hint: "An diese Adresse schicken wir Ihnen eine Eingangsbestätigung."
+        confirmation:
+          subject: "Ihre Stellungnahme zum Lärmaktionsplan [Gemeinde]"
+          text: "Vielen Dank für Ihre Stellungnahme zum Entwurf des Lärmaktionsplans. Sie ist bei uns eingegangen und wird vor der Entscheidung ausgewertet."
+      - name: "Worauf bezieht sich Ihre Stellungnahme?"
+        kind: dropdown
+        choices:
+          - "Auf den ganzen Plan"
+          - "Auf eine bestimmte Straße oder ein Gebiet"
+          - "Auf ein ruhiges Gebiet"
+          - "Auf einen anderen Punkt"
+      - name: "Ihre Stellungnahme"
+        kind: textarea
+        required: true
+      - name: "Anlagen"
+        kind: document
+
+content_blocks:
+  - 01_introduction
+  - 02_about
+  - 03_schedule
+  - 04_participation
+  - 05_public_display
+  - 06_faq
+  - 07_contact

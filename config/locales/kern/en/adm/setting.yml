@@ -204,10 +204,12 @@ en:
     extended_option:
       general:
         projekt_head_style: Look of the project head
-        projekt_head_style_description: "Sets how the head of all project pages looks. “With pattern and soft picture edge” shows a colour gradient with a fine pattern, and the project picture fades softly into the surface. “Flat colour with clear picture edge” shows a calm surface in a light tint of your brand colour, and the picture ends with a straight edge. Layout, fonts and contents stay the same."
+        projekt_head_style_description: "Sets the head of all project pages: a plain, light tint of your brand colour with a slight gradient, or a fine pattern on it. The project picture fades softly into the surface or ends in a straight line. Layout, fonts and contents stay the same."
         projekt_head_style_options:
-          pattern: With pattern and soft picture edge
-          plain: Flat colour with clear picture edge
+          plain_clear: Plain with clear picture edge
+          plain_soft: Plain with soft picture edge
+          pattern_clear: With pattern and clear picture edge
+          pattern_soft: With pattern and soft picture edge
         city_name: Name of the city/municipality
         city_name_description: "The name entered here appears on the residence verification page, for example in “Verification for citizens of …”. It is inserted into the instructions shown to users there. Enter the name the way citizens should see it."
         title: Application title

@@ -18,8 +18,8 @@ describe "The look of the project head", type: :system do
     image.save!(validate: false)
   end
 
-  def choose_plain_head
-    Setting["extended_option.general.projekt_head_style"] = "plain"
+  def choose(style)
+    Setting["extended_option.general.projekt_head_style"] = style
   end
 
   def open_page(width)
@@ -48,66 +48,67 @@ describe "The look of the project head", type: :system do
     JS
   end
 
-  def expect_flat_surface
-    expect(style(".custom-page--banner", "backgroundImage")).to eq "none"
-    expect(style(".custom-page--banner", "backgroundColor")).not_to eq "rgba(0, 0, 0, 0)"
-    expect(style(".custom-page--banner", "display", "::before")).to eq "none"
+  def expect_surface(pattern:)
+    expect(style(".custom-page--banner", "backgroundImage")).to include "linear-gradient"
+    expect(style(".custom-page--banner", "display", "::before")).to eq(pattern ? "block" : "none")
+  end
+
+  def expect_edge(soft:)
+    mask = style(".custom-page--banner .resource-image--main", "maskImage")
+
+    expect(mask).to(soft ? include("linear-gradient") : eq("none"))
   end
 
   [1280, 400].each do |width|
     describe "at #{width}px" do
-      it "keeps gradient, pattern and fade by default" do
-        attach_picture
-
-        open_page(width)
-
-        expect(style(".custom-page--banner", "backgroundImage")).to include "linear-gradient"
-        expect(style(".custom-page--banner", "display", "::before")).to eq "block"
-        expect(style(".custom-page--banner .resource-image--main", "maskImage")).to include "linear-gradient"
-      end
-
-      it "shows one flat colour and the picture up to its edge, everything in its place" do
+      it "keeps pattern and soft edge by default, the other looks leave everything in its place" do
         attach_picture
         places = %w[.custom-page--banner .custom-page--banner-title .custom-page--banner-image]
 
         open_page(width)
+
+        expect_surface(pattern: true)
+        expect_edge(soft: true)
         before = places.map { |place| box(place) }
 
-        choose_plain_head
-        open_page(width)
+        { "plain_clear" => [false, false], "plain_soft" => [false, true],
+          "pattern_clear" => [true, false] }.each do |look, (pattern, soft)|
+          choose(look)
+          open_page(width)
 
-        expect_flat_surface
-        expect(style(".custom-page--banner .resource-image--main", "maskImage")).to eq "none"
-        expect(places.map { |place| box(place) }).to eq before
+          expect_surface(pattern: pattern)
+          expect_edge(soft: soft)
+          expect(places.map { |place| box(place) }).to eq before
+        end
       end
 
-      it "shows the flat colour without a picture, to visitors and in the studio" do
-        choose_plain_head
+      it "shows the plain surface without a picture, to visitors and in the studio" do
+        choose("plain_clear")
 
         open_page(width)
 
         expect(page).to have_no_css(".custom-page--banner-image")
-        expect_flat_surface
+        expect_surface(pattern: false)
 
         login_as(create(:administrator).user)
         open_page(width)
 
         expect(page).to have_css(".custom-page--banner-empty")
-        expect_flat_surface
+        expect_surface(pattern: false)
       end
     end
   end
 
   it "takes the tint of the landing page the project belongs to" do
-    choose_plain_head
+    choose("plain_clear")
     open_page(1280)
-    own = style(".custom-page--banner", "backgroundColor")
+    own = style(".custom-page--banner", "backgroundImage")
 
     landing_page = SiteCustomization::Page.create!(title: "Mobil", slug: "mobil", status: "published",
                                                    landing: true, brand_color: "#c00000")
     projekt.update!(landing_page: landing_page)
     open_page(1280)
 
-    expect(style(".custom-page--banner", "backgroundColor")).not_to eq own
+    expect(style(".custom-page--banner", "backgroundImage")).not_to eq own
   end
 end

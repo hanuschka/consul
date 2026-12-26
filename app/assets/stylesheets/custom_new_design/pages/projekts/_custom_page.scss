@@ -659,17 +659,16 @@ $phase-marker-border: #cbd5e1;
     }
   }
 
-  // Setting "Gestaltung des Projektkopfs": one flat tint of the brand colour, no pattern, and
-  // the picture ends with a clear edge. The tint is the strongest one of the gradient, so the
-  // text has the contrast it has there. Everything else about the head stays the same.
-  .custom-page--banner-wrapper.-plain {
+  // Setting "Gestaltung des Projektkopfs": the surface without the pattern, its light gradient
+  // stays, and the picture with a clear edge instead of the fade. Both can be combined, everything
+  // else about the head stays the same.
+  .custom-page--banner-wrapper.-plain .custom-page--banner::before {
+    display: none;
+  }
+
+  .custom-page--banner-wrapper.-clear-edge {
     .custom-page--banner {
       --dt-head-fade: 0px;
-      background: color-mix(in srgb, var(--dt-brand, #004a83) 11%, #fff);
-
-      &::before {
-        display: none;
-      }
     }
 
     .resource-image--main,

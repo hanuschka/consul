@@ -7,7 +7,7 @@ describe "Look of the project head in /adm", type: :request do
   before { login_as(create(:administrator).user) }
 
   def shown_choice
-    get adm_homepage_path
+    get adm_features_path
 
     label = I18n.t("setting.#{key}")
     expect(response.body).to include(label)
@@ -17,16 +17,21 @@ describe "Look of the project head in /adm", type: :request do
     end
   end
 
-  it "offers both looks right below the brand colour" do
+  it "offers all four looks on the features page, in the section for the project pages" do
     options = shown_choice.css("option").map(&:text)
 
     names = Setting::PROJEKT_HEAD_STYLES.map { |style| I18n.t("setting.#{key}_options.#{style}") }
 
     expect(options).to eq names
 
-    labels = %W[brand_color #{key} extended_option.general.city_name].map { |name| I18n.t("setting.#{name}") }
-    positions = labels.map { |label| response.body.index(">#{label}") || response.body.index(label) }
-    expect(positions).to eq positions.sort
+    section = Nokogiri::HTML(response.body).css("section").find { |part| part.at_css("select") }
+    expect(section.at_css("h2").text).to eq I18n.t("adm.features.show.projekt_pages_title")
+  end
+
+  it "is not part of the homepage settings" do
+    get adm_homepage_path
+
+    expect(response.body).not_to include(I18n.t("setting.#{key}"))
   end
 
   it "saves the choice and shows it again" do
@@ -35,10 +40,10 @@ describe "Look of the project head in /adm", type: :request do
             attribute: "value",
             kind: "select",
             field_token: Adm::AttributeEditorToken.generate(setting, "value", "select"),
-            setting: { value: "plain" }
+            setting: { value: "plain_soft" }
           }
 
-    expect(Setting[key]).to eq "plain"
-    expect(shown_choice.at_css("option[selected]")["value"]).to eq "plain"
+    expect(Setting[key]).to eq "plain_soft"
+    expect(shown_choice.at_css("option[selected]")["value"]).to eq "plain_soft"
   end
 end

@@ -162,21 +162,27 @@ describe Projekts::BannerComponent, type: :component do
       render_inline(Projekts::BannerComponent.new(custom_page: custom_page))
     end
 
-    it "keeps the pattern by default and for an unknown value" do
-      expect(Setting.defaults[:"extended_option.general.projekt_head_style"]).to eq "pattern"
+    it "keeps the pattern and the soft edge by default and for an unknown value" do
+      expect(Setting.defaults[:"extended_option.general.projekt_head_style"]).to eq "pattern_soft"
 
-      ["pattern", "striped", "", nil].each do |style|
+      ["pattern_soft", "striped", "", nil].each do |style|
         render_with(style)
 
         expect(page).to have_css(".custom-page--banner-wrapper")
         expect(page).to have_no_css(".custom-page--banner-wrapper.-plain")
+        expect(page).to have_no_css(".custom-page--banner-wrapper.-clear-edge")
       end
     end
 
-    it "is plain once the setting says so" do
-      render_with("plain")
+    it "takes surface and edge of the picture from the setting" do
+      render_with("plain_clear")
+      expect(page).to have_css(".custom-page--banner-wrapper.-plain.-clear-edge")
 
-      expect(page).to have_css(".custom-page--banner-wrapper.-plain .custom-page--banner")
+      render_with("plain_soft")
+      expect(page).to have_css(".custom-page--banner-wrapper.-plain:not(.-clear-edge)")
+
+      render_with("pattern_clear")
+      expect(page).to have_css(".custom-page--banner-wrapper.-clear-edge:not(.-plain)")
     end
   end
 

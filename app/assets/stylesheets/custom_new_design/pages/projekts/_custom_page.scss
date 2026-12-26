@@ -659,6 +659,26 @@ $phase-marker-border: #cbd5e1;
     }
   }
 
+  // Setting "Gestaltung des Projektkopfs": one flat tint of the brand colour, no pattern, and
+  // the picture ends with a clear edge. The tint is the strongest one of the gradient, so the
+  // text has the contrast it has there. Everything else about the head stays the same.
+  .custom-page--banner-wrapper.-plain {
+    .custom-page--banner {
+      --dt-head-fade: 0px;
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 11%, #fff);
+
+      &::before {
+        display: none;
+      }
+    }
+
+    .resource-image--main,
+    .projekt-image-upload-preview {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
+
   .custom-page--banner-empty {
     display: none;
     flex: 1 1 auto;

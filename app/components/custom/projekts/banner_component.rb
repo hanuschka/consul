@@ -85,7 +85,13 @@ class Projekts::BannerComponent < ApplicationComponent
   def banner_wrapper_class
     classes = ["custom-page--banner-wrapper"]
     classes << "-compact" if @compact
+    classes << "-plain" if plain_head?
     classes.join(" ")
+  end
+
+  # The setting "Gestaltung des Projektkopfs"; an unknown value keeps the head with the pattern.
+  def plain_head?
+    Setting[Setting::PROJEKT_HEAD_STYLE_KEY] == "plain"
   end
 
   def show_meta_chips?

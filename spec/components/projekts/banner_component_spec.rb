@@ -156,6 +156,30 @@ describe Projekts::BannerComponent, type: :component do
     expect(page).to have_css("h1.custom-page--banner-title", text: "Stadtpark")
   end
 
+  describe "the look of the head" do
+    def render_with(style)
+      set_setting("extended_option.general.projekt_head_style", style)
+      render_inline(Projekts::BannerComponent.new(custom_page: custom_page))
+    end
+
+    it "keeps the pattern by default and for an unknown value" do
+      expect(Setting.defaults[:"extended_option.general.projekt_head_style"]).to eq "pattern"
+
+      ["pattern", "striped", "", nil].each do |style|
+        render_with(style)
+
+        expect(page).to have_css(".custom-page--banner-wrapper")
+        expect(page).to have_no_css(".custom-page--banner-wrapper.-plain")
+      end
+    end
+
+    it "is plain once the setting says so" do
+      render_with("plain")
+
+      expect(page).to have_css(".custom-page--banner-wrapper.-plain .custom-page--banner")
+    end
+  end
+
   describe "the picture" do
     it "is left out for visitors while there is none" do
       render_inline(Projekts::BannerComponent.new(custom_page: custom_page))

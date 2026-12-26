@@ -181,6 +181,11 @@ de:
         enable_investments_overview_description: "Aktiviert eine zentrale Übersichtsseite, die die Vorschläge aller Bürgerhaushalte der Plattform in einer Liste zusammenfasst. Besucherinnen und Besucher können dort suchen, sortieren, nach Haushalt und Status filtern und die Vorschläge auf einer Karte ansehen. Schalten Sie die Option ein, wenn Sie die Seite über die Navigation erreichbar machen möchten; ohne die Option ist sie nicht aufrufbar."
     extended_option:
       general:
+        projekt_head_style: Gestaltung des Projektkopfs
+        projekt_head_style_description: "Legt fest, wie der Kopf aller Projektseiten aussieht. „Mit Muster und weichem Bildrand“ zeigt einen Farbverlauf mit feinem Muster, das Projektbild geht weich in die Fläche über. „Einfarbig mit klarer Bildkante“ zeigt eine ruhige Fläche in einem hellen Ton Ihrer Markenfarbe, das Bild schließt mit einer geraden Kante ab. Aufbau, Schrift und Inhalte bleiben gleich."
+        projekt_head_style_options:
+          pattern: Mit Muster und weichem Bildrand
+          plain: Einfarbig mit klarer Bildkante
         city_name: Name der Stadt/Gemeinde
         city_name_description: "Der hier hinterlegte Name der Stadt oder Gemeinde erscheint auf der Seite zur Wohnsitz-Verifizierung, etwa in der Überschrift des Formulars für Bürgerinnen und Bürger der Stadt und in den Hinweisen zur Auswahl zwischen BundID und Formular. Die Texte erscheinen nur, wenn die Verifizierung per BundID eingeschaltet ist. Tragen Sie den Namen so ein, wie er auf der Plattform angezeigt werden soll; bleibt das Feld leer, fehlt er in diesen Texten."
         title: Titel der Anwendung

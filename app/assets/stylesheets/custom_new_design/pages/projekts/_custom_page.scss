@@ -659,6 +659,25 @@ $phase-marker-border: #cbd5e1;
     }
   }
 
+  // Setting "Gestaltung des Projektkopfs": the surface without the pattern, its light gradient
+  // stays, and the picture with a clear edge instead of the fade. Both can be combined, everything
+  // else about the head stays the same.
+  .custom-page--banner-wrapper.-plain .custom-page--banner::before {
+    display: none;
+  }
+
+  .custom-page--banner-wrapper.-clear-edge {
+    .custom-page--banner {
+      --dt-head-fade: 0px;
+    }
+
+    .resource-image--main,
+    .projekt-image-upload-preview {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
+
   .custom-page--banner-empty {
     display: none;
     flex: 1 1 auto;

@@ -33484,6 +33484,14 @@ components:
           example: "#004a83"
           nullable: true
           description: color (branding)
+        extended_option.general.projekt_head_style:
+          type: string
+          enum:
+          - plain_clear
+          - plain_soft
+          - pattern_clear
+          - pattern_soft
+          description: select (branding)
         newsletter_brand_color:
           type: string
           pattern: "\\A#(\\h{3}|\\h{4}|\\h{6}|\\h{8})\\z"

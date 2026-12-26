@@ -33253,8 +33253,10 @@ components:
         extended_option.general.projekt_head_style:
           type: string
           enum:
-          - pattern
-          - plain
+          - plain_clear
+          - plain_soft
+          - pattern_clear
+          - pattern_soft
           description: select (branding)
         newsletter_brand_color:
           type: string

@@ -15,6 +15,7 @@ describe "Setting descriptions on adm > Applikation > Funktionen" do
 
   Adm::FeaturesController.const_get(:GENERAL_SETTING_KEYS)
     .+(Adm::FeaturesController.const_get(:GENERAL_TEXT_SETTING_KEYS))
+    .+(Adm::FeaturesController.const_get(:PROJEKT_PAGE_SETTING_OPTIONS).keys)
     .+(Adm::FeaturesController.const_get(:OAUTH_LOGIN_SETTING_KEYS))
     .+(Adm::FeaturesController.const_get(:KOBIL_SETTING_KEYS))
     .each do |key|

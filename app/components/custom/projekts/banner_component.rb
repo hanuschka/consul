@@ -85,13 +85,14 @@ class Projekts::BannerComponent < ApplicationComponent
   def banner_wrapper_class
     classes = ["custom-page--banner-wrapper"]
     classes << "-compact" if @compact
-    classes << "-plain" if plain_head?
+    classes << "-plain" if head_style.start_with?("plain")
+    classes << "-clear-edge" if head_style.end_with?("clear")
     classes.join(" ")
   end
 
-  # The setting "Gestaltung des Projektkopfs"; an unknown value keeps the head with the pattern.
-  def plain_head?
-    Setting[Setting::PROJEKT_HEAD_STYLE_KEY] == "plain"
+  # The setting "Gestaltung des Projektkopfs"; an unknown value keeps the pattern and the soft edge.
+  def head_style
+    Setting[Setting::PROJEKT_HEAD_STYLE_KEY].presence_in(Setting::PROJEKT_HEAD_STYLES) || "pattern_soft"
   end
 
   def show_meta_chips?

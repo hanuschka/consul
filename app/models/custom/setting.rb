@@ -38,10 +38,10 @@ class Setting < ApplicationRecord
     INTRO_TEXT_MAX_LENGTH if intro_text?
   end
 
-  # How the head of every projekt page looks: the surface with the pattern the picture fades
-  # into, or one flat tint of the brand colour with a clear edge of the picture.
+  # How the head of every projekt page looks: the surface plain or with the pattern on it, the
+  # picture with a clear edge or fading softly into the surface.
   PROJEKT_HEAD_STYLE_KEY = "extended_option.general.projekt_head_style".freeze
-  PROJEKT_HEAD_STYLES = %w[pattern plain].freeze
+  PROJEKT_HEAD_STYLES = %w[plain_clear plain_soft pattern_clear pattern_soft].freeze
 
   WHATSAPP_TEMPLATE_NAME_KEYS = %w[
     whatsapp.broadcast_template
@@ -455,7 +455,7 @@ class Setting < ApplicationRecord
         "extended_option.general.launch_date": "",
         "extended_option.general.homepage_button_text": "",
         "extended_option.general.homepage_button_link": "",
-        "extended_option.general.projekt_head_style": "pattern",
+        "extended_option.general.projekt_head_style": "pattern_soft",
 
         "extended_feature.modulewide.enable_categories": true,
         "extended_feature.modulewide.show_number_of_entries_in_modules": true,

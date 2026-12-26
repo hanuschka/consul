@@ -76,7 +76,7 @@ class Budget
     end
 
     def current?
-      budget.current_phase == self
+      !budget.not_started? && budget.current_phase == self
     end
 
     private

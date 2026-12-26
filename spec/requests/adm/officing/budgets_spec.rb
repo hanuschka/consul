@@ -55,6 +55,23 @@ describe "Adm officing budget desk", type: :request do
 
       expect(listed_ids).to eq investments.map(&:id).sort
     end
+
+    it "records the points of the voter and takes them back, but never more than are left" do
+      budget.update!(voting_style: "distributed")
+      budget.heading.update!(max_ballot_lines: 5)
+      first, second = create_investments(2, selected: true)
+      open_desk
+      ballot = Budget::Ballot.find_by!(user: offline_user, budget: budget)
+
+      post adm_officing_budget_ballot_lines_path(budget, investment_id: first.id, line_weight: 3,
+                                                         offline_user_id: offline_user.id)
+      post adm_officing_budget_ballot_lines_path(budget, investment_id: second.id, line_weight: 3,
+                                                         offline_user_id: offline_user.id)
+      expect(ballot.lines.pluck(:investment_id, :line_weight)).to eq [[first.id, 3]]
+
+      delete adm_officing_budget_ballot_line_path(budget, ballot.lines.first, offline_user_id: offline_user.id)
+      expect(ballot.lines.reload).to be_empty
+    end
   end
 
   describe "while selecting" do
@@ -78,6 +95,40 @@ describe "Adm officing budget desk", type: :request do
       open_desk
 
       expect(response.body).to include(I18n.t("adm.officing.budgets.investment_vote.weight", count: 3))
+    end
+
+    def record_support(investment, weight)
+      voter = { offline_user_id: offline_user.id }
+      post adm_officing_budget_investment_votes_path(budget, investment_id: investment.id, **voter),
+           params: { vote_weight: weight }
+
+      expect(response).to redirect_to(officing_desk_adm_officing_budget_path(budget, voter))
+      investment.reload.total_votes
+    end
+
+    it "records a support that counts once and takes it back" do
+      investment = create_investments(1).first
+
+      expect(record_support(investment, nil)).to eq 1
+
+      delete adm_officing_budget_investment_vote_path(budget, investment, offline_user_id: offline_user.id)
+      expect(investment.reload.total_votes).to eq 0
+    end
+
+    it "refuses any other number where a support counts once" do
+      investment = create_investments(1).first
+
+      [1000, 2, 0, -5].each { |weight| expect(record_support(investment, weight)).to eq 0 }
+    end
+
+    it "records one to three points where people hand out points, nothing else" do
+      budget.update!(voting_style: "distributed")
+      investments = create_investments(3)
+
+      [1000, 4, 0, -5].each { |weight| expect(record_support(investments.first, weight)).to eq 0 }
+      investments.each.with_index(1) do |investment, weight|
+        expect(record_support(investment, weight)).to eq weight
+      end
     end
   end
 end

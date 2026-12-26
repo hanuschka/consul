@@ -247,7 +247,7 @@ describe RemoteCensusApi do
   end
 
   describe "#call" do
-    let(:http) { instance_double(Net::HTTP, :use_ssl= => true) }
+    let(:http) { instance_double(Net::HTTP, :use_ssl= => true, :open_timeout= => 5, :read_timeout= => 15) }
     let(:sent_requests) { [] }
     let(:settings) do
       {
@@ -286,6 +286,21 @@ describe RemoteCensusApi do
       expect(sent_requests.last.path).to eq "/XWS/ws/XMeld2611Service"
       expect(sent_requests.last["X-username"]).to eq "user"
       expect(sent_requests.last["X-password"]).to eq "secret"
+    end
+
+    it "waits only a short time for the register" do
+      call_api
+
+      expect(http).to have_received(:open_timeout=).with(5)
+      expect(http).to have_received(:read_timeout=).with(15)
+    end
+
+    it "reports a register that does not answer or cannot be reached as unavailable" do
+      [Net::OpenTimeout, Net::ReadTimeout, Errno::ECONNREFUSED, SocketError].each do |error|
+        allow(http).to receive(:request).and_raise(error)
+
+        expect { call_api }.to raise_error(RemoteCensusApi::Unavailable)
+      end
     end
 
     it "goes through the proxy when one is configured" do

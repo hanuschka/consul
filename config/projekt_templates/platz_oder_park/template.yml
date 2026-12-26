@@ -1,0 +1,247 @@
+# The marks used in the texts are explained in kommunale_waermeplanung/template.yml.
+version: 1
+locale: de
+title: "Platz oder Park umgestalten"
+description: "Beteiligung zur Umgestaltung eines Platzes, Parks oder Spielplatzes: Ideen auf der Karte, Umfrage, Rundgang, Planungswerkstatt und Abstimmung über die Entwürfe, mit fertigen Texten für die Projektseite."
+icon: "park"
+reference_period:
+  starts_on: "2027-03-01"
+  ends_on: "2027-12-17"
+
+fields:
+  - placeholder: "Gemeinde"
+    label: "Name der Gemeinde oder Stadt"
+    hint: "Nur der Name, so wie er in den Texten stehen soll, zum Beispiel Musterstadt."
+    required: true
+  - placeholder: "Name des Ortes"
+    label: "Name des Platzes oder Parks"
+    hint: "Ohne Artikel, zum Beispiel Marktplatz oder Spielplatz Am Mühlbach."
+    required: true
+  - placeholder: "Planungsbüro"
+    label: "Planungsbüro"
+    hint: "Das Büro, das die Entwürfe zeichnet. Kann später ergänzt werden."
+  - placeholder: "Budget für die Umgestaltung"
+    label: "Budget"
+    hint: "Zum Beispiel rund 400.000 Euro. Kann später ergänzt werden."
+  - placeholder: "Ansprechperson der Gemeinde"
+    label: "Ansprechperson der Gemeinde"
+    hint: "Vor- und Nachname für den Kontaktbereich. Kann später ergänzt werden."
+
+# Read by the assistant only.
+guidance: |
+  - No law prescribes this participation or its duration. Recommend at least
+    four weeks for collecting ideas and two weeks for the vote.
+  - The vote on the designs is a recommendation to the council. Do not write
+    texts that promise the winning design will be built.
+  - Children and young people have to be involved in planning that affects
+    them in many federal states. Suggest a workshop with a school or a youth
+    centre when the user asks for ideas, without claiming a legal duty.
+  - What is fixed and what is open (the block "Worüber Sie mitentscheiden")
+    decides whether the participation is credible. Ask the user for the budget,
+    the area and other fixed conditions when they are still placeholders.
+  - For a playground, suggest questions about the age of the children and the
+    play equipment instead of the general ones.
+
+projekt:
+  name: "[Name des Ortes] neu gestalten"
+  subtitle: "Ihre Ideen für einen Ort, an dem man gerne ist"
+  settings:
+    projekt_feature.sidebar.show_notification_subscription_toggler: "active"
+    projekt_feature.sidebar.show_phases_in_projekt_page_sidebar: "active"
+    projekt_feature.sidebar.show_map: "active"
+    projekt_feature.sidebar.projekt_page_sharing: "active"
+
+phases:
+  - key: timeline
+    type: "ProjektPhase::MilestonePhase"
+    name: "Ablauf"
+    user_status: registered
+    milestones:
+      - title: "Ideen sammeln"
+        date: "2027-03-01"
+        with_start_of: map
+        text:
+          - text: "Wir möchten wissen, was an diesem Ort gut ist und was sich ändern soll."
+          - text: "Tragen Sie Ihre Idee auf der Karte ein."
+            phase: map
+      - title: "Ideen auswerten"
+        date: "2027-05-10"
+        text:
+          - text: "Aus allen Beiträgen entsteht eine Liste mit Anforderungen an die Planung."
+          - text: "Sie wird in der Planungswerkstatt gemeinsam besprochen."
+            phase: events
+      - title: "Entwürfe ausarbeiten"
+        date: "2027-07-01"
+        text: "[Planungsbüro] zeichnet mehrere Entwürfe und schätzt, was sie kosten."
+      - title: "Entwürfe vorstellen"
+        date: "2027-09-13"
+        with_start_of: designs
+        text:
+          - text: "Die Entwürfe werden hier mit Bildern und Erläuterungen gezeigt."
+          - text: "Sie stimmen ab, welcher Ihnen am besten gefällt."
+            phase: designs
+      - title: "Entscheidung"
+        date: "2027-11-25"
+        not_before_end_of: designs
+        text:
+          - text: "Der [Gemeinderat oder Stadtrat] entscheidet, welcher Entwurf gebaut wird."
+          - text: "Das Ergebnis der Abstimmung liegt dabei als Empfehlung vor."
+            phase: designs
+
+  - key: map
+    type: "ProjektPhase::ProposalPhase"
+    name: "Ideen auf der Karte"
+    user_status: registered
+    starts_on: "2027-03-01"
+    ends_on: "2027-04-25"
+
+  - key: survey
+    type: "ProjektPhase::VotingPhase"
+    name: "Umfrage"
+    user_status: guest
+    starts_on: "2027-03-01"
+    ends_on: "2027-04-25"
+    survey:
+      name: "Wie nutzen Sie diesen Ort, und was wünschen Sie sich?"
+      summary: "[Gemeinde] plant eine Umgestaltung: [Name des Ortes]. Ihre Antworten zeigen, wie der Ort heute genutzt wird und worauf es bei den Entwürfen ankommt. Die Umfrage dauert etwa fünf Minuten. Alle Fragen sind freiwillig, eine Anmeldung ist nicht nötig."
+      sections:
+        - title: "So nutzen Sie den Ort heute"
+          text: "Zuerst möchten wir wissen, wie gut Sie den Ort kennen und was Sie dort machen."
+          duration: "ca. 2 Minuten"
+          questions:
+            - title: "Wie oft sind Sie dort?"
+              answers:
+                - title: "Fast jeden Tag"
+                - title: "Ein paar Mal in der Woche"
+                - title: "Ein paar Mal im Monat"
+                - title: "Seltener"
+                - title: "Nie"
+            - title: "Was machen Sie dort?"
+              hint: "Mehrere Antworten sind möglich."
+              multiple: true
+              answers:
+                - title: "Ich gehe oder fahre nur durch"
+                - title: "Ausruhen und sitzen"
+                - title: "Leute treffen"
+                - title: "Mit Kindern spielen"
+                - title: "Sport und Bewegung"
+                - title: "Mit dem Hund gehen"
+                - title: "Einkaufen, Markt oder Gastronomie"
+                - title: "Etwas anderes"
+                  free_text: true
+            - title: "Wie zufrieden sind Sie heute mit diesen Punkten?"
+              scale: 5
+              items:
+                - title: "Sitzplätze"
+                  hint: "1 = gar nicht zufrieden, 5 = sehr zufrieden"
+                - title: "Bäume, Pflanzen und Schatten"
+                  hint: "1 = gar nicht zufrieden, 5 = sehr zufrieden"
+                - title: "Angebote für Kinder und Jugendliche"
+                  hint: "1 = gar nicht zufrieden, 5 = sehr zufrieden"
+                - title: "Sauberkeit"
+                  hint: "1 = gar nicht zufrieden, 5 = sehr zufrieden"
+                - title: "Sicherheitsgefühl am Abend"
+                  hint: "1 = gar nicht zufrieden, 5 = sehr zufrieden"
+                - title: "Wege ohne Stufen und Hindernisse"
+                  hint: "1 = gar nicht zufrieden, 5 = sehr zufrieden"
+        - title: "So soll der Ort werden"
+          text: "Jetzt geht es um die Zukunft. Wählen Sie bitte aus, was Ihnen am wichtigsten ist, denn nicht alles passt auf eine Fläche."
+          duration: "ca. 2 Minuten"
+          questions:
+            - title: "Was ist Ihnen bei der Umgestaltung am wichtigsten?"
+              hint: "Bis zu drei Antworten sind möglich."
+              multiple: true
+              max_votes: 3
+              answers:
+                - title: "Mehr Bäume und Schatten"
+                - title: "Mehr und bequemere Sitzplätze"
+                - title: "Wasser, zum Beispiel ein Brunnen oder Trinkwasser"
+                - title: "Spielangebote für Kinder"
+                - title: "Angebote für Jugendliche"
+                - title: "Platz für Sport und Bewegung"
+                - title: "Platz für Märkte und Feste"
+                - title: "Bessere Beleuchtung"
+                - title: "Etwas anderes"
+                  free_text: true
+            - title: "Eher ruhig oder eher lebendig: Welche Stimmung wünschen Sie sich?"
+              answers:
+                - title: "Vor allem ruhig"
+                - title: "Vor allem lebendig"
+                - title: "Beides, in getrennten Bereichen"
+                - title: "Ist mir nicht wichtig"
+            - title: "Was soll unbedingt so bleiben, wie es ist?"
+              free_text: "Ihre Antwort"
+            - title: "Was möchten Sie dem Planungsteam noch mitgeben?"
+              free_text: "Ihre Antwort"
+        - title: "Zu Ihrer Person"
+          text: "Diese Angaben helfen uns zu sehen, wen wir mit der Umfrage erreichen und wer noch fehlt."
+          duration: "ca. 1 Minute"
+          questions:
+            - title: "Wie alt sind Sie?"
+              answers:
+                - title: "Unter 14 Jahre"
+                - title: "14 bis 17 Jahre"
+                - title: "18 bis 29 Jahre"
+                - title: "30 bis 49 Jahre"
+                - title: "50 bis 64 Jahre"
+                - title: "65 Jahre oder älter"
+                - title: "Keine Angabe"
+            - title: "Wie weit wohnen Sie entfernt?"
+              answers:
+                - title: "Direkt nebenan"
+                - title: "Zu Fuß erreichbar"
+                - title: "Weiter weg, aber in [Gemeinde]"
+                - title: "Außerhalb von [Gemeinde]"
+                - title: "Keine Angabe"
+
+  - key: events
+    type: "ProjektPhase::EventPhase"
+    name: "Termine"
+    user_status: registered
+    events:
+      - title: "Rundgang vor Ort"
+        date: "2027-03-17"
+        start_time: "17:00"
+        end_time: "18:30"
+        location: "[Treffpunkt des Rundgangs]"
+        text: "Wir sehen uns den Ort gemeinsam an und sprechen darüber, was gut ist und was fehlt. Eine Anmeldung ist nicht nötig."
+      - title: "Planungswerkstatt"
+        date: "2027-05-19"
+        start_time: "18:00"
+        end_time: "20:30"
+        location: "[Ort der Planungswerkstatt]"
+        text: "Die gesammelten Ideen liegen auf dem Tisch. In kleinen Gruppen arbeiten wir mit [Planungsbüro] an Plänen und Modellen weiter. Vorkenntnisse brauchen Sie nicht."
+
+  - key: designs
+    type: "ProjektPhase::VotingPhase"
+    name: "Abstimmung über die Entwürfe"
+    user_status: registered
+    starts_on: "2027-09-13"
+    ends_on: "2027-10-10"
+    survey:
+      name: "Welcher Entwurf gefällt Ihnen am besten?"
+      summary: "Aus den gesammelten Ideen sind mehrere Entwürfe entstanden. Sehen Sie sich die Bilder und Erläuterungen an und stimmen Sie ab. Das Ergebnis geht als Empfehlung an den [Gemeinderat oder Stadtrat]."
+      sections:
+        - title: "Die Entwürfe im Vergleich"
+          text: "Jede Person hat eine Stimme."
+          duration: "ca. 3 Minuten"
+          questions:
+            - title: "Welcher Entwurf soll gebaut werden?"
+              answers:
+                - title: "Entwurf A: [Kurzbeschreibung von Entwurf A]"
+                - title: "Entwurf B: [Kurzbeschreibung von Entwurf B]"
+                - title: "Entwurf C: [Kurzbeschreibung von Entwurf C]"
+                - title: "Keiner der Entwürfe"
+            - title: "Was gefällt Ihnen an diesem Entwurf besonders?"
+              free_text: "Ihre Antwort"
+            - title: "Was sollte daran noch verbessert werden?"
+              free_text: "Ihre Antwort"
+
+content_blocks:
+  - 01_introduction
+  - 02_about
+  - 03_schedule
+  - 04_participation
+  - 05_scope
+  - 06_faq
+  - 07_contact

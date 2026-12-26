@@ -1,0 +1,51 @@
+<%= form_with(model: setup_form, scope: "", url: url, method: method, class: "projekt-template-form") do |f| %>
+  <% if setup_form.errors.any? %>
+    <%= kern_alert(
+          title: t("adm.projekts.imports.reviews.show.errors_title"),
+          style: :danger,
+          tabindex: "-1",
+          autofocus: true
+        ) do %>
+      <ul class="kern-body">
+        <% setup_form.errors.each do |error| %>
+          <li><%= link_to error.message, "##{f.field_id(error.attribute)}", class: "kern-link" %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+
+  <section class="projekt-import-review--group" aria-labelledby="projekt-template-details-title">
+    <h2 class="kern-title kern-title--small projekt-import-review--group-title" id="projekt-template-details-title">
+      <%= t("adm.projekts.templates.form.details_title") %>
+    </h2>
+
+    <% setup_form.template.fields.each_with_index do |field, index| %>
+      <% attribute = ProjektTemplate::SetupForm.attribute_for(index) %>
+      <%= f.text_field attribute,
+            label: "#{field.label}#{" *" if field.required}",
+            hint: field.hint,
+            maxlength: ProjektTemplates::DraftEditor::MAX_PLACEHOLDER_LENGTH,
+            required: field.required,
+            "aria-invalid": setup_form.errors.include?(attribute).presence,
+            autocomplete: "off" %>
+    <% end %>
+  </section>
+
+  <section class="projekt-import-review--group" aria-labelledby="projekt-template-period-title">
+    <h2 class="kern-title kern-title--small projekt-import-review--group-title" id="projekt-template-period-title">
+      <%= t("adm.projekts.imports.summary.period") %>
+    </h2>
+    <p class="kern-body"><%= t("adm.projekts.templates.form.period_hint") %></p>
+
+    <div class="projekt-import-review--dates">
+      <%= f.date_field :starts_on, label: "#{t("adm.projekts.imports.reviews.show.starts_at_label")} *", required: true, "aria-invalid": setup_form.errors.include?(:starts_on).presence %>
+      <%= f.date_field :ends_on, label: "#{t("adm.projekts.imports.reviews.show.ends_at_label")} *", required: true, "aria-invalid": setup_form.errors.include?(:ends_on).presence %>
+    </div>
+  </section>
+
+  <p class="kern-body kern-body--small"><%= t("adm.projekts.templates.form.required_hint") %></p>
+
+  <div class="projekt-import-review--actions">
+    <%= kern_button(text: submit_text, type: :submit) %>
+  </div>
+<% end %>

@@ -12,6 +12,8 @@ class ProjektImports::DispatchSourceJob < ApplicationService
   end
 
   def call
+    return resume_template if projekt_import.from_template?
+
     job = JOBS[projekt_import.source_kind]
 
     if job.blank?
@@ -26,6 +28,13 @@ class ProjektImports::DispatchSourceJob < ApplicationService
   end
 
   private
+
+    # A template brought everything with it when the import was started.
+    def resume_template
+      projekt_import.update!(status: "chatting")
+
+      ServiceResult.success
+    end
 
     attr_reader :projekt_import
 end

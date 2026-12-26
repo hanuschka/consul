@@ -1,0 +1,54 @@
+// The projekt templates on offer, side by side as soon as two of them fit.
+.projekt-template-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  gap: var(--kern-metric-space-default);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.projekt-template-picker--item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--kern-metric-space-default);
+  max-width: 46rem;
+  padding: var(--kern-metric-space-default);
+  border: 1px solid var(--kern-grey-100);
+  border-radius: var(--kern-8);
+}
+
+.projekt-template-picker--icon {
+  flex: 0 0 auto;
+  font-size: 32px !important;
+  color: var(--kern-color-action-default);
+}
+
+.projekt-template-picker--body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--kern-metric-space-small);
+  min-width: 0;
+}
+
+.projekt-template-picker--title,
+.projekt-template-picker--description,
+.projekt-template-picker--meta {
+  margin: 0;
+}
+
+.projekt-import-summary .kern-alert,
+.projekt-import-summary--note {
+  margin-top: var(--kern-metric-space-default);
+}
+
+// Errors float over the next field elsewhere; this form has no room for that.
+.projekt-template-form .kern-form-input .kern-error {
+  position: static;
+}
+
+// The bar of a field with an error would otherwise run into the next label.
+.projekt-template-form .kern-form-input--error {
+  margin-bottom: var(--kern-metric-space-default);
+}

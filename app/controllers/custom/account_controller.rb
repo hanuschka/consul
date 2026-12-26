@@ -60,6 +60,9 @@ class AccountController < ApplicationController
     else
       render :edit_details
     end
+  rescue RemoteCensusApi::Unavailable
+    @account.reload.unverify!
+    redirect_to account_path, alert: t("custom.verification.residence.create.flash.saved_without_check")
   end
 
   # The note "enter missing data" of a phase opens this in the window on its page
@@ -237,6 +240,8 @@ class AccountController < ApplicationController
       geozone_id = @account.geozone_id
       @account.reverify!
       @account.update_columns(geozone_id: geozone_id) unless @account.verified?
+    rescue RemoteCensusApi::Unavailable
+      @account.reload
     end
 
     # Back to where the form stood: a path of this platform, nothing else.

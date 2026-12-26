@@ -2,8 +2,8 @@
 # comes from before any import screen is opened.
 #
 # A source whose material the AI has to read is offered but disabled when the AI
-# is switched off; the Consul-projekt source never needs it, so it stays usable
-# on an instance without one.
+# is switched off; a template and the Consul-projekt source never need it, so
+# they stay usable on an instance without one.
 class Adm::Projekts::Imports::SourcePickerComponent < ApplicationComponent
   Source = Struct.new(:key, :label, :description, :icon, :url, :needs_ai, keyword_init: true) do
     def available?(ai_available)
@@ -24,6 +24,14 @@ class Adm::Projekts::Imports::SourcePickerComponent < ApplicationComponent
 
     def sources
       [
+        Source.new(
+          key: "template",
+          label: t("adm.projekts.imports.sources.template.label"),
+          description: t("adm.projekts.imports.sources.template.description"),
+          icon: "dashboard_customize",
+          url: helpers.new_adm_projekts_imports_from_template_path,
+          needs_ai: false
+        ),
         Source.new(
           key: "file",
           label: t("adm.projekts.imports.sources.file.label"),

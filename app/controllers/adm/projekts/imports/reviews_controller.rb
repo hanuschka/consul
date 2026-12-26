@@ -9,8 +9,16 @@ class Adm::Projekts::Imports::ReviewsController < Adm::Projekts::BaseController
   before_action :find_projekt_import
   before_action :ensure_review_step!
   before_action :redirect_submitting_import, only: [:show, :execute]
+  before_action :reject_template_update, only: :update
 
   def show
+    if @projekt_import.from_template?
+      assign_breadcrumbs
+
+      render :template
+      return
+    end
+
     @review_form = ProjektImport::ReviewForm.from_overlay(@projekt_import.overlay)
     assign_form_context
   end
@@ -30,6 +38,11 @@ class Adm::Projekts::Imports::ReviewsController < Adm::Projekts::BaseController
   # The overlay is saved before it is checked, as autosave would have done, so
   # a refused build loses nothing the admin typed.
   def execute
+    if @projekt_import.from_template?
+      start_submit
+      return
+    end
+
     @projekt_import.apply_overlay!(overlay_params)
     @review_form = ProjektImport::ReviewForm.from_overlay(@projekt_import.overlay)
 
@@ -40,12 +53,23 @@ class Adm::Projekts::Imports::ReviewsController < Adm::Projekts::BaseController
       return
     end
 
-    ProjektImports::StartSubmitService.call(projekt_import: @projekt_import)
-
-    redirect_to adm_projekts_import_path(@projekt_import)
+    start_submit
   end
 
   private
+
+    def start_submit
+      ProjektImports::StartSubmitService.call(projekt_import: @projekt_import)
+
+      redirect_to adm_projekts_import_path(@projekt_import)
+    end
+
+    # What a template asked for is changed on its own form.
+    def reject_template_update
+      return if !@projekt_import.from_template?
+
+      redirect_to edit_adm_projekts_import_template_details_path(@projekt_import)
+    end
 
     def assign_form_context
       @overlay = @projekt_import.overlay
@@ -53,10 +77,20 @@ class Adm::Projekts::Imports::ReviewsController < Adm::Projekts::BaseController
       @execute_url = execute_adm_projekts_import_review_path(@projekt_import)
       @autosave_url = adm_projekts_import_review_path(@projekt_import)
 
+      assign_breadcrumbs
+    end
+
+    def review_title
+      return t("adm.projekts.templates.review.title") if @projekt_import.from_template?
+
+      t("adm.projekts.imports.reviews.show.title")
+    end
+
+    def assign_breadcrumbs
       @breadcrumbs = [
         { name: t("adm.projekts.home.title"), url: adm_projekts_root_path },
         { name: t("adm.projekts.imports.index.title"), url: adm_projekts_imports_path },
-        { name: t("adm.projekts.imports.reviews.show.title") }
+        { name: review_title }
       ]
     end
 

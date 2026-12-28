@@ -173,6 +173,8 @@ Dieses Logo sollte gut auf hellem und dunklem Hintergrund lesbar sein, da es üb
           subtitle_description: "Der Untertitel wird direkt unterhalb des Kopfzeilentitels über dem Hintergrundbild angezeigt. Bleibt das Feld leer, wird kein Untertitel dargestellt."
           landing_hide_title_and_subtitle_label: Titel und Untertitel auf der Themenseite ausblenden
           landing_hide_title_and_subtitle_description: "Blendet den Titel und Untertitel der Themenseite im Frontend aus. Diese Angaben dienen dann ausschließlich der internen Konfiguration und werden nicht über dem Hintergrundbild angezeigt."
+          landing_header_title_large_label: Kopfzeilentitel groß über dem Untertitel
+          landing_header_title_large_description: "Zeigt den Kopfzeilentitel groß und in der Farbe der Plattform an, den Untertitel klein darunter. Ohne diese Einstellung steht der Kopfzeilentitel klein über dem groß dargestellten Untertitel. Aktivieren Sie die Einstellung, wenn der Name der Themenseite die Überschrift sein soll und der Untertitel sie erläutert."
 
 
           landing_site_logo_follow_to_landing_page_label: Klick auf Logo führt zu dieser Zielseite
@@ -180,9 +182,10 @@ Dieses Logo sollte gut auf hellem und dunklem Hintergrund lesbar sein, da es üb
           landing_navigation_link_color_label: Farbe der Links in der Top-Navigation
           landing_navigation_link_color_description: "Schriftfarbe der oberen Navigation dieser Landing Page, solange sie über dem Headerbild liegt: Links, Sprachauswahl, Menüsymbol und Konto, mit und ohne Verlauf. Die aufklappenden Menüs bleiben dunkel auf Weiß, nach dem Scrollen ist die Schrift immer dunkel. Wählen Sie eine Farbe, die sich gut vom Headerbild dieser Seite abhebt, etwa Weiß bei einem dunklen Bild ohne Verlauf."
           landing_navigation_over_header_label: Navigation über dem Headerbild
-          landing_navigation_over_header_description: "Legt fest, ob hinter der oberen Navigation über dem Headerbild dieser Landing Page ein heller Verlauf liegt. Ohne Verlauf ist das Headerbild bis zum oberen Rand zu sehen, und statt des normalen Logos erscheint das Logo für transparente Hintergründe, sofern eines hochgeladen ist. Wählen Sie „Ohne Verlauf“, wenn Ihr Headerbild eine Illustration oder Grafik ist, die der Verlauf verdecken würde. Die Schriftfarbe der Navigation legen Sie unter „Farbe der Links in der Top-Navigation“ fest. Nach dem Scrollen ist die Leiste immer weiß mit dunkler Schrift."
+          landing_navigation_over_header_description: "Legt fest, ob hinter der oberen Navigation über dem Headerbild dieser Landing Page ein heller oder ein dunkler Verlauf liegt. Ohne Verlauf ist das Headerbild bis zum oberen Rand zu sehen. Mit dunklem Verlauf und ohne Verlauf erscheint statt des normalen Logos das Logo für transparente Hintergründe, sofern eines hochgeladen ist. Wählen Sie „Mit dunklem Verlauf“ bei einem dunklen oder unruhigen Headerbild und stellen Sie die Farbe der Links dann auf Weiß; wählen Sie „Ohne Verlauf“, wenn Ihr Headerbild eine Illustration oder Grafik ist, die der Verlauf verdecken würde. Die Schriftfarbe der Navigation legen Sie unter „Farbe der Links in der Top-Navigation“ fest. Nach dem Scrollen ist die Leiste immer weiß mit dunkler Schrift."
           landing_navigation_over_header_label_options:
             veil: Mit Verlauf
+            veil_dark: Mit dunklem Verlauf
             clear: Ohne Verlauf
           landing_ai_context_label: KI-Kontext dieser Landing Page
           landing_ai_context_description: "Hier hinterlegen Sie Hintergrundinformationen, die nur für diese Landing Page gelten, zum Beispiel Name und Anrede der jeweiligen Kommune. Der Text wird nirgends öffentlich angezeigt, sondern ersetzt für alle Auswertungen dieser Landing Page den plattformweiten KI-Kontext. Füllen Sie das Feld aus, wenn auf dieser Plattform mehrere Kommunen mit eigener Ansprache vertreten sind."

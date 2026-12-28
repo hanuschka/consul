@@ -2,8 +2,12 @@
 <% pending = provider.auto_join_emails.size %>
 <tr id="<%= dom_id(provider) %>" class="kern-table__row">
   <th scope="row" class="kern-table__header" data-field="name">
-    <%= link_to provider.name, edit_adm_offers_provider_path(provider), class: "kern-link",
-                data: { turbo_frame: "_top" } %>
+    <span class="d-flex align-items-center gap-2">
+      <%= offer_provider_logo_tag(provider, width: 28, height: 28, class: "flex-shrink-0",
+                                  style: "object-fit: contain;") %>
+      <%= link_to provider.name, edit_adm_offers_provider_path(provider), class: "kern-link",
+                  data: { turbo_frame: "_top" } %>
+    </span>
   </th>
   <td class="kern-table__cell" data-field="addresses">
     <% if registered + pending > 0 %>

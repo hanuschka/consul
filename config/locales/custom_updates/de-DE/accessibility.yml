@@ -154,7 +154,7 @@ de:
       projekts_filter:
         arrow_label: Unterprojekte unschalten
         projekt_name: "Projekt Name: %{projekt_name}"
-        resource_count: "Anzahl der Beitrage: %{resource_count}"
+        resource_count: "Anzahl der Beiträge: %{resource_count}"
       df_category_filter:
         category_name: Kategoriename
       welcome:

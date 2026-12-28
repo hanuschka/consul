@@ -313,10 +313,6 @@ body.custom-new-design main.dt-detail {
     gap: 8px;
     align-items: center;
     margin-top: 16px;
-
-    .resource-topics {
-      flex-wrap: wrap;
-    }
   }
 
   // On a phone the comments are far below the text: a chip beside the topics leads there.
@@ -1123,7 +1119,10 @@ body.custom-new-design main.dt-detail {
     padding-top: 16px;
     border-top: 1px solid var(--dt-line, #dde1e6);
   }
+}
 
+// Sharing, in the side card of a detail page and below the list of the projects.
+body.custom-new-design :is(main.dt-detail, .dt-share-row) {
   .dt-detail-share--title {
     margin: 0 0 10px;
     font-size: 13.5px;
@@ -1178,7 +1177,9 @@ body.custom-new-design main.dt-detail {
       height: 44px !important;
     }
   }
+}
 
+body.custom-new-design main.dt-detail {
   // The cards a phase may add below (documents, follow, report) speak the same language:
   // the frame of every side card (shared/sidebar_card.scss), here with the small label of
   // the cards above as the heading and no icon.
@@ -1196,6 +1197,12 @@ body.custom-new-design main.dt-detail {
 
     .sidebar--icon {
       display: none;
+    }
+
+    // Folded, the heading is all the card shows: it stands in the middle of the card, not
+    // on its lower edge.
+    &[aria-expanded="false"] {
+      padding-bottom: 18px;
     }
   }
 
@@ -1707,6 +1714,8 @@ body.custom-new-design main.dt-detail {
     // The form is a sheet of its own from edge to edge, like the sheet above.
     .dt-detail-form {
       margin-right: -$mobile-side-padding;
+      // The side cards follow below the form here; they keep the gap of two blocks.
+      margin-bottom: 20px;
       margin-left: -$mobile-side-padding;
       border-right: 0;
       border-left: 0;

@@ -75,6 +75,39 @@ describe "CSV exports of a matrix question" do
     ]
   end
 
+  describe "inside a bundle" do
+    let(:bundle) { create(:poll_question, :bundle, poll: poll, given_order: 1, title: "Ihr Viertel") }
+    let(:matrix) do
+      create(:poll_question, :matrix, poll: poll, parent_question: bundle, title: "Zufriedenheit",
+                                      votation_type: VotationType.new(vote_type: :matrix, max_votes: 1))
+    end
+
+    it "lists the totals of the matrix row by row under its bundle" do
+      lines = parse(CsvServices::PollAnswersVotesExporter.new(poll).call)
+      bundle_line = lines.index { |line| line.first.to_s.start_with?("Ihr Viertel") }
+      parken = lines.index { |line| line.first.to_s.start_with?("Zufriedenheit: Parken") }
+      radwege = lines.index { |line| line.first.to_s.start_with?("Zufriedenheit: Radwege") }
+
+      expect(parken).to be > bundle_line
+      expect(lines[parken].first).to include("Antwortende: 2")
+      expect(lines[parken + 1].first(2)).to eq %w[zufrieden 1]
+      expect(lines[parken + 2].first(2)).to eq %w[unzufrieden 1]
+      expect(lines[radwege + 1].first(2)).to eq %w[zufrieden 0]
+      expect(lines[radwege + 2].first(2)).to eq %w[unzufrieden 1]
+      expect(lines.map(&:first)).not_to include("Zufriedenheit (Antwortende: 2)")
+    end
+
+    it "crosses the cells of the matrix with the answers of another question" do
+      lines = parse(CsvServices::PollQuestionAnswersVotesExporter.new(other).call)
+      label = "Zufriedenheit (Ihr Viertel): Parken"
+      parken_zufrieden = lines.find { |line| line.first(2) == [label, "zufrieden"] }
+      parken_unzufrieden = lines.find { |line| line.first(2) == [label, "unzufrieden"] }
+
+      expect(parken_zufrieden.values_at(2, 4)).to eq %w[1 0]
+      expect(parken_unzufrieden.values_at(2, 4)).to eq %w[0 1]
+    end
+  end
+
   it "keeps the columns of the single answers as they were for a poll without a matrix question" do
     plain_poll = create(:poll)
     question = create(:poll_question, poll: plain_poll)

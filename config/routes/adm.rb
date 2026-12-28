@@ -69,6 +69,9 @@ namespace :adm do
   resources :age_ranges, only: [:index, :new, :create, :edit, :update, :destroy] do
     patch :reorder, on: :collection
   end
+  resources :sdg_goals, only: [:index, :new, :create, :edit, :update, :destroy] do
+    patch :reorder, on: :collection
+  end
   # application
 
   # profiles

@@ -13,7 +13,8 @@ class Projekts::CopyService < ApplicationService
       bundle: Projekts::SerializeForCopy.call(source: source),
       copy: copy,
       record_copier: record_copier,
-      id_map: id_map
+      id_map: id_map,
+      source_hosts: own_hosts
     )
     return result if !result.success?
 
@@ -30,11 +31,16 @@ class Projekts::CopyService < ApplicationService
 
     attr_reader :source, :copy, :id_map
 
+    def own_hosts
+      [Setting["url"].to_s[%r{\Ahttps?://([^/?#]+)}i, 1], UrlOptions.default&.dig(:host)]
+    end
+
     def record_copier
       Projekts::Copying::RecordCopier.new(
         id_map: id_map,
         reader: Projekts::Copying::AttributeReader.new(author: copy.author),
-        blob_copier: Projekts::Copying::BlobCopier.new(id_map: id_map)
+        blob_copier: Projekts::Copying::BlobCopier.new(id_map: id_map),
+        enforce_validations: false
       )
     end
 end

@@ -9,18 +9,18 @@ class Offers::TableComponent < Resources::List::TableComponent
   STATE_ICONS = { suspended: "eye-slash", deactivated: "power-off", expired: "calendar-times" }.freeze
   TITLE_ORDERS = { ascending: "title", descending: "title_desc", first: :ascending }.freeze
 
-  def initialize(offers:, categories_by_kind:, caption: nil, orders: nil, **options)
+  def initialize(offers:, category_groups:, caption: nil, orders: nil, **options)
     orders ||= TITLE_ORDERS.values_at(:ascending, :descending)
     super(resources: offers, caption: caption, orders: orders, **options)
-    @categories_by_kind = categories_by_kind
+    @category_groups = category_groups
   end
 
   def columns
     @columns ||= [
       column(:title, t("custom.offers.index.table.columns.title"), order: TITLE_ORDERS),
       column(:provider, Offer.human_attribute_name(:provider), phone: :meta),
-      *category_kinds.map do |kind|
-        column(:"category_#{kind}", t("activerecord.attributes.offer/category.kinds.#{kind}"), phone: :meta)
+      *@category_groups.map do |group|
+        column(:"category_#{group.param_key}", group.name, phone: :meta)
       end,
       column(:location_type, t("custom.offers.index.table.columns.location_type"))
     ]
@@ -56,8 +56,8 @@ class Offers::TableComponent < Resources::List::TableComponent
   end
 
   def cell(offer, column)
-    kind = column.key.to_s.delete_prefix("category_")
-    return quiet(category_names(offer, kind)) if kind != column.key.to_s
+    group = groups_by_param_key[column.key.to_s.delete_prefix("category_")]
+    return quiet(category_names(offer, group)) if group
 
     super
   end
@@ -72,11 +72,11 @@ class Offers::TableComponent < Resources::List::TableComponent
 
   private
 
-    def category_kinds
-      @category_kinds ||= Offer::Category::KINDS.select { |kind| @categories_by_kind[kind].present? }
+    def groups_by_param_key
+      @groups_by_param_key ||= @category_groups.index_by(&:param_key)
     end
 
-    def category_names(offer, kind)
-      offer.categories_of(kind).map(&:name).select(&:present?).join(", ")
+    def category_names(offer, group)
+      offer.categories_of(group).map(&:name).select(&:present?).join(", ")
     end
 end

@@ -194,6 +194,61 @@ describe "The working group of an entry", type: :request do
     end
   end
 
+  describe "the page of a group without a topic" do
+    it "leads a visitor to the login and from there back to the group" do
+      logout
+      member.update!(password: "a-Long-Passw0rd!", password_confirmation: "a-Long-Passw0rd!")
+
+      get community_path(community)
+
+      expect(response).to redirect_to(new_user_session_path)
+
+      post user_session_path, params: { user: { login: member.email, password: "a-Long-Passw0rd!" }}
+
+      expect(response).to redirect_to(community_path(community))
+    end
+
+    it "leads somebody who is logged in but may not take part to the homepage with the reason" do
+      login_as(create(:user))
+      projekt_phase.update!(start_date: 3.days.ago, end_date: 1.day.ago)
+
+      get community_path(community)
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to be_present
+    end
+
+    it "is open to a visitor once it has a topic" do
+      topic
+      logout
+
+      get community_path(community)
+
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
+  describe "the page of the group while the feature is switched off" do
+    before { Setting["feature.community"] = nil }
+
+    it "leads a visitor to the homepage without a message" do
+      logout
+
+      get community_path(community)
+
+      expect(response).to redirect_to(root_path)
+      expect(flash).to be_empty
+    end
+
+    it "leads the administration to the homepage" do
+      login_as(create(:administrator).user)
+
+      get community_path(community)
+
+      expect(response).to redirect_to(root_path)
+    end
+  end
+
   describe "the page of a topic" do
     it "carries the title as the heading, then who brought it in, the text and the comments" do
       shown = topic(description: "First line\nSecond <b>line</b>", created_at: Time.zone.local(2026, 12, 6, 10))

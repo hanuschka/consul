@@ -1,5 +1,7 @@
 App.Studio.ContentBlocks.DraftStore = {
   storePreviousVersion(contentBlock) {
+    App.Studio.utils.detachImageCredits(contentBlock);
+
     contentBlock.dataset.previousContentBlockHtml =
       App.Studio.utils.resetMapEmbeds(contentBlock.innerHTML.trim());
   },
@@ -12,6 +14,8 @@ App.Studio.ContentBlocks.DraftStore = {
       App.Studio.ContentBlocks.DomHelpers.reinitPluginElementsAndWidgets(contentBlock)
       App.Studio.ContentBlocks.MapEmbed.hydrateIn(contentBlock)
     }
+
+    App.Studio.utils.restoreImageCreditsLater(contentBlock);
   }
 };
 

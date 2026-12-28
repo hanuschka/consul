@@ -31,12 +31,13 @@ describe NotificationServiceMailer, "contribution mails" do
       expect(mail.subject).to eq default_subject(:new_proposal)
     end
 
-    it "greets the user and links to the proposal by its title" do
+    it "greets the user, links to the proposal by its title and to the switches that stop the mail" do
       body = mail.body.decoded
 
       expect(body).to include "#{user.recipient_greeting},"
       expect(body).to include "Ein Spielplatz am Fluss"
       expect(body).to include helpers.proposal_path(proposal)
+      expect(body).to include helpers.account_path(view: "settings")
     end
 
     it "uses the customized template of the proposal's phase" do
@@ -93,12 +94,13 @@ describe NotificationServiceMailer, "contribution mails" do
       expect(mail.subject).to eq default_subject(:new_poll)
     end
 
-    it "links to the poll by its name" do
+    it "links to the poll by its name and lets the follower unfollow without signing in" do
       body = mail.body.decoded
 
       expect(body).to include "#{user.recipient_greeting},"
       expect(body).to include "Neue Umfrage zur Verkehrsfuehrung"
       expect(body).to include helpers.poll_path(poll)
+      expect(body).to include helpers.edit_subscriptions_path(token: user.reload.subscriptions_token)
     end
 
     it "uses the customized template of the poll's phase" do

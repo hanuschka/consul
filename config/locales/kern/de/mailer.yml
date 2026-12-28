@@ -104,6 +104,10 @@ de:
       title: Benachrichtigung über neuen Vorschlag
       description: Wird an Abonnenten gesendet, wenn ein neuer Vorschlag eingereicht wurde.
       recipient: Alle Nutzer, die das Projekt abonniert haben.
+    new_formular_answer:
+      title: Benachrichtigung über neuen Formulareingang
+      description: Wird an Mitarbeitende gesendet, wenn jemand das Formular dieser Phase abschickt. Die Antworten stehen nicht in der E-Mail.
+      recipient: Administratoren, Sachbearbeiter und Projektmanager des Projekts mit der Einstellung „Neue Formulareingänge“ in ihrem Konto.
     new_poll:
       title: Benachrichtigung über neue Abstimmung
       description: Wird an Abonnenten gesendet, wenn eine neue Abstimmung erstellt wurde.
@@ -205,6 +209,11 @@ de:
       title: Änderung an einem gefolgten Anliegen
       description: Wird an alle gesendet, die einem Anliegen folgen, sobald es sich ändert. Wer die Änderung selbst vorgenommen hat, erhält keine E-Mail.
       recipient: Alle, die dem Anliegen folgen.
+  idea_mailer:
+    notify_author_about_official_answer:
+      title: Offizielle Antwort zur Idee
+      description: Wird an die einreichende Person gesendet, sobald ihre Idee zum ersten Mal eine offizielle Antwort erhält. Spätere Änderungen der Antwort lösen keine weitere E-Mail aus. Der Versand lässt sich in den Einstellungen der Ideenplattform über „E-Mail-Benachrichtigung bei offizieller Antwort“ abschalten.
+      recipient: Die Person, die die Idee eingereicht hat.
   mailers:
     welcome:
       subject: "Willkommen bei %{org_name}"

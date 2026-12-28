@@ -1,13 +1,31 @@
+<%
+  # The links of the notice (custom/klaro_banner.js): privacy policy and imprint stay
+  # reachable from the notice itself.
+  klaro_imprint = SiteCustomization::Page.find_by(footer_key: "impressum", status: "published")
+  klaro_links = [{ key: "privacy", url: "/privacy" }]
+  klaro_links << { title: klaro_imprint.title, url: page_path(klaro_imprint.slug) } if klaro_imprint
+%>
 <script>
   if (typeof klaroConfig !== "undefined") {
     <% if extended_feature?("general.enable_google_translate") %>
-      klaroConfig.services.unshift({
+      klaroConfig.services.push({
         name: 'google_translate_accepted',
         default: false,
-        purposes: ['translation'],
+        purposes: [],
         translations: {
-          en: { title: 'Google Translate' },
-          de: { title: 'Google Übersetzer' }
+          en: {
+            title: 'Google Translate',
+            description: 'Translates the page into other languages. Content is loaded from Google and data is sent to Google.'
+          },
+          de: {
+            title: 'Google Übersetzer',
+            description: 'Übersetzt die Seite in andere Sprachen. Dabei werden Inhalte von Google geladen und Daten an Google übertragen.'
+          }
+        },
+        // The text of the notice while this is the only optional service.
+        noticeDescription: {
+          en: 'This platform sets necessary cookies. We only load <strong>Google Translate</strong> with your consent, data is then sent to Google. Consent is voluntary, you can change it at any time under “Cookie Settings” at the bottom of the page.',
+          de: 'Diese Plattform setzt notwendige Cookies. Den <strong>Google Übersetzer</strong> laden wir nur mit Ihrer Einwilligung, dabei gehen Daten an Google. Die Einwilligung ist freiwillig, Sie können sie jederzeit unter „Cookie Einstellungen“ am Seitenende ändern.'
         },
         cookies: ['googtrans'],
         callback: function(consent, service) {
@@ -20,16 +38,26 @@
         }
       });
     <% end %>
-    <%# Future setting-driven Klaro services: add more feature-gated unshift blocks here. %>
+    <%# Future setting-driven Klaro services: add more feature-gated push blocks here. From two
+        optional services on the notice offers a switch per service (custom/klaro_banner.js). %>
 
-    if (!klaroConfig.services.some(function(service) { return !service.required; })) {
-      klaroConfig.acceptAll = false;
-      klaroConfig.hideDeclineAll = true;
-      klaroConfig.hideLearnMore = true;
-      klaroConfig.translations.de.ok = 'OK';
-      klaroConfig.translations.de.consentNotice.description = 'Diese Plattform verwendet nur Cookies, die für ihren Betrieb notwendig sind. Mehr dazu in unserer {privacyPolicy}.';
-      klaroConfig.translations.en.ok = 'OK';
-      klaroConfig.translations.en.consentNotice.description = 'This platform only uses cookies that are necessary for it to run. Learn more in our {privacyPolicy}.';
-    }
+    klaroConfig.bannerLinks = <%= raw json_escape(klaro_links.to_json) %>;
+
+    (function() {
+      var optional = klaroConfig.services.filter(function(service) { return !service.required; });
+
+      if (optional.length === 0) {
+        klaroConfig.acceptAll = false;
+        klaroConfig.hideDeclineAll = true;
+        klaroConfig.hideLearnMore = true;
+        klaroConfig.translations.de.ok = 'OK';
+        klaroConfig.translations.de.consentNotice.description = 'Diese Plattform verwendet nur Cookies, die für ihren Betrieb notwendig sind. Mehr dazu in der {privacyPolicy}.';
+        klaroConfig.translations.en.ok = 'OK';
+        klaroConfig.translations.en.consentNotice.description = 'This platform only uses cookies that are necessary for it to run. Learn more in our {privacyPolicy}.';
+      } else if (optional.length === 1 && optional[0].noticeDescription) {
+        klaroConfig.translations.de.consentNotice.description = optional[0].noticeDescription.de;
+        klaroConfig.translations.en.consentNotice.description = optional[0].noticeDescription.en;
+      }
+    })();
   }
 </script>

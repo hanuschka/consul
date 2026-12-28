@@ -1,0 +1,13 @@
+<div class="dt-dashboard-head <%= "-plain" unless entry? %>">
+  <%= back_link_to(back_url, back_text) %>
+
+  <h1 class="dt-dashboard-head--title"><%= title %></h1>
+
+  <% if content.present? %>
+    <div class="dt-dashboard-head--intro"><%= content %></div>
+  <% end %>
+
+  <% if entry? %>
+    <%= render Proposals::DashboardEntryComponent.new(proposal) %>
+  <% end %>
+</div>

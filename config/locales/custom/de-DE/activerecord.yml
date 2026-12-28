@@ -177,6 +177,7 @@ de:
         procedure_step_id: "Verfahrensschritt"
         topics: "Schwerpunktmäßig betroffene Kategorien"
         links: "Links und Dokumente"
+        image: "Bild"
         internal_notes: "Interne Notizen"
         contact_name: "Name der Ansprechperson"
         contact_role: "Funktion der Ansprechperson"
@@ -238,20 +239,18 @@ de:
       offer/provider:
         name: "Name"
         email_list: "E-Mail-Adressen"
+        logo: "Logo"
       offer/translation:
         title: "Titel"
         short_description: "Kurzbeschreibung"
       offer/category:
         name: "Name"
-        kind: "Kategorie"
-        kinds:
-          offer_type: "Angebotsart"
-          target_group: "Zielgruppe"
-          costs: "Kosten"
-          accessibility: "Barrierefreiheit"
-          social_area: "Sozialraum"
       offer/category/translation:
         name: "Name"
+      offer/category_group:
+        name: "Name der Gruppe"
+      offer/category_group/translation:
+        name: "Name der Gruppe"
       deficiency_report:
         admin_accepted: "Sichtbarkeit"
         admin_accepted_true: "Veröffentlicht"
@@ -499,11 +498,13 @@ de:
         landing_show_in_top_nav: "Themen/Gebietsseite in der Hauptnavigation anzeigen"
 
         landing_hide_title_and_subtitle: "Informationsbox mit Titel und Untertitel ausblenden"
+        landing_header_title_large: "Kopfzeilentitel groß über dem Untertitel"
         landing_mobile_header_image: "Mobile Header Bild"
         landing_site_logo: "Site logo"
         landing_site_logo_for_white_background: "Site logo for white background"
 
         landing_navigation_link_color: "Farbe der Links in der Top-Navigation"
+        landing_navigation_over_header: "Navigation über dem Headerbild"
         landing_site_logo_follow_to_landing_page: "Klick auf Logo führt auf die Zielseite, statt auf die Homepage"
       tag:
         name: "Geben Sie den Namen des Tags ein"
@@ -668,6 +669,11 @@ de:
           nested_working_copy: "Zu einer Bearbeitungsfassung kann keine weitere Bearbeitungsfassung angelegt werden."
         offer:
           category_required: "Bitte wählen Sie mindestens einen Wert für „%{category}“ aus."
+        offer/category_group:
+          in_use: "Diese Gruppe kann nicht gelöscht werden, weil ihre Werte noch in Einträgen verwendet werden."
+          attributes:
+            name:
+              reserved_for_csv: "ist bereits der Name einer festen Spalte im CSV-Export"
         offer/provider:
           invalid_emails: "Diese E-Mail-Adressen sind ungültig: %{emails}"
         projekt:

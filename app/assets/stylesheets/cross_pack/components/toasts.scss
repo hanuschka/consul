@@ -3,18 +3,40 @@
 // Cross-pack: the main app via the cross_pack glob, /adm studio pages
 // via cross_pack.scss. Public header offset lives in
 // custom_new_design/_base.scss.
+//
+// The values are the --dt-* ones of the new design. They are only set under
+// body.custom-new-design, so every use carries its fallback for the other packs.
+
+$toast-gap: 12px;
+$toast-ease-settle: cubic-bezier(0.2, 0, 0, 1);
+$toast-ease-leave: cubic-bezier(0.4, 0, 1, 1);
 
 .toast-stack {
   position: fixed;
   top: 1rem;
   right: 1rem;
-  z-index: 1000;
+  // Above every other layer of the page. Where the browser has a top layer,
+  // flash_messages.js lifts the stack into it as a popover, so that it also lies
+  // above windows opened with showModal(), which no z-index reaches.
+  z-index: 2147483647;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: $toast-gap;
   width: 380px;
   max-width: calc(100% - 2rem);
   pointer-events: none; // clicks pass through gaps; toasts re-enable below
+
+  // What a browser gives a popover by default (centred, framed, padded, on a
+  // background), taken back. Harmless while the stack is no popover.
+  bottom: auto;
+  left: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
 
   @media (max-width: 39.9375em) { // < 640px
     top: calc(0.75rem + env(safe-area-inset-top, 0px));
@@ -26,30 +48,63 @@
 }
 
 .toast {
+  // The colour of the kind of message. It only colours the sign.
+  --toast-kind: var(--dt-muted, #5b6470);
+
+  box-sizing: border-box;
   pointer-events: auto;
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 14px 16px;
-  background: #ffffff;
-  border-radius: 8px;
-  border-left: 4px solid #64748b;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  color: #0f172a;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid var(--dt-line, #dde1e6);
+  border-radius: var(--dt-radius, 14px);
+  // The shadow of the cards, one step deeper: the message floats above the page.
+  box-shadow: 0 1px 2px rgba(27, 31, 36, 0.06), 0 14px 32px -10px rgba(27, 31, 36, 0.3);
+  color: var(--dt-ink, #1b1f24);
   font-size: 16px;
   line-height: 1.45;
-  animation: toast-in 220ms ease-out both;
+  animation: toast-in 220ms $toast-ease-settle both;
 
   &.toast--leaving {
-    animation: toast-out 150ms ease-in both;
+    pointer-events: none;
+    animation: toast-out 180ms $toast-ease-leave both;
+  }
+
+  // The gap a message leaves closes softly, so the ones below do not jump.
+  // flash_messages.js pins the height first, this class lets it run to nothing.
+  &.toast--collapsing {
+    overflow: hidden;
+    height: 0 !important;
+    margin-bottom: -$toast-gap;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-top-width: 0;
+    border-bottom-width: 0;
+    transition: height 180ms $toast-ease-settle, margin-bottom 180ms $toast-ease-settle,
+      padding 180ms $toast-ease-settle, border-width 180ms $toast-ease-settle;
   }
 }
 
+.toast--success { --toast-kind: var(--dt-success, #1a7f37); }
+.toast--info    { --toast-kind: var(--dt-brand-text, var(--brand-color, #004a83)); }
+.toast--warning { --toast-kind: var(--dt-warning, #9a6700); }
+.toast--alert   { --toast-kind: var(--dt-error, #b3261e); }
+
 .toast__icon {
   flex: 0 0 auto;
-  font-size: 20px;
-  line-height: 1.45;
-  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f1f3f5;
+  background: color-mix(in srgb, var(--toast-kind) 12%, #fff);
+  color: var(--toast-kind);
+  font-size: 15px;
+  line-height: 1;
 
   .fa { display: block; }
 }
@@ -57,6 +112,7 @@
 .toast__text {
   flex: 1 1 auto;
   min-width: 0;
+  padding-top: 4px; // centres the first line on the 32px sign
   overflow-wrap: anywhere;
 
   a {
@@ -73,42 +129,26 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  margin: -10px -8px -10px 0; // 44px hit area without inflating the row height
+  margin: -6px -8px -6px 0; // 44px hit area without inflating the row height
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: transparent;
-  color: #64748b;
-  font-size: 20px;
-  line-height: 1;
+  color: var(--dt-muted, #5b6470);
   cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
 
-  &:hover { color: #0f172a; }
+  svg { display: block; }
+
+  &:hover {
+    background: var(--dt-soft, #f5f6f8);
+    color: var(--dt-ink, #1b1f24);
+  }
 
   &:focus-visible {
-    outline: 2px solid #0369a1;
-    outline-offset: 2px;
-    border-radius: 6px;
+    outline: 2px solid var(--dt-ink, #1b1f24);
+    outline-offset: -4px;
   }
-}
-
-.toast--success {
-  border-left-color: #16a34a;
-  .toast__icon { color: #16a34a; }
-}
-
-.toast--info {
-  border-left-color: #0369a1;
-  .toast__icon { color: #0369a1; }
-}
-
-.toast--warning {
-  border-left-color: #b45309;
-  .toast__icon { color: #b45309; }
-}
-
-.toast--alert {
-  border-left-color: #dc2626;
-  .toast__icon { color: #dc2626; }
 }
 
 @keyframes toast-in {
@@ -134,4 +174,6 @@
 @media (prefers-reduced-motion: reduce) {
   .toast            { animation: toast-fade-in 120ms ease both; }
   .toast.toast--leaving { animation: toast-fade-out 120ms ease both; }
+  .toast.toast--collapsing { transition: none; }
+  .toast__close { transition: none; }
 }

@@ -21,7 +21,13 @@ class Widget::Feed < ApplicationRecord
   end
 
   def proposals
-    Proposal.published.not_archived.with_current_projekt.meets_minimum_supports.sort_by_created_at
+    Proposal
+      .published
+      .not_archived
+      .admin_accepted
+      .with_current_projekt
+      .meets_minimum_supports
+      .sort_by_created_at
   end
 
   def debates

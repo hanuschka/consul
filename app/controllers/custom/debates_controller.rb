@@ -8,10 +8,12 @@ class DebatesController < ApplicationController
   include RandomSeed
   include GuestUsers
   include LandingPageResolvable
+  include PhaseSubmissionGuard
 
   before_action :authenticate_user!, except: [:index, :show], unless: -> { current_user&.guest? }
   before_action :set_projekts_for_selector, only: [:new, :edit, :create, :update]
   before_action :set_random_seed, only: :index
+  skip_before_action :parse_search_terms
 
   def index_customization
     if params[:order].nil?
@@ -33,7 +35,7 @@ class DebatesController < ApplicationController
 
     @featured_debates = Debate.featured
 
-    @scoped_projekt_ids = Debate.scoped_projekt_ids_for_index(current_user)
+    @scoped_projekt_ids = Debate.scoped_projekt_ids_for_index(helpers.listing_user)
 
     @top_level_active_projekts = Projekt.top_level.current.where(id: @scoped_projekt_ids)
     @top_level_archived_projekts = Projekt.top_level.expired.where(id: @scoped_projekt_ids)
@@ -50,14 +52,13 @@ class DebatesController < ApplicationController
     @resources = @resources.by_projekt_id(@scoped_projekt_ids)
     @all_resources = @resources
 
-    unless params[:search].present?
-      take_by_my_posts
-      # take_by_tag_names(related_projekts)
-      # take_by_sdgs(related_projekts)
-      take_by_geozone_affiliations
-      take_by_geozone_restrictions
-      take_by_projekts(@scoped_projekt_ids)
-    end
+    # Search term and filters narrow together.
+    take_by_my_posts
+    # take_by_tag_names(related_projekts)
+    # take_by_sdgs(related_projekts)
+    take_by_geozone_affiliations
+    take_by_geozone_restrictions
+    take_by_projekts(@scoped_projekt_ids)
 
     @debates = @resources.perform_sort_by(@current_order, session[:random_seed]).page(params[:page]).per(24)
 
@@ -120,6 +121,10 @@ class DebatesController < ApplicationController
     @debate = Debate.new(custom_debate_params)
     @debate.author = current_user
 
+    if submission_refused?(@debate.projekt_phase)
+      return respond_with_refused_submission(@debate.projekt_phase)
+    end
+
     if @debate.save
       NotificationServices::NewDebateNotifier.new(@debate.id).call
 
@@ -148,6 +153,9 @@ class DebatesController < ApplicationController
   end
 
   def update
+    refused_phase = refused_phase_change(resource, debate_params[:projekt_phase_id])
+    return respond_with_refused_submission(refused_phase) if refused_phase
+
     if resource.update(debate_params)
       redirect_to resource, notice: t("flash.actions.update.#{resource_name.underscore}")
     else
@@ -185,7 +193,7 @@ class DebatesController < ApplicationController
 
     elsif !@projekt.visible_for?(current_user)
       @individual_group_value_names = @projekt.individual_group_values.map(&:name)
-      render "custom/pages/forbidden", layout: false
+      render "custom/pages/forbidden"
 
     elsif Setting.new_design_enabled?
       render :show_new

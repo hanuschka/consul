@@ -1,0 +1,112 @@
+en:
+  activerecord:
+    errors:
+      models:
+        projekt_press_setting:
+          field_too_long: "%{field} is too long (at most %{count} characters)."
+          figure_field_too_long: "Key figure %{position}: %{field} is too long (at most %{count} characters)."
+          too_many_figures: "At most %{count} key figures are possible."
+  adm:
+    projekts:
+      projekts:
+        press:
+          title: Press & publication
+          intro: "What is published after the participation: figures, graphics and texts for press, official gazette and social media. Nothing is sent."
+          no_evaluation: Graphics and texts appear here as soon as the project evaluation has been generated.
+          result_tafel_loading: Loading the result board …
+          insights_loading: Loading the key figures …
+          sources:
+            title: Phases
+            hint: These phases feed the figures, graphics and texts.
+            save_aria: Save phases
+            empty: Please select at least one phase.
+          publish:
+            title: Show on the project page
+            hint: What the project page shows below under the evaluation. Changes are saved immediately.
+          prefill:
+            all_phases: "all phases"
+            headline: This is what you said
+            dank:
+              one: "Thank you! %{number} person took part."
+              other: "Thank you! %{number} people took part."
+            dank_participations:
+              one: "Thank you for %{number} participation!"
+              other: "Thank you for %{number} participations!"
+          content:
+            hint: 'Headline, thanks, up to four figures and the next step. The social media images, the infographic and the text drafts are made from them; they always show the last saved state.'
+            title: Figures for graphics and texts
+            naechste_schritte_hint: What happens with the results and when. The AI does not suggest anything here.
+            dank_update: "The evaluation counts differently by now. Suggestion: “%{dank}”"
+            dank_take_over: "Take over"
+            take_over: Take over from the evaluation
+            add: Add key figure
+            save: Save
+            saved: Saved.
+            suggested: Suggestion from the evaluation, not saved yet.
+            save_aria: Save figures
+            invalid: The input could not be read. Please save again.
+            fields:
+              headline: Headline
+              dank: Thanks
+              kennzahlen: Key figures
+              value: Number
+              label: Label
+              naechste_schritte: What happens next
+          graphics:
+            title: Images for social media
+            hint: Four square images (1080 × 1080 pixels) in the colours of the project page, with logo. They show the saved figures.
+            variants:
+              ergebnis: Result
+              kennzahl: Key figure
+              teilnahme: Participation
+              weiter: What happens next
+            units:
+              people:
+                one: person took part
+                other: people took part
+              participations:
+                one: participation
+                other: participations
+            preview_loading: "Preview is being made …"
+            preview_alt: "Preview: %{name}"
+            download: Download
+            download_all: Download all (ZIP)
+            reasons:
+              no_figures: There is no saved key figure yet.
+              no_participants: Nobody has taken part yet.
+              no_next_steps: '"What happens next" is still empty.'
+              overflow: "A text is too long for the graphic: %{fields}. Please shorten it."
+            unavailable: The graphic cannot be created right now. Please try again later.
+          press:
+            title: Graphics for press and official gazette
+            hint: An infographic, also in greyscale for official gazettes printed in black and white.
+            variants:
+              infografik: Infographic
+              infografik_grau: Infographic in greyscale
+            caption: Caption
+            credit: Image credit
+            package: Download press package
+            package_hint: A ZIP with the press release and the official gazette text (DOCX), the infographic, the infographic in greyscale, the caption and, if a Mitmachbox phase is included, the press photo.
+            photo: Press photo
+            missing: "Not in the package: %{names}."
+          texts:
+            title: Texts
+            hint: Drafts from the saved figures and the evaluation. Only the organisation, project title, project page address, the saved key figures, the titles, periods and figures of the phases and "What happens next" go to the AI, no contributions. Please read them and check the figures before publishing.
+            kinds:
+              press_release: Press release
+              amtsblatt: Text for the official gazette
+              social_post: Social media post
+            draft: Draft with AI
+            redraft: Draft again
+            drafting: Draft is being created …
+            confirm_replace: The edited text will be replaced by a new draft. Continue?
+            confirm_redraft: The text will be replaced by a new draft, unsaved changes will be lost. Continue?
+            replace_refused: The edited text was kept. A new draft replaces it only after confirmation.
+            save: Save
+            save_aria: "Save %{kind}"
+            docx: Download as DOCX
+            counter: "%{count} characters, intended %{from}–%{to}"
+            counter_max: "%{count} characters, at most %{max}"
+            unverified_number: Figure not backed, please check
+            unverified_length: Length outside the intended range, please check
+            failed: The draft did not work out. Please try again later.

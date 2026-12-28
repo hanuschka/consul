@@ -1,6 +1,7 @@
 module Adm
   class AttributeController < Adm::BaseController
     include Translatable
+    include Adm::Projekts::MitmachboxSurveySync
 
     RECORD_CLASS_NAMES =
       Adm::PolicyLookup::POLICY_CLASS_NAMES
@@ -32,6 +33,9 @@ module Adm
       elsif @record.update(permitted_params)
         flash.now[:success] = t(".success")
         register_whatsapp_webhook_if_enabled
+        if params[:attribute] == "phase_tab_name"
+          @mitmachbox_sync_alert = sync_mitmachbox_survey(@record, include_schedule: false)
+        end
       else
         flash.now[:error] = @record.errors.full_messages.to_sentence
       end
@@ -41,8 +45,9 @@ module Adm
           helpers.dom_id(@record, params[:attribute]),
           Adm::AttributeEditorComponent.new(@record, params[:attribute], params[:kind], **component_options)
         ),
-        credits_editor_stream,
-        @whatsapp_webhook_alert
+        image_details_editor_stream,
+        @whatsapp_webhook_alert,
+        @mitmachbox_sync_alert
       ].compact
     end
 
@@ -75,12 +80,12 @@ module Adm
         )
       end
 
-      def credits_editor_stream
+      def image_details_editor_stream
         return if @kind != :image || !@record.has_attribute?(:credits)
 
         turbo_stream.replace(
-          helpers.dom_id(@record, :credits_editor),
-          partial: "adm/shared/image_credits_editor",
+          helpers.dom_id(@record, :details_editor),
+          partial: "adm/shared/image_details_editor",
           locals: { record: @record }
         )
       end

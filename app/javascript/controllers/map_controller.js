@@ -33,7 +33,8 @@ export default class extends Controller {
     mapboxPublicToken: { type: String, default: "" },
     mapboxStyleId: { type: String, default: "" },
     masterportalDefaultIconUrl: { type: String, default: "" },
-    vcMapModuleUrl: { type: String, default: "" }
+    vcMapModuleUrl: { type: String, default: "" },
+    addressSearchUrl: { type: String, default: "" }
   }
 
   async connect() {
@@ -54,6 +55,8 @@ export default class extends Controller {
     if (this.enableSetCenterValue) {
       this.adapter.addSetCenterControl()
     }
+
+    this.adapter.arrangeControls()
 
     if (this.featuresValue && Object.keys(this.featuresValue).length > 0) {
       this.adapter.addFeatures(this.featuresValue, { editable: this.editableValue })
@@ -110,7 +113,8 @@ export default class extends Controller {
       masterportalDefaultIconUrl: this.masterportalDefaultIconUrlValue,
       mapboxPublicToken: this.mapboxPublicTokenValue,
       mapboxStyleId: this.mapboxStyleIdValue,
-      vcMapModuleUrl: this.vcMapModuleUrlValue
+      vcMapModuleUrl: this.vcMapModuleUrlValue,
+      addressSearchUrl: this.addressSearchUrlValue
     }
   }
 
@@ -306,6 +310,8 @@ export default class extends Controller {
     if (this.enableSetCenterValue) {
       this.adapter.addSetCenterControl()
     }
+
+    this.adapter.arrangeControls()
 
     // Restore features
     const features = JSON.parse(savedState.features || "{}")

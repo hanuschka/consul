@@ -1,3 +1,5 @@
+<% provide :title, "#{t("custom.user_resources.sheet.edit.title")}: #{@proposal.title}" %>
+
 <% if @landing_page.present? %>
   <%= render "pages/brand_color_styles", page: @landing_page %>
 <% end %>
@@ -5,5 +7,6 @@
 <%= render UserResources::FormComponent.new(
   @proposal,
   url: proposal_path(@proposal),
-  title: t("proposals.edit.editing")
+  title: t("custom.user_resources.sheet.edit.title"),
+  editing: true
 ) %>

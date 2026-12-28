@@ -1,6 +1,4 @@
 class Adm::IndexTableComponent < ApplicationComponent
-  include Pagy::Frontend
-
   renders_one :toolbar_meta
   renders_many :toolbar_actions
   renders_one :header_row

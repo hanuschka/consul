@@ -1,0 +1,22 @@
+<div class="formular-upload js-formular-upload -<%= formular_field.kind %>" role="group" aria-labelledby="<%= labelled_by %>">
+  <%# The rows stand before the link on purpose: App.Imageable looks for the link right after them. %>
+  <div id="<%= block_id %>" class="formular-upload--rows js-formular-upload-rows <%= "js-nested-image" if image? %>">
+    <% shown = false %>
+    <%= f.fields_for association do |builder| %>
+      <% if !shown && builder.object.formular_field_key == formular_field.key %>
+        <% shown = true %>
+        <%= render FormularAnswers::UploadRowComponent.new(f: builder, formular_field: formular_field,
+                                                           formular_answer: formular_answer) %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%= link_to_add_association f, association, **add_link_options do %>
+    <span class="dt-upload-tile" aria-hidden="true"><i class="fas fa-<%= icon %>"></i></span>
+    <span class="dt-upload-text">
+      <strong><%= empty_title %></strong>
+      <span id="<%= limits_id %>"><%= limits %></span>
+    </span>
+    <span class="dt-upload-button"><%= button_text %></span>
+  <% end %>
+</div>

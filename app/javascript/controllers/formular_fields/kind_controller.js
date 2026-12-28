@@ -10,7 +10,10 @@ export default class extends Controller {
   toggle() {
     const kind = this.element.querySelector("select").value
 
-    this.dropdownFieldsTarget.style.display = kind === "dropdown" ? "block" : "none"
+    // Dropdown and multiple choice (checkbox) both take their choices from the same input.
+    const withChoices = kind === "dropdown" || kind === "checkbox"
+
+    this.dropdownFieldsTarget.style.display = withChoices ? "block" : "none"
     this.emailFieldsTarget.style.display = kind === "email" ? "block" : "none"
   }
 

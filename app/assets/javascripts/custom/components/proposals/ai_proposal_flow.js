@@ -8,6 +8,17 @@
       this.initStep2ImageGeneration();
       this.initStep2SubmitLoader();
       this.initStep2RemoveImage();
+      this.initWaitForms();
+    },
+
+    // A button that starts the evaluation again: the wait is shown like on the step before.
+    initWaitForms() {
+      $(".js-ai-flow-wait-form").on("submit", () => this.showLoader());
+
+      // A step the browser brings back from its memory ("back") must not still wait.
+      $(window).off("pageshow.aiFlow").on("pageshow.aiFlow", (event) => {
+        if (event.originalEvent && event.originalEvent.persisted) this.hideLoader();
+      });
     },
 
     initCharCounter() {
@@ -148,6 +159,9 @@
       const $body = $(".js-ai-flow-body");
 
       $body.addClass("-loading");
+      // The wait lies above the step: nothing below it is reached with the keyboard
+      // meanwhile, so the step is not sent a second time.
+      $body.children().not(".js-ai-proposal-loader").attr("inert", "");
       $(".js-ai-proposal-loader").removeAttr("hidden");
       this.scrollStepToMiddle($body.get(0));
     },
@@ -156,7 +170,7 @@
     // come back to the citizen without a page load and the loader has to be
     // taken down again.
     hideLoader() {
-      $(".js-ai-flow-body").removeClass("-loading");
+      $(".js-ai-flow-body").removeClass("-loading").children().removeAttr("inert");
       $(".js-ai-proposal-loader").attr("hidden", "hidden");
     },
 

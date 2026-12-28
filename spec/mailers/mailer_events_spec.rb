@@ -71,6 +71,14 @@ describe Mailer do
       expect(html_of(email)).to include("Stadtlabor")
     end
 
+    it "gives a confirmed registration the calendar file of the event, a waitlisted none" do
+      confirmed = register(event, "first@beispiel.de")
+      waitlisted = register(event, "second@beispiel.de")
+
+      expect(html_of(Mailer.projekt_event_registration_email(confirmed))).to include("/events/#{event.id}.ics")
+      expect(html_of(Mailer.projekt_event_registration_email(waitlisted))).not_to include(".ics")
+    end
+
     it "sends the waitlist text to a registration beyond the attendee limit" do
       register(event, "first@beispiel.de")
       registration = register(event, "second@beispiel.de")
@@ -146,7 +154,7 @@ describe Mailer do
                                      from: "beteiligung@beispiel.de", body: "<p>Guten Tag Frau Muster</p>",
                                      show_follow_up_button: show_button)
     end
-    let(:recipient) { letter.recipients.create!(formular_answer: answer) }
+    let(:recipient) { letter.recipients.create!(formular_answer: answer, email: "lena@beispiel.de") }
     let(:email) { Mailer.formular_follow_up_letter(letter, recipient) }
 
     it "goes to the address of the recipient" do

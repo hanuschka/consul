@@ -15,22 +15,24 @@ class FormularFollowUpLetter < ApplicationRecord
     sent_at.nil?
   end
 
+  def deliverability
+    FormularFollowUpLetterDeliverabilitiesQuery.call([self], formular.confirmation_email_field).fetch(id)
+  end
+
   def deliver
     run_at = Time.current
 
     recipients_in_batches.each do |recipients_batch|
       recipients_batch.each do |recipient|
-        if recipient.email.present?
-          Mailer.delay(run_at: run_at).formular_follow_up_letter(self, recipient)
-          log_delivery(recipient.email)
-        end
+        Mailer.delay(run_at: run_at).formular_follow_up_letter(self, recipient)
+        log_delivery(recipient.email)
       end
       run_at += 20.minutes
     end
   end
 
   def recipients_in_batches
-    recipients.in_groups_of(1000, false)
+    recipients.deliverable.find_in_batches(batch_size: 1000)
   end
 
   private

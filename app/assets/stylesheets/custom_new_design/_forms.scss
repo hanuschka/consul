@@ -13,9 +13,22 @@
     }
   }
 
+  // The rule above outweighs the error state Foundation gives a field, but only for a
+  // one-line field: it stayed white next to a red text area. Both show an error alike.
+  form [type].is-invalid-input:not(:focus) {
+    @include form-input-error;
+  }
+
   input::placeholder, textarea::placeholder, select {
     color: #67788A;
     visibility: visible;
+  }
+
+  // A browser gives the placeholder of an input a line of its own ("normal"), lower than the
+  // line of the typed text: with Asap it cuts the descenders, the "g" loses its foot. It
+  // takes the line of its input instead.
+  input::placeholder {
+    line-height: inherit;
   }
 
   select {

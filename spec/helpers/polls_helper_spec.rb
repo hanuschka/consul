@@ -5,6 +5,7 @@ describe PollsHelper do
     let(:voting_phase) { create(:projekt).projekt_phases.create!(type: "ProjektPhase::VotingPhase") }
 
     before do
+      allow(helper).to receive(:current_user).and_return(nil)
       ProjektPhaseSetting.find_or_initialize_by(projekt_phase: voting_phase, key: "feature.general.sms_login")
                          .update!(value: "active")
     end

@@ -1,1 +1,6 @@
-../projekt_footer/_newsfeed_phase.html.erb
+<%# The newsfeed of a phase in the new design: the window of rss.app, behind the consent where
+    the instance asks for it. The introduction of the phase stands above it
+    (projekt_footer_new/_phase_with_head). %>
+<div class="projekt-footer--inner">
+  <%= render Projekts::NewsfeedComponent.new(rss_id: @rss_id, rss_type: @rss_type) %>
+</div>

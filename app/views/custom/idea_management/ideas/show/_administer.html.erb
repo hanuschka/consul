@@ -22,7 +22,7 @@
   <%= f.translatable_fields do |translations_form| %>
     <%= translations_form.label :official_answer, t("ideas.show.official_answer_title") %>
     <%= translations_form.text_area :official_answer,
-      value: AdminWYSIWYGSanitizer.new.sanitize(@idea.official_answer),
+      value: AdminWYSIWYGSanitizer.new.sanitize(translations_form.object.official_answer),
       label: false,
       class: "html-area #{ck_editor_class(current_user)}" %>
   <% end %>

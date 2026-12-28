@@ -21,7 +21,6 @@ devise_scope :user do
     to: "users/registrations#update_registered_address_field" # custom line
 
   get "users/registrations/sign_in_guest", to: "users/registrations#sign_in_guest", as: :new_guest_user_registration # custom line
-  post "users/registrations/create_guest", to: "users/registrations#create_guest" # custom line
   delete "users/registrations/sign_out_guest", to: "users/registrations#sign_out_guest", as: :destroy_guest_user_session # custom line
 
   get "users/sms_sign_in", to: "users/sms_sessions#new", as: :new_sms_sign_in

@@ -1,0 +1,17 @@
+<%= link_to url, class: "dt-dashboard-entry" do %>
+  <span class="dt-dashboard-entry--thumb" aria-hidden="true">
+    <% if image_url.present? %>
+      <%= image_tag image_url, alt: "" %>
+    <% else %>
+      <i class="<%= icon %>"></i>
+    <% end %>
+  </span>
+  <span class="dt-dashboard-entry--text">
+    <span class="dt-dashboard-entry--title"><%= resource.title %></span>
+    <span class="dt-dashboard-entry--meta"><%= meta %></span>
+  </span>
+  <span class="dt-dashboard-entry--go">
+    <span><%= t("custom.proposals.dashboard.entry.view") %></span>
+    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+  </span>
+<% end %>

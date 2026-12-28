@@ -1,17 +1,19 @@
 class Admin::LivesubmitCheckbox::Component < ApplicationComponent
-  def initialize(url:, resource_name: , attribute_name:, record_id: nil, current_value:)
+  def initialize(url:, resource_name: , attribute_name:, record_id: nil, current_value:, aria_label: nil)
     @url = url
     @resource_name = resource_name
     @attribute_name = attribute_name
     @record_id = record_id
     @current_value = current_value
+    @aria_label = aria_label
   end
 
   def options
     {
       data: { disable_with: text },
-      "aria-pressed": (@current_value.presence || false).to_s
-    }
+      "aria-pressed": (@current_value.presence || false).to_s,
+      "aria-label": @aria_label
+    }.compact
   end
 
   private

@@ -31,11 +31,13 @@ class Deepl::Client
     @read_timeout = read_timeout
   end
 
-  def translate(texts, target_locale:, source_locale: nil, **options)
+  # mitmachbox: true also allows the languages only a Mitmachbox box carries
+  # (Deepl::Languages::MITMACHBOX_TARGETS).
+  def translate(texts, target_locale:, source_locale: nil, mitmachbox: false, **options)
     values = Array(texts)
     return values.dup if values.all? { |text| text.to_s.blank? }
 
-    target_lang = target_lang_for(target_locale)
+    target_lang = target_lang_for(target_locale, mitmachbox:)
     source_lang = source_locale.present? ? source_lang_for(source_locale) : nil
     html = options[:tag_handling].to_s == "html"
     documents = values.map do |text|
@@ -177,8 +179,12 @@ class Deepl::Client
       }
     end
 
-    def target_lang_for(locale)
-      target_lang = Deepl::Languages.target_for(locale)
+    def target_lang_for(locale, mitmachbox: false)
+      target_lang = if mitmachbox
+                      Deepl::Languages.mitmachbox_target_for(locale)
+                    else
+                      Deepl::Languages.target_for(locale)
+                    end
       return target_lang if target_lang.present?
 
       raise Deepl::UnsupportedLanguageError, "no DeepL target language for locale #{locale.inspect}"

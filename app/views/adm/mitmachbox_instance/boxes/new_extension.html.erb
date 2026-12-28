@@ -1,0 +1,44 @@
+<%# Extending one loan, reached from its row (only loans with an end). The
+    request goes to the operator, the acting admin gets the confirmation. A
+    refused request (422) comes back as this page with the values kept and the
+    platform's reason. The Stimulus guard stops a double submit. %>
+<% scope = "adm.mitmachbox_instance.boxes.request" %>
+<% values = @request_values.to_h %>
+<%= render "adm/mitmachbox_instance/header", page: :boxes, subtitle: t("#{scope}.title_extension"), hint: t("#{scope}.extension_hint") %>
+
+<div class="kern-container my-3 mmb-instance">
+  <%= render "adm/mitmachbox_instance/boxes/loan_line", loan: @loan %>
+
+  <%= form_with url: adm_mitmachbox_box_requests_path, method: :post, html: { id: "mmb-instance-extension-form" },
+        data: { turbo: false, controller: "adm--mitmachbox-submit-guard",
+                action: "submit->adm--mitmachbox-submit-guard#disable",
+                "adm--mitmachbox-submit-guard-busy-text-value": t("#{scope}.sending") } do %>
+    <%= hidden_field_tag "box_request[kind]", "extension", id: nil %>
+    <%= hidden_field_tag "box_request[assignment_id]", params[:assignment_id] || values["assignment_id"], id: nil %>
+    <% if @request_error.present? %>
+      <%= kern_alert(title: @request_error, style: :danger) %>
+    <% end %>
+
+    <div class="kern-row">
+      <div class="kern-col-12 kern-col-lg-8">
+        <div class="mb-3" style="max-width: 16rem;">
+          <%= label_tag "mmb-instance-extension-wanted_until", t("#{scope}.fields.wanted_until"), class: "kern-label" %>
+          <%= date_field_tag "box_request[wanted_until]", values["wanted_until"],
+                id: "mmb-instance-extension-wanted_until", required: true, class: "kern-form-input__input w-100" %>
+        </div>
+
+        <div class="mb-4">
+          <%= label_tag "mmb-instance-extension-message", t("#{scope}.fields.message"), class: "kern-label" %>
+          <%= text_area_tag "box_request[message]", values["message"], id: "mmb-instance-extension-message", rows: 3,
+                maxlength: 2000, class: "kern-form-input__input" %>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <%= kern_button(text: t("#{scope}.submit"), type: :submit,
+            data: { "adm--mitmachbox-submit-guard-target": "submit" }) %>
+      <%= link_to t("#{scope}.cancel"), adm_mitmachbox_boxes_path, class: "kern-link" %>
+    </div>
+  <% end %>
+</div>

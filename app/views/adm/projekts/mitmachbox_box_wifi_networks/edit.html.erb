@@ -1,0 +1,10 @@
+<% title = t(".title", ssid: @network["ssid"]) %>
+<%= content_for :title, title %>
+
+<%= render Adm::HeaderComponent.new(title: title, breadcrumbs: @breadcrumbs, narrow: true, back_button_url: box_path) %>
+
+<div class="kern-container my-5">
+  <%= render "form",
+        url: adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, @network["id"]),
+        method: :patch %>
+</div>

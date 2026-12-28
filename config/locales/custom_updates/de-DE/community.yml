@@ -1,14 +1,29 @@
 de:
   custom:
     community:
+      back_to_entry: Zurück zum Beitrag
+      back_to_community: Zurück zum Arbeitskreis
+      back_to_topic: Zurück zum Thema
+      card:
+        title: Arbeitskreis
+        text: Hier wird über Einzelfragen zu diesem Beitrag beraten.
+        topics: Themen
+        first_topic: Erstes Thema einbringen
       show:
-        title: Arbeitskreis zum nachfolgendem Vorschlag
-        intro: "Für den nachfolgenden Vorschlag hat sich ein Arbeitskreis gebildet, um anhand unterschiedlicher Themen über Detailfragen zu beraten. Sie können einzelne Themen kommentieren oder selbst ein neues Thema einbringen, über das beraten wird."
-        participate: Beteiligen
-        participants: Teilnehmer*innen
+        title: Arbeitskreis
+        intro: "Hier wird über Einzelfragen zu diesem Beitrag beraten. Sie können ein Thema kommentieren oder selbst eines einbringen."
+        topics_title: "Themen (%{count})"
+        new_topic: Thema erstellen
+        empty_title: Noch keine Themen
+        empty_text: Bringen Sie das erste Thema ein, über das der Arbeitskreis beraten soll.
+        empty_closed: In diesem Arbeitskreis wurde noch kein Thema eingebracht.
+        participants: Teilnehmende
+        participants_count:
+          one: 1 Person
+          other: "%{count} Personen"
+        poll: Abstimmung
       sidebar:
         particapate: Mitmachen
-        be_first: Arbeitskreis erstellen
         topic:
-          hide: Ausblenden
-          restore: Einblenden
+          hide: Verbergen
+          restore: Wiederherstellen

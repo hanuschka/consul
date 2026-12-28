@@ -1,0 +1,50 @@
+<li class="new-card dt-dashboard-poll" id="<%= dom_id(poll) %>">
+  <div class="dt-dashboard-poll--heading">
+    <h3 class="dt-dashboard-poll--title">
+      <%= link_to poll.title, proposal_poll_path(proposal, poll) %>
+    </h3>
+    <% if period %>
+      <p class="dt-dashboard-poll--period">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        <span><%= period %></span>
+      </p>
+    <% end %>
+  </div>
+
+  <p class="dt-dashboard-poll--answers"><%= answers %></p>
+
+  <div class="dt-dashboard-poll--foot">
+    <%# Saved at once, as before (App.Forms.submitOnChange). %>
+    <%= form_tag proposal_dashboard_poll_path(proposal, poll), method: :patch, remote: true,
+          class: "dt-dashboard-poll--results", data: { type: :json } do %>
+      <%= hidden_field_tag "poll[results_enabled]", "0", id: nil %>
+      <%= check_box_tag "poll[results_enabled]", "1", poll.results_enabled?,
+            id: results_field_id, class: "js-submit-on-change" %>
+      <%= label_tag results_field_id, t("custom.proposals.dashboard.polls.results_public") %>
+    <% end %>
+
+    <div class="dt-dashboard-actions">
+      <% if editable? %>
+        <%= link_to edit_proposal_dashboard_poll_path(proposal, poll), class: "dt-dashboard-action" do %>
+          <i class="fa fa-edit" aria-hidden="true"></i>
+          <span><%= t("custom.shared.detail.edit") %></span>
+          <span class="show-for-sr">: <%= poll.title %></span>
+        <% end %>
+      <% else %>
+        <%= link_to results_proposal_poll_path(proposal, poll), class: "dt-dashboard-action" do %>
+          <i class="fas fa-chart-bar" aria-hidden="true"></i>
+          <span><%= t("custom.proposals.dashboard.polls.results") %></span>
+          <span class="show-for-sr">: <%= poll.title %></span>
+        <% end %>
+      <% end %>
+
+      <%= button_to proposal_dashboard_poll_path(proposal, poll), method: :delete,
+            class: "dt-dashboard-action -danger",
+            data: { confirm: t("dashboard.polls.poll.alert_notice") } do %>
+        <i class="fa fa-trash" aria-hidden="true"></i>
+        <span><%= t("custom.proposals.dashboard.polls.delete") %></span>
+        <span class="show-for-sr">: <%= poll.title %></span>
+      <% end %>
+    </div>
+  </div>
+</li>

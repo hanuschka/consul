@@ -1,0 +1,10 @@
+de:
+  custom:
+    milestones:
+      title: Meilensteine
+      progress_title: Fortschritt
+      progress_total: insgesamt
+      planned: Geplant
+      opens_in_new_tab: (öffnet in einem neuen Tab)
+      empty_title: Noch keine Meilensteine
+      empty_text: Sobald es Neuigkeiten zum Stand gibt, erscheinen sie hier.

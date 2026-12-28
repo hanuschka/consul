@@ -8,3 +8,128 @@
 .external-video-player-template {
   background-color: $medium-gray-2;
 }
+
+// A video in the text of a redesigned page (Shared::ExternalVideoPlayer, preview): a field
+// in the shape of the video. Where consent is asked for first, the field says whose video
+// it is and offers to load it; the video then takes the very same place. The field gives
+// way where the words need more room than the shape has, so nothing is cut off.
+body.custom-new-design .dt-video {
+  position: relative;
+  display: grid;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+
+  > .external-video-player {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 12px;
+  }
+
+  // Nothing is loaded yet: the empty frame is neither read out nor reached by the keyboard.
+  > .dt-video-consent:not([style*="none"]) + .external-video-player {
+    visibility: hidden;
+  }
+}
+
+body.custom-new-design .dt-video .dt-video-consent {
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 24px;
+  overflow: visible;
+  background: var(--dt-soft, #f5f6f8);
+  border: 1px solid var(--dt-line, #dde1e6);
+  border-radius: 12px;
+  color: var(--dt-ink, #1b1f24);
+  text-align: center;
+  container-type: normal;
+
+  .dt-video-play {
+    flex: none;
+    width: 48px;
+    height: 48px;
+
+    circle {
+      fill: var(--dt-brand, #004a83);
+    }
+
+    path {
+      fill: #fff;
+    }
+  }
+
+  .dt-video-name {
+    margin: 2px 0 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .dt-video-text {
+    max-width: 52ch;
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--dt-muted, #5b6470);
+  }
+
+  .dt-video-button {
+    min-height: 44px;
+    margin: 4px 0 0;
+    padding: 0 20px;
+    background: var(--dt-brand, #004a83);
+    border: 0;
+    border-radius: var(--dt-radius-s, 8px);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 160ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    &:hover,
+    &:focus {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 86%, #000);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .dt-video-button {
+      border: 1px solid ButtonText;
+    }
+  }
+
+  // On a narrow screen the words need the room of the picture.
+  @media (max-width: $small-tablet-viewport-start) {
+    gap: 8px;
+    padding: 14px 16px;
+
+    .dt-video-play {
+      display: none;
+    }
+  }
+}
+
+// Below the description, with the distance of a paragraph of its own.
+body.custom-new-design .dt-detail-text > .dt-detail-video {
+  margin-top: 24px;
+}

@@ -1,6 +1,11 @@
 class Poll::Question::Answer::Stats < Poll::Stats
   alias_method :question_answer, :resource
 
+  def initialize(question_answer, row: nil)
+    super(question_answer)
+    @row = row
+  end
+
   private
 
     def voters
@@ -10,14 +15,11 @@ class Poll::Question::Answer::Stats < Poll::Stats
     end
 
     def participant_user_ids
-      if question_answer.open_answer?
-        question_answer.question.answers
-          .where(question_answer_id: question_answer.id)
-          .where.not(open_answer_text: ["", nil])
-          .pluck(:author_id)
-      else
-        question_answer.question.answers.where(question_answer_id: question_answer.id).pluck(:author_id)
-      end
+      scope = question_answer.question.answers.where(question_answer_id: question_answer.id)
+      scope = scope.where(row_id: @row.id) if @row
+      scope = scope.where.not(open_answer_text: ["", nil]) if question_answer.open_answer?
+
+      scope.pluck(:author_id)
     end
 
     def recounts

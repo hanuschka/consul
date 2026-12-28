@@ -1,0 +1,23 @@
+<% serial = @assignment&.dig("device", "serial") %>
+<% page_title = serial ? t(".title_with_serial", serial: serial) : t(".title") %>
+<%= content_for :title, [@projekt_phase.title, page_title].join(" | ") %>
+
+<%= render Adm::HeaderComponent.new(title: page_title, breadcrumbs: @breadcrumbs, back_button_url: deployments_tab_path) %>
+
+<div class="kern-container my-5">
+  <% if @mitmachbox_error.present? %>
+    <%= kern_alert(title: mitmachbox_error_message(@mitmachbox_error), style: :danger) %>
+  <% else %>
+    <%= render "facts" %>
+
+    <% has_windows = @deployments.any? { |deployment| deployment["windows"].present? } %>
+    <% legacy = !box_capable?("schedule") && !box_capable?("wifi") && !has_windows && @wifi_networks.empty? %>
+
+    <% if legacy %>
+      <p class="kern-body"><%= t("adm.projekts.mitmachbox.boxes.legacy") %></p>
+    <% else %>
+      <%= render "schedule" %>
+      <%= render "wifi" %>
+    <% end %>
+  <% end %>
+</div>

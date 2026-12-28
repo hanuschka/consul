@@ -84,6 +84,7 @@ en:
         multiple_with_weight: Multiple weighted votes
         rating_scale: Rating scale
         map_points: Map question (place pins)
+        matrix: Matrix question
       individual_group:
         visible: Visible
       newsletter:

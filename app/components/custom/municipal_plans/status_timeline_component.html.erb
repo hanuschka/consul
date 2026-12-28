@@ -1,14 +1,11 @@
-<div class="new-card main-content-card municipal-plan-block municipal-plan-timeline">
-  <div class="municipal-plan-block--header">
-    <div class="municipal-plan-block--heading">
-      <span class="municipal-plan-block--icon" aria-hidden="true"><i class="fas fa-route"></i></span>
-      <h2 class="municipal-plan-block--title"><%= t("custom.municipal_plans.show.timeline.title") %></h2>
-    </div>
+<%= render ResourcePage::SectionComponent.new(title: t("custom.municipal_plans.show.timeline.title"),
+                                              html_class: "municipal-plan-timeline") do |section| %>
+  <% section.with_note do %>
     <p class="municipal-plan-timeline--updated">
       <i class="fas fa-sync-alt" aria-hidden="true"></i>
-      <%= updated_on_label %>
+      <%= helpers.municipal_plan_updated_on(municipal_plan) %>
     </p>
-  </div>
+  <% end %>
 
   <ol class="municipal-plan-timeline--stations">
     <% stations.each do |station| %>
@@ -30,4 +27,4 @@
       </li>
     <% end %>
   </ol>
-</div>
+<% end %>

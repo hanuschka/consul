@@ -2,7 +2,7 @@ de:
   custom:
     notification_service_mailers:
       shared:
-        unsubscribe_html: Wenn Sie keine weiteren Benachrichtigungen zu diesem Beitrag bekommen möchten, dann klicken Sie <a href="%{url}" target="_blank">hier</a> und klicken auf die Benachrichtigungsglocke (Sie müssen eingeloggt sein).
+        unsubscribe_html: Sie erhalten diese E-Mail wegen der Einstellungen Ihres Kontos. Wenn Sie keine solchen Benachrichtigungen mehr bekommen möchten, schalten Sie sie in Ihrem <a href="%{url}" target="_blank">Konto unter „Einstellungen“</a> ab (Sie müssen eingeloggt sein).
       overdue_deficiency_reports:
         subject: Mangel wurde noch nicht bearbeitet
         p1_s: Ihnen wurde ein Mangel zur Bearbeitung zugewiesen, welcher noch nicht bearbeitet wurde.
@@ -26,6 +26,10 @@ de:
       new_proposal:
         subject: "Neuer Vorschlag auf der Beteiligungsplattform"
         p1: "es ist ein neuer Vorschlag auf der Beteiligungsplattform eingegangen oder ein bestehender Vorschlag wurde geändert."
+      new_formular_answer:
+        subject: "Neuer Formulareingang auf der Beteiligungsplattform"
+        p1: "im Projekt „%{projekt_title}“ ist in der Phase „%{phase_title}“ am %{answer_time} ein neuer Formulareingang eingegangen."
+        link: Eingänge dieser Phase im Adminbereich ansehen
       new_debate:
         subject: "Neuer Diskussionsbeitrag auf der Beteiligungsplattform"
         p1: "es ist ein neuer Diskussionsbeitrag auf der Beteiligungsplattform erstellt worden."

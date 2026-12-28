@@ -67,6 +67,14 @@
       </div>
     </div>
 
+    <p
+      class="file-upload-manager-dialog--list-error js-file-upload-manager-list-error"
+      role="alert"
+      hidden
+    >
+      <%= t("custom.studio.file_manager.list_load_failed") %>
+    </p>
+
     <!-- Main content area -->
     <div class="file-upload-manager-dialog--body js-file-upload-manager-dialog--body">
       <div class="file-upload-manager-dialog--grid-wrapper">
@@ -82,7 +90,14 @@
 
     <!-- Template for temporary uploading images -->
     <template class="js-file-upload-manager-uploading-template">
-      <div class="file-upload-manager-dialog--item -uploading" data-id="">
+      <div
+        class="file-upload-manager-dialog--item -uploading"
+        role="button"
+        tabindex="0"
+        aria-pressed="false"
+        data-id=""
+        data-previewable="true"
+      >
         <div class="file-upload-manager-dialog--item-thumb">
           <div class="file-upload-manager-dialog--item-uploading">
             <div class="file-upload-manager-dialog--item-thumb-overlay-backdrop"></div>
@@ -103,6 +118,12 @@
         </div>
       </div>
     </template>
+
+    <% if type == "picture" %>
+      <template class="js-file-upload-manager-placeholder-template">
+        <%= render "file_manager/images/thumbnail_placeholder" %>
+      </template>
+    <% end %>
 
     <div class="file-upload-manager-dialog--footer">
       <button type="button" class="studio-edit-button -green image-upload-gallery--select-image-btn js-file-upload-manager-select">

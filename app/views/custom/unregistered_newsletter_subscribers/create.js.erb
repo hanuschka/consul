@@ -1,7 +1,11 @@
 <% if @existing_unregistered_newsletter_subscriber&.confirmed? %>
+  <% tone = "-info" %>
   <% text = t("custom.newsletters.subscription.already_subscribed", email: @subscriber_email) %>
 <% else %>
-    <% text = t("custom.newsletters.subscription.please_confirm", email: @subscriber_email) %>
+  <% tone = "-success" %>
+  <% text = t("custom.newsletters.subscription.please_confirm", email: @subscriber_email) %>
 <% end %>
+<%# The answer takes the place of the form as a notice and gets the focus, so it is read out. %>
+<% notice = tag.div(tag.p(text), class: "dt-notice #{tone} js-newsletter-answer", role: "status", tabindex: "-1") %>
 
-$("#newsletter-subscribtion-form").html("<%= j text %>")
+$("#newsletter-subscribtion-form").html("<%= j notice %>").find(".js-newsletter-answer").trigger("focus");

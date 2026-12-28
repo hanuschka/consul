@@ -213,13 +213,16 @@ en:
           title: Questions
           create_question: Create normal question
           create_bundle_question: Create question bundle
-          create_matrix_question: Create matrix question
           download_individual_answers: Download individual answers
+          download_individual_answers_with_address_grouping: Individual answers with address grouping
           test_mode:
             banner_title: Test mode
             banner_text: This poll is in test mode. You can freely edit answers and questions and cast test votes. All test votes will be permanently deleted when you go live.
             go_live: Publish poll
             go_live_confirm: Publish this poll? All test votes will be permanently deleted and the poll becomes publicly available. This cannot be undone.
+            go_live_confirm_with_booth_votes:
+              one: Polling officers have already recorded %{count} ballot. Publishing the poll permanently deletes it together with all test votes. Publish the poll anyway?
+              other: Polling officers have already recorded %{count} ballots. Publishing the poll permanently deletes them together with all test votes. Publish the poll anyway?
           intro_text_p1: >
             Here you manage the questions of this voting phase. There are three question types:
           intro_question_types:
@@ -270,6 +273,7 @@ en:
             bundle_question: Question bundle
             matrix_question: Matrix question
             edit_answers: Answer list
+            matrix_rows_and_answers: Rows and answers
             edit_questions: Question list
             edit_question: Edit question
             edit_bundle_question: Edit question bundle
@@ -508,7 +512,11 @@ en:
             draft: Draft
             sent_at: "Sent on %{date}"
             send_emails: Send emails
-            send_confirm: Are you sure you want to send the emails?
+            send_confirm:
+              one: Send the email to 1 recipient?
+              other: Send the emails to %{count} recipients?
+            of_selected: "of %{count} selected"
+            not_sendable: Cannot be sent
             delete_confirm: Are you sure you want to delete this draft?
         budget_phases:
           title: Phases

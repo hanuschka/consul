@@ -17,10 +17,13 @@ class IdeasController < ApplicationController
   has_orders ->(c) { Idea.idea_orders }, only: :index
   has_orders %w[newest most_voted oldest], only: :show
 
+  helper_method :resource_model, :resource_name
+
   def index
     authorize! :index, Idea
 
     @ideas = Idea.accepted
+    @ideas = @ideas.search(params[:search]) if params[:search].present?
 
     filter_by_category
     filter_by_status
@@ -68,8 +71,11 @@ class IdeasController < ApplicationController
   end
 
   def suggest
+    authorize! :suggest, Idea
+
     @limit = 5
-    @resources = @search_terms.present? ? Idea.accepted.search(@search_terms) : nil
+    @search_terms = params[:search].presence
+    @resources = Idea.accepted.search(@search_terms) if @search_terms
   end
 
   def vote
@@ -111,6 +117,14 @@ class IdeasController < ApplicationController
   end
 
   private
+
+    def resource_model
+      Idea
+    end
+
+    def resource_name
+      "idea"
+    end
 
     def idea_params
       attributes = [:resource_terms,

@@ -11,6 +11,8 @@ class Poll::Question < ApplicationRecord
   include MachineTranslatable
   has_many :nested_questions, -> { order "given_order asc" },
     class_name: "Poll::Question", dependent: :destroy, foreign_key: :parent_question_id
+  has_many :rows, -> { order "given_order asc" },
+    class_name: "Poll::Question::Row", inverse_of: :question, dependent: :destroy
 
   belongs_to :parent_question, class_name: "Poll::Question", optional: true
   belongs_to :contextualize_by_question, class_name: "Poll::Question",
@@ -38,9 +40,7 @@ class Poll::Question < ApplicationRecord
 
   validates :votation_type, presence: true
   validate :validate_parent_question_id
-  validate :validate_matrix_possible, if: -> { persisted? && matrix? && will_save_change_to_matrix? }
   before_validation :clear_randomize_position_if_impossible
-  before_validation :clear_matrix_unless_bundle
 
   scope :root_questions, -> {
     where(parent_question_id: nil)
@@ -106,53 +106,11 @@ class Poll::Question < ApplicationRecord
     answers_in_columns? && answers_in_columns_possible? && !show_images?
   end
 
-  # A matrix question is a bundle drawn as one table: its nested questions are the rows,
-  # their answers the columns (CON-3628). Each row stays an ordinary question, so the
-  # table only holds while all rows offer the same answers in the same order and the
-  # same kind of choice; otherwise the bundle is shown stacked as before.
-  MATRIX_VOTE_TYPES = %w[unique multiple].freeze
   # From this many answers the table no longer fits: the rows stand one below the other.
   MATRIX_STACKED_FROM = 8
 
-  def matrix_block_reason
-    return :not_bundle unless bundle_question?
-
-    rows = nested_questions.to_a
-    answers_by_row = rows.map { |row| row.question_answers.sort_by(&:given_order) }
-    return :no_rows if rows.empty? || answers_by_row.any?(&:empty?)
-
-    vote_types = rows.map { |row| row.votation_type&.vote_type }.uniq
-    return :vote_types unless vote_types.one? && MATRIX_VOTE_TYPES.include?(vote_types.first)
-    return :max_votes if vote_types.first == "multiple" && rows.map(&:max_votes).uniq.many?
-    return :answers if answers_by_row.map { |answers| answers.map(&:title) }.uniq.many?
-    return :open_answers if answers_by_row.flatten.any?(&:open_answer)
-    return :answer_details if rows.any?(&:show_images?) || answers_by_row.flatten.any?(&:with_read_more?)
-    return :shuffled if rows.any?(&:randomize_answers?)
-
-    nil
-  end
-
-  def matrix_possible?
-    matrix_block_reason.nil?
-  end
-
-  def show_as_matrix?
-    matrix? && matrix_possible?
-  end
-
-  def matrix_columns
-    first_row = nested_questions.first
-    return [] if first_row.nil?
-
-    first_row.question_answers.sort_by(&:given_order).map(&:title)
-  end
-
-  def matrix_multiple?
-    nested_questions.first&.vote_type == "multiple"
-  end
-
-  def matrix_max_votes
-    nested_questions.first&.max_votes if matrix_multiple?
+  def matrix_question?
+    votation_type&.matrix? || false
   end
 
   def randomize_answers_possible?
@@ -191,15 +149,6 @@ class Poll::Question < ApplicationRecord
     return unless randomize_position?
 
     self.randomize_position = false unless randomize_position_possible?
-  end
-
-  def clear_matrix_unless_bundle
-    self.matrix = false if matrix? && !bundle_question?
-  end
-
-  def validate_matrix_possible
-    reason = matrix_block_reason
-    errors.add(:matrix, reason) if reason.present?
   end
 
   def allows_multiple_answers?
@@ -248,11 +197,45 @@ class Poll::Question < ApplicationRecord
     end
   end
 
+  # The question whose contexted clones repeat this one: the question itself or the
+  # bundle it belongs to. Read afresh, because it is asked for after a change to the
+  # sub-questions, rows or answers the clones are made from.
+  def contexted_template
+    template = [self, parent_question].compact.find(&:contextualize_by_poll_question_id)
+
+    Poll::Question.find_by(id: template.id) if template
+  end
+
   # Questions in the same poll that use this question as their contextualisation
   # source. Their contexted clones depend on this question's answer set, so they
   # must be regenerated whenever this question's answers change.
   def contextualized_dependents
     poll.questions.where(contextualize_by_poll_question_id: id)
+  end
+
+  # Questions that use this question, or one deleted along with it, as their
+  # contextualisation source. While one exists this question must not be deleted:
+  # its answers are what those questions are asked per.
+  def context_dependents_blocking_deletion
+    family_ids = deletion_family.map(&:id)
+
+    poll.questions.where(contextualize_by_poll_question_id: family_ids).where.not(id: family_ids)
+  end
+
+  # Deleting a question removes its answers for good, and the database refuses that
+  # while another question still points at one of them as its context. Once no
+  # question uses this one as its source any more, such questions are leftovers:
+  # clones deleted earlier, which keep their row, and clones of a question whose
+  # contextualisation was removed, which nothing cleans up. They can no longer be
+  # asked, so the ones still shown are deleted as well, and all of them let go of
+  # the reference. Votes cast on them stay stored.
+  def release_context_references!
+    family_ids = deletion_family.map(&:id)
+    answer_ids = Poll::Question::Answer.where(question_id: family_ids).select(:id)
+    leftovers = Poll::Question.with_deleted.where(context_id: answer_ids).where.not(id: family_ids)
+
+    leftovers.where(hidden_at: nil).find_each(&:destroy!)
+    leftovers.update_all(context_id: nil)
   end
 
   def contexted_variants
@@ -277,15 +260,53 @@ class Poll::Question < ApplicationRecord
   # the clone questions, which would discard any votes already cast on them. The
   # manual admin action (#regenerate_contexted_clones) stays available to force a
   # rebuild deliberately. Returns true when it regenerated, false when it skipped.
+  # The clones are rebuilt completely or not at all.
   def regenerate_contexted_clones_if_safe
     return false unless contextualize_by_question
     return false unless poll.safe_to_delete_answer?
 
-    regenerate_contexted_clones
+    transaction do
+      discard_contexted_clones!
+      regenerate_contexted_clones
+    end
+
     true
   end
 
+  # Votes cast on the contexted clones and on the sub-questions cloned with them.
+  def contexted_clone_votes
+    Poll::Answer.where(question_id: contexted_clone_family_ids)
+  end
+
+  # Removes the contexted clones for good. The database refuses to delete a question
+  # that still has votes. In test mode these are test data that going live removes
+  # anyway, so they go with the clones. Votes of a live poll are never deleted here:
+  # should one exist, the database keeps refusing.
+  def discard_contexted_clones!
+    if poll.test_mode?
+      family_ids = contexted_clone_family_ids
+
+      Poll::Answer.where(question_id: family_ids).delete_all
+      Poll::PartialResult.where(question_id: family_ids).delete_all
+    end
+
+    contexted_clones.each(&:really_destroy!)
+    contexted_clones.reset
+  end
+
+  # This question and every question its deletion takes along: its sub-questions
+  # and its contexted clones, each with theirs.
+  def deletion_family
+    taken_along = nested_questions.to_a + contexted_clones.to_a
+
+    [self, *taken_along.flat_map(&:deletion_family)]
+  end
+
   protected
+
+    def contexted_clone_family_ids
+      contexted_clones.flat_map(&:deletion_family).map(&:id)
+    end
 
     def clone_for_context(context, nested: false)
       new_question = dup
@@ -295,17 +316,16 @@ class Poll::Question < ApplicationRecord
 
       new_question.comments_count = 0
 
-      new_question.title = title
-      new_question.description = description
-      new_question.min_rating_scale_label = min_rating_scale_label
-      new_question.max_rating_scale_label = max_rating_scale_label
-      new_question.intro = intro
+      new_question.copy_translations_from(self)
 
       question_answers.each do |question_answer|
         new_question_answer = question_answer.dup
-        new_question_answer.title = question_answer.title
-        new_question_answer.description = question_answer.description
+        new_question_answer.copy_translations_from(question_answer)
         new_question.question_answers << new_question_answer
+      end
+
+      rows.each do |row|
+        new_question.rows.build(given_order: row.given_order).copy_translations_from(row)
       end
 
       new_votation_type = votation_type.dup

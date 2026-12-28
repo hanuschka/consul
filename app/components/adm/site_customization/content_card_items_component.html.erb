@@ -41,7 +41,7 @@
                 </th>
                 <td class="kern-table__cell">
                   <% if shown?(index) %>
-                    <span class="kern-badge kern-badge--success"><%= scoped_t("status.shown") %></span>
+                    <%= kern_badge(scoped_t("status.shown"), style: :success) %>
                   <% else %>
                     <span class="kern-body kern-body--muted"><%= scoped_t("status.hidden") %></span>
                   <% end %>

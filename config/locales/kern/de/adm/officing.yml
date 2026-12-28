@@ -41,6 +41,7 @@ de:
         submit: Offline-Stimme hinzufügen
         errors:
           missing_fields: Bitte stellen Sie sicher, dass alle Felder ausgefüllt sind.
+          register_unavailable: Das Melderegister ist gerade nicht erreichbar. Versuchen Sie es später noch einmal oder setzen Sie das Häkchen bei „Als verifiziert markieren“.
       budgets:
         officing_desk:
           title: Abstimmung
@@ -76,6 +77,10 @@ de:
           update: Aktualisieren
           saved: Gespeichert
       voting_phases:
+        test_mode:
+          notice_title: "Testmodus: Stimmen werden beim Freischalten gelöscht"
+          notice_text: Diese Abstimmung ist noch nicht freigeschaltet. Alle hier erfassten Stimmen sind Testdaten und werden beim Freischalten unwiderruflich gelöscht. Erfassen Sie Papierstimmzettel erst nach der Freischaltung.
+          badge: Testmodus
         officing_desk:
           title: Abstimmung
           voting_for: "Abstimmung für Offline-Nutzer #%{user}"

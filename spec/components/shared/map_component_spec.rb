@@ -69,4 +69,28 @@ describe Shared::MapComponent, type: :component do
     layers_data = JSON.parse(page.find("[data-layers-data]")["data-layers-data"])
     expect(layers_data.map { |layer| layer["name"] }).to eq %w[Basis Hitze Schulen]
   end
+
+  describe "the address search" do
+    it "asks the own address table where there is one" do
+      create(:geocoding_address)
+
+      render_inline(Shared::MapComponent.new(process: "proposals"))
+
+      expect(page.find("#proposals_map")["data-address-search-url"]).to eq "/geocoding/addresses"
+    end
+
+    it "leaves the search as it is without addresses" do
+      render_inline(Shared::MapComponent.new(process: "proposals"))
+
+      expect(page).not_to have_css("[data-address-search-url]")
+    end
+
+    it "gives no address table to a map of another library" do
+      create(:geocoding_address)
+
+      render_inline(Shared::MapComponent.new(process: "proposals", rendering_library: "mapbox"))
+
+      expect(page).not_to have_css("[data-address-search-url]")
+    end
+  end
 end

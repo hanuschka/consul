@@ -114,7 +114,8 @@ class Polls::ResultQuestionComponent < ApplicationComponent
     if details_for?(row)
       tag.button(t("custom.polls.detail.figures.details"),
                  type: "button", class: "dt-answer-more dt-result-row--details js-result-details",
-                 data: { url: details_poll_question_answer_path(poll_id, row.id), title: details_title(row) },
+                 data: { url: details_poll_question_answer_path(poll_id, row.id, row_id: question["row_id"]),
+                         title: details_title(row) },
                  aria: { label: t("custom.polls.detail.figures.details_for", answer: row.title) })
     elsif details
       tag.span(t("custom.polls.detail.figures.details"),

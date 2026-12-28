@@ -130,6 +130,11 @@ de:
           alt_text: Alternativtext
           description: Der Alternativtext beschreibt das Bild für Menschen, die Screenreader nutzen, und wird angezeigt, wenn das Bild nicht geladen werden kann. Er verbessert Barrierefreiheit und Suchmaschinen-Sichtbarkeit.
           placeholder: z. B. Menschen diskutieren an einem runden Tisch
+        content_block_image_controls:
+          insert_title: Bild einfügen
+          insert_text: Fügt an der Cursorposition ein Bild aus der Mediengalerie ein. Setzen Sie zuerst den Cursor in den Text.
+          remove_title: Bild entfernen
+          remove_text: Entfernt das Bild aus diesem Block. Die Datei bleibt in der Mediengalerie.
         content_block_visibility_period_popup:
           description: Besucher*innen sehen den Block nur in diesem Zeitraum. Ohne Beginn ist er sofort sichtbar, ohne Ende unbegrenzt. Alle Zeiten in deutscher Ortszeit.
           hidden_note: Der Block ist über das Auge ausgeblendet und bleibt unabhängig vom Zeitraum verborgen.

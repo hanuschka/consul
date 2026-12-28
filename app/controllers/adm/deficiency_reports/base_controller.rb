@@ -8,15 +8,19 @@ class Adm::DeficiencyReports::BaseController < Adm::BaseController
   helper_method :deficiency_report_officer_groups_only?, :deficiency_report_assignable_officers
 
   rescue_from Pundit::NotAuthorizedError do |exception|
-    handle_not_authorized(exception, adm_deficiency_reports_root_path)
+    handle_not_authorized(exception, deficiency_report_role? ? adm_deficiency_reports_root_path : root_path)
   end
 
   private
 
     def verify_deficiency_report_manager
-      raise Pundit::NotAuthorizedError unless current_user&.deficiency_report_manager? ||
-                                              current_user&.deficiency_report_officer? ||
-                                              current_user&.administrator?
+      raise Pundit::NotAuthorizedError unless deficiency_report_role?
+    end
+
+    def deficiency_report_role?
+      current_user&.deficiency_report_manager? ||
+        current_user&.deficiency_report_officer? ||
+        current_user&.administrator?
     end
 
     # Filing a report for somebody else is part of the officer backend's job, and reaching a create

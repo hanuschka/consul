@@ -15,6 +15,7 @@ module Abilities
       end
 
       can :read, Proposal
+      can [:share, :json_data], Proposal, author_id: user.id
       can :update, Proposal do |proposal|
         proposal.editable_by?(user)
       end
@@ -49,7 +50,7 @@ module Abilities
 
       # can :create, Comment
       can :create, Debate
-      can [:create, :created], Proposal
+      can :create, Proposal
       can :create, Legislation::Proposal
 
       can :hide, Comment, user_id: user.id
@@ -89,8 +90,9 @@ module Abilities
         # can :vote, Comment
       end
 
-      can :vote, Proposal, &:published?
-      can :unvote, Proposal, &:published?
+      can [:vote, :unvote], Proposal do |proposal|
+        proposal.published? && !proposal.pending_acceptance_hidden_from?(user)
+      end
       can :vote_featured, Proposal
 
       can [:answer, :unanswer, :confirm_participation], Poll do |poll|
@@ -222,7 +224,8 @@ module Abilities
 
         projekt_phase.present? &&
           projekt_phase.feature?("resource.show_community_button_in_proposal_sidebar") &&
-          (projekt_phase.permission_problem(user).blank? || community.topics.any?)
+          (projekt_phase.permission_problem(user).blank? || community.topics.any?) &&
+          !community.communitable_hidden_from?(user)
       end
 
       can :create_topic, Community do |community|

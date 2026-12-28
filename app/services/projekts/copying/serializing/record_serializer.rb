@@ -49,7 +49,10 @@ class Projekts::Copying::Serializing::RecordSerializer
       names = translated_names - except
       return {} if names.empty?
 
-      record.translations.each_with_object({}) do |translation, result|
+      # The authored language comes first, so that it is the oldest on the copy too.
+      rows = record.translations.sort_by { |row| [row.created_at, row.id] }
+
+      rows.each_with_object({}) do |translation, result|
         result[translation.locale.to_s] =
           names.index_with { |name| translation.read_attribute(name) }.as_json
       end

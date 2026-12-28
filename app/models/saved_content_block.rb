@@ -20,7 +20,7 @@ class SavedContentBlock < ApplicationRecord
   def repair_html_content
     return if content.blank?
 
-    self.content = Nokogiri::HTML::DocumentFragment.parse(content).to_html
+    self.content = Nokogiri::HTML::DocumentFragment.parse(ContentBlocks::ImageCredits.strip(content)).to_html
   end
 
   def sanitize_content

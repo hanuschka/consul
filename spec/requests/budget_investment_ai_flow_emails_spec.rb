@@ -5,7 +5,13 @@ describe "Email to the author of a budget proposal written in the AI flow", type
   include ActiveJob::TestHelper
 
   let(:author) { create(:user) }
-  let(:budget) { create(:budget, :with_heading, :accepting_now) }
+  let(:budget) do
+    create(:budget, :with_heading, :accepting_now).tap do |record|
+      ProjektPhaseSetting.create!(projekt_phase: record.projekt_phase,
+                                  key: "feature.resource.users_can_create_investment_proposals",
+                                  value: "active")
+    end
+  end
   let!(:investment) do
     create(:budget_investment, author: author, heading: budget.heading, draft: true, published_at: nil)
   end
@@ -43,6 +49,17 @@ describe "Email to the author of a budget proposal written in the AI flow", type
 
     expect(response).to redirect_to(generate_budget_investment_success_path(investment))
     expect(unscoped_investment).not_to be_draft
+  end
+
+  it "sends nothing when the draft is handed in through the similarity check's publish" do
+    investment.update_columns(ai_idea_text: "A bench by the river")
+
+    expect { patch publish_draft_budget_investment_path(budget, investment), as: :json }
+      .not_to have_enqueued_mail(Mailer, :budget_investment_created)
+
+    expect(response.parsed_body["redirect_url"])
+      .to eq(generate_budget_investment_edit_draft_path(investment))
+    expect(unscoped_investment).to be_draft
   end
 
   def evaluation_finds(result)

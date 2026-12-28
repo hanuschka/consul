@@ -296,8 +296,9 @@ describe "Projekt events", type: :request do
       expect(html).to have_css("#{block} form[data-remote='true']" \
                                "[action='#{projekt_event_projekt_event_registrations_path(shown)}']")
       %w[first_name last_name email].each do |field|
-        expect(html).to have_css("#{block} label[for='projekt_event_registration_#{field}']",
-                                 text: key("registration.#{field}"))
+        field_id = "projekt-event-registration-#{shown.id}_projekt_event_registration_#{field}"
+        expect(html).to have_css("#{block} label[for='#{field_id}']", text: key("registration.#{field}"))
+        expect(html).to have_css("#{block} input##{field_id}")
       end
       expect(html).to have_css(".sidebar a.projekt-event-register-link[href='#{block}']")
     end

@@ -1205,6 +1205,18 @@ $_chat-warning-text: #6b4000;
   & + & {
     margin-top: 6px;
   }
+
+  &.-with-stages {
+    flex-wrap: wrap;
+  }
+}
+
+.projekt-import-summary--stages {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 0 0 0 18px;
+  font-size: 14px;
+  color: $_chat-text-muted;
 }
 
 .projekt-import-summary--phase-name {

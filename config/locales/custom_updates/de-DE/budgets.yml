@@ -31,6 +31,7 @@ de:
     budgets:
       phase_head:
         step: "Schritt %{number} von %{total}: %{name}"
+        starts: "Beginnt am %{date}: %{name}"
         amount: "%{amount} zu vergeben"
         amount_total: "%{amount} Gesamtbudget"
         note:

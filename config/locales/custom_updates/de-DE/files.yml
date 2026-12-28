@@ -76,6 +76,7 @@ de:
         filter_documentable_type: Nach Zuweisung filtern
         sort: Sortieren nach
     upload_failed: Hochladen fehlgeschlagen
+    upload_unreadable_image: Die Bilddatei ist leer oder beschädigt. Bitte prüfen Sie die Datei und laden Sie sie erneut hoch.
     upload_loading: Datei wird hochgeladen…
     upload_success: Hochgeladen
     upload_success_with_name: 'Datei "%{filename}" wurde hochgeladen.'

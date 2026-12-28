@@ -39,6 +39,7 @@ en:
     budgets:
       phase_head:
         step: "Step %{number} of %{total}: %{name}"
+        starts: "Starts on %{date}: %{name}"
         amount: "%{amount} to allocate"
         amount_total: "%{amount} in total"
         note:

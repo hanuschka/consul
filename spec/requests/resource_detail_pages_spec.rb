@@ -37,16 +37,19 @@ describe "The detail pages of the other modules" do
       expect(main).to have_css(".dt-detail-action .dt-detail-share .social-share-button")
     end
 
-    it "shows the answer of the administration above the sheet, and no frame for it without one" do
+    it "shows the answer of the administration as a band below the image, and no band without one" do
       expect(detail_page(idea_path(idea))).not_to have_css(".dt-detail-answer")
 
       idea.update!(official_answer: "<p>We will set up two benches in spring.</p>")
 
       main = detail_page(idea_path(idea))
 
-      expect(main).to have_css(".dt-detail-answer h2", text: I18n.t("custom.shared.detail.official_answer"))
-      expect(main).to have_css(".dt-detail-answer", text: "We will set up two benches in spring.")
-      expect(main).to have_css(".dt-detail-answer + .dt-detail-sheet")
+      expect(main).to have_css(".dt-detail-sheet .dt-detail-hero + .dt-detail-answer + .dt-detail-body")
+      expect(main).to have_css(".dt-detail-answer--title", text: I18n.t("custom.shared.detail.official_answer_given"))
+      expect(main).to have_css(".dt-detail-answer details:not([open]) summary",
+                               text: I18n.t("custom.shared.detail.read_official_answer"))
+      expect(main).to have_css(".dt-detail-answer--text", text: "We will set up two benches in spring.", visible: :all)
+      expect(main).to have_css(".dt-detail-pills .resource-item--pill")
     end
 
     it "lets the author delete the idea after asking" do
@@ -81,14 +84,15 @@ describe "The detail pages of the other modules" do
       expect(main).to have_css(".dt-detail-action .dt-detail-share .social-share-button")
     end
 
-    it "shows the answer of the administration above the sheet" do
+    it "shows the answer of the administration as a band below the image and keeps the status pill" do
       report.official_answer = "<p>Repaired on Monday.</p>"
       report.save!(validate: false)
 
       main = detail_page(deficiency_report_path(report))
 
-      expect(main).to have_css(".dt-detail-answer h2", text: I18n.t("custom.shared.detail.official_answer"))
-      expect(main).to have_css(".dt-detail-answer + .dt-detail-sheet")
+      expect(main).to have_css(".dt-detail-sheet .dt-detail-hero + .dt-detail-answer")
+      expect(main).to have_css(".dt-detail-answer--text", text: "Repaired on Monday.", visible: :all)
+      expect(main).to have_css(".dt-detail-pills .resource-item--pill", text: "In progress")
     end
 
     it "gives the administration its way to the backend in the last card" do

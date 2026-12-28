@@ -31,6 +31,15 @@ describe "The address of a comment" do
     expect(response.location).to end_with("#annotation-id-#{passage.id}")
   end
 
+  it "keeps the title of a proposal waiting for admin acceptance from other visitors" do
+    proposal = create(:proposal, admin_accepted: false)
+    comment = Comment.create!(commentable: proposal, user: proposal.author, body: "Gute Idee.")
+
+    get comment_path(comment)
+
+    expect(response).to redirect_to(proposals_path)
+  end
+
   it "answers an unknown comment with not found" do
     expect { get comment_path(id: 0) }.to raise_error(ActiveRecord::RecordNotFound)
   end

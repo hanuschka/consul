@@ -1,9 +1,9 @@
-# The results of a matrix question as one table (CON-3628): a row per nested question,
+# The results of a matrix question as one table (CON-3628): a row per row of the question,
 # a column per answer in the order of the answers, in every cell the share the bars of
 # that row show (Polls::ResultFigures), the strongest of a row in bold. Where "Details"
 # is offered, a cell with votes opens the window "Details" for that answer.
 #
-# question is the hash of the bundle that ProjektEvaluations::AggregateStatistics builds.
+# question is the hash of the matrix question that ProjektEvaluations::AggregateStatistics builds.
 # Rows whose answers differ in title or order give no table: the bars alone remain.
 class Polls::ResultMatrixComponent < ApplicationComponent
   attr_reader :question, :respondents, :poll_id, :details
@@ -58,7 +58,7 @@ class Polls::ResultMatrixComponent < ApplicationComponent
   end
 
   def details_data(row, entry)
-    { url: details_poll_question_answer_path(poll_id, entry.id),
+    { url: details_poll_question_answer_path(poll_id, entry.id, row_id: row["row_id"]),
       title: "#{row["title"]}: #{entry.title} · #{votes_text(entry)}" }
   end
 

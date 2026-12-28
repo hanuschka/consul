@@ -66,6 +66,7 @@ class Resources::List::BaseComponent < ApplicationComponent
 
   def data
     { refreshed_label: t("custom.list_refresh.updated", shown: "{shown}"),
+      refreshed_count_label: t("custom.list_refresh.updated_with_count", count: "{count}"),
       view_cookie: views.cookie, views: views.keys.join(" ") }
   end
 end

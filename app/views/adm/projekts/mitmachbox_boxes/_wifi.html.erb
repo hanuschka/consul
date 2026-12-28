@@ -49,9 +49,9 @@
             <th scope="row" class="kern-table__header"><%= ssid %></th>
             <td class="kern-table__cell">
               <% if network["has_password"] %>
-                <span class="kern-badge kern-badge--small kern-badge--success"><%= t("#{scope}.wifi.has_password") %></span>
+                <%= kern_badge(t("#{scope}.wifi.has_password"), style: :success, size: :small) %>
               <% else %>
-                <span class="kern-badge kern-badge--small kern-badge--warning"><%= t("#{scope}.wifi.open_network") %></span>
+                <%= kern_badge(t("#{scope}.wifi.open_network"), style: :warning, size: :small) %>
               <% end %>
             </td>
             <% if wifi_editable? %>

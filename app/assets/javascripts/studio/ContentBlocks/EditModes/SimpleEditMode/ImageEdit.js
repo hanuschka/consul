@@ -57,9 +57,11 @@ App.Studio.ContentBlocks.SimpleEditMode.ImageEdit = {
     )
 
     $document.on("click", ".js-img-overlay-recenter", this.handleRecenterClick.bind(this))
+    $document.on("click", ".js-img-overlay-remove", this.handleRemoveClick.bind(this))
   },
 
   buildOverlay() {
+    const labels = App.Studio.ContentBlocks.SimpleEditMode.getImageControlLabels()
     const overlay = document.createElement("div")
     overlay.className = "js-image-edit-overlay image-edit-overlay js-studio-hide-on-preview"
     overlay.style.display = "none"
@@ -151,6 +153,20 @@ App.Studio.ContentBlocks.SimpleEditMode.ImageEdit = {
             </div>
           </template>
         </rich-tooltip>
+        ${App.Studio.Projekt.templateFunctions.studioControlTooltip(`
+          <button
+            type="button"
+            class="image-edit-overlay--action-button -danger js-img-overlay-remove"
+            tabindex="-1"
+            aria-label="${labels.removeTitle || ""}"
+          >
+            <i class="fa fas fa-trash" aria-hidden="true"></i>
+          </button>
+        `, {
+          title: labels.removeTitle,
+          text: labels.removeText,
+          delay: 600
+        })}
       </div>
     `
 
@@ -289,6 +305,57 @@ App.Studio.ContentBlocks.SimpleEditMode.ImageEdit = {
       contentBlockId,
       contentBlockWrapper
     )
+  },
+
+  handleRemoveClick(e) {
+    e.stopImmediatePropagation()
+    e.stopPropagation()
+    e.preventDefault()
+
+    if (!this.activeImg) return
+
+    const imageAltEdit = App.Studio.ContentBlocks.SimpleEditMode.ImageAltEdit
+    const removalTarget = this.getImageRemovalTarget(this.activeImg)
+
+    if (imageAltEdit.currentImg === this.activeImg) {
+      imageAltEdit.hidePopup()
+    }
+
+    this.hideButtonTooltip(e.currentTarget)
+    this.hideOverlay()
+    removalTarget.remove()
+  },
+
+  hideButtonTooltip(button) {
+    const tooltip = button.closest("rich-tooltip")
+
+    if (tooltip.tooltipBody) {
+      tooltip.hide()
+    }
+  },
+
+  // Climbs through the lightbox links, figures and pictures that hold
+  // nothing but the image, so no empty wrapper stays behind.
+  getImageRemovalTarget(img) {
+    let removalTarget = img
+
+    while (this.isImageOnlyWrapper(removalTarget.parentElement, removalTarget)) {
+      removalTarget = removalTarget.parentElement
+    }
+
+    return removalTarget
+  },
+
+  isImageOnlyWrapper(element, child) {
+    if (!element.matches("a, figure, picture")) return false
+
+    return Array.from(element.childNodes).every((node) => {
+      return node === child || this.isBlankTextNode(node)
+    })
+  },
+
+  isBlankTextNode(node) {
+    return node.nodeType === Node.TEXT_NODE && node.textContent.trim() === ""
   },
 
   handleCropClick(e) {

@@ -38,9 +38,9 @@
               </td>
               <td class="kern-table__cell">
                 <% if api_key.value.present? %>
-                  <span class="kern-badge kern-badge--success"><%= t(".value_set") %></span>
+                  <%= kern_badge(t("adm.external_api_keys.index.value_set"), style: :success) %>
                 <% else %>
-                  <span class="kern-badge kern-badge--info"><%= t(".value_empty") %></span>
+                  <%= kern_badge(t("adm.external_api_keys.index.value_empty"), style: :info) %>
                 <% end %>
               </td>
               <td class="kern-table__cell">

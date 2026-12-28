@@ -40,6 +40,18 @@ describe Sidebar::PlatformActivityComponent, type: :component do
     expect(page).not_to have_css(".home-activity--plain")
   end
 
+  it "counts only proposals that are accepted" do
+    allow_any_instance_of(Sidebar::PlatformActivityComponent).to receive_messages(
+      projekts_count: 0, debates_count: 0, polls_count: 0
+    )
+    create(:proposal)
+    create(:proposal, admin_accepted: false)
+
+    render_inline(Sidebar::PlatformActivityComponent.new)
+
+    expect(page).to have_css("a.home-activity--row[href='/proposals'] .home-activity--count", text: "1")
+  end
+
   it "is not rendered while there is nothing to count" do
     stub_counts
 

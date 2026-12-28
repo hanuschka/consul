@@ -13,6 +13,11 @@ describe NotificationServiceMailer, "projekt mails" do
     helpers.page_path(phase.projekt.page.slug, projekt_phase_id: phase.id)
   end
 
+  # Read after the mail is rendered: rendering gives the account its key.
+  def unfollow_link
+    helpers.edit_subscriptions_path(token: user.reload.subscriptions_token)
+  end
+
   def customize(action, phase, subject: "Custom subject")
     SiteCustomization::EmailTemplate.create!(
       projekt_phase: phase,
@@ -33,12 +38,13 @@ describe NotificationServiceMailer, "projekt mails" do
       expect(mail.subject).to eq default_subject(action)
     end
 
-    it "greets the user and links to the phase on the projekt page" do
+    it "greets the user, links to the phase and lets them unfollow without signing in" do
       body = mail.body.decoded
 
       expect(body).to include "#{user.recipient_greeting},"
       expect(body).to include phase_link(phase)
       expect(body).to include "#filter-subnav"
+      expect(body).to include unfollow_link
     end
 
     it "uses the customized template of the phase" do
@@ -106,12 +112,13 @@ describe NotificationServiceMailer, "projekt mails" do
       expect(mail.subject).to eq default_subject(action)
     end
 
-    it "greets the user and links to the page of the event" do
+    it "greets the user, links to the page of the event and lets them unfollow without signing in" do
       body = mail.body.decoded
 
       expect(body).to include "#{user.recipient_greeting},"
       expect(body).to include event_link
       expect(body).not_to include "#filter-subnav"
+      expect(body).to include unfollow_link
     end
 
     it "keeps the phase link for a template customized with phase_url" do

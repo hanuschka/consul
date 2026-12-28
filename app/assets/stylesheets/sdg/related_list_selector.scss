@@ -6,6 +6,7 @@
   }
 
   .amsify-suggestags-area .amsify-select-tag {
+    background-color: $text-medium;
     color: $white;
 
     @each $code, $color in $sdg-colors {

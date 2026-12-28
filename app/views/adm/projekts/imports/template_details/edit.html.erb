@@ -1,0 +1,20 @@
+<%= content_for :title, t("adm.projekts.templates.details.title") %>
+
+<%= render Adm::HeaderComponent.new(
+      title: t("adm.projekts.templates.details.title"),
+      breadcrumbs: @breadcrumbs,
+      back_button_url: import_review_path(@projekt_import),
+      compact: true
+    ) %>
+
+<div class="kern-container my-3">
+  <div class="projekt-import-review">
+    <p class="kern-body projekt-import-review--intro"><%= t("adm.projekts.templates.details.intro") %></p>
+
+    <%= render "adm/projekts/imports/templates/details_form",
+          setup_form: @setup_form,
+          url: adm_projekts_import_template_details_path(@projekt_import),
+          method: :patch,
+          submit_text: t("adm.projekts.templates.details.submit") %>
+  </div>
+</div>

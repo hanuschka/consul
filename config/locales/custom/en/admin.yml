@@ -168,6 +168,7 @@ en:
   custom:
     list_refresh:
       updated: "The list was updated. Entries on this page: %{shown}"
+      updated_with_count: "The list was updated: %{count}"
     list_toolbar:
       search_form:
         placeholder: Search…

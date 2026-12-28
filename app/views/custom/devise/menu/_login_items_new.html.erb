@@ -40,13 +40,13 @@
   <% admin_links = !local_assigns[:compact] && adm_menu_access? %>
 
   <% if admin_links %>
-  <li class="flyout-item flyout-item--divider" aria-hidden="true"></li>
+  <li class="flyout-item flyout-item--divider js-studio-hide-on-preview" aria-hidden="true"></li>
   <% end %>
 
   <%= render "devise/menu/admin_items_new", icon_set: icon_set if admin_links %>
 
   <% if admin_links %>
-  <li class="flyout-item flyout-item--divider" aria-hidden="true"></li>
+  <li class="flyout-item flyout-item--divider js-studio-hide-on-preview" aria-hidden="true"></li>
   <% end %>
 
   <li class="nav-element flyout-item js-access-flyout-menu-item focusable">

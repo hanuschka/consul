@@ -23,7 +23,7 @@
          end_text = ends_at.present? ? l(Time.zone.parse(ends_at), format: :short) : t(".open_ended")
          "#{start_text} – #{end_text}"
        end %>
-    <% status_badge_variants = Hash.new("").merge("scheduled" => "kern-badge--info", "active" => "kern-badge--success") %>
+    <% status_badge_styles = { "scheduled" => :info, "active" => :success } %>
     <% assignments = @assignments || [] %>
     <% available_assignments = assignments.reject { |assignment| assignment["status"] == "ended" } %>
     <% deployments = @deployments || [] %>
@@ -35,7 +35,7 @@
     <h2 class="kern-title kern-title--small mb-3"><%= t(".assignments_title") %></h2>
 
     <% if available_assignments.any? %>
-      <% device_status_variants = Hash.new("").merge("loaned" => "kern-badge--success", "in_repair" => "kern-badge--warning") %>
+      <% device_status_styles = { "loaned" => :success, "in_repair" => :warning } %>
       <%# Box and actions always show; the other columns are switched with the "Spalten" menu, firmware and device status are off by default. %>
       <div class="mb-5">
         <%= render Adm::IndexTableComponent.new(
@@ -92,9 +92,11 @@
                 </td>
                 <td class="kern-table__cell" data-field="firmware"><%= mitmachbox_firmware_text(assignment["device"]) %></td>
                 <td class="kern-table__cell" data-field="device_status">
-                  <span class="kern-badge kern-badge--small <%= device_status_variants[device_status] %>">
-                    <%= t(".device_statuses.#{device_status}", default: device_status) %>
-                  </span>
+                  <%= kern_badge(
+                    t("adm.projekts.phases.mitmachbox_deployments.device_statuses.#{device_status}", default: device_status),
+                    style: device_status_styles[device_status],
+                    size: :small
+                  ) %>
                 </td>
                 <td class="kern-table__cell">
                   <%= render Kern::Table::InlineActionsComponent.new do |actions| %>
@@ -137,9 +139,10 @@
                 </th>
                 <td class="kern-table__cell"><%= deployment["location"].presence || "–" %></td>
                 <td class="kern-table__cell">
-                  <span class="kern-badge <%= status_badge_variants[deployment["status"].to_s] %>">
-                    <%= t(".statuses.#{deployment["status"]}") %>
-                  </span>
+                  <%= kern_badge(
+                    t("adm.projekts.phases.mitmachbox_deployments.statuses.#{deployment["status"]}"),
+                    style: status_badge_styles[deployment["status"].to_s]
+                  ) %>
                 </td>
                 <td class="kern-table__cell">
                   <%= render Kern::Table::ActionsComponent.new do |actions| %>

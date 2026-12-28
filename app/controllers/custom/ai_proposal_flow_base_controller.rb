@@ -1,5 +1,6 @@
 class AiProposalFlowBaseController < ApplicationController
   include SimilarContributionsCheck
+  include PhaseSubmissionGuard
   include Translatable
   include DocumentAttributes
   include MapLocationAttributes
@@ -13,6 +14,8 @@ class AiProposalFlowBaseController < ApplicationController
   before_action :load_draft_resource,
                 only: [:edit_draft, :update_draft, :publish_checked, :evaluation, :publish]
   before_action :load_published_resource, only: [:success]
+  before_action :require_admission_to_phase,
+                only: [:new_flow, :generate_draft, :update_draft, :publish_checked, :publish]
   before_action :require_checked_draft, only: [:publish_checked, :publish]
   before_action :assign_evaluation, only: [:evaluation]
 
@@ -99,6 +102,12 @@ class AiProposalFlowBaseController < ApplicationController
       "#{resource_class.name}-#{@draft_resource.id}"
     end
 
+    def require_admission_to_phase
+      projekt_phase = @projekt_phase || @draft_resource.projekt_phase
+
+      respond_with_refused_submission(projekt_phase) if submission_refused?(projekt_phase)
+    end
+
     # The steps behind the form are only open to a draft that went through its check.
     def require_checked_draft
       return if draft_checked?
@@ -133,20 +142,7 @@ class AiProposalFlowBaseController < ApplicationController
     end
 
     def publish_ai_draft
-      hold_for_moderation
-
       UserResources::PublishService.call(@draft_resource)
-    end
-
-    # proposals.admin_accepted defaults to true, so a draft the LLM wrote is
-    # accepted unless the flow says otherwise -- which would let the AI flow
-    # publish straight past a phase that moderates every submission. Investments
-    # have no such column and the budget flows publish them outright.
-    def hold_for_moderation
-      return if !@draft_resource.is_a?(::Proposal)
-      return if !@draft_resource.projekt_phase.feature?("general.require_admin_acceptance")
-
-      @draft_resource.admin_accepted = false
     end
 
     def respond_with_next_step(url)

@@ -3,7 +3,6 @@ require "rails_helper"
 describe DemoInstance::Resetter do
   def use_url(url)
     Setting["url"] = url
-    Current.settings = nil
   end
 
   before do
@@ -59,6 +58,7 @@ describe DemoInstance::Resetter do
       admin_comment = create(:comment, commentable: seeded, user: admin)
       votes_before = seeded.reload.cached_votes_up
 
+      started = Time.current.change(usec: 0)
       DemoInstance::Resetter.call
 
       expect(Proposal.unscoped.exists?(visitor_proposal.id)).to be false
@@ -68,7 +68,7 @@ describe DemoInstance::Resetter do
       expect(User.exists?(admin.id)).to be true
       expect(Proposal.exists?(old_proposal.id)).to be true
       expect(seeded.reload.cached_votes_up).to eq votes_before - 1
-      expect(DemoInstance.baseline_at).to be > 10.seconds.ago
+      expect(DemoInstance.baseline_at).to be >= started
     end
   end
 end

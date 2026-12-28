@@ -1,23 +1,7 @@
 <% content_for :body_class, "home-page" %>
 
 <% content_for :styles do %>
-  <style>
-    :root {
-      --landing-nav-link-color: <%= @custom_page.landing_navigation_link_color.presence || "#000000" %>;
-    }
-
-    .custom-new-design .top-bar .main-menu a,
-    .custom-new-design .top-bar .main-menu .projekt-name,
-    .custom-new-design .top-bar .main-menu .translate-widget-toggler,
-    .custom-new-design .top-bar .main-menu .translate-widget-toggler i {
-      color: var(--landing-nav-link-color) !important;
-    }
-
-    .custom-new-design .sticky-header .top-bar .translate-widget .translate-widget-toggler,
-    .custom-new-design .sticky-header .top-bar .translate-widget .translate-widget-toggler i {
-      color: unset !important;
-    }
-  </style>
+  <%= navigation_link_color_style(@custom_page.landing_navigation_link_color) %>
 <% end %>
 
 <%= render "pages/brand_color_styles", page: @custom_page %>

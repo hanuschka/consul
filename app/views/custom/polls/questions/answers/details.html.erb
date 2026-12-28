@@ -2,10 +2,10 @@
     App.PollResults loads it): how the people who chose the answer answered the other
     questions, and who they are, each only where the poll releases it. What has no data
     is left out, so the window never opens empty-handed without saying so. %>
-<% cross = Polls::AnswerCrossFigures.new(@question_answer) %>
+<% cross = Polls::AnswerCrossFigures.new(@question_answer, row: @row) %>
 <% questions = @show_results ? cross.questions : [] %>
 <% sections = if @show_stats
-                Polls::StatsOverviewComponent.new(stats: Poll::Question::Answer::Stats.new(@question_answer)).sections
+                Polls::StatsOverviewComponent.new(stats: Poll::Question::Answer::Stats.new(@question_answer, row: @row)).sections
               else
                 []
               end %>

@@ -1,5 +1,5 @@
 class Adm::Ideas::OfficersController < Adm::Ideas::BaseController
-  include Pagy::Backend
+  include Pagy::Method
 
   def index
     authorize Idea::Officer, policy_class: Adm::Ideas::OfficerPolicy

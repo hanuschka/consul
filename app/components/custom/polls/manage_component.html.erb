@@ -1,7 +1,17 @@
 <div class="dt-poll-manage <%= "-compact" if compact %> js-studio-hide-on-preview">
+  <h2 class="dt-poll-manage--title"><%= t("custom.polls.detail.manage.title") %></h2>
+
+  <% if edit? %>
+    <div class="dt-poll-manage--part">
+      <%= link_to edit_path, class: "dt-poll-manage--link" do %>
+        <span class="dt-poll-manage--icon" aria-hidden="true"><i class="fas fa-pen"></i></span>
+        <span><%= t("custom.polls.detail.manage.edit") %></span>
+      <% end %>
+    </div>
+  <% end %>
+
   <% if switch? %>
     <div class="dt-poll-manage--part">
-      <h2 class="dt-poll-manage--title"><%= t("custom.polls.detail.manage.title") %></h2>
       <div
         class="footer-evaluation-tab-toggle dt-poll-manage--switch"
         data-phase-id="<%= poll.projekt_phase_id %>"
@@ -20,7 +30,7 @@
 
   <% if downloads.any? %>
     <div class="dt-poll-manage--part">
-      <h2 class="dt-poll-manage--title"><%= t("custom.polls.detail.manage.downloads.title") %></h2>
+      <h3 class="dt-poll-manage--title"><%= t("custom.polls.detail.manage.downloads.title") %></h3>
       <ul class="dt-poll-manage--downloads">
         <% downloads.each do |download| %>
           <li>

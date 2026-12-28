@@ -8,6 +8,7 @@
 <% end %>
 
 <div class="kern-container mb-5">
+  <h2 class="kern-title mb-3"><%= t("adm.projekts.templates.new.empty_title") %></h2>
 
   <%= render Kern::FormFieldComponent.new(label: t(".name_label"), hint: t(".name_hint")) do %>
     <%= form_with(
@@ -23,4 +24,9 @@
       <%= form_submit_button(text: t(".create_projekt")) %>
     <% end %>
   <% end %>
+
+  <h2 class="kern-title mb-2"><%= t("adm.projekts.templates.new.section_title") %></h2>
+  <p class="kern-body mb-3"><%= t("adm.projekts.templates.new.section_hint") %></p>
+
+  <%= render Adm::Projekts::Imports::TemplatePickerComponent.new %>
 </div>

@@ -9,7 +9,9 @@
 
   <div class="reply">
     <% if @enable_moderation_actions %>
-      <%= render Shared::ModerationActionsComponent.new(@notification) %>
+      <div class="js-studio-hide-on-preview">
+        <%= render Shared::ModerationActionsComponent.new(@notification) %>
+      </div>
     <% end %>
   </div>
 

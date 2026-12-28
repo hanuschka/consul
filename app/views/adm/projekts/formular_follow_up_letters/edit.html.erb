@@ -3,10 +3,46 @@
 <%= render Adm::HeaderComponent.new(title: t(".title"), breadcrumbs: @breadcrumbs, back_button_url: formular_follow_up_emails_adm_projekts_phase_path(@projekt_phase)) %>
 
 <div class="kern-container my-5">
+  <% if @confirmation_email_field.nil? %>
+    <%= render "adm/projekts/formular_follow_up_letters/no_confirmation_field_alert", projekt_phase: @projekt_phase %>
+  <% end %>
+
   <%= form_with model: @letter, url: adm_projekts_phase_formular_follow_up_letter_path(@projekt_phase, @letter) do |f| %>
+    <button
+      type="submit"
+      class="kern-sr-only"
+      tabindex="-1"
+      aria-hidden="true"
+    ><%= t("shared.submit") %></button>
 
     <%= render Kern::FormFieldComponent.new(label: t(".recipients_label"), hint: t(".recipients_hint"), stacked: true) do %>
       <% if @formular_answers.any? %>
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+          <p class="kern-body mb-0">
+            <%= t("adm.projekts.formular_follow_up_letters.edit.selection_status", selected: @selected_count, count: @pagy.count) %>
+          </p>
+          <% if @pagy.pages > 1 %>
+            <button
+              type="submit"
+              name="recipient_selection"
+              value="all"
+              class="kern-btn kern-btn--tertiary"
+            >
+              <span class="kern-label"><%= t("adm.projekts.formular_follow_up_letters.edit.select_all", count: @pagy.count) %></span>
+            </button>
+            <% if @selected_count.positive? %>
+              <button
+                type="submit"
+                name="recipient_selection"
+                value="none"
+                class="kern-btn kern-btn--tertiary"
+              >
+                <span class="kern-label"><%= t("adm.projekts.formular_follow_up_letters.edit.deselect_all") %></span>
+              </button>
+            <% end %>
+          <% end %>
+        </div>
+
         <div class="kern-table-responsive" tabindex="0" data-controller="check-all">
           <table class="kern-table">
             <thead class="kern-table__head">
@@ -18,7 +54,7 @@
                   <% next if field.kind.in?(["image", "document"]) %>
                   <th scope="col" class="kern-table__header"><%= field.name %></th>
                 <% end %>
-                <th scope="col" class="kern-table__header"><%= t(".email") %></th>
+                <th scope="col" class="kern-table__header"><%= t("adm.projekts.formular_follow_up_letters.edit.delivery_address") %></th>
               </tr>
             </thead>
 
@@ -26,18 +62,36 @@
               <% @formular_answers.each do |answer| %>
                 <tr class="kern-table__row">
                   <td class="kern-table__cell">
-                    <%= check_box_tag "formular_follow_up_letter[formular_answer_ids][]", answer.id, @letter.formular_answer_ids.include?(answer.id), data: { check_all_target: "checkbox" } %>
+                    <%= hidden_field_tag "formular_follow_up_letter[shown_answer_ids][]", answer.id, id: nil %>
+                    <%= check_box_tag(
+                      "formular_follow_up_letter[chosen_answer_ids][]",
+                      answer.id,
+                      @selected_answer_ids.include?(answer.id),
+                      id: "recipient_answer_#{answer.id}",
+                      data: { check_all_target: "checkbox" }
+                    ) %>
                   </td>
                   <% @formular_fields.each do |field| %>
                     <% next if field.kind.in?(["image", "document"]) %>
                     <td class="kern-table__cell"><%= answer.answer_text(field) %></td>
                   <% end %>
-                  <td class="kern-table__cell"><%= answer.original_submitter_email %></td>
+                  <% delivery_address = @confirmation_email_field && answer.answers.to_h[@confirmation_email_field.key] %>
+                  <td class="kern-table__cell">
+                    <% if delivery_address.present? %>
+                      <%= delivery_address %>
+                    <% else %>
+                      <span class="kern-body kern-body--muted"><%= t("adm.projekts.formular_follow_up_letters.edit.no_address") %></span>
+                    <% end %>
+                  </td>
                 </tr>
               <% end %>
             </tbody>
           </table>
         </div>
+
+        <% if @pagy.pages > 1 %>
+          <%= render "adm/projekts/formular_follow_up_letters/recipient_pages", pagy: @pagy %>
+        <% end %>
       <% else %>
         <p class="text-muted"><%= t(".no_answers") %></p>
       <% end %>

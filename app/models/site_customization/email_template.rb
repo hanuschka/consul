@@ -60,6 +60,10 @@ class SiteCustomization::EmailTemplate < ApplicationRecord
       hidden_variables: %w[username],
       preview_aliases: { "title" => "proposal_title" }
     },
+    "NotificationServiceMailer#new_formular_answer" => {
+      variables: %w[recipient_greeting projekt_title phase_title answer_time answers_url],
+      hidden_variables: %w[username]
+    },
     "NotificationServiceMailer#new_poll" => {
       variables: %w[recipient_greeting poll_title poll_url],
       hidden_variables: %w[username],

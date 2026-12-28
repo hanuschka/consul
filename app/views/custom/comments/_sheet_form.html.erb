@@ -5,7 +5,7 @@
 <% css_id = parent_or_commentable_dom_id(parent_id, commentable) %>
 <% label = parent_id.present? ? t("custom.comments.reply_form.leave_comment") : comment_sheet_leave_text(commentable) %>
 <div id="js-comment-form-<%= css_id %>"
-     class="comment-form dt-comment-form js-comment-sheet-form<%= " -reply" if parent_id.present? %>">
+     class="<%= ["comment-form dt-comment-form js-comment-sheet-form", ("-reply" if parent_id.present?), local_assigns[:form_class]].compact.join(" ") %>">
   <%= form_for Comment.new, remote: true, html: { id: "new_comment_#{css_id}" } do |f| %>
     <div class="dt-comment-form--line">
       <span class="dt-comment--avatar" aria-hidden="true"><%= current_user.first_letter_of_name %></span>
@@ -27,7 +27,7 @@
 
     <div class="dt-comment-form--actions">
       <% if can?(:comment_as_moderator, commentable) || can?(:comment_as_administrator, commentable) %>
-        <div class="comment-form-actions--roles">
+        <div class="comment-form-actions--roles js-studio-hide-on-preview">
           <% if can? :comment_as_moderator, commentable %>
             <div>
               <%= f.check_box :as_moderator,

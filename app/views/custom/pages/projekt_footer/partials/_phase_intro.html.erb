@@ -5,7 +5,7 @@
 <% if render_custom_projekt_content_block?(intro_key, projekt_phase.projekt) &&
       (custom_block_text?(intro_key) || current_user&.administrator? ||
        current_user&.projekt_manager?(projekt_phase.projekt)) %>
-  <div class="main-column">
+  <div class="main-column phase-intro">
     <%= render_custom_block(
       intro_key,
       projekt: @projekt,

@@ -1,6 +1,7 @@
 import BaseAdapter from "./base_adapter"
 import { loadLeaflet } from "../map_vendor_assets"
 import { getBrandColor, MapPopup, numberOrDefault } from "./map_utils"
+import AddressTableProvider from "./address_table_provider"
 
 // The stock German texts of the drawing tools address the user informally ("Platziere …")
 // and speak of "Vertex", "Layer" and "Polyline". The same words as on the pages of the
@@ -512,12 +513,17 @@ export default class LeafletAdapter extends BaseAdapter {
     const L = window.L
     const GeoSearch = window.GeoSearch
 
-    const provider = new GeoSearch.OpenStreetMapProvider({
-      params: { countrycodes: LeafletAdapter.searchCountryCodes }
-    })
+    const addressSearchUrl = this.options.addressSearchUrl
+    const provider = addressSearchUrl
+      ? new AddressTableProvider(addressSearchUrl)
+      : new GeoSearch.OpenStreetMapProvider({
+        params: { countrycodes: LeafletAdapter.searchCountryCodes }
+      })
 
-    this.updateSearchViewbox(provider)
-    this.map.on("moveend", () => this.updateSearchViewbox(provider))
+    if (!addressSearchUrl) {
+      this.updateSearchViewbox(provider)
+      this.map.on("moveend", () => this.updateSearchViewbox(provider))
+    }
 
     const searchControl = new GeoSearch.GeoSearchControl({
       provider: provider,

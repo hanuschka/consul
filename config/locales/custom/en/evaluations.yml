@@ -103,6 +103,10 @@ en:
           answer_detail_close: "Close"
           answer_no_data: "No data available"
           bundle_question_caption: "Bundled question"
+          matrix_question_caption: "Matrix question"
+          matrix_row: "Row"
+          matrix_total_unique: "Answers"
+          matrix_total_multiple: "Mentions"
           open_contributions: Open contributions
           avg_per_proposal: "Avg per proposal"
           ranking_by_supports: Ranking by supports

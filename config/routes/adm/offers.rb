@@ -3,6 +3,10 @@ namespace :adm do
     root to: "home#show"
     get "list", to: "offers#index", as: :offers_list
 
+    resources :category_groups, except: :show do
+      patch :order_category_groups, on: :collection
+    end
+
     resources :categories, except: :show do
       patch :order_categories, on: :collection
     end

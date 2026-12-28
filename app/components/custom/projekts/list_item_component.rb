@@ -70,14 +70,9 @@ class Projekts::ListItemComponent < ApplicationComponent
     phase.url
   end
 
+  # How long the project runs, for the pill of a tile and the status line of a row alike.
+  # A past end is a short date: the long month name does not fit on a narrow tile.
   def date_formated
-    base_formated_date = helpers.format_date_range(projekt.total_duration_start, projekt.total_duration_end)
-
-    base_formated_date.presence || t("custom.projekts.list_item.ongoing")
-  end
-
-  # The same for the status line of a row, a past end as a short date.
-  def row_date
     helpers.format_date_range(projekt.total_duration_start, projekt.total_duration_end,
                               date_format: :date_only).presence || t("custom.projekts.list_item.ongoing")
   end

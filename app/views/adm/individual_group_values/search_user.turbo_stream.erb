@@ -16,7 +16,7 @@
               <td class="kern-table__cell"><%= user.email %></td>
               <td class="kern-table__cell">
                 <% if @individual_group_value.users.include?(user) %>
-                  <span class="kern-badge"><%= t("adm.individual_group_values.search_user.already_assigned") %></span>
+                  <%= kern_badge(t("adm.individual_group_values.search_user.already_assigned")) %>
                 <% else %>
                   <%= link_to t("adm.individual_group_values.search_user.add_user"),
                     add_user_adm_individual_group_value_path(@individual_group, @individual_group_value, user_id: user.id),

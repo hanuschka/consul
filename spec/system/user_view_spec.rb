@@ -68,6 +68,7 @@ describe "The user view of a project page", type: :system do
 
     find(".js-admin-view-button").click
 
+    expect(page).to have_no_css("body.-preview-mode")
     expect(displayed?(".custom-page--banner-description")).to be true
   end
 

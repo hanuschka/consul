@@ -85,6 +85,7 @@ de:
         success: Alle Inhaltsblöcke gelöscht
     list_refresh:
       updated: "Die Liste wurde aktualisiert. Einträge auf dieser Seite: %{shown}"
+      updated_with_count: "Die Liste wurde aktualisiert: %{count}"
     list_toolbar:
       search_form:
         placeholder: Suchen…
@@ -423,9 +424,6 @@ de:
       form:
         tags_custom: Nutzer-Tags
         tags_placeholder: Trennen Sie die Tags mit einem Komma (',')
-      created:
-        dashboard: 'Als Entwurf speichern und später veröffentlichen'
-        publish: 'Vorschlag jetzt veröffentlichen'
 
       index:
         no_active_projekt: Aktuell kein Beteiligungsverfahren

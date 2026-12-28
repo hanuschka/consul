@@ -196,9 +196,10 @@ describe "Angebote provider form", type: :request do
       get new_offer_path
 
       form = Nokogiri::HTML(response.body).at_css("form.offer-form")
-      fieldset_of = ->(kind) { form.at_css("fieldset[aria-describedby='offer-form-hint-#{kind}']") }
+      fieldset_of = ->(kind) { form.at_css("fieldset[data-offer-kind='#{kind}']") }
 
       offer_type_set = fieldset_of.call("offer_type")
+      expect(offer_type_set["aria-describedby"]).to eq "offer-form-hint-offer_type"
       expect(offer_type_set.at_css("legend .offer-form--required")).to be_present
       expect(offer_type_set["data-offer-required"]).to eq "categories"
       expect(offer_type_set.at_css("#offer-form-hint-offer_type").text.squish)
@@ -208,6 +209,8 @@ describe "Angebote provider form", type: :request do
       target_group_set = fieldset_of.call("target_group")
       expect(target_group_set.at_css("legend .offer-form--required")).to be_nil
       expect(target_group_set["data-offer-required"]).to be_nil
+      expect(target_group_set["aria-describedby"]).to be_nil
+      expect(target_group_set.at_css(".offer-form--hint")).to be_nil
     end
 
     it "lists the sections above the form and beside it what is still required and the button" do
@@ -1448,11 +1451,11 @@ describe "Angebote provider form", type: :request do
         # The heading of the text is there for who does not see that it is the summary.
         expect(text.at_css("h2.dt-sr").text.strip).to eq I18n.t("custom.offers.show.intro.title")
         expect(page.at_css(".dt-detail-chips .dt-sr").text.squish)
-          .to eq "#{I18n.t("activerecord.attributes.offer/category.kinds.offer_type")}:"
+          .to eq "#{Offer::CategoryGroup.find_by!(key: "offer_type").name}:"
         expect(page.css(".dt-detail-chips .dt-detail-chip").map { |chip| chip.text.squish })
           .to eq [offer_type.name]
         expect(page.at_css(".dt-detail-meta .offer-hero--fact.-target-group").text.squish)
-          .to eq "#{I18n.t("activerecord.attributes.offer/category.kinds.target_group")}: Kinder"
+          .to eq "#{Offer::CategoryGroup.find_by!(key: "target_group").name}: Kinder"
         expect(page.css("aside .offer-details dt").map { |label| label.text.squish }).to eq [
           "#{Offer.human_attribute_name(:times)}:",
           "#{Offer.human_attribute_name(:registration)}:"

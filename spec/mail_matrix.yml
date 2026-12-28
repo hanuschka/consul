@@ -432,6 +432,27 @@ mails:
         specs:
           sent: spec/services/notification_services/new_comment_notifier_spec.rb
           not_sent: spec/requests/comment_staff_emails_spec.rb
+  "NotificationServiceMailer#new_formular_answer":
+    block: project_notifications
+    summary: Staff learn that somebody submitted the form of a form phase.
+    status: active
+    sites:
+      - file: app/services/notification_services/new_formular_answer_notifier.rb
+        unit: NotificationServices::NewFormularAnswerNotifier
+        callers:
+          app/controllers/custom/formular_answers_controller.rb: spec/requests/formular_answer_emails_spec.rb
+        trigger: Somebody submits a form in a form phase and the answers are saved.
+        recipient: >-
+          Administrators, moderators and the projekt managers of the projekt who may get notifications, each
+          only with "email on new form entry" switched on.
+        condition: >-
+          Never the person who submitted the form, only users with a confirmed account, each user once. Not
+          when the answers are not saved. The email names projekt, phase and time and links to the entries in
+          /adm, it never contains the answers.
+        timing: immediate
+        specs:
+          sent: spec/services/notification_services/new_formular_answer_notifier_spec.rb
+          not_sent: spec/services/notification_services/new_formular_answer_notifier_spec.rb
   "NotificationServiceMailer#new_poll":
     block: project_notifications
     summary: Subscribers of a projekt learn about a poll.
@@ -2335,7 +2356,8 @@ references:
   app/models/custom/projekt_phase/event_phase.rb: >-
     Names NotificationServiceMailer#new_projekt_event as the email template editable for this phase type.
   app/models/custom/projekt_phase/formular_phase.rb: >-
-    Names Mailer#formular_answer_created as the email template editable for this phase type.
+    Names Mailer#formular_answer_created and NotificationServiceMailer#new_formular_answer as the email
+    templates editable for this phase type.
   app/models/custom/projekt_phase/livestream_phase.rb: >-
     Names NotificationServiceMailer#new_projekt_livestream as the email template editable for this phase type.
   app/models/custom/projekt_phase/milestone_phase.rb: >-

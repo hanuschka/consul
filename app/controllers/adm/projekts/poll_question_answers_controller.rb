@@ -96,6 +96,7 @@ class Adm::Projekts::PollQuestionAnswersController < Adm::Projekts::BaseControll
     authorize [:adm, :projekts, @question], :update?, policy_class: Adm::Projekts::PollQuestionPolicy
     ordered_ids = params[:tree].map { |item| item[:id] }
     Poll::Question::Answer.order_answers(ordered_ids)
+    regenerate_contexted_clones_for(@question, *@question.contextualized_dependents)
     head :ok
   end
 

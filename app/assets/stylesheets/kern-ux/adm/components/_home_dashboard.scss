@@ -824,9 +824,9 @@
   justify-content: center;
   margin-top: 1rem;
 
-  // Inherits .pagy.nav styling from kern-ux/adm/_pagination.scss.
+  // Inherits .pagy.series-nav styling from kern-ux/adm/_pagination.scss.
   // Allow wrapping on narrow viewports so the controls stay reachable.
-  .pagy.nav {
+  .pagy.series-nav {
     flex-wrap: wrap;
   }
 }

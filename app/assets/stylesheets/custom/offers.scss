@@ -706,6 +706,11 @@ main.dt-detail-offer .dt-detail-place .leaflet-control-geosearch {
       clear: both;
       margin-bottom: 12px;
     }
+
+    + .offer-form--chips {
+      clear: both;
+      padding-top: 8px;
+    }
   }
 
   .offer-form--chips,

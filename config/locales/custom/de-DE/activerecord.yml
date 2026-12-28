@@ -245,15 +245,12 @@ de:
         short_description: "Kurzbeschreibung"
       offer/category:
         name: "Name"
-        kind: "Kategorie"
-        kinds:
-          offer_type: "Angebotsart"
-          target_group: "Zielgruppe"
-          costs: "Kosten"
-          accessibility: "Zugänglichkeit"
-          social_area: "Sozialraum"
       offer/category/translation:
         name: "Name"
+      offer/category_group:
+        name: "Name der Gruppe"
+      offer/category_group/translation:
+        name: "Name der Gruppe"
       deficiency_report:
         admin_accepted: "Sichtbarkeit"
         admin_accepted_true: "Veröffentlicht"
@@ -672,6 +669,11 @@ de:
           nested_working_copy: "Zu einer Bearbeitungsfassung kann keine weitere Bearbeitungsfassung angelegt werden."
         offer:
           category_required: "Bitte wählen Sie mindestens einen Wert für „%{category}“ aus."
+        offer/category_group:
+          in_use: "Diese Gruppe kann nicht gelöscht werden, weil ihre Werte noch in Einträgen verwendet werden."
+          attributes:
+            name:
+              reserved_for_csv: "ist bereits der Name einer festen Spalte im CSV-Export"
         offer/provider:
           invalid_emails: "Diese E-Mail-Adressen sind ungültig: %{emails}"
         projekt:

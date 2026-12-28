@@ -97,6 +97,44 @@ describe Poll::Answer do
     end
   end
 
+  describe "the weight of a vote" do
+    def answer_to(question, weight)
+      option = question.question_answers.first || create(:poll_question_answer, question: question)
+      question.answers.new(author: author, question_answer: option, answer_weight: weight)
+    end
+
+    %i[unique rating_scale multiple].each do |vote_type|
+      it "is always one in a #{vote_type} question" do
+        question = create(:poll_question, poll: poll,
+                                          votation_type: VotationType.new(vote_type: vote_type, max_votes: 5))
+
+        [1000, -1000, 0, nil].each do |weight|
+          answer = answer_to(question, weight)
+
+          expect(answer).to be_valid
+          expect(answer.answer_weight).to eq 1
+        end
+      end
+    end
+
+    it "is always one in a question without a votation type" do
+      option_question.votation_type.destroy!
+      answer = answer_to(option_question.reload, 1000)
+
+      expect(answer).to be_valid
+      expect(answer.answer_weight).to eq 1
+    end
+
+    it "is a whole number between zero and the points left in a question with points" do
+      votation_type = VotationType.new(vote_type: :multiple_with_weight, max_votes: 5,
+                                       max_votes_per_answer: 3)
+      question = create(:poll_question, poll: poll, votation_type: votation_type)
+
+      [0, 1, 3, "2"].each { |weight| expect(answer_to(question, weight)).to be_valid }
+      [4, -1, "2.5", "many", nil].each { |weight| expect(answer_to(question, weight)).not_to be_valid }
+    end
+  end
+
   describe "matrix votes" do
     let(:matrix) do
       create(:poll_question, :matrix, poll: poll,
@@ -136,6 +174,13 @@ describe Poll::Answer do
 
       expect(vote(first_row, options[2])).not_to be_valid
       expect(vote(second_row, options[2])).to be_valid
+    end
+
+    it "counts every answer as one vote" do
+      answer = vote(first_row, options[0]).tap { |new_answer| new_answer.answer_weight = 1000 }
+
+      expect(answer).to be_valid
+      expect(answer.answer_weight).to eq 1
     end
 
     it "refuses the same answer twice in a row at the database" do

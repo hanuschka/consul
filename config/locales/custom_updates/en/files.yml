@@ -76,6 +76,7 @@ en:
         filter_documentable_type: Filter by assignment
         sort: Sort by
     upload_failed: Upload failed
+    upload_unreadable_image: The image file is empty or damaged. Please check the file and upload it again.
     upload_loading: Uploading file…
     upload_success: Uploaded
     upload_success_with_name: 'File "%{filename}" uploaded.'

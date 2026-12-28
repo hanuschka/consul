@@ -7,6 +7,12 @@ describe "Navigation over the header image", type: :system do
     )
   end
 
+  def veil_background
+    page.evaluate_script(
+      "getComputedStyle(document.querySelector('.top-bar-wrapper'), '::before').backgroundImage"
+    )
+  end
+
   def ink
     page.evaluate_script(
       "getComputedStyle(document.querySelector('.top-bar')).getPropertyValue('--dt-ink').trim()"
@@ -83,6 +89,33 @@ describe "Navigation over the header image", type: :system do
     expect(ink).to eq "#1b1f24"
     expect(shown?(".top-logo--regular")).to be true
     expect(shown?(".top-logo--for-trasparent")).to be false
+  end
+
+  it "lays the dark veil behind white links with the logo for transparent backgrounds" do
+    upload_transparent_logo
+    Setting["extended_option.general.homepage_navigation_over_header"] = "veil_dark"
+    Setting["extended_option.general.homepage_navigation_link_color"] = "#ffffff"
+
+    visit root_path
+
+    expect(page).to have_css ".top-bar-wrapper--nav-veil-dark"
+    expect(veil).to eq "block"
+    expect(veil_background).to include "rgba(0, 0, 0, 0.7)"
+    expect(ink).to eq "#ffffff"
+    expect(shown?(".top-logo--for-trasparent")).to be true
+    expect(shown?(".top-logo--regular")).to be false
+
+    scroll_bar
+
+    expect(veil_background).to eq "none"
+    expect(ink).to eq "#1b1f24"
+    expect(shown?(".top-logo--regular")).to be true
+  end
+
+  it "keeps the white veil light" do
+    visit root_path
+
+    expect(veil_background).to include "rgba(255, 255, 255, 0.94)"
   end
 
   it "keeps the open phone menu dark on white whatever the link colour" do

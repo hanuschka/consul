@@ -133,8 +133,9 @@ RSpec.describe 'Configuration Pages API', type: :request, openapi_spec: 'v1/swag
           },
           landing_navigation_over_header: {
             type: :string, enum: SiteCustomization::Page::NAVIGATION_OVER_HEADER_STYLES,
-            description: 'Whether a white veil sits behind the navigation on the header image: ' \
-                         'veil or clear. The text colour is landing_navigation_link_color'
+            description: 'Whether a light veil, a dark veil or none sits behind the navigation on the ' \
+                         'header image: veil, veil_dark or clear. The text colour is ' \
+                         'landing_navigation_link_color'
           },
           brand_color: { type: :string, nullable: true, pattern: TypedValueParser::COLOR_FORMAT.source },
           translations: translations_request_schema.call(landing_translation_properties),

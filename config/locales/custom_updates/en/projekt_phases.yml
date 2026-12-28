@@ -152,6 +152,7 @@ en:
         login_text: You can see this content as soon as you are signed in.
         other_title: Content not available right now
       permission_problem:
+        submission_refused: Your contribution was not submitted. You cannot take part in this project phase at the moment.
         new_button_component:
           shared:
             guest_not_logged_in: "To continue you must %{sign_in} or %{sign_up} or %{guest_sign_in}."

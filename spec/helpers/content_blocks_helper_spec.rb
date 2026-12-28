@@ -45,6 +45,30 @@ describe ContentBlocksHelper, type: :helper do
     end
   end
 
+  # The editor stores a non-breaking space as the entity, not as the character: a block an
+  # editor emptied that way showed visitors an empty line below the link back.
+  describe "a block that holds only non-breaking spaces" do
+    ["&nbsp;", "<p>&nbsp;</p>", "<p>&#160;</p>", "<p>&#xA0; &nbsp;</p>", "<p> </p>"].each do |body|
+      it "counts as empty: #{body}" do
+        expect(helper.content_block_body_blank?(body)).to be true
+      end
+    end
+
+    # Saving through the form turns the entity into the character; a block stored before or
+    # past that keeps the entity, so the stored body is set here without saving.
+    it "is not rendered for visitors" do
+      block = build(:site_customization_content_block, key: "home_page_1", body: "<p>&nbsp;</p>")
+      allow(SiteCustomization::ContentBlock).to receive(:custom_block_for)
+                                            .with("home_page_1").and_return(block)
+
+      expect(helper.render_custom_block("home_page_1")).to eq("")
+    end
+
+    it "still counts a text with a non-breaking space in it as content" do
+      expect(helper.content_block_body_blank?("<p>Bahnhof&nbsp;Nord</p>")).to be false
+    end
+  end
+
   it "shows visitors the styles a block copied in the studio kept on saving" do
     create(:site_customization_content_block, key: "home_page_1", body: copied_content_block_html)
 

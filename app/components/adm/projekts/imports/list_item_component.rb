@@ -86,6 +86,7 @@ class Adm::Projekts::Imports::ListItemComponent < ApplicationComponent
   end
 
   def files_summary
+    return helpers.import_source_description(projekt_import) if projekt_import.from_template?
     return projekt_import.source_url.to_s.truncate(TITLE_TRUNCATE) if projekt_import.source_url.present?
     return I18n.t("adm.projekts.imports.list.no_files") if file_names.empty?
     return file_names.first.truncate(TITLE_TRUNCATE) if file_names.size == 1

@@ -107,6 +107,8 @@ en:
               invalid: Please provide color in HEX format
         user:
           attributes:
+            background_image:
+              invalid_content_type: must be a JPG, PNG, GIF or WebP file
             password:
               low_complexity: "must include minimum three of the following four cretiria: uppercase letter lower, case letter, digit, special symbol (e.g. ! or @)"
             terms_data_protection:
@@ -227,6 +229,7 @@ en:
           regular: default
           wms: WMS
       user:
+        background_image: Background image
         first_name: First name
         last_name: Last name
         city_street_id: Street

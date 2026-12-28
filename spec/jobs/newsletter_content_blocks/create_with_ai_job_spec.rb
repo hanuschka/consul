@@ -20,11 +20,13 @@ describe NewsletterContentBlocks::CreateWithAiJob do
   end
 
   def generate(**options)
-    NewsletterContentBlocks::DispatchCreateWithAi.call(
-      newsletter: newsletter,
-      prompt: "Ein Block über das Sommerfest",
-      **options
-    )
+    perform_enqueued_jobs(only: described_class) do
+      NewsletterContentBlocks::DispatchCreateWithAi.call(
+        newsletter: newsletter,
+        prompt: "Ein Block über das Sommerfest",
+        **options
+      )
+    end
   end
 
   def status_payload(content_block_id)

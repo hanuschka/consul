@@ -462,7 +462,9 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
         end
       end
       format.csv do
-        send_data CsvServices::PollIndividualAnswersExporter.call(@poll),
+        address_grouping = ::RegisteredAddress::Grouping.find_by(key: params[:address_grouping].to_s)
+
+        send_data CsvServices::PollIndividualAnswersExporter.call(@poll, address_grouping: address_grouping),
           filename: "poll_#{@poll.id}_individual_answers-#{Time.zone.today}.csv"
       end
     end

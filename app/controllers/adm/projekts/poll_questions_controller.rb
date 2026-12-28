@@ -131,6 +131,8 @@ class Adm::Projekts::PollQuestionsController < Adm::Projekts::BaseController
       @question.destroy!
     end
 
+    regenerate_contexted_clones_for(@question.parent_question)
+
     redirect_to redirect_path, notice: t(".success")
   end
 
@@ -138,6 +140,8 @@ class Adm::Projekts::PollQuestionsController < Adm::Projekts::BaseController
     authorize [:adm, :projekts, @poll], :update?
     ordered_ids = params[:tree].map { |item| item[:id] }
     ::Poll::Question.order_questions(ordered_ids)
+    sub_questions = @poll.questions.where(id: ordered_ids).where.not(parent_question_id: nil)
+    regenerate_contexted_clones_for(*sub_questions)
     head :ok
   end
 

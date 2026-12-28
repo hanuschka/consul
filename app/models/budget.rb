@@ -80,14 +80,26 @@ class Budget < ApplicationRecord
 
   def self.update_cached_current_phase
     where.not(phase: "finished").find_each(&:update_cached_current_phase)
+    # Cached as finished although its dates say otherwise, e.g. because they were moved later on.
+    where(phase: "finished").find_each do |budget|
+      budget.update_cached_current_phase if budget.not_started? || budget.running_stage.present?
+    end
   end
 
   def current_phase
-    @current_phase ||= begin
-      phases.published.where("starts_at < ? AND ends_at > ?", Time.zone.today, Time.zone.today).last ||
-        phases.published.last ||
-        phases.first
-    end
+    @current_phase ||= running_stage || stage_out_of_range || phases.first
+  end
+
+  # The stage whose dates include today, nil before the first, after the last and in a gap.
+  def running_stage
+    phases.published.where("starts_at < ? AND ends_at > ?", Time.zone.today, Time.zone.today).last
+  end
+
+  # Before any of its stages begins nothing runs yet: nobody can take part, nothing is decided.
+  def not_started?
+    return @not_started if defined?(@not_started)
+
+    @not_started = earliest_stage&.starts_at.present? && earliest_stage.starts_at.future?
   end
 
   def current_phase_index
@@ -135,35 +147,35 @@ class Budget < ApplicationRecord
   end
 
   def accepting?
-    current_phase&.kind == "accepting"
+    running?("accepting")
   end
 
   def reviewing?
-    current_phase&.kind == "reviewing"
+    running?("reviewing")
   end
 
   def selecting?
-    current_phase&.kind == "selecting"
+    running?("selecting")
   end
 
   def valuating?
-    current_phase&.kind == "valuating"
+    running?("valuating")
   end
 
   def publishing_prices?
-    current_phase&.kind == "publishing_prices"
+    running?("publishing_prices")
   end
 
   def balloting?
-    current_phase&.kind == "balloting"
+    running?("balloting")
   end
 
   def reviewing_ballots?
-    current_phase&.kind == "reviewing_ballots"
+    running?("reviewing_ballots")
   end
 
   def finished?
-    current_phase&.kind == "finished"
+    running?("finished")
   end
 
   def published_prices?
@@ -305,6 +317,23 @@ class Budget < ApplicationRecord
   end
 
   private
+
+    def running?(kind)
+      !not_started? && current_phase&.kind == kind
+    end
+
+    def earliest_stage
+      @earliest_stage ||= phases.published.order(:starts_at, :id).first
+    end
+
+    # The stage of a budget none of whose stages runs today: the first one while all of them
+    # still lie ahead, otherwise the last one.
+    def stage_out_of_range
+      starts_at = earliest_stage&.starts_at
+      ahead = starts_at.present? && starts_at >= Time.zone.today.beginning_of_day
+
+      ahead ? earliest_stage : phases.published.last
+    end
 
     def generate_phases
       Budget::Phase::PHASE_KINDS.each do |phase|

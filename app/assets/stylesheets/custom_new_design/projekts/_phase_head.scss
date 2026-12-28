@@ -89,6 +89,12 @@
         left: 10px;
         transform: translateY(-50%);
       }
+
+      // A mark that brings its sign along (the day of a milestone, a notice, an event, a
+      // stream) needs no room kept free for one.
+      &.-own-icon {
+        padding-left: 10px;
+      }
     }
   }
 
@@ -223,10 +229,16 @@
     max-width: 50%;
     margin-left: -$phase-head-tab-pad;
 
-    .projekt-phase-subnav,
-    .projekt-phase-subnav--items > * {
+    .projekt-phase-subnav {
       display: flex;
       min-width: 0;
+    }
+
+    // Each section keeps the width of its name. Squeezed, the names would run into each
+    // other; what does not fit is swiped.
+    .projekt-phase-subnav--items > * {
+      display: flex;
+      flex: none;
     }
 
     .projekt-phase-subnav custom-tab,

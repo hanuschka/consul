@@ -60,13 +60,14 @@ describe "A budget between the steps where people take part", type: :request do
       html.all(".resource-item--pills .resource-item--pill")
     end
 
-    it "leaves it away where every proposal of the list stands at the same step" do
+    it "shows it also where every proposal of the list stands at the same step" do
       open_step("accepting")
 
       get_phase
 
       expect(response.body).to include("A bench by the pond", "A fountain by the gate")
-      expect(status_pills).to be_empty
+      feasible = I18n.t("custom.budgets.investments.statuses.card.feasible")
+      expect(status_pills.map { |pill| pill.text.strip }).to eq [feasible, feasible]
     end
 
     it "shows it where the proposals of the list stand at different steps" do

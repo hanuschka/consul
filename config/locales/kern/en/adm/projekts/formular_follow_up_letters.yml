@@ -8,15 +8,31 @@ en:
           title: Edit follow-up email
           recipients_label: Select recipients
           recipients_hint: >
-            Choose the submissions whose submitters should receive this follow-up email. Already-selected recipients are marked. You can adjust the selection at any time as long as the email has not yet been sent.
-          email: Email
+            Choose the submissions whose submitters should receive this follow-up email. Already-selected recipients are marked. You can adjust the selection at any time as long as the email has not yet been sent. The email only reaches submissions with an address in the email field that has “Send confirmation email” ticked. Changing pages saves your changes.
+          delivery_address: Delivery address
+          selection_status: "%{selected} of %{count} submissions selected"
+          select_all: Select all %{count} submissions
+          deselect_all: Clear selection
+          no_address: No address
           no_answers: No form submissions available yet.
         update:
           success: Follow-up email updated successfully.
         destroy:
           success: Follow-up email deleted successfully.
         send_emails:
-          success: Emails are being sent.
+          success:
+            one: The email is being sent to 1 recipient.
+            other: The emails are being sent to %{count} recipients.
+        undeliverable_reasons:
+          no_confirmation_field: The form has no email field with “Send confirmation email” ticked. Without it, nobody receives the email.
+          no_recipients: No recipients are selected.
+          no_addresses: None of the selected submissions contains an email address.
+          already_sent: This follow-up email has already been sent.
+        no_confirmation_field_alert:
+          title: Follow-up emails reach nobody
+          text: >
+            Follow-up emails only go to addresses from an email field that has “Send confirmation email” ticked. This form has no such field.
+          link: Edit form fields
         form:
           subject_label: Subject
           subject_hint: >

@@ -38,13 +38,13 @@
       -->
 
       <div class="sidebar-resource-author--resources">
-        <% if user.proposals.exists? %>
+        <% if listed_proposals_count.positive? %>
           <%= link_to user_path(user), class: "sidebar-card--count-line" do %>
             <div>
               <%= t("custom.general.resource_names.proposals") %>
             </div>
             <div>
-              <%= user.proposals.count %>
+              <%= listed_proposals_count %>
             </div>
           <% end %>
         <% end %>

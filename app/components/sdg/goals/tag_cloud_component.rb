@@ -12,10 +12,10 @@ class SDG::Goals::TagCloudComponent < ApplicationComponent
   private
 
     def heading
-      t("custom.sdg.goals.filter.heading")
+      SDG.goals_heading(t("custom.sdg.goals.filter.heading"))
     end
 
     def goals
-      SDG::Goal.order(:code)
+      SDG::Goal.active.sorted.with_presentation
     end
 end

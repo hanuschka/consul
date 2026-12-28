@@ -10,6 +10,7 @@ en:
       invalid_phone: Please enter a German mobile number, for example 0171 1234567.
       rate_limited: You have requested too many codes. Please wait a moment and try again.
       delivery_failed: The text message could not be sent. Please try again later.
+      unavailable: Sign-in by SMS code is unavailable at the moment. Please try again later.
       invalid_code: The code is not correct.
       expired_code: The code is no longer valid. Please request a new code.
       account_blocked: This account is blocked.

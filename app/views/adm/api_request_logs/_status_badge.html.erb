@@ -3,7 +3,7 @@
 
 <% if explanation.present? %>
   <rich-tooltip delay="550" body-class="-wide">
-    <span class="kern-badge kern-badge--<%= variant %>"><%= http_status_label(status) %></span>
+    <%= kern_badge(http_status_label(status), style: variant) %>
     <template>
       <span class="rich-tooltip-content">
         <span class="rich-tooltip-content--title"><%= http_status_label(status) %></span>
@@ -12,5 +12,5 @@
     </template>
   </rich-tooltip>
 <% else %>
-  <span class="kern-badge kern-badge--<%= variant %>"><%= http_status_label(status) %></span>
+  <%= kern_badge(http_status_label(status), style: variant) %>
 <% end %>

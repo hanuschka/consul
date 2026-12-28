@@ -1,6 +1,6 @@
 <template>
   <span class="projekt-import-chat--tooltip">
-    <span class="projekt-import-chat--tooltip-title"><%= t("adm.projekts.imports.chats.show.tooltips.#{key}.title") %></span>
-    <span class="projekt-import-chat--tooltip-text"><%= t("adm.projekts.imports.chats.show.tooltips.#{key}.text") %></span>
+    <span class="projekt-import-chat--tooltip-title"><%= import_chat_text(projekt_import, "tooltips.#{key}.title") %></span>
+    <span class="projekt-import-chat--tooltip-text"><%= import_chat_text(projekt_import, "tooltips.#{key}.text") %></span>
   </span>
 </template>

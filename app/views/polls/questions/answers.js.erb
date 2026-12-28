@@ -1,3 +1,4 @@
+<% answers_box_id = "#{dom_id(@row || @question)}_answers" %>
 $("#poll-participation-confirmed-callout").remove();
 <% if @skip_answers_rerender %>
   $("#<%= dom_id(@question) %>_answers .js-poll-open-answer-autosave").addClass("js-question-answered");
@@ -25,12 +26,12 @@ $("#poll-participation-confirmed-callout").remove();
     }
   })();
 <% else %>
-  $("#<%= dom_id(@question) %>_answers").html("<%= j render Polls::Questions::AnswersComponent.new(@question, answer_updated: @answer_updated, open_answer_updated: @open_answer_updated) %>");
+  $("#<%= answers_box_id %>").html("<%= j render Polls::Questions::AnswersComponent.new(@question, answer_updated: @answer_updated, open_answer_updated: @open_answer_updated, row: @row) %>");
 <% end %>
 App.PollsCustom.showOpenAnswers();
 App.PollsCustom.growOpenAnswers();
 if (App.PollFeedback) App.PollFeedback.refresh();
-if (App.PollMatrix) App.PollMatrix.answered("<%= dom_id(@question) %>_answers");
+if (App.PollMatrix) App.PollMatrix.answered("<%= answers_box_id %>");
 App.PollsCustom.formatVisibleRatingScalesAfterRepaint();
 
 <%# Where the citizen stands, in the side card and in the bar at the lower edge of a phone.

@@ -69,6 +69,9 @@ namespace :adm do
   resources :age_ranges, only: [:index, :new, :create, :edit, :update, :destroy] do
     patch :reorder, on: :collection
   end
+  resources :sdg_goals, only: [:index, :new, :create, :edit, :update, :destroy] do
+    patch :reorder, on: :collection
+  end
   # application
 
   # profiles
@@ -137,6 +140,7 @@ namespace :adm do
       end
     end
   end
+  resources :newsletter_projekt_blocks, only: [:show], controller: "newsletters/projekt_blocks"
   # notifications
 
   resources :email_templates, only: [:update] do

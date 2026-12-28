@@ -73,3 +73,55 @@
     display: none;
   }
 }
+
+// Content block images: ContentBlocks::ImageCredits wraps an image that has a credit in
+// this element when the block is rendered. The wrapper takes the place of the image in
+// the layout of the block, the modifiers carry over what positioned the image.
+.content-block-image-credit {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  // No gap for descenders below an inline image: the label sits on the image itself.
+  line-height: 0;
+
+  &.-block {
+    display: block;
+  }
+
+  &.-fit {
+    width: fit-content;
+  }
+
+  // The margins of the image are on the wrapper, so the label stays on the image.
+  &.-margin > img,
+  &.-margin > picture > img {
+    margin: 0 !important;
+  }
+
+  &.-fluid-width > img,
+  &.-fluid-width > picture > img {
+    width: 100% !important;
+  }
+
+  &.-fluid-height > img,
+  &.-fluid-height > picture > img {
+    height: 100% !important;
+  }
+
+  &.-float > img,
+  &.-float > picture {
+    float: none !important;
+  }
+
+  // The block around the image may be centred, bold, uppercase or a link. A block image
+  // can be narrow, so the credit may use the full width and more lines to stay readable.
+  .image-credit-label {
+    max-width: calc(100% - 16px);
+    -webkit-line-clamp: 4;
+    font-style: normal;
+    letter-spacing: normal;
+    text-align: left;
+    text-transform: none;
+    white-space: normal;
+  }
+}

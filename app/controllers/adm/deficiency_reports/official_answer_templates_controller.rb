@@ -3,7 +3,10 @@ class Adm::DeficiencyReports::OfficialAnswerTemplatesController < Adm::Deficienc
     authorize DeficiencyReport::OfficialAnswerTemplate, :index?,
       policy_class: Adm::DeficiencyReports::OfficialAnswerTemplatePolicy
 
-    @official_answer_templates = policy_scope(DeficiencyReport::OfficialAnswerTemplate, policy_scope_class: Adm::DeficiencyReports::OfficialAnswerTemplatePolicy::Scope)
+    @official_answer_templates = policy_scope(
+      DeficiencyReport::OfficialAnswerTemplate,
+      policy_scope_class: Adm::DeficiencyReports::OfficialAnswerTemplatePolicy::Scope
+    ).alphabetical
 
     @breadcrumbs = [{ name: t("adm.deficiency_reports.menu.items.official_answer_templates"), icon: "description" }]
   end

@@ -21,6 +21,9 @@
       <% if role.present? %>
         <span class="dt-voice--role"><%= role %></span>
       <% end %>
+      <% if credits.present? %>
+        <span class="dt-voice--credit"><%= t("components.shared.image_credit_component.prefix") %> <%= credits %></span>
+      <% end %>
     </span>
   </footer>
 </article>

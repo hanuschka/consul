@@ -343,8 +343,18 @@ class Polls::BallotTraversalQuery < ApplicationQuery
     # three.
     def answered?(question)
       return map_points_placed(question) >= question.max_map_points if question.map_points?
+      return matrix_rows_answered?(question) if question.matrix_question?
 
       chosen_options(question).any?
+    end
+
+    def matrix_rows_answered?(question)
+      return false if @user.blank? || question.rows.empty?
+
+      answered_rows = ::Poll::Answer.where(question_id: question.id, author: @user)
+        .where.not(row_id: nil).distinct.count(:row_id)
+
+      answered_rows >= question.rows.size
     end
 
     # One query for every map question of the ballot, keyed the way #answered_titles

@@ -24,6 +24,10 @@
       App.MunicipalPlansMap.maps.forEach(function(entry) {
         entry.destroyed = true;
 
+        if (entry.knobs) {
+          entry.knobs.release();
+        }
+
         if (entry.map) {
           entry.map.remove();
         }
@@ -247,6 +251,12 @@
           entry.map = map;
 
           map.addControl(new window.mapboxgl.NavigationControl({ showCompass: false }));
+
+          // The knobs of the redesigned pages in place of the zoom buttons of Mapbox, which
+          // stay in the page and do the work (custom/map_knobs.js).
+          if (App.MapKnobs && App.MapKnobs.applies(entry.container)) {
+            entry.knobs = App.MapKnobs.mapbox({ element: entry.container, editable: false });
+          }
 
           map.once("load", function() {
             App.MunicipalPlansMap.mapbox.render(map, areas, markers, settings);

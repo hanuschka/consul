@@ -76,7 +76,7 @@ group :test do
   gem "email_spec", "~> 2.2.2"
   gem "rspec-rails", "~> 8.1.0"
   gem "selenium-webdriver", "~> 4.51.0"
-  gem "simplecov", "~> 0.22.0", require: false
+  gem "simplecov", "~> 1.4.0", require: false
   gem "simplecov-lcov", "~> 0.8.0", require: false
 end
 

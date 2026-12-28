@@ -213,13 +213,16 @@ de:
           title: Fragen
           create_question: Normale Frage erstellen
           create_bundle_question: Fragenbündel erstellen
-          create_matrix_question: Matrixfrage erstellen
           download_individual_answers: Einzelantworten herunterladen
+          download_individual_answers_with_address_grouping: Einzelantworten mit Adressgruppe
           test_mode:
             banner_title: Testmodus
             banner_text: Diese Abstimmung befindet sich im Testmodus. Sie können Antworten und Fragen frei bearbeiten und Teststimmen abgeben. Alle Teststimmen werden beim Freischalten unwiderruflich gelöscht.
             go_live: Abstimmung freischalten
             go_live_confirm: Abstimmung freischalten? Alle Teststimmen werden unwiderruflich gelöscht und die Abstimmung wird öffentlich zugänglich. Dies kann nicht rückgängig gemacht werden.
+            go_live_confirm_with_booth_votes:
+              one: Abstimmungshelfer haben bereits %{count} Stimmzettel erfasst. Beim Freischalten wird er zusammen mit allen Teststimmen unwiderruflich gelöscht. Abstimmung trotzdem freischalten?
+              other: Abstimmungshelfer haben bereits %{count} Stimmzettel erfasst. Beim Freischalten werden sie zusammen mit allen Teststimmen unwiderruflich gelöscht. Abstimmung trotzdem freischalten?
           intro_text_p1: >
             Hier verwalten Sie die Fragen dieser Abstimmungsphase. Es gibt drei Fragetypen:
           intro_question_types:
@@ -270,6 +273,7 @@ de:
             bundle_question: Fragenbündel
             matrix_question: Matrixfrage
             edit_answers: Antwortliste
+            matrix_rows_and_answers: Zeilen und Antworten
             edit_questions: Fragenliste
             edit_question: Frage bearbeiten
             edit_bundle_question: Fragenbündel bearbeiten
@@ -508,7 +512,11 @@ de:
             draft: Entwurf
             sent_at: "Gesendet am %{date}"
             send_emails: E-Mails versenden
-            send_confirm: Möchten Sie die E-Mails wirklich versenden?
+            send_confirm:
+              one: Die E-Mail an 1 Empfänger versenden?
+              other: Die E-Mails an %{count} Empfänger versenden?
+            of_selected: "von %{count} ausgewählten"
+            not_sendable: Nicht versendbar
             delete_confirm: Möchten Sie diesen Entwurf wirklich löschen?
         budget_phases:
           title: Phasen

@@ -3,6 +3,35 @@ require "rails_helper"
 describe Offer::Provider do
   let(:provider) { create(:offer_provider) }
 
+  describe "#logo" do
+    def small_picture_for(record)
+      record.build_image(user: create(:user)).tap do |image|
+        image.attachment.attach(io: file_fixture("logo_header.png").open, filename: "logo_header.png",
+                                content_type: "image/png")
+      end
+    end
+
+    it "is nil without an uploaded file" do
+      expect(provider.logo).to be_nil
+    end
+
+    it "takes a small picture, which an offer refuses for its height" do
+      logo = small_picture_for(provider)
+
+      expect(logo).to be_valid
+      expect(small_picture_for(create(:offer))).not_to be_valid
+
+      logo.save!
+
+      expect(provider.reload.logo).to eq logo
+    end
+
+    it "is shown in full: the logo style shrinks a picture and never crops it" do
+      expect(Image.styles[:logo]).to include(resize: "240x240>")
+      expect(Image.styles[:logo]).not_to have_key(:crop)
+    end
+  end
+
   describe "#add_email" do
     it "links an existing user right away" do
       user = create(:user, email: "anna@traeger.example")

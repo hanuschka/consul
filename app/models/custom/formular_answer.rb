@@ -39,7 +39,6 @@ class FormularAnswer < ApplicationRecord
   private
 
     def email_formular_field
-      @email_formular_field ||= formular.formular_fields
-        .where(kind: "email").where("options ->> 'email_for_confirmation' = ?", "1").first
+      @email_formular_field ||= formular.confirmation_email_field
     end
 end

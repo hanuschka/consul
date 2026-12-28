@@ -1,0 +1,189 @@
+# The marks used in the texts are explained in kommunale_waermeplanung/template.yml.
+version: 1
+locale: de
+title: "Bebauungsplan"
+description: "Beteiligung zu einem Bebauungsplan in beiden Stufen: frühzeitige Beteiligung mit Erörterungstermin und Stellungnahmen zum veröffentlichten Entwurf, mit fertigen Texten für die Projektseite."
+icon: "architecture"
+reference_period:
+  starts_on: "2027-01-18"
+  ends_on: "2028-01-31"
+
+fields:
+  - placeholder: "Gemeinde"
+    label: "Name der Gemeinde oder Stadt"
+    hint: "Nur der Name, so wie er in den Texten stehen soll, zum Beispiel Musterstadt."
+    required: true
+  - placeholder: "Name des Bebauungsplans"
+    label: "Nummer und Name des Bebauungsplans"
+    hint: "Ohne das Wort Bebauungsplan, zum Beispiel Nr. 12 Am Mühlbach."
+    required: true
+  - placeholder: "Lage des Plangebiets"
+    label: "Lage des Plangebiets"
+    hint: "Eine kurze Ortsangabe, zum Beispiel Am Mühlbach."
+    required: true
+  - placeholder: "Ziel der Planung"
+    label: "Ziel der Planung"
+    hint: "In wenigen Worten, zum Beispiel neue Wohnungen und eine Kindertagesstätte. Kann später ergänzt werden."
+  - placeholder: "Planungsbüro"
+    label: "Planungsbüro"
+    hint: "Das Büro, das den Entwurf ausarbeitet. Kann später ergänzt werden."
+  - placeholder: "Ansprechperson der Gemeinde"
+    label: "Ansprechperson der Gemeinde"
+    hint: "Vor- und Nachname für den Kontaktbereich. Kann später ergänzt werden."
+
+# Read by the assistant only.
+guidance: |
+  - The publication of the draft is required by § 3 (2) BauGB: one month, at
+    least 30 days, longer if there is an important reason. Never shorten the
+    phase "Stellungnahme zum Entwurf" below that, and say so when the user asks
+    for it or wants to remove the phase.
+  - The early participation is required by § 3 (1) BauGB. It can be left out in
+    the cases the law names, and in the simplified and the accelerated procedure
+    (§§ 13, 13a BauGB). When the user wants to remove the phase, ask whether one
+    of these applies. The law names no minimum duration for it.
+    When it is left out, also reword the second step of the timeline, in the
+    phase and on the page.
+  - In the simplified and the accelerated procedure there is no environmental
+    assessment. Texts that mention an environmental report or environmental
+    information then have to be adapted, and the public has to be told that
+    there is none.
+  - The projekt page does not replace the official announcement in the way that
+    is customary in the municipality, nor the central portal of the federal
+    state, nor the second way to access the documents.
+  - Statements are weighed, not counted. Never write texts that make the
+    participation look like a vote or promise a certain decision.
+  - The municipality has to confirm all legal statements itself before the
+    projekt goes online.
+
+projekt:
+  name: "Bebauungsplan [Name des Bebauungsplans]"
+  subtitle: "Beteiligung der Öffentlichkeit in [Gemeinde]"
+  settings:
+    projekt_feature.sidebar.show_notification_subscription_toggler: "active"
+    projekt_feature.sidebar.show_phases_in_projekt_page_sidebar: "active"
+    projekt_feature.sidebar.show_map: "active"
+    projekt_feature.sidebar.projekt_page_sharing: "active"
+
+phases:
+  - key: timeline
+    type: "ProjektPhase::MilestonePhase"
+    name: "Ablauf"
+    user_status: registered
+    milestones:
+      - title: "Aufstellungsbeschluss"
+        date: "2026-12-10"
+        text: "Der [Gemeinderat oder Stadtrat] hat beschlossen, den Bebauungsplan aufzustellen."
+      - title: "Frühzeitige Beteiligung"
+        date: "2027-01-18"
+        with_start_of: early
+        text:
+          - text: "Die Verwaltung stellt die Ziele der Planung, mögliche Alternativen und die voraussichtlichen Auswirkungen vor."
+          - text: "Sie können Fragen stellen und sich äußern."
+            phase: early
+      - title: "Entwurf ausarbeiten"
+        date: "2027-06-30"
+        text: "Hinweise und Gutachten fließen in den Entwurf ein, zum Beispiel zu Verkehr, Lärm, Boden und Natur."
+      - title: "Veröffentlichung des Entwurfs"
+        date: "2027-09-06"
+        with_start_of: statement
+        text:
+          - text: "Der Entwurf steht mit Begründung und Gutachten hier im Internet."
+          - text: "Mindestens einen Monat lang können Sie dazu Stellung nehmen."
+            phase: statement
+      - title: "Abwägung und Satzungsbeschluss"
+        date: "2028-01-20"
+        not_before_end_of: statement
+        text:
+          - text: "Die Stellungnahmen werden geprüft und abgewogen."
+            phase: statement
+          - text: "Der [Gemeinderat oder Stadtrat] beschließt den Bebauungsplan als Satzung. Mit der Bekanntmachung tritt er in Kraft."
+
+  - key: early
+    type: "ProjektPhase::FormularPhase"
+    name: "Frühzeitige Beteiligung"
+    user_status: guest
+    starts_on: "2027-01-18"
+    ends_on: "2027-02-21"
+    fields:
+      - name: "Name"
+        kind: string
+        required: true
+      - name: "Anschrift"
+        kind: string
+      - name: "E-Mail"
+        kind: email
+        hint: "An diese Adresse schicken wir Ihnen eine Eingangsbestätigung."
+        confirmation:
+          subject: "Ihre Äußerung zum Bebauungsplan [Name des Bebauungsplans]"
+          text: "Vielen Dank für Ihre Äußerung in der frühzeitigen Beteiligung. Sie ist bei uns eingegangen und wird bei der Ausarbeitung des Entwurfs geprüft."
+      - name: "Worum geht es Ihnen?"
+        kind: dropdown
+        choices:
+          - "Um die Ziele der Planung"
+          - "Um eine Alternative"
+          - "Um Verkehr und Parken"
+          - "Um Natur, Klima und Boden"
+          - "Um Lärm und andere Auswirkungen auf die Nachbarschaft"
+          - "Um etwas anderes"
+      - name: "Ihre Fragen und Hinweise"
+        kind: textarea
+        required: true
+      - name: "Anlagen"
+        kind: document
+
+  - key: events
+    type: "ProjektPhase::EventPhase"
+    name: "Termine"
+    user_status: registered
+    events:
+      - title: "Erörterungstermin zum Bebauungsplan"
+        date: "2027-02-03"
+        start_time: "18:30"
+        end_time: "20:30"
+        location: "[Ort der Veranstaltung]"
+        text: "Die Verwaltung und [Planungsbüro] stellen die Ziele der Planung und mögliche Alternativen vor und besprechen sie mit Ihnen. Eine Anmeldung ist nicht nötig."
+
+  - key: statement
+    type: "ProjektPhase::FormularPhase"
+    name: "Stellungnahme zum Entwurf"
+    user_status: guest
+    starts_on: "2027-09-06"
+    ends_on: "2027-10-10"
+    # One month, and never less than 30 days (§ 3 Abs. 2 BauGB).
+    minimum_months: 1
+    minimum_days: 30
+    fields:
+      - name: "Name"
+        kind: string
+        required: true
+      - name: "Anschrift"
+        kind: string
+        hint: "Damit wir Ihnen das Ergebnis der Prüfung mitteilen können."
+      - name: "E-Mail"
+        kind: email
+        hint: "An diese Adresse schicken wir Ihnen eine Eingangsbestätigung."
+        confirmation:
+          subject: "Ihre Stellungnahme zum Bebauungsplan [Name des Bebauungsplans]"
+          text: "Vielen Dank für Ihre Stellungnahme zum Entwurf des Bebauungsplans. Sie ist bei uns eingegangen, wird geprüft und in die Abwägung einbezogen. Das Ergebnis teilen wir Ihnen mit."
+      - name: "Worauf bezieht sich Ihre Stellungnahme?"
+        kind: dropdown
+        choices:
+          - "Auf den ganzen Entwurf"
+          - "Auf ein bestimmtes Grundstück"
+          - "Auf eine bestimmte Festsetzung"
+          - "Auf ein Gutachten"
+          - "Auf einen anderen Punkt"
+      - name: "Ihre Stellungnahme"
+        kind: textarea
+        required: true
+      - name: "Anlagen"
+        kind: document
+
+content_blocks:
+  - 01_introduction
+  - 02_about
+  - 03_schedule
+  - 04_participation
+  - 05_public_display
+  - 06_faq
+  - 07_contact

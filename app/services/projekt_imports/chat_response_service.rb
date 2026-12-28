@@ -7,7 +7,7 @@ class ProjektImports::ChatResponseService < ApplicationService
   end
 
   def call
-    prompt_result = ProjektImports::ChatSystemPromptService.call(projekt_import: projekt_import)
+    prompt_result = system_prompt_service.call(projekt_import: projekt_import)
     return prompt_result if !prompt_result.success?
 
     chat =
@@ -52,10 +52,18 @@ class ProjektImports::ChatResponseService < ApplicationService
 
   private
 
+  def system_prompt_service
+    return ProjektTemplates::ChatSystemPromptService if projekt_import.from_template?
+
+    ProjektImports::ChatSystemPromptService
+  end
+
   # The tools write straight into ProjektImport#ai_result, so the stored data is
   # already correct once a turn ends. Nothing regenerates the payload later.
   def edit_tools
     journal = ProjektImports::AiEditJournal.new(ai_chat_message: assistant_message)
+    return template_tools(journal) if projekt_import.from_template?
+
     editor = ProjektImports::AiResultEditor.new(projekt_import: projekt_import, journal: journal)
 
     [
@@ -66,6 +74,19 @@ class ProjektImports::ChatResponseService < ApplicationService
       Ai::Tools::ProjektImports::AddImportPhase.new(editor: editor),
       Ai::Tools::ProjektImports::RemoveImportPhase.new(editor: editor),
       Ai::Tools::ProjektImports::SetImportContentBlocks.new(editor: editor)
+    ]
+  end
+
+  def template_tools(journal)
+    editor = ProjektTemplates::DraftEditor.new(projekt_import: projekt_import, journal: journal)
+
+    [
+      Ai::Tools::ProjektTemplates::ReadTemplate.new(editor: editor),
+      Ai::Tools::ProjektTemplates::UpdateTemplateTexts.new(editor: editor),
+      Ai::Tools::ProjektTemplates::UpdateTemplateDetails.new(editor: editor),
+      Ai::Tools::ProjektTemplates::UpdateTemplateDates.new(editor: editor),
+      Ai::Tools::ProjektTemplates::RemoveTemplateParts.new(editor: editor),
+      Ai::Tools::ProjektTemplates::RestoreTemplateParts.new(editor: editor)
     ]
   end
 

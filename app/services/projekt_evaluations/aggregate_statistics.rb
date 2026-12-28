@@ -278,6 +278,7 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
       .root_questions
       .includes(
         :translations, :votation_type, :question_answers,
+        rows: :translations,
         nested_questions: [:translations, :votation_type, :question_answers]
       )
       .order(:given_order)
@@ -303,7 +304,9 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
       id: poll.id,
       name: poll.name,
       voters_count: voters_count,
-      questions_count: questions_data.sum { |q| q[:nested_questions].present? ? q[:nested_questions].size : 1 },
+      questions_count: questions_data.sum do |q|
+        q[:nested_questions].present? && q[:vote_type] != "matrix" ? q[:nested_questions].size : 1
+      end,
       open_text_count: comment_entries.size,
       open_text_entries: comment_entries,
       questions: questions_data
@@ -311,6 +314,8 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
   end
 
   def build_question_data(question, voters_count, vote_totals, open_answer_texts)
+    return build_matrix_data(question, voters_count, vote_totals) if question.matrix_question?
+
     answers_data = question.question_answers.map do |answer|
       answer_count = answer_total_votes(answer, vote_totals)
 
@@ -351,6 +356,46 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
     end
 
     data
+  end
+
+  def build_matrix_data(question, voters_count, vote_totals)
+    {
+      id: question.id,
+      title: question.title,
+      vote_type: "matrix",
+      max_votes: question.votation_type&.max_votes,
+      answers: [],
+      total_responses: voters_count,
+      total_mentions: 0,
+      average: nil,
+      chart_type: nil,
+      verdict: nil,
+      nested_questions: question.rows.map { |row| build_matrix_row_data(question, row, voters_count, vote_totals) }
+    }
+  end
+
+  def build_matrix_row_data(question, row, voters_count, vote_totals)
+    vote_type = question.max_votes > 1 ? "multiple" : "unique"
+    answers_data = question.question_answers.sort_by(&:given_order).map do |answer|
+      count = vote_totals.votes_for(answer, row: row)
+
+      { id: answer.id, row_id: row.id, title: answer.title, count: count,
+        percentage: safe_percentage(count, voters_count) }
+    end
+
+    {
+      id: "row-#{row.id}",
+      row_id: row.id,
+      title: row.title,
+      vote_type: vote_type,
+      max_votes: question.votation_type&.max_votes,
+      answers: answers_data,
+      total_responses: voters_count,
+      total_mentions: answers_data.sum { |answer| answer[:count] },
+      average: nil,
+      chart_type: detect_chart_type(vote_type, answers_data),
+      verdict: detect_verdict(vote_type, answers_data)
+    }
   end
 
   def build_open_answer_texts(question_ids, show_author_name)

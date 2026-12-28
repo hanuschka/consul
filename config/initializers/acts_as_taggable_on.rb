@@ -46,11 +46,16 @@ module ActsAsTaggableOn
 
     include PgSearch::Model
 
-    pg_search_scope :pg_search, against: :name,
-                                using: {
-                                  tsearch: { prefix: true }
-                                },
-                                ignoring: :accents
+    pg_search_scope :pg_search, ->(query) do
+      {
+        against: :name,
+        using: {
+          tsearch: { prefix: true }
+        },
+        ignoring: :accents,
+        query: PgSearchTermSanitizer.call(query)
+      }
+    end
 
     def self.search(term)
       pg_search(term)

@@ -5,14 +5,17 @@
 # its author a confirmation, or became findable by anyone else's similarity
 # check depended on which door it came through.
 #
-# The caller still owns everything that belongs to the submission rather than to
-# the publication: validation, moderation, and the phase's criteria evaluation.
+# Moderation is decided here too, so no door can publish a proposal past a phase
+# that requires admin acceptance. The caller still owns everything else that
+# belongs to the submission rather than to the publication: validation and the
+# phase's criteria evaluation.
 class UserResources::PublishService < ApplicationService
   def initialize(resource)
     @resource = resource
   end
 
   def call
+    hold_for_moderation
     resource.update!(draft: false)
 
     release
@@ -25,6 +28,14 @@ class UserResources::PublishService < ApplicationService
   private
 
     attr_reader :resource
+
+    # Investments have no admin_accepted column, and the budget flows publish
+    # them outright.
+    def hold_for_moderation
+      return if investment?
+
+      ::Proposals::HoldForModerationService.call(resource)
+    end
 
     # Proposal#publish stamps published_at and runs the projekt's follower
     # notifications. An investment has no such method, so it is stamped here and

@@ -11,8 +11,9 @@
     <%= content_for :social_media_meta_tags %>
   </head>
   <body class="<%= yield(:body_class) %> public">
+    <%= render "layouts/skip_links" %>
 
-    <div class="wrapper <%= yield(:wrapper_class) %>">
+    <div id="main-content" class="wrapper <%= yield(:wrapper_class) %>" tabindex="-1">
       <%= render "layouts/header", with_subnavigation: true, launch_page: true %>
 
       <%= render "layouts/flash" %>

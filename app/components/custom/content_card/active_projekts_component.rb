@@ -21,6 +21,7 @@ class ContentCard::ActiveProjektsComponent < ApplicationComponent
 
     def active_projekts
       @active_projekts ||=
-        ContentCard::Items.new(@content_card, custom_page: @custom_page, user: current_user).first(@limit)
+        ContentCard::Items.new(@content_card, custom_page: @custom_page, user: helpers.listing_user)
+                          .first(@limit)
     end
 end

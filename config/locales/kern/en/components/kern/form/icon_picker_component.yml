@@ -1,0 +1,8 @@
+en:
+  components:
+    kern:
+      form:
+        icon_picker_component:
+          search_label: Search icons
+          search_placeholder: e.g. bicycle, tree, town hall
+          no_results: No matching icons found.

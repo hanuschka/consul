@@ -19,6 +19,10 @@ class AdminWYSIWYGSanitizer < WYSIWYGSanitizer
       dir action
       role tabindex type for name title
       data-toggle aria-label aria-hidden allowfullscreen
+      aria-expanded aria-controls aria-labelledby aria-describedby aria-live aria-current
+      rel referrerpolicy loading
+      data-gallery data-studio-resize data-multi-expand
+      bgcolor valign
       data-slider data-initial-start data-end data-slider-handle data-slider-fill
       data-dropdown-menu
       data-magellan data-magellan-target

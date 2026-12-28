@@ -2,11 +2,12 @@
 # run it over a bundle of the same shape -- what tells them apart is only what
 # their bundle contains, never the order or the rules below.
 class Projekts::Copying::CopyRunner < ApplicationService
-  def initialize(bundle:, copy:, record_copier:, id_map:)
+  def initialize(bundle:, copy:, record_copier:, id_map:, source_hosts: [])
     @bundle = bundle
     @copy = copy
     @record_copier = record_copier
     @id_map = id_map
+    @source_hosts = source_hosts
   end
 
   # Each copied block would refresh the copy on its own, rereading every block
@@ -36,7 +37,7 @@ class Projekts::Copying::CopyRunner < ApplicationService
 
   private
 
-    attr_reader :bundle, :copy, :record_copier, :id_map
+    attr_reader :bundle, :copy, :record_copier, :id_map, :source_hosts
 
     def copy_projekt
       Projekts::Copying::ProjektCopier.call(
@@ -84,7 +85,7 @@ class Projekts::Copying::CopyRunner < ApplicationService
 
     def rewire_references
       Projekts::Copying::ReferenceRewirer.call(
-        bundle: bundle, copy: copy.reload, id_map: id_map
+        bundle: bundle, copy: copy.reload, id_map: id_map, source_hosts: source_hosts
       )
     end
 end

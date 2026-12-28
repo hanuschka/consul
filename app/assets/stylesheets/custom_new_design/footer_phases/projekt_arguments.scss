@@ -232,6 +232,13 @@ body.custom-new-design {
     font-size: 14.5px;
   }
 
+  .dt-voice--credit {
+    display: block;
+    margin-top: 2px;
+    color: var(--voice-muted);
+    font-size: 12px;
+  }
+
   // ---------- Narrow ----------
 
   @media (max-width: 640px) {

@@ -104,6 +104,10 @@ de:
       title: Benachrichtigung über neuen Vorschlag
       description: Wird an Abonnenten gesendet, wenn ein neuer Vorschlag eingereicht wurde.
       recipient: Alle Nutzer, die das Projekt abonniert haben.
+    new_formular_answer:
+      title: Benachrichtigung über neuen Formulareingang
+      description: Wird an Mitarbeitende gesendet, wenn jemand das Formular dieser Phase abschickt. Die Antworten stehen nicht in der E-Mail.
+      recipient: Administratoren, Sachbearbeiter und Projektmanager des Projekts mit der Einstellung „Neue Formulareingänge“ in ihrem Konto.
     new_poll:
       title: Benachrichtigung über neue Abstimmung
       description: Wird an Abonnenten gesendet, wenn eine neue Abstimmung erstellt wurde.

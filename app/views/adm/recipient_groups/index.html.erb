@@ -34,7 +34,7 @@
               <td scope="row" class="kern-table__header"><%= recipient_group.display_name %></td>
               <td class="kern-table__cell">
                 <% if recipient_group.projekt_subscribers_group? %>
-                  <span class="kern-badge kern-badge--info"><%= t("adm.recipient_groups.index.table.automatic") %></span>
+                  <%= kern_badge(t("adm.recipient_groups.index.table.automatic"), style: :info) %>
                 <% else %>
                   <%= render Kern::Table::ActionsComponent.new do |actions| %>
                     <% actions.with_action(label: t('.table.edit'), url: edit_adm_recipient_group_path(recipient_group), icon: "edit", style: :edit) %>
@@ -54,7 +54,7 @@
     </div>
 
     <div class="my-5">
-      <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
+      <%== @pagy.series_nav if @pagy.pages > 1 %>
     </div>
   <% else %>
     <%= empty_state(

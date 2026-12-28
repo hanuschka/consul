@@ -1,0 +1,29 @@
+<% title = @template ? @template.title : t("adm.projekts.templates.new.title") %>
+<%= content_for :title, title %>
+
+<%= render Adm::HeaderComponent.new(
+      title: title,
+      breadcrumbs: @breadcrumbs,
+      back_button_url: (@template ? new_adm_projekts_imports_from_template_path : adm_projekts_imports_path),
+      compact: true
+    ) %>
+
+<div class="kern-container my-3">
+  <% if @template %>
+    <div class="projekt-import-review">
+      <p class="kern-body projekt-import-review--intro"><%= t("adm.projekts.templates.new.form_intro") %></p>
+
+      <%= render "adm/projekts/imports/templates/details_form",
+            setup_form: @setup_form,
+            url: adm_projekts_imports_from_template_path(template: @template.key),
+            method: :post,
+            submit_text: t("adm.projekts.templates.new.submit") %>
+    </div>
+  <% else %>
+    <div class="projekt-import-source-page">
+      <p class="kern-body"><%= t("adm.projekts.templates.new.intro") %></p>
+
+      <%= render Adm::Projekts::Imports::TemplatePickerComponent.new %>
+    </div>
+  <% end %>
+</div>

@@ -64,8 +64,8 @@ de:
         deficiency_report:
           by: von
         orders:
-          hot_score: Aktivste
-          most_commented: Am meisten kommentiert
+          hot_score: Im Trend
+          most_commented: Meiste Kommentare
           newest: Neueste zuerst
         search_form:
           button: search

@@ -1,0 +1,7 @@
+<% if poll&.test_mode? %>
+  <div class="mb-5">
+    <%= kern_alert(title: t("adm.officing.voting_phases.test_mode.notice_title"), style: :warning) do %>
+      <p><%= t("adm.officing.voting_phases.test_mode.notice_text") %></p>
+    <% end %>
+  </div>
+<% end %>

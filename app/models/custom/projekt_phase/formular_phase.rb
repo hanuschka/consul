@@ -36,7 +36,8 @@ class ProjektPhase::FormularPhase < ProjektPhase
 
   def customizable_email_templates
     [
-      ["Mailer", "formular_answer_created"]
+      ["Mailer", "formular_answer_created"],
+      ["NotificationServiceMailer", "new_formular_answer"]
     ]
   end
 

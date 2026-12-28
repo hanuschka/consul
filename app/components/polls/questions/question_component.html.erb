@@ -1,4 +1,4 @@
-<div id="<%= dom_id(question) %>" class="poll-question js-poll-question" data-answer-mandatory="<%= question.answer_mandatory? ? 'true' : 'false' %>">
+<div id="<%= dom_id(question) %>" class="poll-question js-poll-question" data-answer-mandatory="<%= question.answer_mandatory? && !question.matrix_question? ? 'true' : 'false' %>">
 
   <% if question.intro.present? %>
     <div class="poll-question--intro">
@@ -24,35 +24,42 @@
 
   <%# Round 9: what the system says (mandatory, what is allowed, how much is chosen,
       whether it is saved) is one line right above the answers. %>
-  <%= hint_line(question, state_for: ("#{dom_id(question)}_answers" unless question.bundle_question?)) %>
+  <%= hint_line(question, state_for: ("#{dom_id(question)}_answers" unless question.bundle_question? || question.matrix_question?)) %>
 
   <div class="poll-question-list">
-    <div id="<%= dom_id(question) %>_answers" role="group" aria-labelledby="<%= dom_id(question) %>_title">
-      <%= render Polls::Questions::AnswersComponent.new(question) %>
-    </div>
+    <% if question.matrix_question? %>
+      <%= render Polls::Questions::MatrixComponent.new(question) %>
+    <% else %>
+      <div id="<%= dom_id(question) %>_answers" role="group" aria-labelledby="<%= dom_id(question) %>_title">
+        <%= render Polls::Questions::AnswersComponent.new(question) %>
+      </div>
 
-    <%# A matrix question (CON-3628) wraps its rows in one table: a head row with the
-        answers as columns, then one row per sub-question. On phones the rows stand one
-        below the other and poll_matrix.js lets them open one after the other. %>
-    <%= matrix_wrapper do %>
       <% question.nested_questions.each do |nested_question| %>
         <% nested_id = dom_id(nested_question) %>
-        <div class="poll-question--nested-question <%= nested_question.votation_type.rating_scale? ? "-rating-scale" : "" %><%= " dt-matrix--row" if matrix? %>" data-answer-mandatory="<%= nested_question.answer_mandatory? ? 'true' : 'false' %>">
-          <% if matrix? %>
-            <div class="dt-matrix--label">
-              <div class="poll-question--nested-question-title" id="<%= nested_id %>_title">
-                <%= nested_question.title %>
-              </div>
-              <span class="dt-matrix--chosen js-matrix-chosen" id="<%= nested_id %>_chosen"></span>
-              <button type="button" class="dt-matrix--toggle js-matrix-toggle" aria-expanded="true"
-                      aria-controls="<%= nested_id %>_answers" aria-labelledby="<%= nested_id %>_title"
-                      aria-describedby="<%= nested_id %>_chosen"></button>
-            </div>
-          <% else %>
+        <% if nested_question.matrix_question? %>
+          <%# A matrix inside a bundle: each row is checked on its own (see the rows'
+              data-answer-mandatory), so the wrapper is never mandatory itself. %>
+          <div id="<%= nested_id %>" class="poll-question--nested-matrix" data-answer-mandatory="false">
             <div class="poll-question--nested-question-title" id="<%= nested_id %>_title">
               <%= nested_question.title %>
             </div>
-          <% end %>
+
+            <% if nested_question.description.present? %>
+              <div class="poll-question--description">
+                <%= auto_link_already_sanitized_html wysiwyg(nested_question.description) %>
+              </div>
+            <% end %>
+
+            <%= hint_line(nested_question) %>
+
+            <%= render Polls::Questions::MatrixComponent.new(nested_question) %>
+          </div>
+          <% next %>
+        <% end %>
+        <div class="poll-question--nested-question <%= nested_question.votation_type.rating_scale? ? "-rating-scale" : "" %>" data-answer-mandatory="<%= nested_question.answer_mandatory? ? 'true' : 'false' %>">
+          <div class="poll-question--nested-question-title" id="<%= nested_id %>_title">
+            <%= nested_question.title %>
+          </div>
 
           <% if nested_question.description.present? %>
             <div class="poll-question--description">

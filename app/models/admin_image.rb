@@ -10,7 +10,13 @@ class AdminImage < ApplicationRecord
 
   CONTENT_BLOCK_THUMB_WIDTH = 1200
   CONTENT_BLOCK_THUMB_HEIGHT = 1000
+  MAX_CREDITS_LENGTH = 255
 
+  # Shown as a label on every content block image that displays this file,
+  # see ContentBlocks::ImageCredits.
+  normalizes :credits, with: ->(credits) { credits.strip }
+
+  validates :credits, length: { maximum: MAX_CREDITS_LENGTH }
   validates(
     :storage_data,
     file_content_type: { allow: ALLOWED_CONTENT_TYPES },

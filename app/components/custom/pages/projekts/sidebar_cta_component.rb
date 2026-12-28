@@ -5,8 +5,14 @@ class Pages::Projekts::SidebarCtaComponent < ApplicationComponent
     @projekt_phase = projekt_phase
   end
 
+  # The kinds that invite to take part in the phase itself: once the phase is over there is
+  # nothing left to take part in. A create button tells on its own why it no longer works,
+  # and a budget goes by its own stages.
+  INVITING_KINDS = %i[link poll].freeze
+
   def render?
     return false if cta_kind.blank?
+    return false if cta_kind.in?(INVITING_KINDS) && @projekt_phase.expired?
     return true if cta_kind != :new_button
 
     new_button.present?

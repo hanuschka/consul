@@ -32,6 +32,15 @@ describe User, "melderegister verification" do
       expect(user.reload.verified_at).to be_nil
     end
 
+    it "keeps the account but leaves it unverified when the register cannot be reached" do
+      allow_any_instance_of(RemoteCensusApi).to receive(:call).and_raise(RemoteCensusApi::Unavailable)
+
+      user = create(:user, **complete_data)
+
+      expect(user).to be_persisted
+      expect(user.reload.verified_at).to be_nil
+    end
+
     it "does not ask the register when the data is incomplete" do
       expect_any_instance_of(RemoteCensusApi).not_to receive(:call)
 
@@ -88,6 +97,17 @@ describe User, "melderegister verification" do
 
       expect(user.reload).to be_level_three_verified
     end
+  end
+
+  it "keeps the verification and sends nothing when the register cannot be reached for the re-check" do
+    register_answers(found: true)
+    user = create(:user, **complete_data)
+    allow_any_instance_of(RemoteCensusApi).to receive(:call).and_raise(RemoteCensusApi::Unavailable)
+
+    expect(NotificationServices::UserReverificationFailedNotifier).not_to receive(:call)
+    expect { user.reverify! }.to raise_error(RemoteCensusApi::Unavailable)
+
+    expect(user.reload).to be_level_three_verified
   end
 
   describe "nightly re-check" do

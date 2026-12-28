@@ -357,6 +357,39 @@ $va-notice-delay: 1200ms;
   animation: voice-assistant-blink 1300ms ease-in-out 2;
 }
 
+// Failed attempt: the message takes the place of the wave beside the start
+// button, and the capsule grows to fit it (the radius keeps the pill look at
+// the resting height and turns into rounded corners when it wraps).
+.voice-assistant-widget.-va-failed .voice-assistant-widget--panel {
+  height: auto;
+  min-height: $va-capsule-height;
+  padding-block: 8px;
+  border-radius: calc(#{$va-capsule-height} / 2);
+}
+
+.voice-assistant-widget.-va-failed .voice-assistant-widget--wave,
+.voice-assistant-widget.-va-failed .voice-assistant-widget--status {
+  display: none;
+}
+
+.voice-assistant-widget--failure {
+  flex: 1;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+// Without a failure the live region stays in the accessibility tree, only out
+// of sight, so the message is announced when it arrives.
+.voice-assistant-widget:not(.-va-failed) .voice-assistant-widget--failure {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 @keyframes voice-assistant-rise {
   from {
     opacity: 0;

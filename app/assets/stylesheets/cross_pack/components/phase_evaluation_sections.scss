@@ -533,6 +533,67 @@
   border-radius: 99px;
 }
 
+.poll-question-matrix__scroll {
+  overflow-x: auto;
+}
+
+.poll-question-matrix__table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  th,
+  td {
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--er-border, #e2e8f0);
+  }
+
+  thead th {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--er-text-secondary, #475569);
+  }
+
+  tbody th {
+    font-weight: 500;
+    color: var(--er-text, #0f172a);
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .-number {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .-lead .poll-question-matrix__figure {
+    font-weight: 700;
+    color: var(--er-text, #0f172a);
+  }
+
+  .poll-answer-actions {
+    vertical-align: middle;
+  }
+}
+
+.poll-question-matrix__figure {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--er-text-secondary, #475569);
+}
+
+.poll-question-matrix__share {
+  font-size: 0.8125rem;
+}
+
 .poll-answer-actions {
   display: inline-flex;
   align-items: center;

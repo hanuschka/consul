@@ -202,6 +202,7 @@
 
       node.classList.add("-visible");
       node.classList.remove("-disabled");
+      if (App.PollMatrix) App.PollMatrix.layoutIn(node);
 
       this.updateProgress();
       this.updateNavButtons();

@@ -14,9 +14,7 @@
         <% end %>
         <% if projekt.imported_by_ai %>
           <rich-tooltip delay="2200" body-class="-wide" class="ml-2">
-            <span class="kern-badge kern-badge--info kern-badge--small">
-              <%= t("adm.projekts.imports.badge.imported_by_ai") %>
-            </span>
+            <%= kern_badge(t("adm.projekts.imports.badge.imported_by_ai"), style: :info, size: :small) %>
             <template>
               <span class="rich-tooltip-content">
                 <span class="rich-tooltip-content--title"><%= t("adm.projekts.imports.badge.imported_by_ai_title") %></span>

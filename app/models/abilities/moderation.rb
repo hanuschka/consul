@@ -34,6 +34,7 @@ module Abilities
       # cannot :ignore_flag, Proposal, author_id: user.id
 
       can :moderate, Proposal
+      can [:share, :json_data], Proposal
 
       can :hide, Legislation::Proposal, hidden_at: nil
       cannot :hide, Legislation::Proposal, author_id: user.id

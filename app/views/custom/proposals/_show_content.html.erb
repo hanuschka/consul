@@ -30,8 +30,6 @@
     </div>
   <% end %>
 
-  <%= render ResourcePage::OfficialAnswerComponent.new(resource: proposal) %>
-
   <%# Inside a project page the page has its heading already. %>
   <%= render ResourcePage::SheetComponent.new(
     resource: proposal,
@@ -100,6 +98,7 @@
               { title: proposal.title, url: proposal_url(proposal), description: proposal.title, mobile: proposal.title }
             end),
     community: can?(:show, proposal.community),
+    own_staff_only: !citizen_can?(:dashboard, proposal),
     video_link: video_as_link,
     documents: feature?(:allow_attached_documents),
     follow: projekt_phase_feature?(phase, "resource.show_follow_button_in_proposal_sidebar"),

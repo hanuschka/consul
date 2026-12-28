@@ -106,6 +106,10 @@ de:
           answer_detail_close: "Schließen"
           answer_no_data: "Keine Daten verfügbar"
           bundle_question_caption: "Gebündelte Frage"
+          matrix_question_caption: "Matrixfrage"
+          matrix_row: "Zeile"
+          matrix_total_unique: "Antworten"
+          matrix_total_multiple: "Nennungen"
           open_contributions: Offene Beiträge
           avg_per_proposal: "Ø pro Vorschlag"
           ranking_by_supports: Ranking nach Unterstützungen

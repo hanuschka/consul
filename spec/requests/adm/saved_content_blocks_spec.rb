@@ -119,6 +119,33 @@ describe "Saved content blocks in /adm", type: :request do
       expect(response).to have_http_status(:ok)
       expect(block.reload.content).to include("Geänderte Vorlage")
     end
+
+    it "saves a block copied in the studio as an internal template with all its styles" do
+      create_block(user_specific: "false", content: copied_content_block_html)
+
+      expect(response.parsed_body["stripped"]).to be false
+      copied_content_block_styles.each do |declaration|
+        expect(SavedContentBlock.last.content).to include(declaration)
+      end
+    end
+
+    it "keeps the styles of an own template when it is edited" do
+      block = create(:saved_content_block, user: admin)
+
+      update_block(block, content: copied_content_block_html)
+
+      expect(response.parsed_body["stripped"]).to be false
+      copied_content_block_styles.each do |declaration|
+        expect(block.reload.content).to include(declaration)
+      end
+    end
+
+    it "reports a removed event handler" do
+      create_block(user_specific: "false", content: '<p onclick="alert(1)">Text</p>')
+
+      expect(response.parsed_body["stripped"]).to be true
+      expect(SavedContentBlock.last.content).not_to include("onclick")
+    end
   end
 
   describe "a projekt manager without the manage permission" do

@@ -37,10 +37,15 @@ describe "Popup of a marker on a map of the public site", type: :system do
                             features: point_at(latitude, longitude))
     end
 
+    # The map moves for a moment to make room for the card. A click made meanwhile
+    # lands beside its target, so the card has to lie still before a test goes on.
     def open_popup
       visit proposals_path
 
       find("#proposals_map .leaflet-marker-icon").click
+
+      expect(page).to have_css("#proposals_map .map-popup-card--title")
+      expect(page).not_to have_css("#proposals_map .leaflet-pan-anim")
     end
 
     it "is a card that links to the proposal and shows its title as typed" do

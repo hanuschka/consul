@@ -730,8 +730,8 @@ body.custom-new-design .dt-text {
 
     // Above the bar „Jetzt mitmachen“ at the bottom of a phone.
     @media (max-width: $small-tablet-viewport-start) {
-      @at-root body.custom-new-design:has(.mobile-fixed-on-bottom-action:not(.-hidden)) .dt-text .dt-text--comment-this {
-        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+      @at-root body.custom-new-design.has-mobile-sticky-cta .dt-text .dt-text--comment-this {
+        bottom: calc(var(--dt-bottom-bar-height, 66px) + 10px);
       }
     }
 

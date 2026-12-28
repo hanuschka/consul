@@ -414,13 +414,25 @@ class ProjektPhase < ApplicationRecord
   def permission_problem(user, location: nil)
     location = location&.to_sym
     @permission_problem_cache ||= {}
-    cache_key = "#{user&.id}_#{location}"
 
-    unless @permission_problem_cache.key?(cache_key)
-      @permission_problem_cache[cache_key] = uncached_permission_problem(user, location)
+    memoized_permission_problem(@permission_problem_cache, user, location) do
+      uncached_permission_problem(user, location)
     end
+  end
 
-    @permission_problem_cache[cache_key]
+  # What the same account is told once its staff rights are left out: the user
+  # view of the admin topbar shows it where staff may always take part.
+  def permission_problem_without_staff_rights(user, location: nil)
+    location = location&.to_sym
+    @permission_problem_without_staff_rights_cache ||= {}
+
+    memoized_permission_problem(@permission_problem_without_staff_rights_cache, user, location) do
+      participation_problem(user, location)
+    end
+  end
+
+  def staff_participation?(user)
+    user&.administrator? || user&.projekt_manager&.allowed_to?(:manage, projekt) || false
   end
 
   # The cache above is a per-request read cache, and some answers depend on what the user has
@@ -430,6 +442,7 @@ class ProjektPhase < ApplicationRecord
   # answer is cached while the vote row still does not exist.
   def reset_permission_problem_cache!
     @permission_problem_cache = nil
+    @permission_problem_without_staff_rights_cache = nil
   end
 
   # What stands behind the permission problem :missing_user_data: the fields of the account
@@ -771,9 +784,23 @@ class ProjektPhase < ApplicationRecord
 
   private
 
-    def uncached_permission_problem(user, location)
-      return if user&.administrator? || user&.projekt_manager&.allowed_to?(:manage, projekt)
+    def memoized_permission_problem(cache, user, location)
+      cache_key = "#{user&.id}_#{location}"
 
+      if !cache.key?(cache_key)
+        cache[cache_key] = yield
+      end
+
+      cache[cache_key]
+    end
+
+    def uncached_permission_problem(user, location)
+      return if staff_participation?(user)
+
+      participation_problem(user, location)
+    end
+
+    def participation_problem(user, location)
       return :phase_not_active if not_active?
 
       unless location == :officing && lock_on.present? && lock_on >= Time.zone.today

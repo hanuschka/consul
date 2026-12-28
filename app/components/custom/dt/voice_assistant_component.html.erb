@@ -3,6 +3,7 @@
   data-create-session-url="<%= create_session_url %>"
   data-codename="<%= assistant_codename %>"
   data-projekt-phase-id="<%= projekt_phase&.id %>"
+  data-connect-timeout-ms="<%= connect_timeout_ms %>"
   data-geocode-url="<%= voice_assistant_geocode_location_coordinates_path %>"
   data-generate-image-url="<%= ai_generate_image_path %>"
   data-aspect-ratio="16:9"
@@ -45,6 +46,7 @@
             type="button"
             class="voice-assistant-widget--mic js-va-start"
             aria-label="<%= mic_start_label %>"
+            aria-describedby="<%= failure_message_id %>"
           >
             <i class="fas fa-microphone"></i>
           </button>
@@ -73,6 +75,14 @@
       <div class="voice-assistant-widget--status">
         <span class="voice-assistant-widget--status-live"><%= listening_label %></span>
       </div>
+
+      <p
+        id="<%= failure_message_id %>"
+        class="voice-assistant-widget--failure js-va-failure"
+        role="status"
+        data-connection-message="<%= connection_failed_message %>"
+        data-microphone-message="<%= microphone_failed_message %>"
+      ></p>
 
       <span class="voice-assistant-widget--starting"><%= starting_label %></span>
     </div>

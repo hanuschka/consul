@@ -5,6 +5,38 @@ describe DeficiencyReport do
     expect(build(:deficiency_report)).to be_valid
   end
 
+  describe "place on the map" do
+    let(:key) { "deficiency_reports.map_location_required" }
+
+    def report_without_place
+      build(:deficiency_report).tap { |report| report.map_location = nil }
+    end
+
+    it "is required while the setting is on" do
+      set_setting(key, true)
+      report = report_without_place
+
+      expect(report.map_location_required?).to be(true)
+      expect(report.save).to be(false)
+      expect(report.errors).to include(:map_location)
+    end
+
+    # Switched off in /adm the setting keeps its row and stores an empty value.
+    it "is optional once the setting is switched off" do
+      Setting.find_by!(key: key).update_column(:value, "")
+      report = report_without_place
+
+      expect(report.map_location_required?).to be(false)
+      expect(report.save).to be(true)
+    end
+
+    it "stays required where the setting was never stored" do
+      Setting.where(key: key).delete_all
+
+      expect(report_without_place.map_location_required?).to be(true)
+    end
+  end
+
   describe "intake channel" do
     describe "#intake_channel_required?" do
       it "is false while the setting is off" do

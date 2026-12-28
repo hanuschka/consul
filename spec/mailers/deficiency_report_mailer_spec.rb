@@ -125,4 +125,26 @@ describe DeficiencyReportMailer do
       expect(body).to include("#{I18n.t("mailer.recipient_greeting.without_name", locale: :de)},")
     end
   end
+
+  describe "the report PDF on officer notifications" do
+    def pdf_attachment(mail)
+      mail.attachments.find { |attachment| attachment.filename == "deficiency_report_#{report.id}.pdf" }
+    end
+
+    it "is attached to the mail to an officer" do
+      mail = DeficiencyReportMailer.notify_officer(report, create(:deficiency_report_officer))
+
+      expect(pdf_attachment(mail).mime_type).to eq("application/pdf")
+      expect(pdf_attachment(mail).body.decoded).to start_with("%PDF")
+    end
+
+    it "is attached to the mail to the group mailbox" do
+      group = create(:deficiency_report_officer_group, default_email: "bauhof@example.org")
+      report.update!(responsible: group)
+
+      mail = DeficiencyReportMailer.notify_default_officer_group_email(report)
+
+      expect(pdf_attachment(mail).mime_type).to eq("application/pdf")
+    end
+  end
 end

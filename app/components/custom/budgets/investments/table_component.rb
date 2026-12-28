@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
 # The table of the investments of a budget. Which columns it shows follows the phase, as the
-# tile does: Vorschlag, Stand der Prüfung (where the steps differ), Thema, Kosten, Stimmen
+# tile does: Vorschlag, Stand der Prüfung (where an investment has one), Thema, Kosten, Stimmen
 # (while and after balloting), Unterstützungen (while and after supporting) and the button
 # of the tile, the support or the ballot. On a phone the votes or the supports stand right
 # of the title.
 class Budgets::Investments::TableComponent < Resources::List::TableComponent
-  def initialize(investments:, investment_ids: nil, ballot: nil, show_status: nil, **options)
+  def initialize(investments:, investment_ids: nil, ballot: nil, show_status: true, **options)
     super(resources: investments, **options)
     @investment_ids = investment_ids || investments.map(&:id)
     @ballot = ballot
@@ -83,10 +83,11 @@ class Budgets::Investments::TableComponent < Resources::List::TableComponent
 
   private
 
+    # The review column stands wherever an investment has a status, also where all share it.
     def show_status?
-      return @show_status unless @show_status.nil?
-
-      Budgets::Investments::ListItemComponent.statuses_differ?(resources)
+      @show_status && resources.any? do |investment|
+        Resources::PillsComponent.new(resource: investment).budget_status_key.present?
+      end
     end
 
     # The supports stand right of the title on a phone where no votes stand there.

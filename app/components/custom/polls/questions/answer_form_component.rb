@@ -1,13 +1,14 @@
 # frozen_string_literal: true
 
 class Polls::Questions::AnswerFormComponent < ApplicationComponent
-  attr_reader :question_answer, :user_answer, :question
+  attr_reader :question_answer, :user_answer, :question, :row
   delegate :can?, :current_user, :user_signed_in?, to: :helpers
 
-  def initialize(question_answer:, user_answer: nil)
+  def initialize(question_answer:, user_answer: nil, row: nil)
     @question_answer = question_answer
     @user_answer = user_answer
     @question = question_answer.question
+    @row = row
   end
 
   def already_answered?
@@ -44,7 +45,7 @@ class Polls::Questions::AnswerFormComponent < ApplicationComponent
 
     !::Polls::AnswerAllowanceQuery.call(
       question: question, user: current_user, title: question_answer.title,
-      recorded_answers: user_answers
+      recorded_answers: user_answers, row: row
     )
   end
 

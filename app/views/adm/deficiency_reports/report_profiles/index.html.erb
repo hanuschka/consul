@@ -58,9 +58,9 @@
           </td>
           <td class="kern-table__cell" data-field="status">
             <% if report_profile.paused? %>
-              <span class="kern-badge kern-badge--warning kern-badge--small"><%= t(".paused") %></span>
+              <%= kern_badge(t("adm.deficiency_reports.report_profiles.index.paused"), style: :warning, size: :small) %>
             <% else %>
-              <span class="kern-badge kern-badge--success kern-badge--small"><%= t(".active") %></span>
+              <%= kern_badge(t("adm.deficiency_reports.report_profiles.index.active"), style: :success, size: :small) %>
             <% end %>
           </td>
           <td class="kern-table__cell">

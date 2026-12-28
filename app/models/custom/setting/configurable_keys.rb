@@ -67,6 +67,10 @@ module Setting::ConfigurableKeys
       def branding_keys
         [
           entry("brand_color", group: "branding", type: :color, allow_blank: true),
+          entry(
+            Setting::PROJEKT_HEAD_STYLE_KEY,
+            group: "branding", type: :select, options: Setting::PROJEKT_HEAD_STYLES
+          ),
           entry("newsletter_brand_color", group: "branding", type: :color, allow_blank: true)
         ]
       end
@@ -82,6 +86,15 @@ module Setting::ConfigurableKeys
           entry(
             "extended_option.general.homepage_button_link",
             group: "homepage", type: :link, allow_blank: true
+          ),
+          entry(
+            "extended_option.general.homepage_navigation_over_header",
+            group: "homepage", type: :select,
+            options: SiteCustomization::Page::NAVIGATION_OVER_HEADER_STYLES
+          ),
+          entry(
+            "extended_option.general.homepage_navigation_link_color",
+            group: "homepage", type: :color, allow_blank: true
           ),
           entry(
             "extended_option.general.launch_date",
@@ -200,6 +213,7 @@ module Setting::ConfigurableKeys
             ideas.enable_geoman_controls_in_maps
             ideas.document_upload
             ideas.external_video
+            ideas.email_on_official_answer
             municipal_plans.officers_see_all
             municipal_plans.auto_archive
             municipal_plans.procedure_steps

@@ -43,7 +43,9 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
   // than the list.
   grid-template-columns: auto minmax(0, auto) minmax(0, auto) minmax(0, 1fr);
   // The spare row takes what a picture is higher than the text beside it.
-  grid-template-rows: unquote("[kicker] auto [title] auto [text] auto [extra] auto [foot] auto [who] auto [spare] 1fr [act] auto [end]");
+  // A module may give an entry up to three extra lines (the provider, the district); each
+  // has a row of its own, an empty one takes no room.
+  grid-template-rows: unquote("[kicker] auto [title] auto [text] auto [extra] auto [extra-2] auto [extra-3] auto [foot] auto [who] auto [spare] 1fr [act] auto [end]");
   align-self: stretch;
   width: 100%;
   max-width: none;
@@ -158,6 +160,15 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
     border-top: 0;
   }
 
+  .resource-item--additional-body-section + .resource-item--additional-body-section {
+    grid-row: extra-2;
+    margin-top: 2px;
+  }
+
+  .resource-item--additional-body-section + .resource-item--additional-body-section + .resource-item--additional-body-section {
+    grid-row: extra-3;
+  }
+
   // --- The foot line, always in this order: pill, topics, author, date. On a phone the
   //     author and the date take a line of their own. ---
 
@@ -184,8 +195,10 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
   .resource-item--sentiment-pill,
   .resource-item--pill {
     flex: 0 1 auto;
-    height: 20px;
+    min-height: 20px;
+    padding-top: 2px;
     padding-right: 9px;
+    padding-bottom: 2px;
     background: #f1f3f5;
     box-shadow: none;
     font-size: 12.5px;
@@ -210,26 +223,23 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
   }
 
   .resource-topics {
-    flex-wrap: nowrap;
     gap: 0;
     min-width: 0;
   }
 
-  // The topics as plain words with a comma between them.
+  // The topics as plain words with a comma between them. Words that do not fit go to a
+  // further line instead of being cut (WCAG 1.4.12).
   .resource-topic {
     flex: 0 1 auto;
-    height: auto;
+    min-height: 0;
     min-width: 0;
     padding: 0;
-    overflow: hidden;
     background: none;
     border-radius: 0;
     font-size: 12.5px;
     font-weight: 400;
     line-height: 22px;
     color: var(--dt-muted, #5b6470);
-    text-overflow: ellipsis;
-    white-space: nowrap;
 
     i {
       display: none;
@@ -406,7 +416,7 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
   // A status as the line of the row is a little larger than a pill of the foot line.
   .resource-item--row-status .resource-item--pill,
   .resource-item--row-status .resource-item--sentiment-pill {
-    height: 24px;
+    min-height: 24px;
     font-size: 13px;
   }
 
@@ -482,7 +492,7 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
   // The buttons: on the right, beside all of it.
   .dt-support-row,
   .dt-card-actions,
-  .projekt-list-item--go,
+  .dt-card-go,
   .resource-item--footer-section > .button {
     grid-column: 2;
     grid-row: unquote("1 / 8");
@@ -708,9 +718,11 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+}
 
-  // The way to the project: a quiet button, the arrow at the word.
-  .projekt-list-item--go {
+// The way to the project or the plan (.dt-card-go): a quiet button, the arrow at the word.
+body.custom-new-design .resources-list.-wide .resources-list--inner > li.resource-item:has(.dt-card-go) {
+  .dt-card-go {
     display: inline-flex;
     gap: 8px;
     justify-content: center;
@@ -723,8 +735,8 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
     white-space: nowrap;
   }
 
-  &:hover:not(:has(.projekt-list-item--phase-marks:hover)) .projekt-list-item--go,
-  &:has(.resource-item--title:focus-visible) .projekt-list-item--go {
+  &:hover:not(:has(.projekt-list-item--phase-marks:hover)) .dt-card-go,
+  &:has(.resource-item--title:focus-visible) .dt-card-go {
     border-color: var(--dt-brand, #004a83);
   }
 }
@@ -745,7 +757,7 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
 
     .resource-item--sentiment-pill,
     .resource-item--pill {
-      height: 24px;
+      min-height: 24px;
     }
 
     .resource-item--topics {
@@ -873,7 +885,7 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
     .supports.-counter .dt-support-reason,
     .dt-support-row,
     .dt-card-actions,
-    .projekt-list-item--go,
+    .dt-card-go,
     .resource-item--footer-section > .button {
       grid-column: unquote("1 / -1");
       margin-left: 0;
@@ -923,7 +935,7 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
 
     .dt-support-row,
     .dt-card-actions,
-    .projekt-list-item--go,
+    .dt-card-go,
     .resource-item--footer-section > .button {
       grid-row: 5;
     }
@@ -982,7 +994,7 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
       font-size: 15px;
     }
 
-    &.projekt-list-item .projekt-list-item--go {
+    &:has(.dt-card-go) .dt-card-go {
       display: flex;
       font-size: 15px;
     }
@@ -998,7 +1010,7 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
   }
 }
 
-// The way to a plan or an offer in a row: the quiet button of the projects.
+// The way to an offer in a row: the quiet button of the projects and plans.
 body.custom-new-design .resources-list.-wide .resources-list--inner > li.resource-item {
   .resource-item--footer-section > .button.-grey {
     display: inline-flex;

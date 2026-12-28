@@ -62,7 +62,7 @@ de:
         hide_proposals: Vorschläge ausblenden
         ignore_flags: Als gelesen markieren
         orders:
-          created_at: Neuste
+          created_at: Neueste
           flags: Am meisten markiert
         title: Vorschläge
     budget_investments:

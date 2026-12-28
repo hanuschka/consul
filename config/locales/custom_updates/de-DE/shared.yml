@@ -100,6 +100,8 @@ de:
           citizens: "Bürgerinnen und Bürger von %{city}"
           more: "%{list} und %{count} weitere"
           account_guest: auch ohne Konto, als Gast
+          test_mode: Testmodus
+          test_mode_text: Stimmen werden beim Freischalten gelöscht
           account_registered: mit Anmeldung
           account_verified: mit verifiziertem Konto
           period_range: "%{from} bis %{to}"
@@ -111,6 +113,8 @@ de:
         delete: Löschen
         administer: Administrieren
         official_answer: Offizielle Antwort
+        official_answer_given: Die Verwaltung hat geantwortet
+        read_official_answer: Antwort lesen
         delete_confirmation: Möchten Sie diesen Beitrag wirklich löschen?
         comment_first: Kommentieren
         comments_count:

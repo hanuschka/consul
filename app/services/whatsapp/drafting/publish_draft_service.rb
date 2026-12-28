@@ -37,10 +37,6 @@ class Whatsapp::Drafting::PublishDraftService < ApplicationService
       @conversation.projekt_phase
     end
 
-    def moderated?
-      projekt_phase.feature?("general.require_admin_acceptance")
-    end
-
     # Labelable and Sentimentable validate on create, so a draft written before
     # the flow asked for a choice can still be sitting here without one. Caught
     # rather than saved past, and answered with the question instead of an
@@ -55,9 +51,6 @@ class Whatsapp::Drafting::PublishDraftService < ApplicationService
     # hand it to the shared publication, which is what notifies the projekt's
     # followers and makes the contribution findable by later similarity checks.
     def publish(resource)
-      # Investments have no admin_accepted column, and the web budget flow
-      # publishes them outright, so moderation stays a proposal concern.
-      resource.admin_accepted = false if moderated? && resource.is_a?(::Proposal)
       resource.draft = false
 
       # One validation pass, and it leaves the messages on the record for the

@@ -2,11 +2,173 @@ de:
   adm:
     projekts:
       phases:
+        mitmachbox_overview:
+          title: Überblick
+          hint_text: 'Hier öffnen und schließen Sie die Umfrage, sehen ihre Laufzeit, starten eine neue Runde und archivieren sie. Einstellungen, Fragen, Boxen, Tafel und Ergebnisse haben je einen eigenen Tab.'
+          setup_first: Zuerst die Umfrage im Tab Überblick einrichten.
+          go_to_overview: Zum Überblick
+          planned_badge: Geplant ab %{date}
+          schedule_row_title: Laufzeit
+          schedule_row_text: Zu diesen Terminen öffnet und schließt sich die Umfrage von selbst, auf allen Mitmachbox-Geräten und in der Online-Umfrage. Die Termine legen Sie im Tab Laufzeit fest.
+          schedule_not_set: nicht festgelegt
+          schedule_from: ab %{date}
+          schedule_until: bis %{date}
+          schedule_change: Laufzeit ändern
+          save_button: Speichern
+          box_participation_title: Teilnahmezahlen auf der Box
+          box_participation_text: Die Box zeigt nach dem Danke, wie viele Personen schon mitgemacht haben. Das macht sichtbar, dass die Beteiligung lebt, und lädt Vorbeigehende ein, ebenfalls mitzumachen.
+          box_participation_label: Teilnahmezahlen auf der Box zeigen
+          preview_title: Vorschau
+          preview_text: Zeigt die Umfrage in einem neuen Tab so, wie Teilnehmende sie sehen. Die Vorschau nutzt den aktuellen Bearbeitungsstand der Fragen, so lassen sich Texte und Reihenfolge schon vor dem Veröffentlichen prüfen.
+          preview_button: Vorschau öffnen
+          protection_title: Schutz vor Mehrfachstimmen
+          protection_text: "Legt fest, wer mitzählt und wie verhindert wird, dass jemand mehrfach abstimmt: offen für alle, mit Bestätigung über ein Konto oder mit Teilnahmecodes. Ändern lässt sich das nur, solange die Umfrage nicht läuft."
+          protection_levels:
+            open: Offen
+            confirmation: Bestätigung
+            codes: Teilnahmecodes
+          protection_confirmation_hint: Gezählt werden Antworten angemeldeter Personen.
+          protection_count_unconfirmed: Unbestätigte Antworten mitzählen
+          protection_count_unconfirmed_on: Unbestätigte Antworten zählen mit
+          protection_count_unconfirmed_hint: Auch Antworten ohne Bestätigung oder Code zählen im Ergebnis, sonst nur bestätigte.
+          confirmation_title: Wer gilt als bestätigt
+          confirmation_levels:
+            registered: Registrierte Konten
+            verified: Nur verifizierte Konten
+          codes_title: Teilnahmecodes
+          codes_text: Mit einem Code kann eine Person einmal teilnehmen. Laden Sie die Codes als PDF herunter und geben Sie sie aus. Stapel, aus denen noch kein Code verwendet wurde, lassen sich wieder löschen.
+          codes_summary: "%{total} Codes, davon %{used} verwendet (Box %{device}, online %{web})"
+          codes_count_label: "Anzahl (1 bis %{max})"
+          codes_create_button: Codes erzeugen
+          codes_no_batches: Noch keine Codes erzeugt.
+          codes_batch: "%{date}: %{count} Codes, %{used} verwendet"
+          codes_pdf_button: PDF herunterladen
+          codes_delete_button: Löschen
+          codes_delete_confirm: Stapel mit %{count} Codes wirklich löschen?
+          ai_provider: "KI-Anbieter dieser Instanz: %{provider}"
+          ai_providers:
+            openai: "OpenAI"
+            anthropic: "Anthropic"
+            gemini: "Google Gemini"
+            deepseek: "DeepSeek"
+            mistral: "Mistral AI"
+            openrouter: "OpenRouter"
+            perplexity: "Perplexity"
+            gpustack: "GPUStack"
+            bedrock: "Amazon Bedrock"
+            vertexai: "Google Vertex AI"
+            ollama: "Ollama (selbst betrieben)"
+            custom_endpoint: "OpenAI-kompatibler Dienst (eigener Endpunkt)"
+        mitmachbox_photo:
+          title: Foto mit Box
+          box_image: Bild mit Box herunterladen
+          box_image_hint: "Die Tafel mit Box am Mast wie in der Vorschau: 2.000 Pixel breit, um den Mast durchsichtig, für Präsentation, Bericht oder Post."
+          press: Pressefoto herunterladen
+          press_hint: "Die Tafel mit Box im Straßenbild, quer (3.000 × 2.000 Pixel)."
+          backdrop: Hintergrund
+          backdrops:
+            marktplatz: Marktplatz
+            fussgaengerzone: Fußgängerzone
+            park: Park
+        mitmachbox_settings:
+          title: Einstellungen
+          hint_text: 'Hier legen Sie fest, ob die Umfrage auch online läuft, ob die Box Teilnahmezahlen zeigt, ob die KI Freitexte auswertet und wie Mehrfachstimmen verhindert werden.'
+        mitmachbox_questions:
+          title: Fragen
+          hint_text: Hier legen Sie die Fragen der Umfrage und ihre Reihenfolge fest.
+          publish_bar_text: Änderungen gelten auf den Boxen erst nach dem Veröffentlichen.
+          comparison_locked:
+            badge: Vergleichsfrage
+            note: "Vergleichsfrage: Text und Antworten bleiben gleich, damit sich die Runden vergleichen lassen. Zum Umformulieren die Frage löschen und neu anlegen, sie wird dann nicht mehr verglichen."
+            delete_note: Die Frage fällt dann dauerhaft aus dem Vergleich der Runden.
+            list_note: "Vergleichsfragen: Text und Antworten bleiben gleich, damit sich die Runden vergleichen lassen. Zum Umformulieren eine Frage löschen und neu anlegen, sie wird dann nicht mehr verglichen."
+            changed: "Diese Vergleichsfragen weichen von einer anderen Runde ab: %{questions}. Zum Veröffentlichen diese Fragen löschen, sie werden dann nicht mehr verglichen."
+            changed_unnamed: "Einige Fragen lassen sich nicht mehr mit früheren Runden vergleichen, weil Text oder Antworten geändert wurden. Bitte prüfen Sie die Vergleichsfragen."
+        mitmachbox_insights:
+          title: Kernaussagen
+          intro: 'Je Mitmachbox-Phase bis zu vier Zahlen, die ihr Ergebnis auf den Punkt bringen. Freigegeben lassen sie sich unten in die Kennzahlen für die Presse und in die Ergebnis-Tafel übernehmen; die Ergebnis-Tafel gibt es erst nach der Freigabe.'
+          value: Zahl
+          label: Beschriftung
+          add: Zahl hinzufügen
+          remove: Entfernen
+          suggestions:
+            responses:
+              one: "Antwort"
+              other: "Antworten"
+            places:
+              one: "Erhebungsort"
+              other: "Erhebungsorte"
+            days:
+              one: "Tag mit Antworten"
+              other: "Tage mit Antworten"
+          suggested: 'Vorgeschlagen aus den Kennzahlen der Auswertung (%{labels}). Bitte prüfen und anpassen.'
+          save: Speichern
+          approve: Freigeben
+          approve_changes: 'Änderungen freigeben'
+          withdraw: Freigabe zurücknehmen
+          status_draft: Entwurf, noch nicht freigegeben
+          status_approved: Freigegeben am %{date}
+          status_approved_undated: Freigegeben
+          unverified: Diese Zahl findet sich so nicht in den Ergebnissen. Bitte prüfen.
+          saved: Kernaussagen gespeichert.
+          approved: Kernaussagen freigegeben.
+          empty: Bitte tragen Sie mindestens eine Zahl mit Beschriftung ein.
+          unreachable: Die Kernaussagen sind derzeit nicht erreichbar. Bitte versuchen Sie es später erneut.
+        mitmachbox_result_tafel:
+          title: Ergebnis-Tafel
+          title_foil: Ergebnis-Folie
+          unavailable: "Die Ergebnis-Tafel gibt es, sobald die Kernaussagen unter „Presse & Veröffentlichung“ freigegeben sind."
+          no_sources: "Für die Ergebnis-Tafel ist keine Umfrage ausgewählt. Bitte wählen Sie unten mindestens eine aus."
+          unreachable: "Die Ergebnis-Tafel ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut."
+          sources: Diese Umfragen fließen ein
+          save_sources: Auswahl speichern
+          sources_saved: Auswahl gespeichert.
+          sources_empty: Bitte mindestens eine Umfrage auswählen.
+          fields:
+            platform_header: Kopfzeile
+            headline: Überschrift
+            dank: Dank
+            kennzahlen: Kennzahlen
+            naechste_schritte: So geht es weiter
+            value: Zahl
+            label: Beschriftung
+          add: Kennzahl hinzufügen
+          take_over: Aus den Kernaussagen übernehmen
+          from_press: "Aus „Zahlen für Grafiken und Texte“ übernehmen"
+          from_press_hint: "Füllt Überschrift, Dank, Kennzahlen und „So geht es weiter“ mit dem gespeicherten Stand von oben. Übernommen ist er erst mit „Speichern“."
+          preview_loading: Vorschau wird erstellt …
+          naechste_schritte_hint: "Was mit den Ergebnissen passiert und wann. Pflichtfeld."
+          save: Speichern
+          saved: Ergebnis-Tafel gespeichert.
+          stale: "Die Kernaussagen haben sich seit dem letzten Speichern geändert. Bitte prüfen Sie die Kennzahlen."
+          download_pdf: PDF herunterladen
+          download_foil_pdf: Ergebnis-Folie als PDF
+          foil_preview_hint: "Für die Ergebnis-Folie gibt es keine Bildvorschau. Das PDF zeigt den Stand nach dem Speichern."
+          preview_overflow_hint: Ist ein Text zu lang für die Tafel, nennt der PDF-Download den Grund.
+        mitmachbox_rounds:
+          start: Neue Runde starten
+          title: Runden
+          intro: Eine neue Runde ist eine weitere Mitmachbox-Phase mit den Fragen der veröffentlichten Version. Antworten, Boxen und Laufzeit kommen nicht mit; in der Auswertung lassen sich die Runden vergleichen.
+          start_confirm: "Runde %{n} als neue Phase anlegen? Sie bekommt die Fragen der veröffentlichten Version. Antworten, Boxen und Laufzeit werden nicht übernommen."
+          to_questions: Erst die Fragen veröffentlichen
+          later_round: "Eine neue Runde startet aus der letzten Runde, hier Runde %{n}."
+          to_round: "Zu Runde %{n}"
+          round: "Runde %{n}"
+          phase_name: "%{title} – Runde %{n}"
+          started: "Runde %{n} angelegt. Laufzeit und Boxen stellen Sie in dieser Phase ein."
+          discard: Runde verwerfen
+          discard_confirm: "Runde %{n} verwerfen? Die Phase und der Entwurf der Fragen werden gelöscht."
+          discarded: "Runde %{n} verworfen."
+          discard_last: "Runde %{n} verwerfen"
+          discard_last_confirm: "Runde %{n} ist in Consul keiner Phase mehr zugeordnet. Auf der Plattform verwerfen? Danach lässt sich hier wieder eine neue Runde starten."
+          errors:
+            round_exists: "Die Reihe geht schon bis Runde %{n}. Die neue Runde startet aus der letzten Runde."
+            round_exists_unnumbered: "Die Reihe geht schon weiter. Bitte laden Sie die Seite neu."
+            unpublished: Die Umfrage hat noch keine veröffentlichte Version.
+            round_not_discardable: "Diese Runde lässt sich nicht verwerfen: sie wurde schon veröffentlicht, hat Antworten oder eine spätere Runde."
+            consul_survey: Diese Umfrage lässt sich nicht als Runde fortsetzen.
+            failed: Die neue Runde konnte nicht angelegt werden.
         mitmachbox_survey:
-          title: Umfrage
-          hint_text: >
-            Hier erstellen und verwalten Sie die Umfrage, die auf den Mitmachbox-Geräten ausgespielt wird.
-            Änderungen erfolgen an einem Entwurf und werden erst mit der Veröffentlichung auf die Geräte übertragen.
           unconfigured_title: Mitmachbox nicht konfiguriert
           unconfigured_text: Die Verbindung zur Mitmachbox-Plattform ist auf dieser Instanz nicht eingerichtet. Bitte wenden Sie sich an Ihren Administrator.
           missing_title: Noch keine Umfrage angelegt
@@ -16,72 +178,73 @@ de:
           create_survey_button: Umfrage jetzt anlegen
           recreate_survey_button: Neue Umfrage anlegen
           survey_section_title: Umfrage
-          survey_scope_pill: Wirkt sofort auf alle Geräte und die Online-Umfrage
           status_row_title: Status der Umfrage
-          status_row_text: Legt fest, ob die Umfrage gerade Antworten annimmt. Der Status gilt gleichzeitig für alle Mitmachbox-Geräte und für die Online-Umfrage auf der Projektseite. Schließen Sie die Umfrage, wenn die Erfassung enden soll; die gesammelten Antworten bleiben erhalten.
+          status_row_text: Öffnen und Schließen gilt sofort für alle Mitmachbox-Geräte und die Online-Umfrage auf der Projektseite. Beim Schließen bleiben die gesammelten Antworten erhalten, die Umfrage lässt sich später wieder öffnen.
+          responses_count:
+            one: "%{count} Antwort"
+            other: "%{count} Antworten"
+          responses_current:
+            one: ", davon %{count} auf die aktuellen Fragen"
+            other: ", davon %{count} auf die aktuellen Fragen"
           status_badges:
-            open: "Geöffnet: nimmt Antworten an"
-            closed: "Geschlossen: nimmt keine Antworten an"
+            open: Geöffnet
+            closed: Geschlossen
             draft: Noch nicht geöffnet
-            archived: "Archiviert: nimmt keine Antworten an"
+            archived: Archiviert
           open_button: Umfrage öffnen
           close_button: Umfrage schließen
           reopen_button: Wieder öffnen
           archive_button: Umfrage archivieren
           open_confirm: Die Umfrage wird für die Datenerfassung auf allen Geräten und in der Online-Umfrage geöffnet.
           close_confirm: Die Datenerfassung wird auf allen Geräten und in der Online-Umfrage beendet. Bereits gesammelte Antworten bleiben erhalten. Sie können die Umfrage später wieder öffnen.
-          reopen_confirm: Die Umfrage nimmt wieder Antworten an, auf allen Geräten und in der Online-Umfrage. Es gilt die laufende Version.
+          reopen_confirm: Die Umfrage wird wieder geöffnet. Die Boxen zeigen danach wieder die veröffentlichten Fragen.
           archive_confirm: Die Umfrage wird beendet und aus den aktiven Listen ausgeblendet. Sie lässt sich in der Verwaltung nicht wieder öffnen.
-          open_requires_published_hint: Die Umfrage kann erst geöffnet werden, wenn eine Version veröffentlicht wurde.
-          responses_total: "Antworten insgesamt: %{count}"
-          current_section_title: Laufende Version (Version %{number})
-          current_scope_pill: Das sehen die Teilnehmenden gerade
-          current_row_title: Fragen der laufenden Version
-          current_row_text: Diese Fragen sehen die Teilnehmenden gerade an den Geräten und online. Eine veröffentlichte Version lässt sich nicht mehr bearbeiten. Erstellen Sie einen Entwurf, um Fragen zu ändern.
-          current_questions_toggle:
-            one: "%{count} Frage anzeigen"
-            other: "%{count} Fragen anzeigen"
-          new_draft_button: Neuen Entwurf erstellen
-          new_draft_confirm: Die laufende Version wird in einen bearbeitbaren Entwurf kopiert. Geräte und Online-Umfrage zeigen weiterhin die laufende Version, bis Sie den Entwurf veröffentlichen.
+          open_requires_published_hint: Zum Öffnen erst die Fragen im Tab Fragen veröffentlichen.
           test_run_button: Probedurchlauf
-          draft_section_title: Entwurf (Version %{number})
-          draft_scope_pill: Für Teilnehmende nicht sichtbar
-          draft_row_title: Fragen bearbeiten
-          draft_row_text: Hier bereiten Sie Änderungen an den Fragen vor. Geräte und Online-Umfrage zeigen weiterhin die laufende Version, bis Sie den Entwurf veröffentlichen. Prüfen Sie den Entwurf vorher mit dem Probedurchlauf.
+          test_run_close_button: Schließen
           add_question_button: Frage hinzufügen
-          max_questions_hint: Diese Version hat die maximale Anzahl von 20 Fragen erreicht – mehr kann die Mitmachbox nicht laden.
-          publish_row_title: Entwurf veröffentlichen
-          publish_row_text: Ersetzt die laufende Version auf allen Geräten und in der Online-Umfrage durch diesen Entwurf, auch während die Umfrage geöffnet ist. Danach lässt sich die Version nicht mehr bearbeiten.
-          publish_button: Entwurf veröffentlichen
-          publish_confirm_replace: Version %{draft} ersetzt die laufende Version %{current} auf allen Geräten und in der Online-Umfrage.
-          publish_confirm_first: Version %{draft} wird auf allen Geräten und in der Online-Umfrage ausgespielt, sobald die Umfrage geöffnet ist.
-          publish_confirm_while_open: Die Umfrage ist geöffnet, der Wechsel passiert also während der laufenden Erfassung.
-          publish_confirm_locked: Danach lässt sich Version %{draft} nicht mehr bearbeiten.
+          max_questions_hint: Es sind höchstens 20 Fragen möglich.
+          publish_button: Änderungen veröffentlichen
+          publish_confirm_replace: Die Änderungen werden auf die Boxen übertragen und ersetzen die bisherigen Fragen.
+          publish_confirm_first: Die Fragen werden auf die Boxen übertragen. Danach ändern Sie sie wieder über diesen Tab.
+          publish_confirm_while_open: Die Umfrage läuft gerade; Antworten zu geänderten Fragen werden getrennt gezählt.
           no_questions: Noch keine Fragen vorhanden.
-          no_published_version: Noch keine Version veröffentlicht.
-          end_section_title: Umfrage beenden
-          end_scope_pill: Lässt sich nicht rückgängig machen
           archive_row_title: Umfrage archivieren
           archive_row_text: Beendet die Umfrage und blendet sie aus den aktiven Listen aus. Eine archivierte Umfrage lässt sich in der Verwaltung nicht wieder öffnen. Archivieren Sie erst, wenn die Beteiligung abgeschlossen und ausgewertet ist.
           table:
             order: Reihenfolge
+            number: Nr.
             prompt: Frage
-            question_type: Fragetyp
-            required: Pflichtfrage
-            options: Antwortoptionen
             actions: Aktionen
-            condition_summary: "Nur bei: %{question} = %{options}"
+            required_tag: Pflicht
+            random_position: Position zufällig
+            random_options: Antworten zufällig
+            quoted: "„%{text}“"
+            condition_summary: "↳ nur wenn Frage %{number} = %{options}"
+            condition_title: "Nur gestellt, wenn bei „%{question}“ %{options} gewählt wurde."
             condition_options_connector: " oder "
+            branch_to: "→ Frage %{number}"
+            branch_to_title: "Weiter mit: %{prompt}"
+            branch_end: "→ Ende"
+            branch_end_title: Diese Antwort beendet die Umfrage.
+            branch_unreachable: auf diesem Weg nie gestellt
+            branch_unreachable_title: "Frage %{number} hängt von Frage %{source} ab, die nach dieser Antwort nicht kommt. Die Umfrage überspringt Frage %{number} dann."
           move_up: Nach oben
           move_down: Nach unten
           edit: Bearbeiten
           delete: Löschen
           delete_confirm: Frage wirklich löschen?
+        mitmachbox_scene:
+          unreadable: Das Foto konnte nicht gelesen werden. Bitte wählen Sie ein Bild im Format JPEG, PNG oder WebP.
+          too_small: Das Foto ist zu klein. Es muss mindestens 800 Pixel breit sein.
+          image_type: muss ein Bild im Format JPEG, PNG oder WebP sein
+          image_size: "darf höchstens %{megabytes} MB groß sein"
         mitmachbox_test_run:
           title: Probedurchlauf
           hint: Klicken Sie sich durch die Umfrage wie an der Mitmachbox. Ihre Antworten werden nicht gespeichert.
-          version_draft: "Entwurf (Version %{number})"
-          version_current: "Veröffentlichte Version %{number}"
+          nothing_saved: Im Probedurchlauf wird nichts gespeichert.
+          version_draft: "Probedurchlauf mit den unveröffentlichten Änderungen"
+          version_current: "Probedurchlauf mit den Fragen auf den Boxen"
           step: "Frage %{current} von %{total}"
           step_open: "Frage %{current}"
           start: Start
@@ -90,9 +253,10 @@ de:
           required: Bitte wählen Sie eine Antwort.
           finished: Vielen Dank für Ihre Teilnahme!
           restart: Erneut starten
-          no_questions: Diese Version enthält noch keine Fragen.
+          no_questions: Es gibt noch keine Fragen.
+          language_label: Sprache im Probedurchlauf
         mitmachbox_deployments:
-          title: Geräte
+          title: Boxen & Zeitplan
           hint_text: >
             Hier sehen Sie die Ihrer Kommune zugewiesenen Mitmachbox-Geräte und steuern,
             in welchem Zeitraum die Umfrage dieser Phase darauf ausgespielt wird.
@@ -100,12 +264,15 @@ de:
           assignments_empty: Ihrer Kommune sind derzeit keine Geräte zugewiesen.
           deployments_title: Ausspielungen dieser Umfrage
           deployments_empty: Diese Umfrage wird derzeit auf keinem Gerät ausgespielt.
+          deployments_empty_how: Zum Starten wählen Sie oben beim Gerät „Dieser Umfrage zuweisen“ (das Abspielsymbol).
           assignment_table:
-            serial: Seriennummer
+            serial: Box
             device_status: Gerätestatus
-            last_synced_at: Zuletzt synchronisiert
+            last_synced_at: Letzter Abgleich
             window: Ausleihzeitraum
-            status: Status
+            battery: Akku
+            firmware: Firmware
+            survey: Zeigt gerade
             actions: Aktionen
           deployment_table:
             device: Gerät
@@ -113,8 +280,14 @@ de:
             status: Status
             actions: Aktionen
           deploy_button: Dieser Umfrage zuweisen
-          showing_this_survey: Zeigt bereits diese Umfrage
-          showing_other_survey: "Zeigt derzeit: %{title}"
+          showing_this_survey: Diese Umfrage
+          showing_no_survey: keine Umfrage
+          device_statuses:
+            in_inventory: Im Lager
+            loaned: Ausgeliehen
+            in_repair: In Reparatur
+            retired: Ausgemustert
+            sold: Verkauft
           adjust_button: Standort bearbeiten
           end_button: Jetzt beenden
           end_confirm: Die Ausspielung wird sofort beendet. Bereits gesammelte Antworten bleiben erhalten. Fortfahren?
@@ -126,39 +299,401 @@ de:
             ended: Beendet
         mitmachbox_results:
           title: Ergebnisse
-          latency_hint: Ergebnisse werden von den Geräten gebündelt übertragen und können bis zu einem Tag verzögert erscheinen.
-          responses_total: Antworten insgesamt
-          version_label: Veröffentlichte Version %{number}
-          published_at_label: veröffentlicht am %{date}
-          answered_label:
-            one: "%{count} Person hat diese Frage beantwortet"
-            other: "%{count} Personen haben diese Frage beantwortet"
-          reached_label:
-            one: "%{count} Durchlauf hat diese Frage erreicht"
-            other: "%{count} Durchläufe haben diese Frage erreicht"
+          hint_text: 'Hier sehen Sie alle Antworten live, mit Filtern, Verlauf und Kreuztabellen, dazu die Freitexte und mögliche Dubletten. Den aufbereiteten Bericht gibt es im Tab Auswertung.'
+          overview_hint: 'Alle Antworten auf die aktuellen Fragen, über die Mitmachboxen und online.'
+          overview_hint_published: 'Alle Antworten auf die aktuellen Fragen (veröffentlicht am %{date}), über die Mitmachboxen und online.'
+          latency_hint: 'Die Boxen übertragen gebündelt, neue Antworten können bis zu einem Tag später erscheinen.'
           count_label: Anzahl
           option_label: Antwortoption
           source_device_label: Mitmachbox
           source_web_label: Online
-          export_button: Als CSV herunterladen
+          export_button: Alle Antworten als CSV
           empty_title: Noch keine Ergebnisse
-          empty_text: Es wurde noch keine Version veröffentlicht oder es liegen noch keine Antworten vor.
+          empty_text: Noch keine Antworten zu den veröffentlichten Fragen.
+          empty_no_answers: Zu den aktuellen Fragen liegen noch keine Antworten vor. Antworten auf frühere Fassungen der Fragen stehen im CSV-Export.
+          empty_filtered: Für diesen Filter liegen keine Antworten vor.
+          filter_reset_notice: Der Filter passt nicht mehr zu dieser Umfrage und wurde zurückgesetzt.
+          answers:
+            one: 1 Antwort
+            other: "%{n} Antworten"
+          live:
+            badge: Live · aktualisiert jede Minute
+          filters:
+            basis_label: Stimmen
+            channel_label: Antworten von
+            language_label: Sprache
+            submit: Filter anwenden
+            reset: Filter zurücksetzen
+            basis_confirmed: "Nur bestätigte (%{n})"
+            basis_all: "Alle Stimmen (%{n})"
+            basis_project: Wie im Überblick eingestellt
+            basis_project_all: Wie im Überblick eingestellt (alle Stimmen)
+            basis_project_confirmed: Wie im Überblick eingestellt (nur bestätigte)
+            channel_all: Allen Standorten und online
+            language_all: Alle Sprachen
+            channel_web: "Online · %{answers}"
+            channel_box: "%{place} (%{boxes}) · %{answers}"
+            channel_place: "%{place} · %{answers}"
+            boxes: "%{count} Boxen"
+            no_place: Ohne Standort
+            language_option: "%{language} · %{answers}"
+          language_names:
+            de: Deutsch
+            ls: Leichte Sprache
+            en: Englisch
+            tr: Türkisch
+            uk: Ukrainisch
+            ru: Russisch
+            pl: Polnisch
+            ro: Rumänisch
+            hr: Kroatisch
+            sq: Albanisch
+            bg: Bulgarisch
+            it: Italienisch
+            fr: Französisch
+            es: Spanisch
+            nl: Niederländisch
+            cs: Tschechisch
+          summary:
+            title: 'Überblick'
+            all_device: alle über Boxen
+            all_web: alle online
+            split: "%{device} über Boxen · %{web} online"
+            period_label: Zeitraum
+            period: "%{from} – %{to}"
+            languages_label: Sprachen
+            languages_label_filtered: Sprachen · alle Antworten
+            language_share: "%{language} %{percent} %"
+            few_answers:
+              one: "Erst 1 Antwort: Bei so wenigen Antworten schwanken die Prozentwerte noch stark. Eine einzelne Antwort macht hier %{points} Prozentpunkte aus."
+              other: "Erst %{n} Antworten: Bei so wenigen Antworten schwanken die Prozentwerte noch stark. Eine einzelne Antwort macht hier %{points} Prozentpunkte aus."
+          timeline:
+            card_title: Verlauf der Antworten
+            chip_daily: Pro Tag
+            chip_hourly: Pro Stunde
+            daily_title: "%{from} – %{to} · pro Tag"
+            hourly_title: "%{day} · pro Stunde"
+            hour_label: "%{hour} Uhr"
+            prev_day: Vorheriger Tag
+            next_day: Nächster Tag
+            average: "Ø %{n} pro Tag"
+            none: keine Antworten
+          questions:
+            title: 'Antworten je Frage'
+            hint: 'Je Frage die Verteilung der Antworten, getrennt nach Mitmachbox und online. Frei geschriebene Antworten stehen eingeklappt unter der Frage.'
+            crosstabs_html: 'Wie eine Frage nach Erhebungsort oder nach einer anderen Frage ausfällt, zeigen die %{link}.'
+            crosstabs_link: 'Kreuztabellen in der Auswertung'
+          downloads:
+            title: 'Herunterladen'
+            hint: 'Die Ergebnisse als Dateien zum Weiterarbeiten.'
+            answers_title: 'Alle Antworten'
+            answers_hint: 'Eine Zeile je Durchlauf, eine Spalte je Frage, dazu Datum, Quelle, Box, Standort und Sprache. Auch Antworten auf frühere Fassungen der Fragen sind dabei, für Excel oder eine eigene Auswertung.'
+            open_title: 'Freitexte'
+            open_hint: 'Alle frei geschriebenen Texte, eine Zeile je Text mit Frage, Option, Quelle, Standort, Sprache und Datum. Ausgeblendete Texte sind dabei und in einer eigenen Spalte markiert.'
+          question:
+            required: Pflicht
+            types:
+              single: Einfachauswahl
+              multiple: Mehrfachauswahl
+              rating: Bewertung
+          question_figures:
+            average_of: Durchschnitt von 5
+            percent: "%{n} %"
+            footer_multiple: "Mehrfachauswahl: %{answered} von %{base} haben geantwortet, Prozente je Teilnehmende."
+            footer: "%{answered} von %{base} haben geantwortet."
+            skipped:
+              one: Ein Durchlauf hat diese Frage übersprungen.
+              other: "%{n} Durchläufe haben diese Frage übersprungen."
+          open_answers:
+            toggle: 'Freitexte lesen und moderieren'
+            hint: 'Was Teilnehmende selbst geschrieben haben. Ausgeblendete Texte bleiben hier und im Export, fehlen aber im Bericht, in der Wortwolke, in den Themen und in der KI-Auswertung.'
+            title: "Freitexte (%{n})"
+            title_hidden: "Freitexte (%{visible} sichtbar, %{hidden} ausgeblendet)"
+            meta: "%{place} · %{time}"
+            meta_hidden: "%{place} · %{time} · ausgeblendet"
+            place_web: online
+            place_none: Ohne Standort
+            hide: Ausblenden
+            show: Einblenden
+            delete: Löschen
+            more: Mehr laden
+            delete_confirm: Diese Antwort endgültig löschen?
+            export_button: Freitexte als CSV
+            load_failed: Die Antworten konnten nicht geladen werden.
+            change_failed: Die Antwort konnte nicht geändert werden.
+            delete_failed: Die Antwort konnte nicht gelöscht werden.
+            hidden_done: Antwort ausgeblendet.
+            shown_done: Antwort eingeblendet.
+            deleted_done: Antwort gelöscht.
+            gone: Diese Antwort gibt es nicht mehr.
+          suspicious:
+            head:
+              one: 1 auffällige Häufung
+              other: "%{n} auffällige Häufungen"
+            online: "Online: Mindestens %{min} Antworten kamen am selben Tag aus derselben Verbindung und demselben Browser. Das kann eine Person sein, die mehrfach mitgemacht hat, oder eine Schulklasse bzw. ein Büro hinter einem gemeinsamen WLAN."
+            box: "An der Box: Mindestens %{min} Durchläufe mit denselben Antworten kamen direkt hintereinander, jeder höchstens %{seconds} Sekunden nach dem vorigen. Das kann eine Person sein, die mehrfach gedrückt hat, oder eine Familie bzw. Gruppe, die gemeinsam abgestimmt hat."
+            row_box: "%{n} gleiche Durchläufe an Box %{serial} am %{date}"
+            row_web: "%{n} Antworten online am %{date}"
+            remove: "Mehrfache entfernen (%{n})"
+            confirm: "Mehrfache Antworten entfernen? Je Häufung bleibt die erste Antwort, die %{n} weiteren werden endgültig gelöscht und zählen in keiner Auswertung mehr."
+            removed:
+              one: 1 mehrfache Antwort entfernt.
+              other: "%{n} mehrfache Antworten entfernt."
+            failed: Die Antworten konnten nicht entfernt werden.
+        mitmachbox_tafel:
+          title: Tafel
+          hint_text: 'Hier gestalten Sie die Tafel zur Box oder laden eine eigene hoch, prüfen das PDF und bestellen den Druck. Nach der Umfrage entsteht hier auch die Ergebnis-Tafel.'
+          saved: Gespeichert.
+          source:
+            title: Tafel
+            design: Tafel gestalten
+            upload: Fertige Tafel hochladen
+            foil: Folie für die Dauertafel
+            legend: 'Wie entsteht die Tafel? Die Auswahl wird sofort gespeichert.'
+          fields:
+            title: Texte
+            hint: 'Die Texte stehen so auf der Tafel. Der Zähler unter jedem Feld zeigt, wie viel Platz der Stil lässt; was noch nicht passt, steht rechts unter der Vorschau.'
+            platform_header: Kopfzeile
+            headline: Überschrift
+            thema: Worum es geht
+            leitfragen:
+              one: Leitfrage
+              other: "Leitfragen (höchstens %{count})"
+            leitfrage_number: "Leitfrage %{number}"
+            online_hinweis: Hinweis zur Online-Teilnahme
+            printed_url: Adresse auf der Tafel
+            dauer_minuten: Dauer in Minuten
+            counter: "%{count} von %{max} Zeichen"
+          style:
+            title: Stil
+            change: Ändern
+            choose: Stil wählen
+            card_unavailable: Vorschau gerade nicht verfügbar
+            missing: Bitte einen Stil wählen.
+          colors:
+            title: Farben
+            hint: 'Haupt- und Zweitfarbe bestimmen die Farben der Tafel, die Zweitfarbe ist optional. Am besten die Farben aus dem Erscheinungsbild der Kommune übernehmen, als Wert im Format #rrggbb oder über das Farbfeld.'
+            primary: Hauptfarbe
+            secondary: Zweitfarbe (optional)
+            none: keine
+          assets:
+            title: Logo und Bild
+            logo: Logo
+            image: Bild
+            upload: Bild hochladen
+            remove: Entfernen
+            none: Kein Bild
+            no_logo: Kein Logo
+            logo_hint: 'Das Logo der Kommune oder des Projekts erscheint auf der Tafel. Zur Auswahl stehen alle Bilder, die darunter hochgeladen sind; ohne Logo bleibt der Platz frei.'
+            image_hint: 'Ein Foto oder eine Grafik vom Ort, je nach Stil groß oder klein. Nicht jeder Stil hat Platz für ein Bild, die Auswahl erscheint nur bei einem Stil mit Bild.'
+            upload_title: 'Bilder hochladen'
+            upload_hint: 'Logo und Bild als PNG, JPEG oder SVG hochladen. Hochgeladene Bilder stehen danach bei Logo und Bild zur Auswahl und lassen sich hier wieder entfernen.'
+            no_image_slot: Dieser Stil hat keinen Platz für ein Bild.
+            file_label: Datei (PNG, JPEG oder SVG, höchstens 10 MB)
+            uploaded: Das Bild wurde hochgeladen.
+            removed: Das Bild wurde entfernt.
+            too_large: Die Datei ist größer als 10 MB.
+            wrong_type: Bitte eine Datei im Format PNG, JPEG oder SVG auswählen.
+          save: Speichern
+          save_hint: 'Speichert Farben, Stil, Logo, Bild und Texte auf einmal.'
+          save_hint_foil: Speichert die Texte der Folie.
+          unsaved: Die Änderungen an der Tafel sind noch nicht gespeichert. Seite trotzdem verlassen?
+          preview:
+            title: Vorschau
+            unavailable: Die Vorschau ist gerade nicht verfügbar.
+            unsaved_style: 'Vorschau des gewählten Stils mit Beispieltexten. Übernommen wird er mit „Speichern“ unten im Formular, dann mit Ihren Texten.'
+          problems:
+            title: "Vor dem Druck noch klären:"
+            missing: "„%{field}“ fehlt. Ohne diesen Text lässt sich die Tafel nicht drucken."
+            too_long: "„%{field}“ darf höchstens %{limit} Zeichen lang sein."
+          download:
+            pdf: Tafel als PDF herunterladen
+            template: Vorlage für Agenturen herunterladen
+            foil_pdf: Folie als PDF herunterladen
+            foil_template: Vorlage für Agenturen herunterladen
+          upload:
+            hint: 'Hier das fertige PDF der Agentur hochladen, höchstens 50 MB. Geprüft werden Beschnitt, Farben und QR-Code, das Ergebnis steht darunter. Weist die Prüfung eine neue Datei ab, bleibt die bisherige erhalten.'
+            file: PDF-Datei
+            submit: Hochladen und prüfen
+            remove: Entfernen
+            report_title: Prüfbericht
+            pending: Bis ein PDF die Prüfung besteht, bleibt die gestaltete Tafel gültig.
+            pending_foil: Bis ein PDF die Prüfung besteht, bleibt die erzeugte Folie gültig.
+            remove_confirm: Hochgeladene Tafel entfernen? Danach gilt wieder die gestaltete Tafel.
+            remove_confirm_foil: Hochgeladene Folie entfernen? Danach gilt wieder die erzeugte Folie.
+            removed: Entfernt, es gilt wieder die gestaltete Tafel.
+            removed_foil: Entfernt, es gilt wieder die erzeugte Folie.
+            status_ok: "In Ordnung: "
+            status_warning: "Hinweis: "
+            bleed_yes: Beschnitt vorhanden
+            bleed_no: Ohne Beschnitt
+            converted: In CMYK umgewandelt
+            qr: "QR-Code führt zu: %{targets}"
+            no_qr: Kein QR-Code gefunden.
+            too_big: Die Datei ist größer als 50 MB.
+            wrong_type: Bitte eine PDF-Datei auswählen.
+          foil:
+            generated: Folie erzeugen
+            upload: Eigene Folie hochladen
+            look_hint: Farben, Stil und Logo der Folie kommen von der Dauertafel, hier stehen nur die Texte.
+            look_link: Zur Dauertafel
+          draft:
+            title: Entwurf mit KI
+            hint: 'Die KI schlägt aus der Projektseite und den Fragen der Umfrage Kopfzeile, Überschrift, Thema, Leitfragen, Hinweis und Dauer vor, dazu einen Stil. Die Adresse auf der Tafel bleibt, gespeichert wird erst mit „Speichern“.'
+            button: Texte mit KI entwerfen
+            applied: Entwurf eingesetzt. Bitte prüfen und speichern.
+            unavailable: Die KI ist gerade nicht erreichbar. Bitte später noch einmal versuchen.
+          shared_hint: Gilt für alle Mitmachbox-Phasen dieses Projekts.
+          defaults_applied: Die Tafel ist mit Farbe, Bildern und Texten der Projektseite vorbelegt.
+          print:
+            title: 'Druck'
+            pdf_title: 'Druckdatei'
+            pdf: 'Druckfertig für die A2-Tafel: 426 × 600 mm mit 3 mm Beschnitt, Farben in CMYK. So geht die Datei an jede Druckerei, auch an eine eigene.'
+            pdf_foil: 'Druckfertig für die Wechselfolie mit 3 mm Beschnitt, Farben in CMYK. So geht die Datei an jede Druckerei, auch an eine eigene.'
+            pdf_uploaded: 'Die hochgeladene Datei als Druckdatei, so wie die Prüfung sie abgelegt hat; Farben in CMYK. So geht sie an jede Druckerei.'
+            template_title: 'Vorlage für Agenturen'
+            template: 'Für eine Agentur, die die Tafel gestaltet: A2 mit Beschnitt, Boxbereich, Bohrlöchern und dem QR-Code dieses Projekts.'
+            template_foil: 'Für eine Agentur, die die Folie gestaltet: Sie zeigt Beschnitt, Nutzrand, Ecken und das Feld für den QR-Code.'
+            result_title: 'Ergebnis-Tafel'
+            result_hint: 'Nach der Beteiligung fasst die Ergebnis-Tafel die freigegebenen Kennzahlen zusammen. Sie und das Foto mit Box liegen bei Presse & Veröffentlichung.'
+            result_link: 'Zu Presse & Veröffentlichung'
+          orders:
+            title: Druck bestellen
+            hint: 'Gedruckt und geliefert über die Mitmachbox-Plattform. Preis, Lieferadresse und Lieferzeit stehen im Bestellformular, die Rechnung kommt von demokratie.today.'
+            button_tafel: Tafel bestellen
+            button_foil: Folie bestellen
+            button_result_tafel: Ergebnis-Tafel drucken lassen
+            button_result_foil: Ergebnis-Folie drucken lassen
+            columns:
+              number: Nummer
+              kind: Art
+              quantity: Menge
+              total: Summe (netto)
+              status: Status
+              ordered_by: Bestellt von
+              date: Datum
+            quantity: Anzahl
+            total: "Summe netto: %{amount}"
+            delivery_address: Lieferadresse
+            contact_name: Ansprechperson
+            contact_phone: Telefon (optional)
+            billing_address: Andere Rechnungsadresse (optional)
+            order_reference: Ihr Zeichen (optional)
+            message: Nachricht (optional)
+            delivery_time: "Lieferzeit: %{days}"
+            invoice: Die Rechnung kommt von demokratie.today.
+            submit: Verbindlich bestellen
+            cancel: Abbrechen
+            created: Die Bestellung %{number} ist eingegangen. Die Bestätigung geht an %{email}.
+            maybe_created: Die Bestellung wurde möglicherweise angelegt. Bitte prüfen Sie die Liste, bevor Sie erneut bestellen.
+            disabled_hint: Die Bestellung über die Plattform ist für dieses Projekt nicht freigeschaltet. Die Druckdatei oben geht an jede Druckerei.
+            errors:
+              required: Bitte Lieferadresse und Ansprechperson angeben.
+              quantity: Die Anzahl muss zwischen 1 und 10 liegen.
+            statuses:
+              bestellt: bestellt
+              versendet: versendet
+              storniert: storniert
       mitmachbox:
-        go_to_survey_tab: Zur Umfrage wechseln
+        sync_failed: "Gespeichert. Die Mitmachbox-Plattform wurde nicht aktualisiert: %{message}"
+        sync_foreign_project: "Gespeichert. Titel und Laufzeit gelten nur hier in Consul: Die Umfrage liegt auf der Mitmachbox-Plattform inzwischen in einem anderen Projekt und wurde dort nicht geändert."
         survey:
           created: Die Umfrage wurde angelegt.
           state_changed: "Der Status der Umfrage wurde geändert: %{state}."
-          draft_created: Ein neuer Entwurf wurde erstellt.
-          published: Der Entwurf wurde veröffentlicht.
+          published: Die Änderungen sind jetzt auf den Boxen.
+          publish_missing: "Für das Veröffentlichen fehlen noch Übersetzungen:"
+          publish_missing_item: "%{language}: %{text}"
+          publish_missing_more: "… und %{count} weitere."
+          settings_saved: Gespeichert.
+          access_codes_created: Die Teilnahmecodes wurden erzeugt.
+          access_code_batch_deleted: Der Stapel wurde gelöscht.
           states:
             draft: Entwurf
             open: Geöffnet
             closed: Geschlossen
             archived: Archiviert
+        languages:
+          title: Sprachen
+          hint: Deutsch ist immer Taste 1. Bis zu 4 weitere Sprachen liegen auf den Tasten 2 bis 5, in dieser Reihenfolge. Veröffentlichen geht erst, wenn alle Texte übersetzt sind.
+          col_key: Taste
+          col_language: Sprache
+          col_state: Stand
+          col_actions: Aktionen
+          original: Original
+          missing:
+            one: "%{count} fehlt"
+            other: "%{count} fehlen"
+          stale:
+            one: "%{count} veraltet"
+            other: "%{count} veraltet"
+          all_current: alle aktuell
+          reviewed: geprüft
+          change: Sprachen ändern
+          edit_title: Sprachen ändern
+          chosen_title: Auf der Box
+          more_title: Weitere Sprachen
+          move_up: "%{language} nach oben"
+          move_down: "%{language} nach unten"
+          remove: "%{language} entfernen"
+          add: "%{language} hinzufügen"
+          add_short: Hinzufügen
+          moved: "%{language} liegt jetzt auf Taste %{key}."
+          removed: "%{language} entfernt."
+          full: Vier Sprachen gewählt. Zum Hinzufügen erst eine entfernen.
+          new_draft: Speichern legt einen Entwurf an. Die veröffentlichte Fassung gilt weiter, bis der Entwurf veröffentlicht ist.
+          save: Sprachen speichern
+          cancel: Abbrechen
+          edit: Übersetzung bearbeiten
+          too_many: Bitte höchstens 4 Sprachen wählen.
+          text_kinds:
+            question: Frage
+            option: Antwort
+        translations:
+          title: "Übersetzung: %{language}"
+          col_german: Deutsch
+          col_state: Stand
+          states:
+            current: aktuell
+            stale: veraltet (Deutsch geändert)
+            missing: fehlt
+          save_all: Alle Änderungen speichern
+          saved: "%{count} Texte gespeichert."
+          confirm: Als aktuell bestätigen
+          machine_deepl: Fehlende und veraltete Texte mit DeepL übersetzen
+          machine_ai: Fehlende und veraltete Texte mit KI übersetzen
+          machine_easy: Fehlende und veraltete Texte mit KI in Leichte Sprache übertragen
+          manual_only: Für diese Sprache gibt es hier keine maschinelle Übersetzung. Bitte die Texte von Hand eintragen.
+          machine_done: "%{count} Texte übersetzt."
+          failed: "%{count} Texte konnten nicht übernommen werden:"
+          machine_unavailable: Die maschinelle Übersetzung ist gerade nicht erreichbar. Bitte später noch einmal versuchen.
+          easy_title: Prüfung durch Menschen
+          machine_hint: "Fragen und Antworten gehen dafür an %{service}."
+          easy_reviewed: Leichte Sprache geprüft
+          easy_review: Als geprüft markieren
+          easy_withdraw: Prüfung zurücknehmen
+          easy_hint: Texte in Leichter Sprache prüft vor dem Veröffentlichen eine Person, am besten jemand aus der Zielgruppe.
+          easy_outdated: Die Prüfung gilt nicht mehr, weil sich Texte geändert haben.
+          language_not_in_survey: Diese Sprache gehört nicht (mehr) zur Umfrage.
         questions:
           created: Die Frage wurde hinzugefügt.
           updated: Die Frage wurde aktualisiert.
           destroyed: Die Frage wurde gelöscht.
+          block_inserted: Der Baustein wurde eingefügt.
+          block_button: Baustein einfügen
+          block_dialog_title: Baustein einfügen
+          block_already_asked: "%{block} (gibt es schon als Frage %{number})"
+          block_hint: Fügt eine fertige Frage zur Person mit passenden Antworten ein.
+          block_label: Baustein
+          address_label: Anrede
+          block_submit_button: Einfügen
+          block_cancel_button: Abbrechen
+          building_blocks:
+            age: Alter
+            gender: Geschlecht
+            occupation: Lebenssituation
+          block_addresses:
+            sie: Sie
+            du: du
           prompt_label: Fragetext
           prompt_hint: Wird auf dem Display der Mitmachbox angezeigt. Formulieren Sie die Frage kurz und verständlich.
           question_type_label: Fragetyp
@@ -170,10 +705,15 @@ de:
           required_label: Pflichtfrage
           required_hint: Pflichtfragen müssen am Gerät beantwortet werden, bevor die nächste Frage angezeigt wird.
           required_checkbox_label: Antwort erforderlich
+          random_title: Zufällige Reihenfolge
+          random_hint: Die Mitmachbox mischt die Reihenfolge bei jedem Durchlauf neu. Eine Frage mit zufälliger Position kann keine Anzeigebedingung und keine Folgefrage haben.
+          random_position_checkbox_label: Fragen-Position zufällig
+          random_options_checkbox_label: Antworten in zufälliger Reihenfolge
+          open_answer_badge: Freitext
           save_button: Speichern
           options_title: Antwortoptionen
           options_hint: Maximal 5 Antwortoptionen – die Mitmachbox hat 5 Auswahltasten.
-          add_option_button: Option hinzufügen
+          add_option_button: Antwort hinzufügen
           no_options: Noch keine Antwortoptionen vorhanden.
           condition_title: Anzeigebedingung
           condition_hint: Die Frage wird nur angezeigt, wenn bei der gewählten Frage eine der angehakten Antworten gewählt wurde. Fragen dazwischen werden wie gewohnt angezeigt. Zur Auswahl stehen nur vorherige Fragen mit Einfachauswahl.
@@ -194,10 +734,21 @@ de:
           follow_up_hint: Legt fest, welche Frage nach dieser Antwort angezeigt wird. Ohne Auswahl geht es mit der nächsten Frage weiter. Eine Folgefrage muss in der Reihenfolge weiter hinten liegen.
           follow_up_next: Nächste Frage in der Reihenfolge
           follow_up_end: Umfrage beenden
+          follow_up_choice: "Frage %{number}: %{prompt}"
+          follow_up_choice_unreachable: "%{choice} (auf diesem Weg nie gestellt)"
+          leads_to: "→ Frage %{number}"
+          leads_to_next: "Nächste Frage in der Reihenfolge: %{prompt}"
+          leads_to_end: "→ Ende"
+          leads_to_end_chosen: Diese Antwort beendet die Umfrage.
+          leads_to_end_last: Diese Frage steht am Ende der Reihenfolge.
           follow_up_last_question: Diese Frage steht am Ende der Reihenfolge. Es steht keine Folgefrage zur Auswahl.
+          open_answer_label: Freitext
+          open_answer_hint: Personen können hier eigenen Text eingeben (max. 500 Zeichen).
+          open_answer_checkbox_label: Eigene Antwort (Freitext)
           save_button: Speichern
           delete_confirm: Antwortoption wirklich löschen?
           table:
+            number: Nr.
             label: Beschriftung
             value: Punktwert
             follow_up: Folgefrage
@@ -220,9 +771,143 @@ de:
           location_label: Standort
           location_hint: Optional. Wo steht die Box während dieser Umfrage, z. B. „Rathaus Eingang“?
           save_button: Speichern
-          replace_warning: >
-            Achtung: Das Zuweisen ersetzt eine ggf. laufende andere Umfrage auf diesem Gerät.
-            Deren Zuweisung wird automatisch beendet.
+          assign_button: Zuweisen
+          cancel: Abbrechen
+          replace_warning: Läuft auf der Box gerade eine andere Umfrage, endet deren Ausspielung mit dem Zuweisen.
+          replace_running: Auf %{serial} läuft gerade %{surveys}. Das Zuweisen beendet die Ausspielung dort.
+          replace_notice:
+            one: "Ersetzt den Zeitplan: 1 Einsatz wird beendet."
+            other: "Ersetzt den Zeitplan: %{count} Einsätze werden beendet."
+          replace_all_day: ganztags
+          replace_planned: "geplant ab %{date}"
+          replace_button: Zeitplan ersetzen
+        boxes:
+          decimal_separator: ","
+          battery:
+            none: "–"
+            percent: "%{n} %"
+            low: "%{n} % · bitte laden"
+            days_one: reicht ca. 1 Tag
+            days_other: reicht ca. %{n} Tage
+            days_long: reicht mehr als 6 Monate
+          firmware:
+            version: "%{version}"
+            unknown: ältere Version ohne Versionsangabe
+            update_pending: "%{version} · Update wartet"
+            update_running: "%{version} · Update wird eingespielt"
+            update_failed: "%{version} · Update nicht eingespielt, bisherige Version läuft weiter"
+          period:
+            since: seit %{from}
+            since_until: seit %{from} bis %{to}
+            from: ab %{from}
+            from_until: ab %{from} bis %{to}
+          interval:
+            live: Live – jede Minute
+            haeufig: Häufig – alle 15 Min.
+            normal: Normal – alle 12 Std.
+            normal_short_box: Normal – alle 2 Std.
+            short:
+              live: live
+              haeufig: häufig
+              normal: normal
+          window:
+            running: läuft gerade
+            past: vorbei
+            estimate: "≈ %{mb} MB/Monat"
+            created: Zeitfenster angelegt.
+            updated: Zeitfenster gespeichert.
+            deleted: Zeitfenster gelöscht.
+            delete_confirm: "Zeitfenster %{label} löschen?"
+            delete_confirm_last: " Ohne Zeitfenster läuft der Einsatz wieder ganztags."
+          next_sync:
+            overdue: Die Box holt den Einsatz beim nächsten Abgleich ab. Sofort geht es, wenn Sie an der Box die Tasten 1 und 3 zehn Sekunden gedrückt halten.
+            upcoming: Die Box holt den Einsatz spätestens am %{date} um %{time} ab. Sofort geht es, wenn Sie an der Box die Tasten 1 und 3 zehn Sekunden gedrückt halten.
+            date_format: "%d.%m."
+            time_format: "%H:%M"
+          facts:
+            box: Box
+            location: Standort
+            no_location: Kein Standort
+            loan: Leihe
+            last_sync: Letzter Abgleich
+            never_synced: noch nie
+            battery: Akku
+            firmware: Firmware
+          legacy: Zeitplan und WLAN-Zugänge gibt es mit einer neueren Firmware der Box.
+          schedule:
+            title: Zeitplan
+            hint: In einem Zeitfenster zeigt die Box die Umfrage ihres Einsatzes und gleicht im gewählten Abstand ab, außerhalb aller Fenster zweimal am Tag (Boxen mit älterer Firmware alle 2 Stunden). Uhrzeiten nach deutscher Zeit. Ein Einsatz ohne Zeitfenster läuft ganztags.
+            needs_firmware: Diese Box braucht eine neuere Firmware für Zeitpläne.
+            no_deployment: Diese Box zeigt zurzeit keine Umfrage. Setzen Sie sie im Tab „Boxen & Zeitplan“ ein oder legen Sie ein Zeitfenster an.
+            deployment_line: "%{survey} · %{location} · %{period}"
+            planned: Geplant
+            other_survey: andere Umfrage
+            all_day: Ganztags (ohne Zeitfenster)
+            window_line: "%{label} · %{interval}"
+            add_window: Zeitfenster anlegen
+            add_window_for_deployment: Zeitfenster für diesen Einsatz
+            change_window: Ändern
+            delete_window: Löschen
+          window_form:
+            location_label: Standort (optional)
+            location_hint: "Gleicher Standort: das Fenster kommt zum bestehenden Einsatz dieser Umfrage."
+            deployment_label: Einsatz
+            kind_label: Art
+            kinds:
+              weekly: Wiederkehrend
+              once: Einmalig
+            date_label: Datum
+            weekdays_label: Wochentage
+            weekday_names: [Mo, Di, Mi, Do, Fr, Sa, So]
+            from_label: Von
+            to_label: Bis
+            interval_label: Intervall
+            interval_hint: So oft gleicht die Box im Fenster mit der Plattform ab.
+            submit: Speichern
+            errors:
+              weekdays: Bitte wählen Sie mindestens einen Wochentag.
+              date: Bitte wählen Sie ein Datum.
+              end_after_start: Das Ende muss nach dem Beginn liegen.
+              grid: Bitte wählen Sie eine Uhrzeit im Viertelstundentakt.
+          plan:
+            footer: Über Mobilfunk braucht dieser Zeitplan etwa %{mb} MB im Monat, über WLAN nichts.
+            baseline: Davon etwa %{mb} MB für Abgleiche außerhalb der Zeitfenster.
+            over_budget: Dieser Zeitplan braucht über Mobilfunk etwa %{mb} MB im Monat, mehr als das Budget von 4 MB – live wird dann gedrosselt.
+          wifi:
+            title: WLAN-Zugänge
+            hint: Die Box probiert diese Netze der Reihe nach, danach die fest eingebauten. Höchstens 5 Netze. Das Passwort wird auf der Box gespeichert.
+            empty: Keine WLAN-Zugänge. Die Box nutzt nur ihre fest eingebauten Netze.
+            needs_firmware: Diese Box braucht eine neuere Firmware für WLAN-Zugänge.
+            not_active: Diese Leihe ist gerade nicht aktiv. WLAN-Zugänge lassen sich nur während der Leihe ändern.
+            other_phase: WLAN-Zugänge ändern Sie in der Phase, deren Umfrage die Box gerade zeigt.
+            has_password: Passwort gesetzt
+            col_position: Reihenfolge
+            col_network: Netz
+            col_password: Passwort
+            col_actions: Aktionen
+            open_network: Offenes Netz
+            add: WLAN hinzufügen
+            move_up: Nach oben
+            move_down: Nach unten
+            replace_password: Passwort ersetzen
+            set_password: Passwort setzen
+            delete: Löschen
+            delete_confirm: "Die Box vergisst „%{ssid}“ beim nächsten Abgleich."
+            created: "„%{ssid}“ hinzugefügt. Die Box bekommt das Netz beim nächsten Abgleich."
+            password_replaced: "Passwort für „%{ssid}“ ersetzt."
+            now_open: "„%{ssid}“ ist jetzt ein offenes Netz."
+            deleted: "„%{ssid}“ gelöscht."
+            reordered: Reihenfolge gespeichert.
+          wifi_form:
+            ssid_label: Name des Netzes (SSID)
+            password_label: Passwort
+            new_password_label: Neues Passwort
+            password_hint: 8 bis 63 Zeichen. Das Passwort wird auf der Box gespeichert und hier nie wieder angezeigt.
+            open_label: Offenes Netz (ohne Passwort)
+            submit: Speichern
+            errors:
+              ssid: Bitte geben Sie den Namen des Netzes ein.
+              password: Bitte geben Sie ein Passwort ein oder wählen Sie „Offenes Netz (ohne Passwort)“.
         errors:
           connection: Die Mitmachbox-Plattform ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut.
           auth: Die Anmeldung an der Mitmachbox-Plattform ist fehlgeschlagen. Bitte prüfen Sie die hinterlegten Zugangsdaten.
@@ -230,16 +915,70 @@ de:
           not_found: Der angeforderte Datensatz wurde auf der Mitmachbox-Plattform nicht gefunden.
           conflict: "Die Aktion ist derzeit nicht möglich: %{message}"
           validation: "Die Eingaben wurden von der Mitmachbox-Plattform nicht akzeptiert: %{message}"
+          conflict_plain: Die Aktion ist derzeit nicht möglich.
+          validation_plain: Die Eingaben wurden von der Mitmachbox-Plattform nicht akzeptiert.
           generic: Bei der Kommunikation mit der Mitmachbox-Plattform ist ein Fehler aufgetreten.
-          no_draft: Es ist kein bearbeitbarer Entwurf vorhanden. Erstellen Sie zuerst einen neuen Entwurf.
           branch_order: "Die Reihenfolge kann so nicht gespeichert werden: Eine Folgefrage muss hinter der Frage liegen, die auf sie verzweigt."
           condition_order: "Die Reihenfolge kann so nicht gespeichert werden: Eine Frage mit Anzeigebedingung muss hinter der Frage liegen, von der sie abhängt."
           condition_dependency: "Das ist nicht möglich, weil die Anzeigebedingung einer anderen Frage davon abhängt. Entfernen oder ändern Sie zuerst diese Bedingung."
+          random_position_conflict: "Die zufällige Reihenfolge verträgt sich nicht mit den Verzweigungen dieser Frage."
+          single_open_answer: "Pro Frage ist nur eine Freitext-Antwort möglich."
+          building_block_exists: Dieser Baustein ist schon in der Umfrage.
+          invalid_block: Bitte wählen Sie einen Baustein und eine Anrede aus der Liste.
           stale_order: "Die Reihenfolge wurde nicht gespeichert, weil sich die Fragenliste inzwischen geändert hat. Bitte ordnen Sie die Fragen erneut."
           max_options_reached: Es sind maximal 5 Antwortoptionen pro Frage möglich – die Mitmachbox hat 5 Auswahltasten.
-          max_questions_reached: Es sind maximal 20 Fragen pro Version möglich – mehr kann die Mitmachbox nicht laden.
-          max_questions_reached: Es sind maximal 20 Fragen pro Version möglich – mehr kann die Mitmachbox nicht laden.
+          max_questions_reached: Es sind maximal 20 Fragen möglich – mehr kann die Mitmachbox nicht laden.
+          survey_not_started: Die Umfrage beginnt erst am Starttermin aus dem Tab „Laufzeit“. Bis dahin ist sie geplant.
+          translations_incomplete: Für mindestens eine Sprache fehlen noch Übersetzungen.
+          easy_language_unreviewed: Die Texte in Leichter Sprache sind noch nicht als geprüft markiert.
+          version_immutable: Diese Fassung ist veröffentlicht. Sprachen lassen sich nur an einem Entwurf ändern.
+          translation_running: Gerade läuft eine Übersetzung. Bitte gleich noch einmal versuchen.
+          unknown_language: Diese Sprache gehört nicht (mehr) zur Umfrage.
+          project_archived: Das Projekt ist auf der Mitmachbox-Plattform archiviert.
+          invalid_project: Die Projektdaten wurden von der Mitmachbox-Plattform abgelehnt.
+          foreign_project: Die Umfrage gehört auf der Mitmachbox-Plattform zu einem fremden Projekt und kann nicht verknüpft werden.
+          deployment_foreign_project: Die Umfrage dieser Phase liegt auf der Mitmachbox-Plattform inzwischen in einem anderen Projekt. Boxen, Ergebnisse und Freitexte lassen sich deshalb hier in Consul nicht mehr bearbeiten.
+          duplicate_protection_locked: Der Schutz lässt sich nur ändern, solange die Umfrage nicht läuft.
+          invalid_duplicate_protection: Diese Schutzstufe gibt es nicht.
+          codes_off: Teilnahmecodes sind nur bei der Stufe Teilnahmecodes möglich.
+          batch_used: Dieser Stapel wurde schon verwendet und bleibt erhalten.
+          invalid_count: Bitte geben Sie eine Anzahl von 1 bis 2000 an.
+          too_many: Mehr Teilnahmecodes sind nicht möglich, die Obergrenze ist erreicht.
+          field_not_allowed: Dieses Feld lässt sich aus Consul nicht ändern.
+          tafel_format: Die PDF hat nicht das Tafelformat (eine Seite, 420 × 594 mm, für die Folie 380 × 280 mm, jeweils mit oder ohne 3 mm Beschnitt).
+          upload_busy: Gerade wird eine andere Datei geprüft. Bitte gleich noch einmal versuchen.
+          dauertafel_missing: Für die Folie braucht die Organisation zuerst eine Dauertafel.
+          print_orders_disabled: Bestellungen sind gerade nicht möglich.
+          email_required: In Ihrem Consul-Konto fehlt eine E-Mail-Adresse, an die die Mitmachbox-Plattform schreiben kann.
+          file_unavailable: Die Datei lässt sich derzeit nicht erzeugen. Bitte versuchen Sie es später erneut.
+          tafel_foreign_project: Die Tafel gehört auf der Mitmachbox-Plattform zu einem anderen Projekt.
           not_configured: Die Mitmachbox-Integration ist auf dieser Instanz nicht konfiguriert.
+          schedule_unsupported: Diese Box braucht eine neuere Firmware für Zeitpläne.
+          wifi_unsupported: Diese Box braucht eine neuere Firmware für WLAN-Zugänge.
+          assignment_inactive: Diese Leihe ist gerade nicht aktiv.
+          insights_not_approved: Es sind noch keine Kernaussagen freigegeben.
+          result_tafel_invalid: "Die Ergebnis-Tafel ist noch nicht vollständig: %{errors}"
+          result_tafel_invalid_plain: Die Ergebnis-Tafel ist noch nicht vollständig.
+          mentions_location: "Der Text nennt einen Standort der Box und würde so Rückschlüsse auf einzelne Orte zulassen: %{passages}. Bitte formulieren Sie die Stelle allgemeiner."
+          mentions_location_plain: Der Text nennt einen Standort der Box und würde so Rückschlüsse auf einzelne Orte zulassen. Bitte formulieren Sie die Stelle allgemeiner.
+          tafel_text_overflow: Ein Text ist für die Tafel zu lang. Bitte kürzen Sie ihn.
+          not_a_foil_project: Eine Ergebnis-Folie gibt es nur für Projekte mit Dauertafel.
+          graphic_unavailable: Das Bild lässt sich derzeit nicht erzeugen. Bitte versuchen Sie es später erneut.
+          return_label_too_early: Ein Rücksendeschein lässt sich erst kurz vor Ende der Leihe erstellen.
+          loan_ended: Die Leihe ist schon beendet.
+          loan_unbounded: Diese Leihe hat kein Enddatum.
+          dhl_rejected: DHL hat den Rücksendeschein abgelehnt. Bitte die Adresse prüfen.
+          dhl_unavailable: DHL ist gerade nicht erreichbar. Bitte später noch einmal versuchen.
+          no_return_label: Für diese Box gibt es noch keinen Rücksendeschein.
+          shipper_invalid: Die Absenderadresse ist unvollständig. Bitte prüfen Sie Vor- und Nachname, Straße, Hausnummer, PLZ und Ort.
+          return_label_maybe_created: Die Antwort kam nicht rechtzeitig an. Der Rücksendeschein ist vielleicht schon erstellt. Bitte laden Sie die Seite neu, bevor Sie es noch einmal versuchen.
+          dauertafel_invalid: "Die Dauertafel ist so nicht vollständig: %{errors}"
+          dauertafel_invalid_plain: Die Dauertafel ist so nicht vollständig.
+          invalid_source: Diese Art der Dauertafel gibt es nicht.
+          no_upload: Bitte zuerst eine PDF hochladen.
+          template_without_plate: Diese Vorlage braucht eine Platte.
+          too_many_files: Es sind keine weiteren Bilder möglich. Bitte zuerst ein Bild entfernen.
+          invalid_brand_colors: "Bitte gültige Farben angeben (#RRGGBB)."
       mitmachbox_questions:
         new:
           title: Frage hinzufügen
@@ -247,9 +986,23 @@ de:
           title: Frage bearbeiten
       mitmachbox_options:
         new:
-          title: Option hinzufügen
+          title: Antwort hinzufügen
         edit:
-          title: Option bearbeiten
+          title: Antwort bearbeiten
+      mitmachbox_boxes:
+        show:
+          title: Box
+          title_with_serial: Box %{serial}
+      mitmachbox_box_windows:
+        new:
+          title: Zeitfenster anlegen
+        edit:
+          title: Zeitfenster ändern
+      mitmachbox_box_wifi_networks:
+        new:
+          title: WLAN hinzufügen
+        edit:
+          title: "Passwort für „%{ssid}“"
       mitmachbox_deployments:
         new:
           title: Gerät dieser Umfrage zuweisen

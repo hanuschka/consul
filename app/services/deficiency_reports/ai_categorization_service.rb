@@ -82,14 +82,20 @@ module DeficiencyReports
       # pothole, and the attachment has to be readable before the report itself is saved, which is
       # why the blob is resolved rather than the association.
       def image_attachment
-        blob = deficiency_report.image&.attachment
+        image = deficiency_report.image
+        blob = image&.attachment
         return nil unless blob.respond_to?(:attached?) && blob.attached?
         return nil unless blob.blob.content_type.to_s.start_with?("image/")
 
-        blob
+        pending_upload(image) || blob
       rescue StandardError => e
         Rails.logger.warn("[AiCategorization] image unavailable, continuing text-only: #{e.message}")
         nil
+      end
+
+      def pending_upload(image)
+        upload = image.attachment_changes["attachment"]&.attachable
+        upload if upload.respond_to?(:read)
       end
 
       def categories

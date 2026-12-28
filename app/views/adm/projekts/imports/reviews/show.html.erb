@@ -23,7 +23,7 @@
       </span>
     </div>
 
-    <%= form_with(url: @execute_url, method: :post, data: {
+    <%= form_with(model: @review_form, scope: "", url: @execute_url, method: :post, data: {
           controller: "adm-projekts--import-review-autosave",
           "adm-projekts--import-review-autosave-url-value": @autosave_url,
           "adm-projekts--import-review-autosave-saving-text-value": t("adm.projekts.imports.reviews.show.autosave_saving"),
@@ -31,6 +31,21 @@
           "adm-projekts--import-review-autosave-error-text-value": t("adm.projekts.imports.reviews.show.autosave_error"),
           action: "change->adm-projekts--import-review-autosave#save"
         }) do |f| %>
+      <% if @review_form.errors.any? %>
+        <%= kern_alert(
+              title: t("adm.projekts.imports.reviews.show.errors_title"),
+              style: :danger,
+              tabindex: "-1",
+              autofocus: true
+            ) do %>
+          <ul class="kern-body">
+            <% @review_form.errors.each do |error| %>
+              <li><%= link_to error.message, "##{f.field_id(error.attribute)}", class: "kern-link" %></li>
+            <% end %>
+          </ul>
+        <% end %>
+      <% end %>
+
       <section class="projekt-import-review--group" aria-labelledby="projekt-import-review-projekt-title">
         <h2 class="kern-title kern-title--small projekt-import-review--group-title" id="projekt-import-review-projekt-title">
           <%= t("adm.projekts.imports.reviews.show.projekt_title") %>

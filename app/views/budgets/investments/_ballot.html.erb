@@ -3,5 +3,6 @@
   investment_ids: investment_ids,
   ballot: ballot,
   top_level_active_projekts: @top_level_active_projekts,
-  top_level_archived_projekts: @top_level_archived_projekts
+  top_level_archived_projekts: @top_level_archived_projekts,
+  card: local_assigns.fetch(:card, params[:card].present?)
 ) %>

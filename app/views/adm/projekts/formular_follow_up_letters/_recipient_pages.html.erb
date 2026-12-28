@@ -1,0 +1,34 @@
+<nav class="pagy series-nav mt-3" aria-label="<%= Pagy::I18n.translate("pagy.aria_label.nav", count: pagy.pages) %>">
+  <% if pagy.previous %>
+    <button
+      type="submit"
+      name="page"
+      value="<%= pagy.previous %>"
+      aria-label="<%= Pagy::I18n.translate("pagy.aria_label.previous") %>"
+    ><%== Pagy::I18n.translate("pagy.previous") %></button>
+  <% else %>
+    <a role="link" aria-disabled="true" aria-label="<%= Pagy::I18n.translate("pagy.aria_label.previous") %>"><%== Pagy::I18n.translate("pagy.previous") %></a>
+  <% end %>
+
+  <% pagy.send(:series).each do |item| %>
+    <% case item %>
+    <% when Integer %>
+      <button type="submit" name="page" value="<%= item %>"><%= item %></button>
+    <% when String %>
+      <a role="link" aria-disabled="true" aria-current="page" class="current"><%= item %></a>
+    <% when :gap %>
+      <a role="link" aria-disabled="true" class="gap"><%== Pagy::I18n.translate("pagy.gap") %></a>
+    <% end %>
+  <% end %>
+
+  <% if pagy.next %>
+    <button
+      type="submit"
+      name="page"
+      value="<%= pagy.next %>"
+      aria-label="<%= Pagy::I18n.translate("pagy.aria_label.next") %>"
+    ><%== Pagy::I18n.translate("pagy.next") %></button>
+  <% else %>
+    <a role="link" aria-disabled="true" aria-label="<%= Pagy::I18n.translate("pagy.aria_label.next") %>"><%== Pagy::I18n.translate("pagy.next") %></a>
+  <% end %>
+</nav>

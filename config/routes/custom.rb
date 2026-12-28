@@ -67,7 +67,6 @@ namespace :file_manager do
   resources :documents, only: [:index, :create, :show, :update, :destroy]
 end
 
-resources :user_resources, only: [:index]
 get "/proposals/:proposal_id/dashboard/campaign", to: "dashboard#campaign", as: :proposal_dashbord_campaign
 
 resources :proposal_notifications, only: [:new, :create, :show, :edit, :update, :destroy]
@@ -82,6 +81,8 @@ controller :unregistered_newsletter_subscribers do
     get "unsubscribe/:unsubscribe_token",
       action: "unsubscribe",
       as: :unregistered_newsletter_subscribers_unsubscribe
+    post "unsubscribe/:unsubscribe_token",
+      action: "unsubscribe_one_click"
   end
 end
 
@@ -92,6 +93,8 @@ resources :map_locations, only: [] do
     get :get_coordinates
   end
 end
+
+get "geocoding/addresses", to: "geocoding/addresses#index", as: :geocoding_addresses
 
 get "admin/connection", to: "admin/connection#index"
 

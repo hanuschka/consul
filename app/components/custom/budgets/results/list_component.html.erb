@@ -1,0 +1,110 @@
+<div class="<%= root_classes %>">
+  <p class="budget-results--summary">
+    <% if money? %>
+      <span class="budget-results--spent"><%= spent_text %></span>
+      <%# One piece per winner, as wide as its price; pointing at a winner shows its piece. %>
+      <span class="<%= bar_classes %>" aria-hidden="true">
+        <% winners.each_with_index do |investment, index| %>
+          <%= tag.span(class: "budget-results--piece", title: piece_title(investment),
+                       style: "flex-grow: #{investment.price.to_i}; --i: #{step(index)}",
+                       data: { piece: index }) %>
+        <% end %>
+        <% if unspent.positive? || winners.none? %>
+          <%= tag.span(class: "budget-results--free", style: "flex-grow: #{[unspent, 1].max}") %>
+        <% end %>
+      </span>
+      <span class="budget-results--won"><%= words("won", count: winners.size) %></span>
+    <% else %>
+      <span class="budget-results--won"><%= words("won", count: winners.size) %></span>
+      <% unless shares? %>
+        <span class="budget-results--cast"><%= words("cast", count: cast) %></span>
+      <% end %>
+    <% end %>
+  </p>
+
+  <% if winners.any? %>
+    <div class="budget-results--head">
+      <h3 class="budget-results--title"><%= words("winners") %></h3>
+      <%= view_switch %>
+    </div>
+    <ol class="budget-results--ranking" role="list">
+      <% winners.each_with_index do |investment, index| %>
+        <%= tag.li(**row_attributes(investment, index)) do %>
+          <% if picture?(investment) %>
+            <div class="budget-results--picture">
+              <%= render picture(investment) %>
+              <span class="budget-results--rank" aria-hidden="true"><%= index + 1 %></span>
+            </div>
+          <% end %>
+          <div class="budget-results--body">
+            <% unless picture?(investment) %>
+              <span class="budget-results--rank" aria-hidden="true"><%= index + 1 %></span>
+            <% end %>
+            <%= link_to investment.title, budget_investment_path(budget, investment), class: "budget-results--name" %>
+            <div class="budget-results--count">
+              <span class="budget-results--votes"><%= votes_tag(investment) %></span>
+              <%= stats_link(investment) %>
+              <span class="budget-results--bar -fine" aria-hidden="true">
+                <span class="budget-results--fill" style="width: <%= vote_width(investment) %>%"></span>
+              </span>
+            </div>
+            <% if money? %>
+              <p class="budget-results--cost">
+                <span class="budget-results--cost-label"><%= words("price") %></span>
+                <strong class="budget-results--price"><%= price_text(investment) %></strong>
+              </p>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    </ol>
+
+    <%# The second view: one line per winner, with what of the budget is gone after it. %>
+    <ol class="budget-results--list" role="list">
+      <% winners.each_with_index do |investment, index| %>
+        <%= tag.li(class: "budget-results--line", style: "--i: #{step(index)}", data: { piece: index }) do %>
+          <span class="budget-results--rank" aria-hidden="true"><%= index + 1 %></span>
+          <%= link_to investment.title, budget_investment_path(budget, investment), class: "budget-results--name" %>
+          <span class="budget-results--tally">
+            <span class="budget-results--votes"><%= votes_text(investment) %></span>
+            <%= stats_link(investment) %>
+            <span class="budget-results--bar -fine" aria-hidden="true">
+              <span class="budget-results--fill" style="width: <%= vote_width(investment) %>%"></span>
+            </span>
+          </span>
+          <% if money? %>
+            <strong class="budget-results--price"><%= price_text(investment) %></strong>
+            <span class="budget-results--running">
+              <span class="budget-results--running-text"><%= running_tag(index) %></span>
+              <span class="budget-results--bar -running" aria-hidden="true">
+                <span class="budget-results--before" style="width: <%= before_width(index) %>%"></span>
+                <span class="budget-results--fill" style="width: <%= own_width(index) %>%"></span>
+              </span>
+            </span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </ol>
+  <% else %>
+    <p class="budget-results--none"><%= words("none") %></p>
+  <% end %>
+
+  <% if others.any? %>
+    <details class="budget-results--rest">
+      <summary><%= words(winners.any? ? "rest" : "all", count: others.size) %></summary>
+      <ul class="budget-results--others">
+        <% others.each do |investment, reason| %>
+          <li class="budget-results--other" id="<%= dom_id(investment) %>">
+            <%= link_to investment.title, budget_investment_path(budget, investment), class: "budget-results--name" %>
+            <span class="budget-results--figures"><%= figures_text(investment) %></span>
+            <% if winners.any? %>
+              <small class="budget-results--reason"><%= reason %></small>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </details>
+  <% end %>
+
+  <div class="reveal" id="investment_stats" data-reveal></div>
+</div>

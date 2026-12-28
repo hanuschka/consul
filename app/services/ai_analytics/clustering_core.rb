@@ -17,17 +17,19 @@ class AiAnalytics::ClusteringCore
     end
 
     def get_resources(projekt_phase)
+      resources_scope(projekt_phase).to_a
+    end
+
+    def resources_scope(projekt_phase)
       case projekt_phase
       when ProjektPhase::ProposalPhase
-        projekt_phase.proposals.base_selection.to_a
+        projekt_phase.proposals.base_selection
       when ProjektPhase::BudgetPhase
-        return [] unless projekt_phase.budget
-
-        projekt_phase.budget.investments.to_a
+        projekt_phase.budget&.investments || Budget::Investment.none
       when ProjektPhase::CommentPhase
-        projekt_phase.comments.to_a
+        projekt_phase.comments
       else
-        []
+        Proposal.none
       end
     end
 

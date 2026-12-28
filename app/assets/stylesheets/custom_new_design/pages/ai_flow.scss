@@ -1,0 +1,577 @@
+// The AI flow of an entry ("KI-Entwurf erstellen", main.dt-ai-flow, decided 09.12.2026,
+// galerie/ki-entwurf): idea, draft, evaluation, submitted. Every step starts with the same
+// head: the way back, one slim line with the steps and the step as the heading. The head
+// and the row of the entry are the ones of the author's dashboard
+// (pages/proposals/_dashborard_page.scss), the side card is the one of a detail page.
+// The step "draft" is the sheet form of "create an entry" (main.user-resources-form.-sheet)
+// and takes its layout from there.
+body.custom-new-design main.dt-ai-flow {
+  // --- the line with the steps ---------------------------------------------------------
+
+  .dt-ai-steps {
+    margin: 14px 0 18px;
+  }
+
+  .dt-ai-steps--short {
+    display: none;
+    margin: 0 0 8px;
+    font-size: 15px;
+    line-height: 1.4;
+    font-weight: 600;
+    color: $dt-ink;
+  }
+
+  .dt-ai-steps--list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dt-ai-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.3;
+    color: var(--dt-muted, #5b6470);
+
+    + .dt-ai-step::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      margin: 0 4px 0 12px;
+      background: var(--dt-line-strong, #8a94a0);
+    }
+
+    &.-current {
+      font-weight: 600;
+      color: $dt-ink;
+
+      .dt-ai-step--mark {
+        background: var(--dt-brand-text, #004a83);
+        border-color: var(--dt-brand-text, #004a83);
+        color: #fff;
+      }
+    }
+
+    &.-done .dt-ai-step--mark {
+      background: var(--dt-tint, #eef3f8);
+      border-color: var(--dt-brand-text, #004a83);
+      color: var(--dt-brand-text, #004a83);
+      font-size: 11px;
+    }
+  }
+
+  .dt-ai-step--mark {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--dt-line-strong, #8a94a0);
+    border-radius: 50%;
+    font-size: 13px;
+    line-height: 1;
+    font-weight: 600;
+  }
+
+  // A phone has no room for four names: the step is said in one line, the list becomes
+  // four bars. The names stay in the list for a screen reader.
+  @media (max-width: 640px) {
+    .dt-ai-steps--short {
+      display: block;
+    }
+
+    .dt-ai-steps--list {
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+
+    .dt-ai-step {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--dt-line, #dde1e6);
+
+      &.-done,
+      &.-current {
+        background: var(--dt-brand-text, #004a83);
+      }
+
+      + .dt-ai-step::before {
+        content: none;
+      }
+    }
+
+    .dt-ai-step--mark,
+    .dt-ai-step--name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+  }
+
+  // --- the card of a step ---------------------------------------------------------------
+
+  .dt-ai-card {
+    @include dt-card;
+    margin-bottom: 20px;
+    padding: 24px 26px 26px;
+
+    @media (max-width: 640px) {
+      padding: 18px 16px 20px;
+    }
+  }
+
+  // A step without a side column keeps the width the column has in the steps with one
+  // (side card 300px plus its 20px distance), so the card does not jump from step to step.
+  @media (min-width: 851px) {
+    .flex-layout > .main-column:only-child {
+      max-width: calc(100% - 320px);
+    }
+  }
+
+  .dt-ai-idea {
+    margin: 0;
+
+    .dt-label {
+      margin-bottom: 4px;
+    }
+
+    .dt-help {
+      max-width: none;
+    }
+  }
+
+  textarea.dt-ai-idea--field {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 176px;
+    margin: 0;
+    padding: 12px 14px;
+    background: var(--dt-field-background, #fff);
+    border: 1px solid var(--dt-field-border, #8a94a0);
+    border-radius: var(--dt-field-radius, 10px);
+    box-shadow: var(--dt-field-shadow);
+    font-size: 16px;
+    line-height: 1.5;
+    color: $dt-ink;
+    resize: vertical;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+
+    &:hover {
+      border-color: var(--dt-field-border-hover, #5b6470);
+    }
+
+    &:focus {
+      border-color: var(--dt-brand, #004a83);
+      box-shadow: var(--dt-field-focus);
+      outline: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .dt-ai-idea--count {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--dt-muted, #5b6470);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // --- how to go on ---------------------------------------------------------------------
+
+  // The way back on the left, the way on on the right. On a phone the way on stands first.
+  .dt-ai-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 22px;
+
+    .button,
+    form {
+      margin: 0;
+    }
+
+    .button {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+    }
+
+    &.-start {
+      justify-content: flex-start;
+      gap: 12px 24px;
+      margin-top: 0;
+    }
+
+    @media (max-width: 640px) {
+      flex-direction: column-reverse;
+      align-items: stretch;
+
+      form,
+      .button {
+        width: 100%;
+      }
+
+      &.-end,
+      &.-start {
+        flex-direction: column;
+      }
+
+      &.-start .dt-ai-actions--link {
+        align-self: center;
+      }
+
+      // In a column the basis of the note would be a height.
+      .dt-ai-actions--note {
+        flex: none;
+        max-width: none;
+      }
+    }
+  }
+
+  .dt-ai-actions--note {
+    flex: 1 1 240px;
+    max-width: 46ch;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--dt-muted, #5b6470);
+  }
+
+  .dt-ai-actions--link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--dt-brand-text, #004a83);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  // --- what the phase looks at ----------------------------------------------------------
+
+  .dt-ai-criteria--group + .dt-ai-criteria--group {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid $dt-card-separator;
+  }
+
+  .dt-ai-criteria--title {
+    margin: 0;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.4;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: $dt-ink;
+  }
+
+  .dt-ai-criteria--hint {
+    margin: 2px 0 10px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--dt-muted, #5b6470);
+  }
+
+  .dt-ai-criteria--list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      position: relative;
+      margin: 0 0 10px;
+      padding: 0 0 0 18px;
+      font-size: 15px;
+      line-height: 1.45;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0.55em;
+        left: 2px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--dt-brand-text, #004a83);
+      }
+    }
+  }
+
+  .dt-ai-criteria--name {
+    display: block;
+    font-weight: 600;
+    color: $dt-ink;
+  }
+
+  .dt-ai-criteria--text {
+    display: block;
+    color: #3d444c;
+  }
+
+  // On a phone the criteria fold open above the field, the side card is left out.
+  .dt-ai-fold {
+    @include dt-card;
+    display: none;
+    margin-bottom: 14px;
+    padding: 0 16px;
+
+    summary {
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--dt-brand-text, #004a83);
+      cursor: pointer;
+    }
+
+    &[open] {
+      padding-bottom: 16px;
+    }
+  }
+
+  @media (max-width: 850px) {
+    .dt-ai-fold {
+      display: block;
+    }
+
+    &.dt-detail .flex-layout > aside.sidebar {
+      display: none;
+    }
+  }
+
+  // --- step "draft": the note above the fields ------------------------------------------
+
+  .dt-ai-lead {
+    margin-bottom: 26px;
+  }
+
+  .dt-ai-lead--idea {
+    margin-top: 4px;
+
+    summary {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    p {
+      margin: 4px 0 0;
+      white-space: pre-line;
+    }
+  }
+
+  // --- step "evaluation" ----------------------------------------------------------------
+
+  .dt-ai-evaluation--total {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    margin: 0 0 10px;
+
+    strong {
+      font-size: 36px;
+      line-height: 1;
+      font-weight: 700;
+      color: $dt-ink;
+      font-variant-numeric: tabular-nums;
+    }
+
+    span {
+      font-size: 16px;
+      color: var(--dt-muted, #5b6470);
+    }
+  }
+
+  .dt-ai-evaluation--track {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e6e9ed;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--dt-brand-text, #004a83);
+    }
+
+    &.-total {
+      height: 10px;
+      margin-bottom: 22px;
+    }
+
+    &.-low span {
+      background: #8a5a00;
+    }
+
+    @media (forced-colors: active) {
+      border: 1px solid CanvasText;
+
+      span {
+        background: CanvasText;
+      }
+    }
+  }
+
+  .dt-ai-evaluation--criteria {
+    margin: 0 0 22px;
+    padding: 0;
+    list-style: none;
+
+    li {
+      margin: 0;
+      padding: 16px 0;
+      border-top: 1px solid $dt-card-separator;
+
+      &:last-child {
+        padding-bottom: 0;
+      }
+    }
+  }
+
+  .dt-ai-evaluation--criterion-head {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .dt-ai-evaluation--criterion-name {
+    margin: 0;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.35;
+    font-weight: 600;
+    color: $dt-ink;
+  }
+
+  .dt-ai-evaluation--criterion-score {
+    font-size: 15px;
+    font-weight: 600;
+    color: $dt-ink;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dt-ai-evaluation--criterion-text {
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #3d444c;
+  }
+
+  .dt-ai-evaluation--verdict {
+    margin-bottom: 0;
+  }
+
+  .dt-ai-evaluation--failed,
+  .dt-ai-evaluation--feedback {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--dt-line, #dde1e6);
+    border-radius: 10px;
+
+    p {
+      margin: 4px 0 0;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #3d444c;
+    }
+  }
+
+  .dt-ai-evaluation--eyebrow {
+    display: block;
+    font-size: 12px;
+    line-height: 1.4;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dt-muted, #5b6470);
+  }
+
+  .dt-ai-evaluation--failed-name {
+    margin: 2px 0 0;
+    font-family: inherit;
+    font-size: 17px;
+    line-height: 1.35;
+    font-weight: 600;
+    color: $dt-ink;
+  }
+}
+
+// The wait while the AI writes or evaluates: above the whole page, so nothing below can be
+// changed meanwhile. The markup and its hooks are the ones of the old look.
+body.custom-new-design .ai-proposal-flow--loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.9);
+
+  &[hidden] {
+    display: none;
+  }
+
+  .ai-proposal-flow--loader-inner {
+    @include dt-card;
+    gap: 12px;
+    max-width: 420px;
+    padding: 28px 30px;
+
+    strong {
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 600;
+      color: $dt-ink;
+    }
+
+    p {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--dt-muted, #5b6470);
+    }
+  }
+}
+
+// The way into the AI flow, below the button that opens the form.
+body.custom-new-design .button.ai-flow-button.hollow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}

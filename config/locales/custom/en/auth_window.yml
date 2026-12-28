@@ -1,0 +1,4 @@
+en:
+  custom:
+    auth_window:
+      failed: That did not work. Please try again.

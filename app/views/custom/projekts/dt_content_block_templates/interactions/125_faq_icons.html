@@ -1,64 +1,31 @@
-<!-- BlockID: F07 FAQ mit Symbolen - aufklappbare Fragen, jede mit eigenem Symbol -->
+<!-- BlockID: F07 FAQ mit Symbolen - weiße Karte mit farbigem Kopffeld, aufklappbare Fragen mit gefüllter Symbolkachel -->
 <!-- Voraussetzung: Foundation 6 JS ist auf der Seite geladen (in Consul enthalten) -->
 <!-- Geeignet für: auffälligeres FAQ mit visueller Führung, Fragen zu Teilnahme, Datenschutz, Ablauf -->
 <!-- Editor: jede Frage ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte Frage samt Antwort; Symbol über die Klasse fa-… tauschen (fontawesome.com, Version 5), nur im Code-Modus. -->
-<!-- Umbruch: das Symbol bleibt links stehen, die Frage bricht daneben um; rechts bleibt Platz für das Plus-Zeichen des Themes. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Umbruch: das Symbol bleibt links stehen, die Frage bricht daneben um; rechts bleibt Platz für das Plus-Zeichen des Themes. Das Kopffeld hält Symbol und Titel nebeneinander. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
 <!-- Typo v3: Blocktitel = Theme-H3, Fragen 1rem fett, Einleitung, Antworten und Listenpunkte 1rem -->
 
-<div style="position: relative; overflow: hidden; background: #eef4fa; background: linear-gradient(160deg, #e3eef8 0%, #ffffff 70%); background: linear-gradient(160deg, color-mix(in srgb, var(--brand-color, #1779ba) 14%, #ffffff) 0%, #ffffff 70%); border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 14px 36px -16px rgba(16,24,40,0.18);">
-
-  <div style="position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; margin: 0 0 6px;">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--brand-color, #1779ba); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);"><i class="fas fa-question" style="font-size: 18px;"></i></span>
-    <h3 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Ihre Fragen – unsere Antworten</h3>
-  </div>
-  <p style="position: relative; z-index: 1; font-size: 1rem; line-height: 1.6; margin: 0 0 18px;">Alles, was Sie zur Beteiligung wissen müssen:</p>
-
-  <ul class="accordion" data-accordion data-allow-all-closed="true" style="position: relative; z-index: 1; list-style: none; margin: 0; padding: 0; background: transparent; border: 0; display: flex; flex-direction: column; gap: 10px;">
-
-    <li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
-      <a href="#" class="accordion-title" style="display: flex; align-items: center; gap: 12px; font-size: 1rem; line-height: 1.6; font-weight: 700; padding: 12px 48px 12px 14px; min-height: 44px; border: 0; background: transparent;">
-        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: #dce8f4; background: linear-gradient(180deg, #e6eff8 0%, #d3e2f1 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff) 100%); color: var(--brand-color, #1779ba); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(16,24,40,0.08);"><i class="fas fa-user-check" style="font-size: 16px;"></i></span>
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Wer darf abstimmen?</span>
-      </a>
-      <div class="accordion-content" data-tab-content style="border: 0; padding: 0 18px 16px; background: transparent;">
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Alle registrierten Nutzer:innen der Plattform, die die Teilnahmevoraussetzungen erfüllen (Wohnsitz oder Bezug zur Stadt, Mindestalter 16 Jahre).</p>
-      </div>
-    </li>
-
-    <li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
-      <a href="#" class="accordion-title" style="display: flex; align-items: center; gap: 12px; font-size: 1rem; line-height: 1.6; font-weight: 700; padding: 12px 48px 12px 14px; min-height: 44px; border: 0; background: transparent;">
-        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: #dce8f4; background: linear-gradient(180deg, #e6eff8 0%, #d3e2f1 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff) 100%); color: var(--brand-color, #1779ba); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(16,24,40,0.08);"><i class="fas fa-shield-alt" style="font-size: 16px;"></i></span>
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Wie werden meine Daten geschützt?</span>
-      </a>
-      <div class="accordion-content" data-tab-content style="border: 0; padding: 0 18px 16px; background: transparent;">
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Die Plattform speichert Ihre Daten verschlüsselt auf deutschen Servern. Beiträge erscheinen nur mit Ihrem gewählten Nickname – nie mit echtem Namen, sofern Sie das nicht wünschen.</p>
-      </div>
-    </li>
-
-    <li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
-      <a href="#" class="accordion-title" style="display: flex; align-items: center; gap: 12px; font-size: 1rem; line-height: 1.6; font-weight: 700; padding: 12px 48px 12px 14px; min-height: 44px; border: 0; background: transparent;">
-        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: #dce8f4; background: linear-gradient(180deg, #e6eff8 0%, #d3e2f1 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff) 100%); color: var(--brand-color, #1779ba); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(16,24,40,0.08);"><i class="fas fa-edit" style="font-size: 16px;"></i></span>
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Welche Informationen brauche ich zur Einreichung?</span>
-      </a>
-      <div class="accordion-content" data-tab-content style="border: 0; padding: 0 18px 16px; background: transparent;">
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Nur einen Titel (bis 80 Zeichen), eine Beschreibung (bis 500 Zeichen) und optional eine Ortsangabe. Mehr ist nicht erforderlich.</p>
-        <ul style="margin: 8px 0 0; padding: 0 0 0 20px;">
-          <li style="font-size: 1rem; line-height: 1.6; margin: 0 0 4px;">Titel: z. B. „Mehr Sitzbänke im Stadtpark“</li>
-          <li style="font-size: 1rem; line-height: 1.6; margin: 0 0 4px;">Beschreibung: Was, warum, für wen?</li>
-          <li style="font-size: 1rem; line-height: 1.6; margin: 0;">Ort: optional, aber hilfreich</li>
-        </ul>
-      </div>
-    </li>
-
-    <li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
-      <a href="#" class="accordion-title" style="display: flex; align-items: center; gap: 12px; font-size: 1rem; line-height: 1.6; font-weight: 700; padding: 12px 48px 12px 14px; min-height: 44px; border: 0; background: transparent;">
-        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: #dce8f4; background: linear-gradient(180deg, #e6eff8 0%, #d3e2f1 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff) 100%); color: var(--brand-color, #1779ba); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(16,24,40,0.08);"><i class="fas fa-reply" style="font-size: 16px;"></i></span>
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Wie erfahre ich, was mit meinem Vorschlag passiert ist?</span>
-      </a>
-      <div class="accordion-content" data-tab-content style="border: 0; padding: 0 18px 16px; background: transparent;">
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Sie erhalten eine E-Mail-Benachrichtigung, wenn Ihr Beitrag kommentiert oder in den Ergebnisbericht aufgenommen wird. Der Bericht ist ab Oktober 2025 öffentlich zugänglich.</p>
-      </div>
-    </li>
-
-  </ul>
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); overflow: hidden;">
+  <div style="background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(165deg, oklch(from var(--brand-color, #1779ba) min(l, 0.5) min(c, 0.19) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.27) min(c, 0.11) h) 100%); color: #ffffff; padding: 22px 20px; padding: clamp(22px, 4vw, 30px) clamp(18px, 4vw, 34px); display: flex; align-items: center; gap: 16px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-question" style="font-size: 24px;"></i></span><div style="flex: 1 1 auto; min-width: 0;"><h3 style="margin: 0 0 4px; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Ihre Fragen, unsere Antworten</h3>
+<p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0;">Alles, was Sie zur Beteiligung wissen müssen:</p>
+</div>
+</div>
+  <div style="padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);"><ul class="accordion" data-accordion data-allow-all-closed="true" style="list-style: none; margin: 0; padding: 0; background: transparent; border: 0; display: flex; flex-direction: column; gap: 10px;"><li class="accordion-item" data-accordion-item style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 12px; overflow: hidden;"><a href="#" class="accordion-title" style="display: flex; align-items: center; gap: 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; padding: 12px 48px 12px 12px; min-height: 48px; border: 0; background: transparent;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-user-check" style="font-size: 18px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Wer darf abstimmen?</span></a><div class="accordion-content" data-tab-content style="border: 0; padding: 0 18px 16px 18px; padding: 0 18px 16px clamp(18px, 6vw, 70px); background: transparent;"><p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Alle registrierten Nutzerinnen und Nutzer der Plattform, die die Teilnahmevoraussetzungen erfüllen (Wohnsitz oder Bezug zur Stadt, Mindestalter 16 Jahre).</p>
+</div>
+</li>
+<li class="accordion-item" data-accordion-item style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 12px; overflow: hidden;"><a href="#" class="accordion-title" style="display: flex; align-items: center; gap: 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; padding: 12px 48px 12px 12px; min-height: 48px; border: 0; background: transparent;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-shield-alt" style="font-size: 18px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Wie werden meine Daten geschützt?</span></a><div class="accordion-content" data-tab-content style="border: 0; padding: 0 18px 16px 18px; padding: 0 18px 16px clamp(18px, 6vw, 70px); background: transparent;"><p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Die Plattform speichert Ihre Daten verschlüsselt auf deutschen Servern. Beiträge erscheinen nur mit Ihrem gewählten Nickname, nie mit echtem Namen, sofern Sie das nicht wünschen.</p>
+</div>
+</li>
+<li class="accordion-item" data-accordion-item style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 12px; overflow: hidden;"><a href="#" class="accordion-title" style="display: flex; align-items: center; gap: 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; padding: 12px 48px 12px 12px; min-height: 48px; border: 0; background: transparent;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-edit" style="font-size: 18px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Welche Informationen brauche ich zur Einreichung?</span></a><div class="accordion-content" data-tab-content style="border: 0; padding: 0 18px 16px 18px; padding: 0 18px 16px clamp(18px, 6vw, 70px); background: transparent;"><p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Nur einen Titel (bis 80 Zeichen), eine Beschreibung (bis 500 Zeichen) und optional eine Ortsangabe. Mehr ist nicht erforderlich.</p>
+<ul style="margin: 8px 0 0; padding: 0 0 0 20px;"><li style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 4px;">Titel: z. B. „Mehr Sitzbänke im Stadtpark“</li>
+<li style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 4px;">Beschreibung: Was, warum, für wen?</li>
+<li style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Ort: optional, aber hilfreich</li>
+</ul>
+</div>
+</li>
+<li class="accordion-item" data-accordion-item style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 12px; overflow: hidden;"><a href="#" class="accordion-title" style="display: flex; align-items: center; gap: 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; padding: 12px 48px 12px 12px; min-height: 48px; border: 0; background: transparent;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-reply" style="font-size: 18px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Wie erfahre ich, was mit meinem Vorschlag passiert ist?</span></a><div class="accordion-content" data-tab-content style="border: 0; padding: 0 18px 16px 18px; padding: 0 18px 16px clamp(18px, 6vw, 70px); background: transparent;"><p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Sie erhalten eine E-Mail-Benachrichtigung, wenn Ihr Beitrag kommentiert oder in den Ergebnisbericht aufgenommen wird. Der Bericht ist ab Oktober 2025 öffentlich zugänglich.</p>
+</div>
+</li>
+</ul>
+</div>
 </div>

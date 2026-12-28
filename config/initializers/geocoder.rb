@@ -1,7 +1,7 @@
 Geocoder.configure(
   http_headers: { "User-Agent" => "Demokratie Today" },
   language: :de,
-  logger: Logger.new(STDOUT)
+  logger: Rails.logger
 
   # Geocoding options
   # timeout: 3,                 # geocoding service timeout (secs)

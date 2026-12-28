@@ -2,6 +2,7 @@
 
 $("#progress_bar").html("<%= j render("budgets/ballot/progress_bar", ballot: @ballot, heading: @heading) %>");
 $("#sidebar").html("<%= j render(sidebar_partial) %>");
+<%= render "budgets/ballot/lines/refresh_status" %>
 $("#ballot").html("<%= j render("budgets/ballot/ballot") %>")
 
 <%= render "refresh_ballots",

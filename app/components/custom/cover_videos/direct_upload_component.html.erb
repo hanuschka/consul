@@ -11,37 +11,54 @@
          tabindex="-1"
          aria-hidden="true">
 
-  <button type="button"
-          class="user-resource-image-upload--placeholder cover-video-upload--select js-cover-video-upload--select"
-          aria-describedby="<%= errors_id %>">
-    <span class="user-resource-image-upload--placeholder-inner">
-      <span class="user-resource-image-upload--label-title">
-        <%= t("cover_videos.form.title") %>
-      </span>
-      <span class="user-resource-image-upload--label">
-        <span class="user-resource-image-upload--plus" aria-hidden="true">+</span>
-        <span class="user-resource-image-upload--hint">
-          <%= t("cover_videos.form.hint", size: CoverVideo.max_file_size) %>
-        </span>
-        <span class="user-resource-image-upload--hint">
-          <%= t("custom.user_resources.image_upload.supported_formats",
-                formats: CoverVideo.humanized_accepted_content_types) %>
-        </span>
-      </span>
+  <div class="dt-upload dt-upload-field cover-video-upload--empty js-cover-video-upload--drop">
+    <span class="dt-upload-tile" aria-hidden="true"><i class="fas fa-video"></i></span>
+    <span class="dt-upload-text">
+      <strong class="js-cover-video-upload--title"><%= t("cover_videos.form.empty_title") %></strong>
+      <%= limits %>
     </span>
-  </button>
-
-  <div class="cover-video-upload--file">
-    <span class="fas fa-video cover-video-upload--file-icon" aria-hidden="true"></span>
-    <span class="cover-video-upload--file-name js-cover-video-upload--file-name" title="<%= file_name %>"><%= file_name %></span>
-    <button type="button" class="cover-video-upload--remove js-cover-video-upload--remove">
-      <%= t("cover_videos.form.remove") %>
+    <button type="button"
+            class="dt-upload-button js-cover-video-upload--select"
+            aria-describedby="<%= [label_id, errors_id].compact.join(" ") %>">
+      <%= t("cover_videos.form.button") %>
     </button>
+  </div>
+
+  <div class="cover-video-upload--card">
+    <div class="cover-video-upload--frame">
+      <% if still_frame %>
+        <%= image_tag still_frame, alt: "", class: "cover-video-upload--still js-cover-video-upload--still" %>
+      <% end %>
+      <video class="cover-video-upload--preview js-cover-video-upload--preview"
+             muted playsinline preload="metadata" aria-hidden="true" hidden></video>
+      <span class="cover-video-upload--frame-icon" aria-hidden="true"><i class="fas fa-play"></i></span>
+    </div>
+
+    <div class="cover-video-upload--side">
+      <span class="cover-video-upload--name">
+        <strong class="js-cover-video-upload--file-name" title="<%= file_name %>"><%= file_name %></strong>
+        <span class="cover-video-upload--note js-cover-video-upload--note"><%= file_note %></span>
+      </span>
+
+      <span class="cover-video-upload--actions">
+        <button type="button" class="cover-video-upload--replace js-cover-video-upload--replace"
+                aria-describedby="<%= label_id %>">
+          <%= t("cover_videos.form.replace") %>
+        </button>
+        <button type="button" class="cover-video-upload--remove js-cover-video-upload--remove"
+                aria-describedby="<%= label_id %>">
+          <i class="fas fa-trash" aria-hidden="true"></i>
+          <%= t("cover_videos.form.remove") %>
+        </button>
+      </span>
+    </div>
   </div>
 
   <div class="cover-video-upload--progress js-cover-video-upload--progress" aria-hidden="true">
     <div class="cover-video-upload--progress-bar js-cover-video-upload--progress-bar"></div>
   </div>
 
-  <div id="<%= errors_id %>" class="cover-video-upload--errors js-cover-video-upload--errors" aria-live="polite"></div>
+  <span class="show-for-sr js-cover-video-upload--status" role="status"></span>
+
+  <div id="<%= errors_id %>" class="cover-video-upload--errors js-cover-video-upload--errors"></div>
 <% end %>

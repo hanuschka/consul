@@ -1,0 +1,69 @@
+<div id="<%= self.class.menu_id(phase) %>"
+     class="phase-tabs--panel phase-menu js-phase-menu js-studio-hide-on-preview"
+     role="menu"
+     aria-labelledby="<%= self.class.button_id(phase) %>"
+     data-projekt-phase-id="<%= phase.id %>"
+     hidden>
+  <button type="button" role="menuitem" tabindex="-1"
+          class="phase-menu--item js-phase-menu-item js-toggle-projekt-phase-visibility-button"
+          data-hide-title="<%= visibility_label(true) %>"
+          data-show-title="<%= visibility_label(false) %>">
+    <i class="fas <%= phase.active? ? "fa-eye-slash" : "fa-eye" %>" aria-hidden="true"></i>
+    <span class="js-phase-menu-label"><%= visibility_label(phase.active?) %></span>
+  </button>
+
+  <button type="button" role="menuitem" tabindex="-1"
+          class="phase-menu--item js-phase-menu-item js-toggle-projekt-phase-default"
+          data-make-default-title="<%= default_label(false) %>"
+          data-unset-default-title="<%= default_label(true) %>">
+    <i class="fas <%= default? ? "fa-gem" : "fa-thumbtack" %>" aria-hidden="true"></i>
+    <span class="js-phase-menu-label"><%= default_label(default?) %></span>
+  </button>
+
+  <% if notifications? %>
+    <button type="button" role="menuitem" tabindex="-1"
+            class="phase-menu--item js-phase-menu-item js-send-notifications-for-projekt-phase">
+      <i class="fas fa-envelope" aria-hidden="true"></i>
+      <span><%= t("custom.studio.send_notification.title") %></span>
+    </button>
+  <% end %>
+
+  <%= link_to edit_path, class: "phase-menu--item js-phase-menu-item js-phase-menu-link",
+                         role: "menuitem", tabindex: "-1", target: "_blank", rel: "noopener" do %>
+    <i class="fas fa-edit" aria-hidden="true"></i>
+    <span>
+      <%= t("custom.studio.edit_phase.title") %>
+      <span class="show-for-sr"><%= t("custom.studio.edit_phase.note") %></span>
+    </span>
+    <i class="fas fa-external-link-alt phase-menu--hint" aria-hidden="true"></i>
+  <% end %>
+
+  <div class="phase-menu--separator" role="separator"></div>
+
+  <button type="button" role="menuitem" tabindex="-1"
+          class="phase-menu--item js-phase-menu-item js-move-projekt-phase" data-direction="-1">
+    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+    <span><%= t("custom.studio.phase_menu.move_left") %></span>
+  </button>
+
+  <button type="button" role="menuitem" tabindex="-1"
+          class="phase-menu--item js-phase-menu-item js-move-projekt-phase" data-direction="1">
+    <i class="fas fa-arrow-right" aria-hidden="true"></i>
+    <span><%= t("custom.studio.phase_menu.move_right") %></span>
+  </button>
+
+  <div class="phase-menu--separator" role="separator"></div>
+
+  <%# A phase with content cannot be deleted: the entry stays readable and says why. %>
+  <button type="button" role="menuitem" tabindex="-1"
+          class="phase-menu--item -danger js-phase-menu-item js-delete-projekt-phase"
+          <%= "aria-disabled=true" unless deletable? %>>
+    <i class="fas fa-trash-alt" aria-hidden="true"></i>
+    <span>
+      <%= t("custom.studio.delete_phase.title") %>
+      <% unless deletable? %>
+        <span class="phase-menu--note"><%= t("custom.admin.projekt_phases.notice.not_destroyed") %></span>
+      <% end %>
+    </span>
+  </button>
+</div>

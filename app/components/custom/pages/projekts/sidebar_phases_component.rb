@@ -4,12 +4,16 @@ class Pages::Projekts::SidebarPhasesComponent < ApplicationComponent
 
   def initialize(projekt)
     @projekt = projekt
-    @phases = projekt.projekt_phases.includes(:translations).active.sorted
+    @phases = projekt.projekt_phases.includes(:translations).active.frontend_visible.sorted
     @milestone_phase = projekt.milestone_phases.first
   end
 
   def render?
     @projekt.show_start_date_in_frontend? || @projekt.show_end_date_in_frontend? || phases.any?
+  end
+
+  def footer_tab_index(phase)
+    helpers.footer_projekt_phase_ids(projekt).index(phase.id).to_i - 1
   end
 
   def phase_status_class(phase)

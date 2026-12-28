@@ -1,0 +1,34 @@
+<%# The picker of the admin page: a question and a feature, the preview in a frame below, where the admin pins the table. kern selects in one row like the filters of the tab "Ergebnisse". The feature list leaves out the chosen question (Stimulus; without it the platform answers the pair as it does today). Locals: phase_id, report, results, max (the platform's limit). %>
+<% scope = "adm.projekts.projekts.evaluation.mitmachbox.crosstabs" %>
+<% frame_id = mitmachbox_crosstab_frame_id(phase_id) %>
+<% question_id = "mitmachbox-crosstab-question-#{phase_id.to_i}" %>
+<% by_id = "mitmachbox-crosstab-by-#{phase_id.to_i}" %>
+
+<%= form_with url: mitmachbox_crosstab_adm_projekts_phase_path(phase_id),
+      method: :get,
+      class: "mmb-crosstab-picker d-flex flex-wrap align-items-end gap-3 mb-2",
+      data: { turbo_frame: frame_id, controller: "adm--mitmachbox-crosstab-picker" } do %>
+  <%= hidden_field_tag :return_to, request.path, id: nil %>
+
+  <% picker = "adm--mitmachbox-crosstab-picker" %>
+  <% [[:question, question_id, t("#{scope}.question"), mitmachbox_crosstab_question_options(report, results),
+       { "#{picker}-target": "question", action: "change->#{picker}#update" }],
+      [:by, by_id, t("#{scope}.by"), mitmachbox_crosstab_by_options(report, results),
+       { "#{picker}-target": "by" }]].each do |name, id, label, options, data| %>
+    <div class="mmb-crosstab-picker__field" style="width: 20rem; max-width: 100%;">
+      <%= label_tag id, label, class: "kern-label" %>
+      <div class="kern-form-input__select-wrapper w-100">
+        <%= select_tag name, options_for_select(options),
+              id: id, class: "kern-form-input__select w-100", data: data %>
+      </div>
+    </div>
+  <% end %>
+
+  <%= kern_button type: :submit, text: t("#{scope}.preview"), style: :secondary, name: nil %>
+<% end %>
+
+<% if max.positive? %>
+  <p class="kern-body kern-body--small kern-body--muted mb-3"><%= t("#{scope}.max_hint", max: mitmachbox_number(max)) %></p>
+<% end %>
+
+<%= turbo_frame_tag frame_id %>

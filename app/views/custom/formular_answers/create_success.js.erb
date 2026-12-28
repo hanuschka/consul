@@ -1,1 +1,6 @@
-$('#formular').html("<%= j render("success", formular_answer: @formular_answer, formular_fields: @formular_fields) %>");
+<% if Setting.new_design_enabled? %>
+  $('#formular').html("<%= j render(FormularAnswers::DoneComponent.new(formular_answer: @formular_answer, formular_fields: @formular_fields, notification: @success_notification)) %>");
+  App.FormularSheet.afterDone();
+<% else %>
+  $('#formular').html("<%= j render("success", formular_answer: @formular_answer, formular_fields: @formular_fields) %>");
+<% end %>

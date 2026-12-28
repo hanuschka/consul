@@ -39,6 +39,13 @@ module Whatsapp::ProjektLink
     Rails.application.routes.url_helpers.poll_url(poll, **UrlOptions.default.to_h)
   end
 
+  # The event's own page: time, place, registration and, where the organiser set
+  # one, the weblink to their site. It replaces both the phase tab that only
+  # lists the event and the bare weblink that skipped registration.
+  def event_url(event)
+    Rails.application.routes.url_helpers.projekt_event_url(event, **UrlOptions.default.to_h)
+  end
+
   # Built from the page slug rather than from #url, whose route redirects and
   # would drop the query string the projekt page reads to open the tab.
   def evaluation_url(projekt_phase)

@@ -77,6 +77,13 @@ de:
             note: "Das daraus erstellte Projekt bleibt erhalten."
             confirm: "Löschen"
             cancel: "Abbrechen"
+        warnings_flash:
+          lead: "Der Import ist abgeschlossen, es gibt jedoch Hinweise:"
+          truncated_html: "Der Import ist mit %{count} Hinweisen abgeschlossen. <a href=\"%{url}\">Öffnen Sie den Import, um sie zu lesen.</a>"
+        warnings_page:
+          title: "Hinweise zum Import"
+          empty: "Dieser Import ist ohne Hinweise abgeschlossen."
+          open_projekt: "Zum Projekt"
         chats:
           show:
             title: "Projektimport verfeinern"
@@ -92,8 +99,6 @@ de:
               cancel: "Abbrechen"
               summary_loading: "Projektübersicht wird geladen…"
             confirm_start_over: "Diesen Import verwerfen und neu beginnen?"
-            warnings_flash_lead: "Der Import ist abgeschlossen, es gibt jedoch Hinweise:"
-            warnings_flash_truncated_html: "Der Import ist mit %{count} Hinweisen abgeschlossen. <a href=\"%{url}\">Öffnen Sie den Import, um sie zu lesen.</a>"
             created_banner_title: "Dieser Import hat folgende Projekte erstellt:"
             tooltips:
               start_over:

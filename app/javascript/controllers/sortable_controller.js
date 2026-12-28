@@ -3,7 +3,9 @@ import { Turbo } from "@hotwired/turbo-rails"
 import Sortable from "sortablejs"
 
 export default class extends Controller {
-  static values = { url: String, maxDepth: Number }
+  // frame: id of a turbo frame around the list. With it the list is loaded again after every
+  // drop, for lists whose rows depend on their position.
+  static values = { url: String, maxDepth: Number, frame: String }
 
   connect() {
     this.maxDepthValue ||= 2
@@ -56,9 +58,19 @@ export default class extends Controller {
       })
     })
       .then((response) => {
-        if (!response.ok) this.reloadPage()
+        if (!response.ok) return this.reloadPage()
+
+        this.reloadFrame()
       })
       .catch(() => this.reloadPage())
+  }
+
+  reloadFrame() {
+    const frame = this.hasFrameValue && document.getElementById(this.frameValue)
+    if (!frame) return
+
+    frame.src = null
+    frame.src = window.location.pathname
   }
 
   reloadPage() {

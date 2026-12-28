@@ -18,10 +18,10 @@ class SDG::RelatedListSelectorComponent < ApplicationComponent
 
   def suggestion_tag_for(goal_or_target)
     {
-      tag: goal_or_target.code_and_title.gsub(",", ""),
+      tag: without_markup(goal_or_target.code_and_title.gsub(",", "")),
       display_text: text_for(goal_or_target),
-      title: goal_or_target.long_title,
-      value: goal_or_target.code
+      title: without_markup(goal_or_target.long_title),
+      value: goal_or_target.display_code
     }
   end
 
@@ -32,22 +32,33 @@ class SDG::RelatedListSelectorComponent < ApplicationComponent
   private
 
     def goals
-      SDG::Goal.order(:code)
+      SDG::Goal.active.sorted.with_presentation
     end
 
     def goal_field(checkbox_form)
       goal = checkbox_form.object
 
-      checkbox_form.check_box(data: { code: goal.code }) +
+      checkbox_form.check_box(data: { code: goal.display_code }) +
         checkbox_form.label(data: { 'sdg-goal-id': goal.id }) { render(SDG::Goals::IconComponent.new(goal)) }
     end
 
     def text_for(goal_or_target)
       if goal_or_target.class.name == "SDG::Goal"
-        t("sdg.related_list_selector.goal_identifier", code: goal_or_target.code)
+        goal_identifier(goal_or_target)
       else
         goal_or_target.code
       end
+    end
+
+    def goal_identifier(goal)
+      return without_markup(goal.code_and_title) if goal.own?
+
+      t("sdg.related_list_selector.goal_identifier", code: goal.code)
+    end
+
+    # The selector script inserts these texts as HTML, and own titles are free text.
+    def without_markup(text)
+      text.to_s.delete("<>")
     end
 
     def relatable_name

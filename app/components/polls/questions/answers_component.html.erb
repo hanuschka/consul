@@ -7,7 +7,7 @@
     <% if question.vote_type == "rating_scale" %>
       <%= render Polls::Questions::RatingScaleAnswersComponent.new(question) %>
     <% else %>
-      <%= render Polls::Questions::RegularAnswersComponent.new(question) %>
+      <%= render Polls::Questions::RegularAnswersComponent.new(question, row: row) %>
     <% end %>
 
   <% else %>

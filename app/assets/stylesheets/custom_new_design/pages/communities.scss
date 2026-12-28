@@ -1,0 +1,201 @@
+// The pages of a working group (Arbeitskreis) of an entry (main.dt-community, decided
+// 09.12.2026, galerie/arbeitskreise): the group with its topics, a topic with its comments
+// and the form of a topic. The head, the row of the entry and the heading of the list are
+// the ones of the author's dashboard (pages/proposals/_dashborard_page.scss), the side
+// cards the ones of a detail page.
+body.custom-new-design main.dt-community {
+  // A topic has no head of its own: its way back stands above both columns.
+  .dt-community-back {
+    margin-bottom: 4px;
+  }
+
+  // The topics as rows of one card, fine lines between. The whole row leads to the topic.
+  .dt-topic-rows {
+    @include dt-card;
+    margin: 0 0 20px;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+  }
+
+  .dt-topic-row {
+    margin: 0;
+
+    + .dt-topic-row {
+      border-top: 1px solid $dt-card-separator;
+    }
+  }
+
+  .dt-topic-row--link {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    min-height: 64px;
+    padding: 12px 18px;
+    text-decoration: none;
+    color: $dt-ink;
+    transition: background-color 160ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    &:hover,
+    &:focus {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 4%, #fff);
+      color: $dt-ink;
+      text-decoration: none;
+
+      .dt-topic-row--title {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+
+    // The card cuts what leaves it, so the frame of the focus lies inside the row.
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: -3px;
+    }
+
+    @media (max-width: $mobile-viewport-start) {
+      gap: 12px;
+      padding: 12px 14px;
+    }
+  }
+
+  .dt-topic-row--text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    margin-right: auto;
+  }
+
+  .dt-topic-row--title {
+    font-size: 16.5px;
+    line-height: 1.35;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .dt-topic-row--meta {
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: $dt-muted;
+    overflow-wrap: anywhere;
+  }
+
+  .dt-topic-row.-hidden .dt-topic-row--title {
+    color: $dt-muted;
+  }
+
+  .dt-topic-row--count {
+    display: inline-flex;
+    flex: none;
+    gap: 6px;
+    align-items: center;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: $dt-muted;
+
+    i {
+      margin: 0;
+      font-size: 14px;
+    }
+  }
+
+  .dt-topic-row--go {
+    flex: none;
+    margin: 0;
+    font-size: 11px;
+    color: #8a939d;
+  }
+
+  // A topic: its title is the heading of the page, below who brought it in and when, then
+  // the text as it was written, line breaks included.
+  .dt-topic {
+    margin-bottom: 20px;
+  }
+
+  .dt-topic--title {
+    margin: 0 0 14px;
+    font-size: 26px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+
+    @media (max-width: $mobile-viewport-start) {
+      font-size: 22px;
+    }
+  }
+
+  // The line of the author as on a detail page: no frame, no room of a tile around it.
+  .dt-topic--by {
+    display: flex;
+    margin-bottom: 16px;
+
+    .resource-item--author {
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    a.resource-item--author:hover {
+      background-color: transparent;
+    }
+  }
+
+  .dt-topic--text {
+    max-width: 68ch;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  // Who takes part: light circles and how many they are (the circles of the home page,
+  // components/sidebar/home_sidebar.scss).
+  .dt-community-people--line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+  }
+
+  .sidebar-users-list--image {
+    width: 38px;
+    height: 38px;
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 14%, #fff);
+    border: 2px solid #fff;
+    // Ink, not the brand colour: on its own tint a brand colour stays below 4.5:1.
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    color: $dt-ink;
+
+    // The circles overlap by a margin, not by moving them, so no gap stays at the end.
+    &:nth-child(n) {
+      left: auto;
+    }
+
+    + .sidebar-users-list--image {
+      margin-left: -10px;
+    }
+
+    &:focus-visible {
+      z-index: 1;
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 1px;
+    }
+  }
+
+  .dt-community-people--count {
+    font-size: 15px;
+    line-height: 1.35;
+    color: $dt-ink;
+  }
+}

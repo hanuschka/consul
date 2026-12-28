@@ -145,4 +145,24 @@ RSpec.describe 'Masterportal Category Icons API', type: :request, openapi_spec: 
       end
     end
   end
+
+  it 'attaches a safe SVG icon' do
+    poi_phase = Projekt.create!(name: 'Projekt').projekt_phases.create!(
+      type: 'ProjektPhase::PointOfInterestPhase', active: true
+    )
+    category = poi_phase.projekt_point_of_interest_categories.create!(
+      name: 'Barrierefrei', color: '#FF0000', icon: 'map-pin'
+    )
+
+    post '/api/masterportal/category_icons',
+      params: {
+        projekt_phase_id: poi_phase.id,
+        category_name: 'barrierefrei',
+        icon: fixture_file_upload('poi_category_icon.svg', 'image/svg+xml')
+      },
+      headers: { 'Authorization' => "Bearer #{sync_token}" }
+
+    expect(response).to have_http_status(:no_content)
+    expect(category.reload.icon_image.content_type).to eq 'image/svg+xml'
+  end
 end

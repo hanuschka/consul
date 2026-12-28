@@ -1,15 +1,24 @@
+<% provide :title do %><%= t("devise.password_expired.expire_password") %><% end %>
+
 <% form_html = capture do %>
-  <h2><%= t("devise.password_expired.expire_password") %></h2>
+  <h1><%= t("devise.password_expired.expire_password") %></h1>
 
   <%= form_for(resource, as: resource_name, url: [resource_name, :password_expired], html: { method: :put }) do |f| %>
 
-    <%= f.password_field :current_password, placeholder: t("activerecord.attributes.user.current_password") %></p>
-    <%= f.password_field :password, label: t("devise.password_expired.new_password"),
-                                    hint: t("devise_views.users.registrations.new.password_hint"),
-                                    placeholder: t("devise_views.passwords.edit.password_label") %></p>
-    <%= f.password_field :password_confirmation, placeholder: t("devise_views.passwords.edit.password_confirmation_label") %></p>
+    <%= f.password_field :current_password, autofocus: true, autocomplete: "current-password",
+                         label: t("activerecord.attributes.user.current_password"),
+                         label_options: { class: "auth-page-template--field-label" } %>
 
-    <p><%= f.submit t("devise.password_expired.change_password") %></p>
+    <%= f.password_field :password, autocomplete: "new-password",
+                         hint: t("devise_views.users.registrations.new.password_hint"),
+                         label: t("devise.password_expired.new_password"),
+                         label_options: { class: "auth-page-template--field-label" } %>
+
+    <%= f.password_field :password_confirmation, autocomplete: "new-password",
+                         label: t("devise_views.passwords.edit.password_confirmation_label"),
+                         label_options: { class: "auth-page-template--field-label" } %>
+
+    <%= f.submit t("devise.password_expired.change_password"), class: "button expanded" %>
   <% end %>
 <% end %>
 

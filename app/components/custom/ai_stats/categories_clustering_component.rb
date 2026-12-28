@@ -1,12 +1,13 @@
 class AiStats::CategoriesClusteringComponent < ApplicationComponent
   TOPIC_COLORS = %w[#D4A017 #4A7C2F #2E6B8A #7B4B94 #C75B39 #3D7A6B #8B5A2B #5C6BC0].freeze
 
+  renders_one :header_actions
   renders_one :bottom_content
 
-  def initialize(clustering_data:, title_key:, resource_class: Proposal)
+  def initialize(clustering_data:, title_key:, projekt_phase_id:)
     @clustering_data = clustering_data || {}
     @title_key = title_key
-    @resource_class = resource_class
+    @projekt_phase_id = projekt_phase_id
   end
 
   def title_key
@@ -50,45 +51,15 @@ class AiStats::CategoriesClusteringComponent < ApplicationComponent
 
   def resource_count(category)
     # binding.pry
-    category["subtopics"]&.sum { |s| (s["resource_ids"] || s["proposal_ids"])&.size || 0 } || 0
+    (category["subtopics"] || []).sum { subcategory_resource_count(it) }
   end
 
   def subcategory_resource_count(subcategory)
-    (subcategory["resource_ids"] || subcategory["proposal_ids"])&.size || 0
+    resources_for_subcategory(subcategory).size
   end
 
   def resources_for_subcategory(subcategory)
-    resource_ids = subcategory["resource_ids"] || subcategory["proposal_ids"] || []
-    return [] if resource_ids.empty?
-
-    query = @resource_class.where(id: resource_ids)
-    query = query.base_selection if @resource_class.respond_to?(:base_selection)
-
-    if @resource_class == Comment
-      comments = query.includes(:user, :translations, :commentable).to_a
-      budget_commentables = comments.filter_map(&:commentable).select do |commentable|
-        commentable.is_a?(Budget::Investment)
-      end
-
-      ActiveRecord::Associations::Preloader.new(records: budget_commentables, associations: :budget).call
-
-      comments
-    elsif @resource_class == Budget::Investment
-      query.includes(
-        :translations,
-        :budget,
-        image: { attachment_attachment: :blob },
-        projekt_labels: :translations,
-        sentiment: :translations
-      )
-    else
-      query.includes(
-        :translations,
-        image: { attachment_attachment: :blob },
-        projekt_labels: :translations,
-        sentiment: :translations
-      )
-    end
+    resources_by_id.values_at(*subcategory_resource_ids(subcategory)).compact
   end
 
   def resource_image_url(resource)
@@ -98,20 +69,7 @@ class AiStats::CategoriesClusteringComponent < ApplicationComponent
   end
 
   def resource_path(resource)
-    if resource.is_a?(Budget::Investment)
-      Rails.application.routes.url_helpers.budget_investment_path(resource.budget, resource)
-    elsif resource.is_a?(Comment)
-      commentable = resource.commentable
-      if commentable.is_a?(Proposal)
-        Rails.application.routes.url_helpers.proposal_path(commentable, anchor: "comment_#{resource.id}")
-      elsif commentable.is_a?(Budget::Investment)
-        Rails.application.routes.url_helpers.budget_investment_path(commentable.budget, commentable, anchor: "comment_#{resource.id}")
-      else
-        "#"
-      end
-    else
-      Rails.application.routes.url_helpers.proposal_path(resource)
-    end
+    ProjektPhase::ClusteringReport.resource_url(resource, only_path: true) || "#"
   end
 
   def resource_has_image?(resource)
@@ -137,5 +95,63 @@ class AiStats::CategoriesClusteringComponent < ApplicationComponent
 
     resource.sentiment
   end
-end
 
+  private
+
+    def resources_by_id
+      @resources_by_id ||= load_resources.index_by(&:id)
+    end
+
+    def load_resources
+      resource_ids = categories.flat_map do |category|
+        (category["subtopics"] || []).flat_map { subcategory_resource_ids(it) }
+      end
+      return [] if resource_ids.empty?
+
+      resources = resource_scope.where(id: resource_ids).to_a
+      preload_commentable_budgets(resources)
+
+      resources
+    end
+
+    def subcategory_resource_ids(subcategory)
+      Array(subcategory["resource_ids"] || subcategory["proposal_ids"]).map(&:to_i).uniq
+    end
+
+    def phase_resources
+      projekt_phase = ProjektPhase.find_by(id: @projekt_phase_id)
+      return Proposal.none if projekt_phase.nil?
+
+      AiAnalytics::ClusteringCore.resources_scope(projekt_phase)
+    end
+
+    def resource_scope
+      query = phase_resources
+
+      if query.klass == Comment
+        query.includes(:user, :translations, :commentable)
+      elsif query.klass == Budget::Investment
+        query.includes(
+          :translations,
+          :budget,
+          image: { attachment_attachment: :blob },
+          projekt_labels: :translations,
+          sentiment: :translations
+        )
+      else
+        query.includes(
+          :translations,
+          image: { attachment_attachment: :blob },
+          projekt_labels: :translations,
+          sentiment: :translations
+        )
+      end
+    end
+
+    def preload_commentable_budgets(resources)
+      investments = resources.grep(Comment).filter_map(&:commentable).grep(Budget::Investment)
+      return if investments.empty?
+
+      ActiveRecord::Associations::Preloader.new(records: investments, associations: :budget).call
+    end
+end

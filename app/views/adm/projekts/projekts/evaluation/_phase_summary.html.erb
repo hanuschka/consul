@@ -11,8 +11,11 @@
       <i class="fas fa-align-left projekt-evaluation-icon-fa"></i>
     </div>
     <div class="phase-summary-card__content">
-      <div class="phase-summary-card__label">
-        <%= t("custom.participation_stats.ai_summary_title") %>
+      <div class="phase-evaluation-section-header">
+        <div class="phase-summary-card__label">
+          <%= t("custom.participation_stats.ai_summary_title") %>
+        </div>
+        <%= local_assigns[:header_actions] %>
       </div>
       <div class="phase-summary-card__body">
         <%= summary_text %>

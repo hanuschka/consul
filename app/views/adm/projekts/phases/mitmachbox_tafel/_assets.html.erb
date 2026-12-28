@@ -1,0 +1,31 @@
+<%# The pictures for logo and picture, as a row of the section "Logo und Bild". Outside the design form (no nested forms); a reload after an upload or a removal drops unsaved edits of the form. %>
+<% assets = Array(@tafel_project["assets"]) %>
+
+<%= render layout: "adm/projekts/phases/mitmachbox_tafel/action_row",
+           locals: { title: t("#{scope}.assets.upload_title"), text: t("#{scope}.assets.upload_hint") } do %>
+  <%= form_with url: mitmachbox_tafel_asset_adm_projekts_phase_path(@projekt_phase), method: :post, multipart: true do %>
+    <%= render "adm/projekts/phases/mitmachbox_tafel/file_button", field_id: "tafel_asset_file",
+          label: t("#{scope}.assets.file_label"), text: t("#{scope}.assets.upload"),
+          accept: ".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" %>
+  <% end %>
+
+  <% if assets.any? %>
+    <ul class="kern-list mt-3 mb-0">
+      <% assets.each do |asset| %>
+        <li class="d-flex align-items-center justify-content-between gap-2">
+          <span class="kern-body kern-body--small">
+            <%= asset["filename"] %>
+            <% if asset["width"].present? && asset["height"].present? %>
+              (<%= asset["width"] %> × <%= asset["height"] %>)
+            <% end %>
+          </span>
+          <%= form_with url: mitmachbox_tafel_asset_adm_projekts_phase_path(@projekt_phase), method: :delete do %>
+            <%= hidden_field_tag :asset_id, asset["id"], id: nil %>
+            <%= kern_button type: :submit, icon: "delete", style: :tertiary, text: t("#{scope}.assets.remove"),
+                  aria: { label: "#{t("#{scope}.assets.remove")}: #{asset["filename"]}" } %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

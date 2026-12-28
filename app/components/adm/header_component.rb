@@ -18,21 +18,48 @@ class Adm::HeaderComponent < ApplicationComponent
     @back_button_url ||= controller.instance_variable_get(:@back_button_url)
   end
 
-  def breadcrumb_item(breadcrumb, is_last)
+  # Where an entry stands in the path decides whether it may move into the "…"
+  # menu when the path does not fit: the first and the middle entries may, the
+  # direct parent and the current page stay.
+  def breadcrumb_role(index)
+    last = @breadcrumbs.size - 1
+
+    if index == last
+      "current"
+    elsif index == last - 1
+      "parent"
+    elsif index.zero?
+      "first"
+    else
+      "middle"
+    end
+  end
+
+  def collapsible_indexes
+    @breadcrumbs.each_index.select { |index| breadcrumb_role(index).in?(%w[first middle]) }
+  end
+
+  def breadcrumb_item(breadcrumb, index)
+    role = breadcrumb_role(index)
+    is_last = role == "current"
     li_options = {
       class: ["breadcrumb-item", ("active" if is_last)].compact.join(" "),
-      aria: (is_last ? { current: "page" } : {})
+      aria: (is_last ? { current: "page" } : {}),
+      data: { "adm--breadcrumb-target": "item", breadcrumb_role: role, breadcrumb_index: index }
     }
     li_options[:id] = breadcrumb[:id] if breadcrumb[:id].present?
 
-    item = content_tag(:li, **li_options) do
-      breadcrumb_item_content(breadcrumb, is_last)
+    content_tag(:li, **li_options) do
+      breadcrumb_item_content(breadcrumb, is_last) + (is_last ? "".html_safe : divider_tag)
     end
+  end
 
-    if is_last
-      item
-    else
-      item + content_tag(:span, "arrow_forward_ios", class: "material-symbols-outlined breadcrumb-divider")
+  # Holds the entries that do not fit. Hidden until the breadcrumb controller
+  # moves an entry into it.
+  def overflow_item
+    tag.li(class: "breadcrumb-item breadcrumb-item--overflow", hidden: true,
+           data: { "adm--breadcrumb-target": "overflow", controller: "adm--menu-popover" }) do
+      overflow_button + overflow_menu + divider_tag
     end
   end
 
@@ -98,6 +125,41 @@ class Adm::HeaderComponent < ApplicationComponent
       end
 
       [helpers.root_path, t.call(:default)]
+    end
+
+    def overflow_button
+      tag.button(type: "button", class: "breadcrumb-overflow-button",
+                 aria: { expanded: "false", controls: overflow_menu_id,
+                         label: t("components.adm.header_component.more_levels") },
+                 data: { action: "adm--menu-popover#toggle", "adm--menu-popover-target": "button" }) do
+        tag.span("more_horiz", class: "material-symbols-outlined", aria: { hidden: true })
+      end
+    end
+
+    def overflow_menu
+      tag.ul(id: overflow_menu_id, class: "breadcrumb-overflow-menu",
+             data: { "adm--menu-popover-target": "menu" }) do
+        safe_join(collapsible_indexes.map { |index| overflow_menu_entry(@breadcrumbs[index], index) })
+      end
+    end
+
+    def overflow_menu_entry(breadcrumb, index)
+      tag.li(hidden: true, data: { "adm--breadcrumb-target": "menuItem", breadcrumb_index: index }) do
+        if breadcrumb[:url].present?
+          link_to breadcrumb[:name], breadcrumb[:url]
+        else
+          tag.span(breadcrumb[:name])
+        end
+      end
+    end
+
+    def overflow_menu_id
+      "adm-breadcrumb-overflow-menu"
+    end
+
+    def divider_tag
+      tag.span("arrow_forward_ios", class: "material-symbols-outlined breadcrumb-divider",
+                                    aria: { hidden: true })
     end
 
     def icon_tag(icon_name)

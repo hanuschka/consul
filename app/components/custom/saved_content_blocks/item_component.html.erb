@@ -3,29 +3,29 @@
   data-editor-name='<%= "saved-content-block-form-#{@saved_content_block.id}" %>'
   class="saved-content-block-item js-saved-content-block-item"
 >
-  <div class="custom-content-template--item">
-    <div class="js-add-new-content-block custom-content-template--item-inner">
-      <div class="custom-content-template--item-overlay">
-      </div>
-      <div class="content-block-template">
-        <div class="js-content-block-template-content">
-          <%= @saved_content_block.content.html_safe %>
-        </div>
-      </div>
-    </div>
-    <div class="custom-content-template--item-actions">
-      <%= studio_rich_tooltip(
-        title: t("custom.studio.copy_template.title"),
-        text: t("custom.studio.copy_template.text"),
-        delay: 1200
-      ) do %>
-        <button class="content-block-template-copy-button js-copy-content-block-template" type="button">
-          <i class="fa fas fa-copy"></i>
-        </button>
-      <% end %>
-    </div>
-  </div>
-
+  <%= render Projekts::ContentBlockTemplateTileComponent.new do |tile| %>
+    <% tile.with_action do %>
+      <button
+        type="button"
+        class="content-block-template-tool-button js-edit-saved-content-block"
+        aria-label="<%= saved_text("edit") %>"
+        title="<%= saved_text("edit") %>"
+      >
+        <i class="fas fa-pen" aria-hidden="true"></i>
+      </button>
+    <% end %>
+    <% tile.with_action do %>
+      <button
+        type="button"
+        class="content-block-template-tool-button -delete js-delete-saved-content-block"
+        aria-label="<%= saved_text("delete") %>"
+        title="<%= saved_text("delete") %>"
+      >
+        <i class="fas fa-trash-alt" aria-hidden="true"></i>
+      </button>
+    <% end %>
+    <%= @saved_content_block.content.to_s.html_safe %>
+  <% end %>
 
   <div class="saved-content-block-form">
     <textarea
@@ -35,25 +35,13 @@
     ></textarea>
   </div>
 
-  <div class="saved-content-block-item--controlls saved-content-block-form--base-controlls">
-    <button title="Inhaltsblock bearbeiten" class="studio-icon-button js-edit-saved-content-block">
-      <i class="fas fa-edit">
-      </i>
+  <div class="saved-content-block-form--controlls saved-content-block-form--edit-controlls">
+    <button type="button" class="content-block-templates-selector--button -dark js-update-saved-content-block">
+      <i class="fas fa-save" aria-hidden="true"></i>
+      <%= saved_text("save") %>
     </button>
-    <button type="button" title="Inhaltsblock löschen" class="studio-icon-button -delete js-delete-saved-content-block">
-      <i class="fas fa-trash-alt">
-      </i>
-    </button>
-  </div>
-
-  <div class="saved-content-block-form--controlls saved-content-block-form--edit-controlls d-flex u-gap-10">
-    <button type="button" class="studio-edit-button -green js-update-saved-content-block">
-      <i class="fas fa-save"></i>
-      Speichern
-    </button>
-    <button type="button" class="studio-edit-button js-cancel-update-saved-content-block">
-      <i class="fas fa-xmark"></i>
-      Abbrechen
+    <button type="button" class="content-block-templates-selector--button js-cancel-update-saved-content-block">
+      <%= saved_text("cancel") %>
     </button>
   </div>
 </div>

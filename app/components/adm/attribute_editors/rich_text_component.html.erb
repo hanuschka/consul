@@ -18,8 +18,4 @@
   <%= form_submit_button(autofocus: request.format.turbo_stream?, disabled: disabled?) %>
 <% end %>
 
-<% if flash[:success].present? %>
-  <div class="input-success-message mt-2" data-controller="auto-remove">
-    <%= flash[:success] %>
-  </div>
-<% end %>
+<%= success_message %>

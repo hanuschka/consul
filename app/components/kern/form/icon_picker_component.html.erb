@@ -1,0 +1,48 @@
+<div class="kern-form-field mb-3">
+  <div class="kern-row">
+    <div class="kern-col-12 kern-col-md-10">
+      <%= tag.fieldset class: fieldset_class, aria: { describedby: described_by } do %>
+        <legend class="kern-title kern-title--small mb-3"><%= label %></legend>
+
+        <% if hint.present? %>
+          <p class="kern-body mb-3" id="<%= form.hint_id(attribute) %>"><%= hint %></p>
+        <% end %>
+
+        <div data-controller="icon-filter"
+             data-icon-filter-no-results-value="<%= t(".no_results") %>">
+          <div class="kern-form-input mb-3">
+            <label class="kern-label" for="<%= search_field_id %>"><%= t(".search_label") %></label>
+            <input type="search"
+                   id="<%= search_field_id %>"
+                   class="kern-form-input__input"
+                   placeholder="<%= t(".search_placeholder") %>"
+                   autocomplete="off"
+                   spellcheck="false"
+                   data-icon-filter-target="search"
+                   data-action="input->icon-filter#filter keydown->icon-filter#handleKeydown">
+          </div>
+
+          <p class="kern-body mb-3 icon-selector-status" role="status" data-icon-filter-target="status"></p>
+
+          <div class="icon-selector" data-icon-filter-target="list">
+            <% icons.each do |icon| %>
+              <label class="icon-option" data-icon-name="<%= icon %>" data-icon-terms="<%= search_terms(icon) %>">
+                <%= form.radio_button attribute, icon %>
+                <i class="fas fa-<%= icon %>" aria-hidden="true"></i>
+                <span class="kern-sr-only"><%= icon_name(icon) %></span>
+              </label>
+            <% end %>
+          </div>
+        </div>
+
+        <%= form.field_error(attribute) %>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<div class="kern-row">
+  <div class="kern-col-12 kern-col-md-10">
+    <hr class="kern-divider mb-4" aria-hidden="true" />
+  </div>
+</div>

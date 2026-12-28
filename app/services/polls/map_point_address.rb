@@ -55,6 +55,10 @@ class Polls::MapPointAddress
   private
 
     def reverse_geocode
+      if ::Geocoding::AddressLookup.available?
+        return ::Geocoding::AddressLookup.nearest(@latitude, @longitude)
+      end
+
       Geocoder.search(
         [@latitude.to_f, @longitude.to_f], timeout: TIMEOUT_SECONDS
       ).first

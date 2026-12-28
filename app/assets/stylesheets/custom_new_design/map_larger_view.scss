@@ -1,0 +1,111 @@
+// The larger view of a map in the redesigned frontend (custom/map_larger_view.js). The map
+// does not cover the whole window: it becomes a rounded sheet with a soft shadow, the page
+// behind it turns light and blurred. A click on the page beside the sheet, Escape and the
+// button of the map close it. On a phone the map takes the whole screen.
+//
+// The edges of the sheet come from the host of the map (--map-larger-top, -right, -bottom,
+// -left), so what stands in the sheet together with the map can take its place from them.
+
+@keyframes map-larger-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes map-larger-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+// While the larger view is open the page behind it stays where it is.
+html:has(body.custom-new-design .map_location.map.expanded) {
+  overflow: hidden;
+}
+
+body.custom-new-design {
+  .map_location.map.expanded {
+    top: var(--map-larger-top, 6vh);
+    right: var(--map-larger-right, 5vw);
+    bottom: var(--map-larger-bottom, 6vh);
+    left: var(--map-larger-left, 5vw);
+    width: auto;
+    height: auto;
+    margin: 0;
+    border-radius: 18px !important;
+
+    @media (max-width: 767px) {
+      border-radius: 0 !important;
+    }
+
+    @media (forced-colors: active) {
+      border: 2px solid CanvasText;
+    }
+  }
+
+  // Keeps the place of the map while it is large.
+  .map-larger-spot {
+    display: block;
+    flex: none;
+    max-width: 100%;
+  }
+
+  .map-larger-backdrop,
+  .map-larger-shadow {
+    position: fixed;
+    z-index: 4999;
+    animation: map-larger-in 340ms ease both;
+
+    &.-out {
+      animation: map-larger-out 240ms ease both;
+    }
+  }
+
+  // The page behind the map.
+  .map-larger-backdrop {
+    inset: 0;
+    background: rgba(243, 244, 246, 0.5);
+    -webkit-backdrop-filter: blur(11px) saturate(0.9);
+    backdrop-filter: blur(11px) saturate(0.9);
+    cursor: pointer;
+
+    @media (forced-colors: active) {
+      background: Canvas;
+    }
+  }
+
+  // The shadow of the sheet: the map itself is cut to shape while it grows, and a shadow
+  // of its own would be cut away with it.
+  .map-larger-shadow {
+    top: var(--map-larger-top, 6vh);
+    right: var(--map-larger-right, 5vw);
+    bottom: var(--map-larger-bottom, 6vh);
+    left: var(--map-larger-left, 5vw);
+    border-radius: 18px;
+    box-shadow: 0 2px 6px rgba(20, 24, 28, 0.12), 0 30px 90px rgba(20, 24, 28, 0.34);
+    pointer-events: none;
+
+    @media (max-width: 767px) {
+      display: none;
+    }
+  }
+
+  .-map-larger-instant :is(.map-larger-backdrop, .map-larger-shadow) {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .map-larger-backdrop,
+    .map-larger-shadow {
+      animation: none;
+    }
+  }
+}

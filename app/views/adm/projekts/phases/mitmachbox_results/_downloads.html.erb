@@ -1,0 +1,19 @@
+<%# The files of the result, each with what it holds; same rows as the section "Druck" of the Tafel. Replaced with the question cards when a new version is published, since whether a question takes free texts can change with it. %>
+<% row = "adm/projekts/phases/mitmachbox_tafel/action_row" %>
+<section id="mitmachbox-results-downloads" class="mb-5" aria-labelledby="mitmachbox-results-downloads-title">
+  <hr class="kern-divider mb-5" aria-hidden="true" />
+  <h2 id="mitmachbox-results-downloads-title" class="kern-title kern-title--small fs-4 mb-2"><%= t(".title") %></h2>
+  <p class="kern-body kern-body--muted mb-4"><%= t(".hint") %></p>
+
+  <%= render layout: row, locals: { title: t(".answers_title"), text: t(".answers_hint") } do %>
+    <%= kern_link_button mitmachbox_results_export_adm_projekts_phase_path(@projekt_phase),
+          text: t("adm.projekts.phases.mitmachbox_results.export_button"), icon: "download", style: :secondary %>
+  <% end %>
+
+  <% if mitmachbox_open_answers?(results) %>
+    <%= render layout: row, locals: { title: t(".open_title"), text: t(".open_hint") } do %>
+      <%= kern_link_button export_adm_projekts_phase_mitmachbox_open_answers_path(@projekt_phase),
+            text: mitmachbox_open_answers_text("export_button"), icon: "download", style: :secondary %>
+    <% end %>
+  <% end %>
+</section>

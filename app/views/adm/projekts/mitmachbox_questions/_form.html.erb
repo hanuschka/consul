@@ -2,18 +2,30 @@
                                               .first(5)
                                               .map { |option| option["label"].to_s } %>
 
+<% comparison_locked = @question["comparison_locked"] == true %>
+
 <%= form_with scope: :question,
       url: url,
       method: local_assigns.fetch(:method, :post),
-      data: { controller: "adm--mitmachbox-check",
+      data: { controller: "adm--mitmachbox-check adm--mitmachbox-question-type",
               "adm--mitmachbox-check-fonts-url-value" => asset_path("mitmachbox/u8g2_fonts.json"),
               "adm--mitmachbox-check-options-value" => option_labels.to_json,
               "adm--mitmachbox-check-messages-value" => t("adm.projekts.mitmachbox.display_check").to_json } do |f| %>
+  <% if comparison_locked %>
+    <div class="kern-alert kern-alert--info mb-4" role="status">
+      <div class="kern-alert__body">
+        <p class="kern-body"><%= t("adm.projekts.phases.mitmachbox_questions.comparison_locked.note") %></p>
+      </div>
+    </div>
+  <% end %>
+
   <%= render Kern::FormFieldComponent.new(label: t("adm.projekts.mitmachbox.questions.prompt_label"),
-                                          hint: t("adm.projekts.mitmachbox.questions.prompt_hint")) do %>
+                                          hint: t("adm.projekts.mitmachbox.questions.prompt_hint"),
+                                          stacked: true) do %>
     <%= f.text_field :prompt,
           label: false,
           value: @question["prompt"],
+          disabled: comparison_locked,
           data: { "adm--mitmachbox-check-target": "prompt", action: "input->adm--mitmachbox-check#check" } %>
   <% end %>
 
@@ -30,7 +42,11 @@
           ),
           {},
           { label: false,
-            data: { "adm--mitmachbox-check-target": "type", action: "change->adm--mitmachbox-check#check" }} %>
+            disabled: comparison_locked,
+            data: { "adm--mitmachbox-check-target": "type",
+                    "adm--mitmachbox-question-type-target": "type",
+                    action: ["change->adm--mitmachbox-check#check",
+                             "change->adm--mitmachbox-question-type#toggle"].join(" ") }} %>
   <% end %>
 
   <%= render Kern::FormFieldComponent.new(label: t("adm.projekts.mitmachbox.questions.required_label"),
@@ -40,10 +56,33 @@
           checked: @question["required"] == true %>
   <% end %>
 
+  <%# A rating scale is never shuffled, so random answers hide as soon as the type is a rating
+      (the toggle target); the platform refuses a random position on a demographic question. %>
+  <% rating = @question["question_type"] == "rating" %>
+  <% show_random_position = !@question["demographic"] %>
+
+  <div data-adm--mitmachbox-question-type-target="<%= "randomOptions" unless show_random_position %>"
+       <%= "hidden" if rating && !show_random_position %>>
+    <%= render Kern::FormFieldComponent.new(label: t("adm.projekts.mitmachbox.questions.random_title"),
+                                            hint: t("adm.projekts.mitmachbox.questions.random_hint")) do %>
+      <% if show_random_position %>
+        <%= f.check_box :random_position,
+              label: t("adm.projekts.mitmachbox.questions.random_position_checkbox_label"),
+              checked: @question["random_position"] == true %>
+      <% end %>
+      <div data-adm--mitmachbox-question-type-target="<%= "randomOptions" if show_random_position %>"
+           <%= "hidden" if rating && show_random_position %>>
+        <%= f.check_box :random_options,
+              label: t("adm.projekts.mitmachbox.questions.random_options_checkbox_label"),
+              checked: @question["random_options"] == true && !rating %>
+      </div>
+    <% end %>
+  </div>
+
   <% condition_sources = @condition_sources.select { |source| source["options"].present? } %>
 
   <% if condition_sources.any? %>
-    <% question_numbers = @draft_detail["questions"].sort_by { |question| question["position"].to_i }
+    <% question_numbers = @working_detail["questions"].sort_by { |question| question["position"].to_i }
                                                     .each_with_index.to_h { |question, index| [question["id"], index + 1] } %>
     <% condition_option_ids = Array(@question.dig("condition", "option_ids")) %>
 

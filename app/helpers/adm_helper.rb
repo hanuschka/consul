@@ -1,6 +1,4 @@
 module AdmHelper
-  include Pagy::Frontend
-
   def human_boolean(value)
     t("shared.#{value == true}")
   end
@@ -72,9 +70,13 @@ module AdmHelper
     "legislation_process_draft_versions" => "description",
     "age_ranges_for_stats" => "pie_chart",
     "email_templates" => "mail",
-    "mitmachbox_survey" => "ballot",
+    "mitmachbox_overview" => "ballot",
+    "mitmachbox_settings" => "tune",
+    "mitmachbox_questions" => "quiz",
     "mitmachbox_deployments" => "devices",
-    "mitmachbox_results" => "bar_chart"
+    "mitmachbox_tafel" => "print",
+    "mitmachbox_results" => "bar_chart",
+    "evaluation" => "analytics"
   }.freeze
 
   PHASE_MODERATION_ACTIONS = %w[proposals comments budget_investments].freeze
@@ -96,7 +98,9 @@ module AdmHelper
       {
         label: I18n.t("adm.projekts.phases.projekt_phase.#{action}"),
         url: send("#{action}_adm_projekts_phase_path", projekt_phase),
-        current: current_action == action
+        current: current_action == action,
+        # Opening the Tafel tab writes the board defaults to the platform.
+        data: action == "mitmachbox_tafel" ? { turbo_prefetch: "false" } : {}
       }
     end
   end

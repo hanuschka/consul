@@ -21,12 +21,18 @@ class ProjektImports::CopyConsulProjektService < ApplicationService
     )
     projekt_import.record_created_projekt!(projekt)
 
-    copy_result = ::Projekts::CrossInstanceImport::ImportService.call(bundle: bundle, target: projekt)
+    copy_result = ::Projekts::CrossInstanceImport::ImportService.call(
+      bundle: bundle, target: projekt, source_url: projekt_import.source_url
+    )
     return copy_failure(copy_result, projekt) if !copy_result.success?
 
-    apply_overlay(projekt, copy_result.data[:id_map])
+    overlay_result = apply_overlay(projekt, copy_result.data[:id_map])
 
-    ServiceResult.success(projekt: projekt, skipped_blobs: copy_result.data[:skipped_blobs])
+    ServiceResult.success(
+      projekt: projekt,
+      skipped_blobs: copy_result.data[:skipped_blobs],
+      unapplied_changes: overlay_result.data[:unapplied_changes]
+    )
   end
 
   private

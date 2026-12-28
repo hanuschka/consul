@@ -1,0 +1,17 @@
+<% enabled = @survey["box_participation"] == true %>
+<%= render layout: "adm/projekts/phases/mitmachbox_survey/setting_row",
+      locals: { title: t("adm.projekts.phases.mitmachbox_overview.box_participation_title"),
+                text: t("adm.projekts.phases.mitmachbox_overview.box_participation_text") } do %>
+  <%= form_with url: mitmachbox_box_participation_adm_projekts_phase_path(@projekt_phase),
+        method: :patch,
+        class: "d-flex gap-3 align-items-center" do %>
+    <%= hidden_field_tag :box_participation, enabled ? "false" : "true", id: nil %>
+    <%= button_tag "", type: :submit,
+          class: "toggle-button small",
+          role: "switch",
+          aria: { checked: enabled, labelledby: "mitmachbox_box_participation_label" } %>
+    <span id="mitmachbox_box_participation_label">
+      <%= t("adm.projekts.phases.mitmachbox_overview.box_participation_label") %>
+    </span>
+  <% end %>
+<% end %>

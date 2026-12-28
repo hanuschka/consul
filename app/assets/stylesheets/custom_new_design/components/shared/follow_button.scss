@@ -1,0 +1,93 @@
+// "Follow" in the redesign (follows/_follow_button): a quiet button with a star. Once
+// followed it is tinted and says so with a check. It offers to stop only when somebody
+// reaches for it again, not in the moment after the click that made it (App.Followable
+// lifts -settling). The support button stays the one thing in colour.
+
+body.custom-new-design {
+  .dt-follow-form {
+    margin: 0;
+  }
+
+  .dt-follow-button {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 6px 12px;
+    background: #fff;
+    border: 1.5px solid #d5dae0;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.2;
+    font-weight: 600;
+    text-align: center;
+    color: var(--dt-ink, #1b1f24);
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease;
+
+    i {
+      flex: none;
+      margin: 0;
+      font-size: 14px;
+      color: var(--dt-brand, #004a83);
+    }
+
+    &:hover,
+    &:focus {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 7%, #fff);
+      border-color: var(--dt-brand, #004a83);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
+  .dt-follow-button--label {
+    display: inline-flex;
+    gap: 9px;
+    align-items: center;
+  }
+
+  .dt-follow-button.-following {
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 9%, #fff);
+    border-color: var(--dt-brand, #004a83);
+
+    .dt-follow-button--label.-undo {
+      display: none;
+    }
+  }
+
+  .js-follow:not(.-settling) .dt-follow-button.-following:focus-visible {
+    background: #fff;
+    border-color: var(--dt-muted, #5b6470);
+
+    .dt-follow-button--label.-state {
+      display: none;
+    }
+
+    .dt-follow-button--label.-undo {
+      display: inline-flex;
+    }
+  }
+
+  @media (hover: hover) {
+    .js-follow:not(.-settling) .dt-follow-button.-following:hover {
+      background: #fff;
+      border-color: var(--dt-muted, #5b6470);
+
+      .dt-follow-button--label.-state {
+        display: none;
+      }
+
+      .dt-follow-button--label.-undo {
+        display: inline-flex;
+      }
+    }
+  }
+}

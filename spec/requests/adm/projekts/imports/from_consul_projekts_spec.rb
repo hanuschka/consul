@@ -83,13 +83,39 @@ describe "Adm import of a projekt from another instance", type: :request do
       expect(response).to redirect_to(adm_projekts_import_chat_path(projekt_import))
     end
 
-    it "sends the admin to the projekt once the import is done" do
+    it "sends the admin to the projekt once the import is done, carrying its warnings" do
       projekt = create(:projekt)
-      projekt_import = consul_import(status: "completed", projekt: projekt)
+      projekt_import = consul_import(
+        status: "completed",
+        projekt: projekt,
+        warnings: [{ "message" => "Das Ende wurde nicht übernommen." }]
+      )
 
       get adm_projekts_import_review_path(projekt_import)
 
       expect(response).to redirect_to(projekt_path(projekt))
+      expect(flash[:warning]).to include("<li>Das Ende wurde nicht übernommen.</li>")
+    end
+
+    it "points to the warnings page when the list is too long to carry" do
+      warnings = Array.new(30) { |index| { "message" => "Die Phase „Phase #{index}“ wurde nicht umbenannt." } }
+      projekt_import = consul_import(status: "completed", projekt: create(:projekt), warnings: warnings)
+
+      get adm_projekts_import_review_path(projekt_import)
+
+      expect(flash[:warning]).to include(adm_projekts_import_warnings_path(projekt_import))
+    end
+
+    it "keeps the warnings for the projekt page when a form left open saves in the background" do
+      projekt_import = consul_import(
+        status: "completed",
+        projekt: create(:projekt),
+        warnings: [{ "message" => "Das Ende wurde nicht übernommen." }]
+      )
+
+      patch adm_projekts_import_review_path(projekt_import, format: :json), params: { name: "Radweg Süd" }
+
+      expect(flash[:warning]).to be_nil
     end
 
     it "saves name, dates and phase names, keeping a phase name left empty" do
@@ -133,6 +159,21 @@ describe "Adm import of a projekt from another instance", type: :request do
       expect(response).to redirect_to(adm_projekts_import_path(projekt_import))
     end
 
+    it "keeps the form open with an error when the end date is before the start date" do
+      projekt_import = consul_import
+
+      expect do
+        post execute_adm_projekts_import_review_path(projekt_import), params: {
+          starts_at: "2027-03-01", ends_at: "2027-02-01"
+        }
+      end.not_to have_enqueued_job(ProjektImports::ExecuteImportJob)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include('href="#ends_at"')
+      expect(projekt_import.reload).to have_attributes(status: "chatting")
+      expect(projekt_import.overlay).to include("starts_at" => "2027-03-01", "ends_at" => "2027-02-01")
+    end
+
     it "does not start a second build while one is running" do
       projekt_import = consul_import(status: "submitting")
 
@@ -152,6 +193,35 @@ describe "Adm import of a projekt from another instance", type: :request do
       end.to have_enqueued_job(ProjektImports::FromConsulProjektJob).with(projekt_import.id)
 
       expect(projekt_import.reload).to have_attributes(status: "pending", error_message: nil, failure_stage: nil)
+    end
+  end
+
+  describe "the warnings page" do
+    it "lists a finished import's warnings for its owner and links to the projekt" do
+      owner = create(:projekt_manager).user
+      projekt = create(:projekt)
+      projekt_import = consul_import(
+        user: owner,
+        status: "completed",
+        projekt: projekt,
+        warnings: [{ "message" => "Das Ende wurde nicht übernommen." }]
+      )
+      login_as(owner)
+
+      get adm_projekts_import_warnings_path(projekt_import)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Das Ende wurde nicht übernommen.")
+      expect(response.body).to include(projekt_path(projekt))
+    end
+
+    it "sends the admin to the import while it is not finished" do
+      login_as(admin)
+      projekt_import = consul_import
+
+      get adm_projekts_import_warnings_path(projekt_import)
+
+      expect(response).to redirect_to(adm_projekts_import_path(projekt_import))
     end
   end
 

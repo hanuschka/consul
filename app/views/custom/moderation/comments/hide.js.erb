@@ -1,0 +1,11 @@
+<%# On the comment sheet a hidden comment leaves the page at once, as the own comment does
+    when its author removes it (comments/hide.js.erb); its replies stay below a note. The
+    frame of the old views keeps its fading. %>
+<% if sheet_comment?(@comment) %>
+$("#<%= dom_id(@comment) %>").replaceWith("<%= j render("comments/comment", comment: @comment) %>");
+$("#<%= dom_id(@comment) %>").foundation();
+<% else %>
+var comment_id = "<%= dom_id(@comment) %>";
+App.ModeratorComments.add_class_faded(comment_id);
+App.ModeratorComments.hide_moderator_actions(comment_id);
+<% end %>

@@ -57,7 +57,7 @@ gem 'liquid'
 # without adding the SDK as another dependency.
 gem 'ruby_llm', '2.0.0'
 
-gem 'pdf-reader', '2.17.0'
+gem 'pdf-reader', '2.18.0'
 
 # 0.10.1 turns off the Zip64 format rubyzip 3 writes by default, which some
 # readers reject.

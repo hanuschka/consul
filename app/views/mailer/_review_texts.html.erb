@@ -1,5 +1,6 @@
-<%# Both texts of the review, each below a heading of its own, once there is a review result. %>
-<% if @investment.review_result.present? && @investment.valuator_explanation.present? %>
+<%# Both texts of the review, each below a heading of its own, once there is a review result. The note of the
+    criteria check stays out until that check is finished. %>
+<% if @investment.review_result.present? && @investment.public_valuator_explanation.present? %>
   <p style="<%= css_for_mailer_text %>">
     <%= t("mailers.shared.criteria_explanation") %>
   </p>

@@ -183,6 +183,11 @@ to: :budget
       selected? && budget.selection_public?
     end
 
+    # The note of the criteria check as everybody may read it, held back like the result it explains.
+    def public_valuator_explanation
+      valuator_explanation if valuation_finished?
+    end
+
     def should_show_feasibility_explanation?
       feasible? &&
         selected? &&

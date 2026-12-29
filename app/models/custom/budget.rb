@@ -8,6 +8,8 @@ class Budget < ApplicationRecord
 
   has_one :group, dependent: :destroy
   has_one :heading, through: :group
+  has_many :assignment_fields, -> { order(:id) }, class_name: "Budget::AssignmentField",
+                                                  inverse_of: :budget, dependent: :destroy
 
   accepts_nested_attributes_for :heading
 

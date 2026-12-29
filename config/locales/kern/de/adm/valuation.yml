@@ -53,6 +53,7 @@ de:
           valuation_finished: Begutachtung abgeschlossen
           assigned_valuators: Zugewiesene Gutachter
           undefined: Noch nicht begutachtet
+          without_assignment: Nicht zugeordnet
         form:
           feasibility_title: Prüfung auf Kriterienerfüllung
           feasibility_hint: "Prüfen Sie, ob der Vorschlag den Kriterien entspricht. %{author_editing}"

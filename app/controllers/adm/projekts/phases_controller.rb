@@ -401,7 +401,8 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
         @pagy, @investments = pagy(
           base_scope.preload(:author,
                              { budget: { projekt_phase: [:settings, :projekt] } },
-                             image: { attachment_attachment: :blob })
+                             image: { attachment_attachment: :blob },
+                             field_assignments: :value)
         )
         @similar_contributions_counts = ::SimilarContributions::StoredCounts.call(@investments)
         if @budget.heading && policy([:adm, :projekts, @budget]).resolve_tie?
@@ -425,6 +426,7 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
         @district_header_options = {
           filter_options: ::RegisteredAddress::District.order(:name).pluck(:id, :name)
         }
+        @assignment_fields = @budget.assignment_fields.includes(:values)
 
         @breadcrumbs = [
           { name: @projekt_phase.projekt.page.title, url: projekt_breadcrumb_path(@projekt_phase.projekt) },

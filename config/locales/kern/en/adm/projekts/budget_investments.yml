@@ -21,6 +21,11 @@ en:
           no_valuators: No valuators available for this budget.
           valuators: Valuators
           valuators_hint: Choose the valuators responsible for evaluating this proposal.
+        field_assignments:
+          title: Assignment fields
+          hint: "Only the administration and the assigned valuators see this information, it does not appear on the proposal page."
+          without_value: Not assigned
+          value_missing: "A chosen value has been deleted in the meantime, nothing was saved. Please choose again."
         milestones:
           title: Milestones
         progress_bars:

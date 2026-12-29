@@ -30,6 +30,9 @@
           projekt_phase: @projekt_phase %>
   </section>
 
+  <%= render "adm/projekts/budget_investments/field_assignments",
+        investment: @investment, projekt_phase: @projekt_phase %>
+
   <%# === Section 2: Ähnliche Beiträge === %>
   <section class="adm-detail-section">
     <%= render ::SimilarContributions::ListComponent.new(@similar_contributions, resource: @investment) %>

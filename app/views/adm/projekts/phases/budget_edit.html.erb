@@ -30,4 +30,11 @@
     <%= render "adm/projekts/phases/budget_edit/valuators",
                budget: @budget, projekt_phase: @projekt_phase %>
   <% end %>
+
+  <div id="assignment-fields">
+    <%= render Kern::FormFieldComponent.new(label: t(".assignment_fields.title"), hint: t(".assignment_fields.hint"), stacked: true) do %>
+      <%= render "adm/projekts/phases/budget_edit/assignment_fields",
+                 budget: @budget, projekt_phase: @projekt_phase %>
+    <% end %>
+  </div>
 </div>

@@ -53,6 +53,7 @@ en:
           valuation_finished: Assessment finished
           assigned_valuators: Assigned valuators
           undefined: Not yet assessed
+          without_assignment: Not assigned
         form:
           feasibility_title: Criteria review
           feasibility_hint: "Check whether the proposal meets the criteria. %{author_editing}"

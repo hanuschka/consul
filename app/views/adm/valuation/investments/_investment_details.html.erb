@@ -58,3 +58,10 @@
     <%= t("adm.valuation.investments.details.undefined") %>
   <% end %>
 </div>
+
+<% investment.budget.assignment_fields.each do |field| %>
+  <div class="mb-3">
+    <strong><%= field.name %>:</strong>
+    <%= investment.assigned_value(field)&.name || t("adm.valuation.investments.details.without_assignment") %>
+  </div>
+<% end %>

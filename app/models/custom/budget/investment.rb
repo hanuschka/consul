@@ -9,6 +9,7 @@ class Budget
     include ConditionallyVotable
     include SimilarContributionsCheckable
     include MarkedAreasValidation
+    include EvaluationSourceable
 
     default_scope { where(draft: false) }
 

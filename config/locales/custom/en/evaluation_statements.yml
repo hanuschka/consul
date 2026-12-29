@@ -1,0 +1,68 @@
+en:
+  adm:
+    projekts:
+      evaluation_statements:
+        kinds:
+          problem: Problem
+          solution: Solution
+          concern: Concern
+          information: Information
+        states:
+          failed: Not evaluated
+          edited: Edited
+          unread: Not evaluated yet
+        mark:
+          one: "Statement %{numbers}"
+          other: "Statements %{numbers}"
+        link:
+          text: Which single statements do the contributions contain?
+          button: View statements
+        show:
+          title: Statements
+          intro: >
+            An AI looks for single statements in every contribution and marks
+            the passage in the original text. It may miss something or classify
+            it wrongly. Please check the statements before you work with them.
+          contributions:
+            one: 1 contribution
+            other: "%{count} contributions"
+          statements:
+            one: 1 statement
+            other: "%{count} statements"
+          start: Find statements
+          refresh: Refresh
+          restart: Evaluate everything again
+          restart_confirm:
+            one: Evaluate the contribution again? The current statements will be replaced.
+            other: "Evaluate all %{count} contributions again? The current statements will be replaced."
+          processing_title: Contributions are being evaluated
+          processing_text: >
+            With many contributions this takes a few minutes. You can leave the
+            page, the evaluation continues.
+          no_contributions_title: No contributions yet
+          no_contributions_text: Once contributions are published, you can evaluate them here.
+          unavailable_title: The AI is not available right now
+          unavailable_text: >
+            Existing statements stay visible. For a new evaluation, please check
+            the AI settings.
+          failed_title: The last evaluation was not finished
+          failed_text: >
+            What has been evaluated is kept. “Refresh” continues with the
+            remaining contributions.
+          failed_contributions_title:
+            one: "1 of %{total} contributions could not be evaluated"
+            other: "%{count} of %{total} contributions could not be evaluated"
+          failed_contributions_text: Use “Refresh” to try again.
+          open_title:
+            one: 1 contribution is new or was edited
+            other: "%{count} contributions are new or were edited"
+          open_text: “Refresh” only evaluates these contributions.
+        entry:
+          comment: Comment
+          list_label: Statements in this contribution
+          empty:
+            read: No single statement was found in this contribution.
+            failed: This contribution could not be evaluated.
+            edited: >
+              The contribution was edited after the evaluation. The statements
+              appear after the next refresh.

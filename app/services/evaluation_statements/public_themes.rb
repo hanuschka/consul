@@ -1,13 +1,16 @@
 # The themes of a phase as visitors may see them: approved ones, with what was
 # in them when they were approved. Everything is checked against the
-# contributions as they are right now, so nothing here may be cached for longer
-# than a request. Whether the section is shown at all is a different question,
-# see ProjektPhase#public_evaluation_themes?.
+# contributions as they are right now, so what is built from it may only be
+# cached under its #version. Whether the section is shown at all is a different
+# question, see ProjektPhase#public_evaluation_themes?.
 class EvaluationStatements::PublicThemes
   Theme = Data.define(:id, :title, :summary, :response, :statements_count, :people_count, :passages)
 
   # Enough to find one that counts at the first try in most cases.
   PROBE_SIZE = 20
+
+  # A cached text must not outlive a deleted contribution by much.
+  CACHE_TTL = 1.day
 
   def initialize(projekt_phase)
     @projekt_phase = projekt_phase
@@ -35,7 +38,27 @@ class EvaluationStatements::PublicThemes
   end
 
   def statements_count
-    themes.sum(&:statements_count)
+    figures[:statements]
+  end
+
+  def themes_count
+    figures[:themes]
+  end
+
+  # Changes with everything the themes show: a contribution that is hidden,
+  # withdrawn or edited, a statement that is moved or discarded, an approval, an
+  # answer. Reads every contribution's stamp but no text, as #themes has to.
+  def version
+    @version ||= Digest::SHA256.hexdigest(
+      [
+        statements.order(:id).pluck(:id, :start_pos, :end_pos, :evaluation_theme_id, :evaluation_source_id),
+        @projekt_phase.evaluation_themes.approved.order(:id)
+                      .pluck(:id, :title, :summary, :response, :response_published_at),
+        EvaluationSource.where(id: statements.select(:evaluation_source_id)).order(:id)
+                        .pluck(:id, :text_digest),
+        contribution_stamps
+      ].to_json
+    )
   end
 
   # All contributions of the phase that count, also those without a statement.
@@ -44,6 +67,27 @@ class EvaluationStatements::PublicThemes
   end
 
   private
+
+    def figures
+      @figures ||= Rails.cache.fetch(["evaluation_themes_figures", @projekt_phase.id, version],
+                                     expires_in: CACHE_TTL) do
+        { statements: themes.sum(&:statements_count), themes: themes.size }
+      end
+    end
+
+    # The author counts towards the people of a theme.
+    def contribution_stamps
+      contributions = AiAnalytics::ClusteringCore.resources_scope(@projekt_phase)
+      klass = contributions.klass
+      author = klass == ::Comment ? %w[user_id] : %w[author_id on_behalf_of]
+      columns = author.map { klass.arel_table[it] }
+
+      klass.where(id: contributions.reorder(nil).select(:id))
+           .where(id: EvaluationSource.where(id: statements.select(:evaluation_source_id)).select(:source_id))
+           .joins(:translations).order(klass.translation_class.arel_table[:id])
+           .pluck(klass.arel_table[:id], *columns, klass.translation_class.arel_table[:id],
+                  klass.translation_class.arel_table[:updated_at])
+    end
 
     def overview
       EvaluationStatements::Overview.new(@projekt_phase)

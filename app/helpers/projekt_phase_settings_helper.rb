@@ -67,8 +67,10 @@ module ProjektPhaseSettingsHelper
   # who gets the tab only for its themes must not see that the rest is missing,
   # still running or failed.
   def footer_evaluation_analysis_shown?(projekt_phase, tab)
-    return true if footer_admin_or_projekt_manager?
+    footer_admin_or_projekt_manager? || footer_evaluation_analysis_public?(projekt_phase, tab)
+  end
 
+  def footer_evaluation_analysis_public?(projekt_phase, tab)
     footer_phase_evaluation_completed?(projekt_phase) &&
       projekt_phase.publicly_visible_analysis_tabs.include?(tab)
   end

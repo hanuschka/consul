@@ -14,6 +14,17 @@ class EvaluationStatements::Overview
     def quote
       text[statement.start_pos...statement.end_pos]
     end
+
+    # What stands before and after it, at most the given number of characters
+    # each, cut between words.
+    def context(length)
+      before = text[0...statement.start_pos]
+      after = text[statement.end_pos..]
+      before = "… #{before.last(length).sub(/\A\S*\s+/, "")}" if before.length > length
+      after = "#{after.first(length).sub(/\s+\S*\z/, "")} …" if after.length > length
+
+      [before, after]
+    end
   end
 
   BATCH_SIZE = 500

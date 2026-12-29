@@ -53,6 +53,7 @@ de:
         approved_on: "Freigegeben am %{date}."
         losses:
           text: "Verloren gehen dabei: %{list}."
+          public: Auf der Projektseite verschwinden die bisherigen Themen, bis Sie die neuen freigeben.
           corrections:
             one: 1 Korrektur
             other: "%{count} Korrekturen"
@@ -143,6 +144,7 @@ de:
           approve_all_confirm:
             one: Ein Thema freigeben? Es kann danach in den PDF-Bericht und in die „Zentralen Erkenntnisse“.
             other: "%{count} Themen freigeben? Sie können danach in den PDF-Bericht und in die „Zentralen Erkenntnisse“."
+          approve_all_public: Sie sind dann auch sofort auf der Projektseite zu sehen.
           empty_title: Noch keine Themen
           empty_text: „Aktualisieren“ ordnet die Aussagen nach Themen. Sie können Themen auch selbst anlegen.
         unassigned:
@@ -193,13 +195,33 @@ de:
           no_summary: Noch keine Zusammenfassung.
           withdraw: Freigabe zurücknehmen
           response_title: Was daraus folgt
-          response_label: Antwort der Verwaltung
-          response_hint: Was passiert mit diesen Aussagen? Die Antwort ist nur im Adminbereich zu sehen.
-          save_response: Antwort speichern
           statements_title: Aussagen zu diesem Thema
           empty_title: Keine Aussagen
           empty_text: Verschieben Sie Aussagen aus anderen Themen oder aus „Nicht zugeordnet“ hierher.
+        public_state:
+          shown: Freigegebene Themen sind sofort auf der Projektseite zu sehen, mit den Textstellen aus den Beiträgen.
+          hidden: Die Themen sind auf der Projektseite ausgeblendet. Freigegebene Themen sehen nur Sie.
+          change: Sichtbarkeit ändern
+        response:
+          label: Antwort der Verwaltung
+          hint: Was passiert mit diesen Aussagen? Speichern veröffentlicht die Antwort nicht.
+          hint_published: Die Antwort ist veröffentlicht. Änderungen sind mit dem Speichern sofort öffentlich.
+          save: Antwort speichern
+          publish: Antwort veröffentlichen
+          publish_confirm: Die gespeicherte Antwort veröffentlichen? Änderungen, die Sie noch nicht gespeichert haben, gehen verloren.
+          withdraw: Veröffentlichung zurücknehmen
+          states:
+            unpublished: Nicht veröffentlicht. Die Antwort ist nur im Adminbereich zu sehen.
+            not_approved: Veröffentlicht, aber noch nicht zu sehen, weil das Thema nicht freigegeben ist.
+            themes_hidden: Veröffentlicht, aber noch nicht zu sehen, weil die Themen auf der Projektseite ausgeblendet sind.
+            public: Auf der Projektseite zu sehen.
+        publish_response:
+          published: Die Antwort ist veröffentlicht.
+          empty: Es gibt noch keine Antwort. Bitte speichern Sie zuerst eine.
+        withdraw_response:
+          withdrawn: Die Antwort ist nicht mehr öffentlich.
         edit_theme:
+          public_at_once: Dieses Thema ist auf der Projektseite zu sehen. Änderungen an Titel und Zusammenfassung sind mit dem Speichern sofort öffentlich.
           title: Bearbeiten, zusammenlegen oder löschen
           theme_title: Titel
           summary: Zusammenfassung
@@ -211,7 +233,7 @@ de:
           merge_confirm: >
             „%{title}“ mit dem gewählten Thema zusammenlegen? Zusammenfassung
             und Antwort werden dort angehängt. Das gewählte Thema müssen Sie
-            danach neu freigeben.
+            danach neu freigeben und seine Antwort neu veröffentlichen.
           delete: Thema löschen
           delete_confirm: >
             „%{title}“ löschen? Titel, Zusammenfassung und Antwort gehen
@@ -247,3 +269,33 @@ de:
           restore: Aussage wiederherstellen
           dismissed_title: Diese Aussage ist verworfen
           dismissed_text: Sie zählt bei keinem Thema mit und steht in keinem Export.
+  custom:
+    evaluation_themes:
+      title: Worum ging es?
+      note: KI-gestützt ausgewertet und von der Redaktion freigegeben
+      figures:
+        contributions:
+          one: Beitrag
+          other: Beiträge
+        statements:
+          one: Aussage
+          other: Aussagen
+        themes:
+          one: Thema
+          other: Themen
+      counted:
+        statements:
+          one: 1 Aussage
+          other: "%{count} Aussagen"
+        people:
+          one: 1 Person
+          other: "%{count} Personen"
+      theme_figures: "%{statements} von %{people}"
+      response: Was daraus folgt
+      passages: Aus den Beiträgen
+      more:
+        one: 1 weitere Textstelle anzeigen
+        other: "%{count} weitere Textstellen anzeigen"
+      more_of: 'zum Thema „%{title}“'
+      mark: markierte Textstelle
+      comment: Kommentar vom %{date}

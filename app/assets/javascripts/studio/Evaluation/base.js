@@ -60,6 +60,19 @@
         section.classList.toggle("-hidden-from-public", !visible);
         section.classList.toggle("js-studio-hide-on-preview", !visible);
       });
+
+      this.syncAnalysisWrappers();
+    },
+
+    // The themes can be public on a tab whose evaluation is not. Then the rest
+    // of the evaluation is hidden as a whole, with its header and its messages.
+    syncAnalysisWrappers() {
+      document.querySelectorAll(".js-footer-evaluation-analysis").forEach((analysis) => {
+        const inputs = analysis.querySelectorAll(".js-footer-evaluation-section-toggle-input");
+        const visible = Array.from(inputs).some((input) => input.checked);
+
+        analysis.classList.toggle("js-studio-hide-on-preview", !visible);
+      });
     },
 
     onError(checkbox, visible) {
@@ -89,6 +102,7 @@
       this.syncSectionToggles(checkbox, visible);
       // The themes stand beside the evaluation: only switching the tab off reaches them.
       if (tab === "ai" && !visible) this.syncSectionToggleGroup("themes", false);
+      this.syncAnalysisWrappers();
       this.applyTabsPublicState(response && response.tabs);
     },
 

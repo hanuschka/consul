@@ -72,6 +72,45 @@ describe EvaluationStatements::PublicThemes, :evaluation_statements do
     expect(public_themes.themes).to be_empty
   end
 
+  describe "the version, which the cached page depends on" do
+    let(:proposal) { read_proposal(phase, "Baum", theme: theme) }
+
+    before { proposal }
+
+    def version
+      described_class.new(ProjektPhase.find(phase.id)).version
+    end
+
+    it "changes with everything that is shown" do
+      changes = {
+        "an edited contribution" => -> { proposal.update!(description: "Etwas ganz anderes") },
+        "an edited answer" => -> { theme.update!(response: "Neu") },
+        "a published answer" => -> { theme.publish_response! },
+        "an edited title" => -> { theme.update!(title: "Anders") },
+        "another author" => -> { proposal.update_columns(author_id: create(:user).id) },
+        "a moved passage" => -> { statement("Baum").update_columns(end_pos: 3) },
+        "a hidden contribution" => -> { proposal.hide },
+        "a withdrawn approval" => -> { theme.withdraw_approval! }
+      }
+
+      changes.each do |name, change|
+        before = version
+        change.call
+        expect(version).not_to eq(before), "still the same after #{name}"
+      end
+    end
+
+    it "stays the same for a contribution that is in no approved theme" do
+      expect { create(:proposal, projekt_phase: phase, admin_accepted: true) }.not_to(change { version })
+    end
+
+    it "is read for comments and budget investments as well" do
+      [create(:comment_phase, active: true), create(:budget_phase, active: true)].each do |other|
+        expect(described_class.new(other).version).to be_present
+      end
+    end
+  end
+
   it "gives out an answer only once it is published" do
     theme.update!(response: "Wir pflanzen.")
     read_proposal(phase, "Baum", theme: theme)

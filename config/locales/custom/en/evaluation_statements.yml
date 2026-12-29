@@ -53,6 +53,7 @@ en:
         approved_on: "Approved on %{date}."
         losses:
           text: "This will be lost: %{list}."
+          public: The current themes disappear from the project page until you approve the new ones.
           corrections:
             one: 1 correction
             other: "%{count} corrections"
@@ -141,6 +142,7 @@ en:
           approve_all_confirm:
             one: Approve one theme? It can then be used in the PDF report and in the key findings.
             other: "Approve %{count} themes? They can then be used in the PDF report and in the key findings."
+          approve_all_public: They will also appear on the project page at once.
           empty_title: No themes yet
           empty_text: “Refresh” groups the statements into themes. You can also create themes yourself.
         unassigned:
@@ -191,13 +193,33 @@ en:
           no_summary: No summary yet.
           withdraw: Withdraw approval
           response_title: What follows from this
-          response_label: Answer of the administration
-          response_hint: What happens with these statements? The answer is only visible in the administration area.
-          save_response: Save answer
           statements_title: Statements on this theme
           empty_title: No statements
           empty_text: Move statements here from other themes or from “Unassigned”.
+        public_state:
+          shown: Approved themes appear on the project page at once, with the passages from the contributions.
+          hidden: The themes are hidden on the project page. Only you can see approved themes.
+          change: Change visibility
+        response:
+          label: Answer of the administration
+          hint: What happens with these statements? Saving does not publish the answer.
+          hint_published: The answer is published. Changes are public as soon as you save them.
+          save: Save answer
+          publish: Publish answer
+          publish_confirm: Publish the saved answer? Changes you have not saved yet will be lost.
+          withdraw: Withdraw publication
+          states:
+            unpublished: Not published. The answer is only visible in the administration area.
+            not_approved: Published, but not visible yet because the theme is not approved.
+            themes_hidden: Published, but not visible yet because the themes are hidden on the project page.
+            public: Visible on the project page.
+        publish_response:
+          published: The answer has been published.
+          empty: There is no answer yet. Please save one first.
+        withdraw_response:
+          withdrawn: The answer is no longer public.
         edit_theme:
+          public_at_once: This theme is visible on the project page. Changes to the title and the summary are public as soon as you save them.
           title: Edit, merge or delete
           theme_title: Title
           summary: Summary
@@ -208,7 +230,8 @@ en:
           merge: Merge
           merge_confirm: >
             Merge “%{title}” with the chosen theme? Its summary and answer are
-            added there. The chosen theme has to be approved again afterwards.
+            added there. The chosen theme has to be approved again afterwards,
+            and its answer has to be published again.
           delete: Delete theme
           delete_confirm: >
             Delete “%{title}”? Its title, summary and answer will be lost. Its
@@ -244,3 +267,33 @@ en:
           restore: Restore statement
           dismissed_title: This statement is discarded
           dismissed_text: It does not count towards any theme and is not part of any export.
+  custom:
+    evaluation_themes:
+      title: What was it about?
+      note: Evaluated with the help of AI and approved by the editorial team
+      figures:
+        contributions:
+          one: contribution
+          other: contributions
+        statements:
+          one: statement
+          other: statements
+        themes:
+          one: theme
+          other: themes
+      counted:
+        statements:
+          one: 1 statement
+          other: "%{count} statements"
+        people:
+          one: 1 person
+          other: "%{count} people"
+      theme_figures: "%{statements} by %{people}"
+      response: What follows from it
+      passages: From the contributions
+      more:
+        one: Show 1 more passage
+        other: "Show %{count} more passages"
+      more_of: 'on the theme “%{title}”'
+      mark: marked passage
+      comment: Comment of %{date}

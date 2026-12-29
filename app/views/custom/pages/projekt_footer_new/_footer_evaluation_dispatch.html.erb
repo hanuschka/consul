@@ -16,7 +16,15 @@
       class="js-footer-tab-content <%= 'js-studio-hide-on-preview' if !footer_evaluation_tab_public_visible?(@projekt_phase, eval_tab) %>"
       data-visibility-group="<%= eval_tab %>"
     >
-      <%= render "custom/pages/projekt_footer_new/evaluation_content", only_tab: eval_tab %>
+      <% if eval_tab == "ai" && (themes = footer_evaluation_themes(@projekt_phase)) %>
+        <%= render "custom/pages/projekt_footer_new/evaluation_themes", projekt_phase: @projekt_phase, themes: themes %>
+      <% end %>
+
+      <% if footer_evaluation_analysis_shown?(@projekt_phase, eval_tab) %>
+        <div class="<%= class_names("js-footer-evaluation-analysis", "js-studio-hide-on-preview": !footer_evaluation_analysis_public?(@projekt_phase, eval_tab)) %>">
+          <%= render "custom/pages/projekt_footer_new/evaluation_content", only_tab: eval_tab %>
+        </div>
+      <% end %>
     </div>
   <% end %>
 <% end %>

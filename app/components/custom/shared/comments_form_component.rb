@@ -59,16 +59,30 @@ class Shared::CommentsFormComponent < ApplicationComponent
       @permission_problem_key ||= projekt_phase.permission_problem(current_user) || record_permission_problem_key
     end
 
+    # Staff may always comment. In the user view of the admin topbar the note a
+    # citizen gets stands in place of the form.
+    def user_view_permission_problem_key
+      if projekt_phase.present? && permission_problem_key.blank?
+        @user_view_permission_problem_key ||= helpers.user_view_permission_problem(projekt_phase)
+      end
+    end
+
+    def staff_form_class
+      if user_view_permission_problem_key.present?
+        "js-studio-hide-on-preview"
+      end
+    end
+
     def record_permission_problem_key
       return if current_user&.administrator? || current_user&.projekt_manager?
 
       :investment_unfeasible if record.is_a?(Budget::Investment) && record.unfeasible? && record.valuation_finished?
     end
 
-    def cannot_vote_text
-      return nil if permission_problem_key.blank?
+    def cannot_vote_text(problem_key = permission_problem_key)
+      return nil if problem_key.blank?
 
-      message = sanitize(t(path_to_key,
+      message = sanitize(t(path_to_key(problem_key),
                sign_in: link_to_signin(projekt_phase: projekt_phase), sign_up: link_to_signup,
                guest_sign_in: link_to_guest_signin,
                enter_missing_user_data: link_to_enter_missing_user_data(projekt_phase: projekt_phase),
@@ -80,17 +94,17 @@ class Shared::CommentsFormComponent < ApplicationComponent
                restricted_streets: projekt_phase.street_restrictions_formatted,
                individual_group_values: projekt_phase.individual_group_value_restriction_formatted
       ))
-      return message unless permission_problem_key.in?(%i[not_logged_in guest_not_logged_in])
+      return message unless problem_key.in?(%i[not_logged_in guest_not_logged_in])
 
       safe_join([message, link_to_sms_signin(projekt_phase: projekt_phase)].compact, " ")
     end
 
-    def path_to_key
+    def path_to_key(problem_key)
       if record.respond_to?(:projekt_phase) &&
-        I18n.exists?("custom.projekt_phases.permission_problem.commenting.#{record.projekt_phase.name}.#{permission_problem_key}")
-        "custom.projekt_phases.permission_problem.commenting.#{record.projekt_phase.name}.#{permission_problem_key}"
+        I18n.exists?("custom.projekt_phases.permission_problem.commenting.#{record.projekt_phase.name}.#{problem_key}")
+        "custom.projekt_phases.permission_problem.commenting.#{record.projekt_phase.name}.#{problem_key}"
       else
-        "custom.projekt_phases.permission_problem.commenting.shared.#{permission_problem_key}"
+        "custom.projekt_phases.permission_problem.commenting.shared.#{problem_key}"
       end
     end
 

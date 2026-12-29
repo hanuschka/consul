@@ -6,38 +6,21 @@ en:
           title: Create new question
           bundle_title: Create new question bundle
           nested_title: Create new sub-question
-          matrix_title: Create new matrix question
         edit:
           title: Edit question
           bundle_title: Edit question bundle
           nested_title: Edit sub-question
           matrix_title: Edit matrix question
         matrix:
-          title: Table
-          switch_hint: >
-            Shows the sub-questions of this bundle as one table: every sub-question is a row, the
-            shared answers are the columns above. On phones the rows open one after another, and the
-            results appear as one table as well. Switch it on when several statements are rated with
-            the same answers, for example from "very important" to "not important".
-          blocked: "A table is not possible: %{reason}"
-          drifted_title: Not shown as a table
-          drifted: >
-            This bundle is set to be shown as a table but appears stacked, because its sub-questions
-            no longer match: %{reason} Align the sub-questions or switch the table off.
-          shown_as_table: >
-            This question appears as a table: the sub-questions are the rows, their shared answers
-            the columns. Edit rows and answers together under "Edit matrix question", so that every
-            row keeps the same answers.
           edit: Edit matrix question
           locked_title: The poll already has participants
           locked: >
             You can still add rows and answers. Renaming or removing rows and answers and changing
-            the kind of choice is no longer possible here, because the votes given are tied to them.
-            Fix a typo in a row on the page of that sub-question.
+            the kind of choice is no longer possible, because the votes given are tied to them.
           rows_label: Rows
           rows_hint: >
-            One statement or question per line, e.g. "Groceries". Every line becomes a sub-question
-            with the answers below; the order here is the order in the table.
+            One statement or question per line, e.g. "Groceries". The order here is the order of the
+            rows in the table.
           answers_label: Answers (columns)
           answers_hint: >
             One answer per line, e.g. "very important". Every row gets the same answers in this
@@ -65,9 +48,6 @@ en:
             locked: >
               The poll already has participants. Rows and answers can therefore no longer be renamed
               or removed, and the kind of choice stays. Only add new rows or answers.
-            rows_in_use: >
-              A row you want to remove is used by another question for contextualization. Remove the
-              contextualization there first.
             invalid: The matrix question could not be saved. Please check rows and answers.
         show:
           edit_question: Edit question
@@ -100,11 +80,21 @@ en:
             actions: Actions
         destroy:
           success: Question deleted successfully.
+          context_in_use:
+            one: >
+              This question cannot be deleted because the question %{questions} uses its answers as
+              context. Choose "%{none}" under "%{field}" there first, then delete this question.
+            other: >
+              This question cannot be deleted because the questions %{questions} use its answers as
+              context. Choose "%{none}" under "%{field}" there first, then delete this question.
         contexted_clones:
           skipped: >
             The contextualized copies were not updated automatically because this poll already has
             votes. While real votes exist, the contextualized questions can no longer be updated
             automatically.
+          test_votes_discarded: >
+            The contextualized questions were rebuilt. The test votes already cast on them were
+            discarded.
         form:
           bundle_title: Topic bundle
           title_placeholder: "e.g. Which measure do you support?"

@@ -47,6 +47,8 @@ module ContentBlocksHelper
         sanitized_body = process_iframe_embeds(sanitized_body)
       end
 
+      sanitized_body = content_block_image_credits(sanitized_body)
+
       sanitized_default_content = prepare_default_content(default_content)
 
       res = build_inline_editable_block(
@@ -66,7 +68,7 @@ module ContentBlocksHelper
         res = process_iframe_embeds(res)
       end
 
-      res = AdminWYSIWYGSanitizer.new.sanitize(res)
+      res = content_block_image_credits(AdminWYSIWYGSanitizer.new.sanitize(res))
 
       if res.include?("{{projekt_map}}")
         res = process_shortcodes(res, projekt: projekt).html_safe
@@ -244,6 +246,8 @@ module ContentBlocksHelper
 
     without_empty_tags = body.gsub(/<br\s*\/?>/, "")
     without_empty_tags = without_empty_tags.gsub(/<\/?(p|div|span)(\s[^>]*)?>/, "")
+    # A non-breaking space may be stored as the character or as the entity.
+    without_empty_tags = without_empty_tags.gsub(/&(nbsp|#160|#xa0);/i, "")
     without_empty_tags = without_empty_tags.gsub(/[\s\u00A0]/, "")
     without_empty_tags.blank?
   end

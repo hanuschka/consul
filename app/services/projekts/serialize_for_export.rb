@@ -8,20 +8,14 @@ class Projekts::SerializeForExport < ApplicationService
   end
 
   def call
-    Projekts::Exporting::SanitizeBundle.call(
+    bundle = Projekts::Exporting::SanitizeBundle.call(
       bundle: Projekts::SerializeForCopy.call(source: source)
-    ).merge("source" => source_descriptor)
+    )
+
+    bundle.merge("source" => bundle["source"].merge("exported_at" => Time.current.iso8601))
   end
 
   private
 
     attr_reader :source
-
-    def source_descriptor
-      {
-        "projekt_id" => source.id,
-        "page_slug" => source.page&.slug,
-        "exported_at" => Time.current.iso8601
-      }
-    end
 end

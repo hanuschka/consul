@@ -86,8 +86,12 @@ RSpec.describe 'Configuration Pages API', type: :request, openapi_spec: 'v1/swag
       landing_nav_position: { type: :integer, nullable: true },
       landing_show_in_top_nav: { type: :boolean },
       landing_hide_title_and_subtitle: { type: :boolean },
+      landing_header_title_large: { type: :boolean },
       landing_site_logo_follow_to_landing_page: { type: :boolean },
-      landing_navigation_link_color: { type: :string, example: '#000000' },
+      landing_navigation_link_color: { type: :string, example: '#1b1f24' },
+      landing_navigation_over_header: {
+        type: :string, enum: SiteCustomization::Page::NAVIGATION_OVER_HEADER_STYLES, example: 'veil'
+      },
       brand_color: { type: :string, nullable: true, example: '#004a83' },
       projekt_id: { type: :integer, nullable: true },
       translations: translations_response_schema.call(landing_translation_properties),
@@ -121,10 +125,17 @@ RSpec.describe 'Configuration Pages API', type: :request, openapi_spec: 'v1/swag
           status: { type: :string, enum: SiteCustomization::Page::VALID_STATUSES },
           landing_show_in_top_nav: { type: :boolean },
           landing_hide_title_and_subtitle: { type: :boolean },
+          landing_header_title_large: { type: :boolean },
           landing_site_logo_follow_to_landing_page: { type: :boolean },
           landing_navigation_link_color: {
             type: :string, nullable: true, pattern: TypedValueParser::COLOR_FORMAT.source,
-            description: 'Hex colour; empty resets it to #000000'
+            description: 'Hex colour; empty resets it to #1b1f24'
+          },
+          landing_navigation_over_header: {
+            type: :string, enum: SiteCustomization::Page::NAVIGATION_OVER_HEADER_STYLES,
+            description: 'Whether a light veil, a dark veil or none sits behind the navigation on the ' \
+                         'header image: veil, veil_dark or clear. The text colour is ' \
+                         'landing_navigation_link_color'
           },
           brand_color: { type: :string, nullable: true, pattern: TypedValueParser::COLOR_FORMAT.source },
           translations: translations_request_schema.call(landing_translation_properties),
@@ -455,6 +466,7 @@ RSpec.describe 'Configuration Pages API', type: :request, openapi_spec: 'v1/swag
             landing_page: {
               status: 'published',
               landing_navigation_link_color: '',
+              landing_navigation_over_header: 'clear',
               translations: { de: { subtitle: 'Gemeinsam unterwegs' } },
               remove_attachments: ['landing_site_logo_for_white_background']
             }
@@ -469,7 +481,8 @@ RSpec.describe 'Configuration Pages API', type: :request, openapi_spec: 'v1/swag
                                .detect { |audit| audit.audited_changes.key?('landing_site_logo_for_white_background') }
 
           expect(landing_page.status).to eq('published')
-          expect(landing_page.landing_navigation_link_color).to eq('#000000')
+          expect(landing_page.landing_navigation_link_color).to eq('#1b1f24')
+          expect(landing_page.landing_navigation_over_header).to eq('clear')
           expect(landing_page.subtitle).to eq('Gemeinsam unterwegs')
           expect(landing_page.landing_site_logo_for_white_background).not_to be_attached
           expect(removal_audit.audited_changes['landing_site_logo_for_white_background'].last).to be_nil

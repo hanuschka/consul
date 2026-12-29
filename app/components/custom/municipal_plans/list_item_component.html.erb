@@ -4,7 +4,10 @@
     <%= render Resources::PillsComponent.new(resource: municipal_plan) %>
   <% end %>
 
-  <% c.with_image(image: municipal_plan.image, image_placeholder_icon_class: "fa-clipboard-list", resource: municipal_plan) %>
+  <%# Without images the card has no picture area at all, not an empty placeholder. %>
+  <% if helpers.municipal_plans_images? %>
+    <% c.with_image(image: municipal_plan.image, image_placeholder_icon_class: "fa-clipboard-list", resource: municipal_plan) %>
+  <% end %>
 
   <% if topics.any? %>
     <% c.with_subheading do %>
@@ -28,6 +31,11 @@
   <% end %>
 
   <% c.with_footer_section do %>
-    <%= link_to t("custom.municipal_plans.index.to_municipal_plan"), helpers.municipal_plan_path(municipal_plan), class: "button -grey", tabindex: "-1", data: { turbolinks: false }, aria: { hidden: true } %>
+    <%# The title is the link of the card for keyboard and screen reader; this line says the
+        same to the eye and takes the click, as on the card of a project. %>
+    <%= link_to(helpers.municipal_plan_path(municipal_plan), class: "dt-card-go", tabindex: "-1", data: { turbolinks: false }, aria: { hidden: true }) do %>
+      <span><%= t("custom.municipal_plans.index.to_municipal_plan") %></span>
+      <i class="fas fa-arrow-right"></i>
+    <% end %>
   <% end %>
 <% end %>

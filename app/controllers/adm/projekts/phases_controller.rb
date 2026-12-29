@@ -456,9 +456,15 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
           { name: @projekt_phase.title },
           { name: t(".title") }
         ]
+
+        if @poll.test_mode?
+          @booth_voters_count = @poll.booth_voters_count
+        end
       end
       format.csv do
-        send_data CsvServices::PollIndividualAnswersExporter.call(@poll),
+        address_grouping = ::RegisteredAddress::Grouping.find_by(key: params[:address_grouping].to_s)
+
+        send_data CsvServices::PollIndividualAnswersExporter.call(@poll, address_grouping: address_grouping),
           filename: "poll_#{@poll.id}_individual_answers-#{Time.zone.today}.csv"
       end
     end

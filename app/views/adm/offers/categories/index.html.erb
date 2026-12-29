@@ -1,16 +1,16 @@
-<%= content_for :title, t(".title") %>
+<%= content_for :title, @group.name %>
 
-<%= render Adm::HeaderComponent.new(title: t(".title"), breadcrumbs: @breadcrumbs) do |header| %>
+<%= render Adm::HeaderComponent.new(title: @group.name, breadcrumbs: @breadcrumbs) do |header| %>
   <% header.with_hint do %>
     <p class="adm-hint__text"><%= t(".page_hint") %></p>
   <% end %>
 <% end %>
 
-<%= render Adm::TabsComponent.new(tabs: Offer::Category::KINDS.map { |kind|
+<%= render Adm::TabsComponent.new(tabs: @groups.map { |group|
   {
-    label: t("activerecord.attributes.offer/category.kinds.#{kind}"),
-    url: adm_offers_categories_path(kind: kind),
-    current: kind == @kind
+    label: group.name,
+    url: adm_offers_categories_path(group_id: group.id),
+    current: group == @group
   }
 }) %>
 
@@ -21,17 +21,17 @@
 %>
 
 <div class="kern-container my-5">
-  <%= new_resource_link(new_adm_offers_category_path(kind: @kind), t(".new_category")) %>
+  <%= new_resource_link(new_adm_offers_category_path(group_id: @group.id), t(".new_category")) %>
 
   <%= render Adm::IndexTableComponent.new(
-        turbo_frame_id: "offer_categories_#{@kind}_table",
+        turbo_frame_id: "offer_categories_#{@group.id}_table",
         records: @categories,
         headers: headers,
         column_count: 3,
         body_html_options: {
           data: {
             controller: "sortable",
-            "sortable-url-value": order_categories_adm_offers_categories_path(kind: @kind)
+            "sortable-url-value": order_categories_adm_offers_categories_path(group_id: @group.id)
           }
         },
         empty_state: {

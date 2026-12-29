@@ -48,5 +48,10 @@
       <%= image.title.presence || image.data_file_name %>
     </p>
     <div class="file-upload-manager-dialog--item-alt"><%= image.alt_text %></div>
+    <% if image.credits.present? %>
+      <div class="file-upload-manager-dialog--item-credits">
+        <span class="show-for-sr"><%= t("files.info_modal.credits") %>: </span><%= image.credits %>
+      </div>
+    <% end %>
   </div>
 </div>

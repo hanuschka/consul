@@ -34,7 +34,11 @@
     <%= link_to truncate(deficiency_report.title.presence || t("adm.deficiency_reports.deficiency_reports.index.untitled"), length: 25), adm_deficiency_reports_deficiency_report_path(deficiency_report), class: "kern-link", title: deficiency_report.title, data: { turbo_frame: "_top" } %>
     <% if deficiency_report.hidden? %>
       <div class="mt-1">
-        <span class="kern-badge kern-badge--danger kern-badge--small"><%= t("adm.deficiency_reports.deficiency_reports.index.hidden_state.hidden") %></span>
+        <%= kern_badge(
+          t("adm.deficiency_reports.deficiency_reports.index.hidden_state.hidden"),
+          style: :danger,
+          size: :small
+        ) %>
       </div>
     <% end %>
   </th>

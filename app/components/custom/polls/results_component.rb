@@ -30,13 +30,24 @@ class Polls::ResultsComponent < ApplicationComponent
     end
   end
 
-  # People per question who answered online, for all questions in one query.
+  # People per question, and per row of a matrix question, who answered online.
   def respondents
-    @respondents ||= Poll::Answer
-      .where(question_id: question_ids)
-      .group(:question_id)
-      .distinct
-      .count(:author_id)
+    @respondents ||= begin
+      per_question = Poll::Answer
+        .where(question_id: question_ids)
+        .group(:question_id)
+        .distinct
+        .count(:author_id)
+
+      per_row = Poll::Answer
+        .where(question_id: question_ids)
+        .where.not(row_id: nil)
+        .group(:row_id)
+        .distinct
+        .count(:author_id)
+
+      per_question.merge(per_row.transform_keys { |row_id| "row-#{row_id}" })
+    end
   end
 
   # What the administration wrote under a question, by the id of the question, for all
@@ -55,19 +66,11 @@ class Polls::ResultsComponent < ApplicationComponent
     @details ||= can?(:results, poll) || can?(:stats, poll)
   end
 
-  # The bundles shown as one table (CON-3628), by id, for all questions in one query.
+  # The matrix questions, shown as one table, by id.
   def matrix_ids
-    @matrix_ids ||= begin
-      bundle_ids = (phase.dig("stats", "polls") || []).flat_map do |poll_data|
-        questions(poll_data).filter_map { |question| question["id"] if question["nested_questions"].present? }
-      end
-
-      Poll::Question.where(id: bundle_ids, matrix: true)
-        .includes(nested_questions: [:translations, :votation_type,
-                                    { question_answers: [:translations, :images, :documents, :videos] }])
-        .select(&:show_as_matrix?)
-        .to_set(&:id)
-    end
+    @matrix_ids ||= (phase.dig("stats", "polls") || []).flat_map do |poll_data|
+      questions(poll_data).filter_map { |question| question["id"] if question["vote_type"] == "matrix" }
+    end.to_set
   end
 
   private
@@ -77,6 +80,6 @@ class Polls::ResultsComponent < ApplicationComponent
         questions(poll_data).flat_map do |question|
           [question["id"]] + (question["nested_questions"] || []).map { |nested| nested["id"] }
         end
-      end
+      end.grep(Integer)
     end
 end

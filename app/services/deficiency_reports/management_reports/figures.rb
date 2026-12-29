@@ -27,10 +27,17 @@ module DeficiencyReports
           reports.where(created_at: @period)
         end
 
+        # The period of the same length right before this one.
+        def previous_period
+          (@period.begin - (@period.end - @period.begin))...@period.begin
+        end
+
         def incoming_and_closed
           {
             "incoming" => incoming.count,
-            "closed" => reports.closed.where(status_changed_at: @period).count
+            "closed" => reports.closed.where(status_changed_at: @period).count,
+            "incoming_previous_period" => reports.where(created_at: previous_period).count,
+            "closed_previous_period" => reports.closed.where(status_changed_at: previous_period).count
           }
         end
 
@@ -56,7 +63,20 @@ module DeficiencyReports
           {
             "open" => reports.not_closed.count,
             "overdue" => reports.overdue.count
-          }
+          }.merge(previous_open_and_overdue)
+        end
+
+        # How many reports were open or overdue at an earlier time cannot be counted
+        # afterwards, so these come from the report that ended when this one starts.
+        # A profile changed since then may cover other reports, which rules it out.
+        def previous_open_and_overdue
+          previous = @profile.management_reports.completed
+                             .where(period_end: @period.begin, generated_at: @profile.updated_at..)
+                             .newest_first.first
+          data = previous&.figures&.dig("open_and_overdue")
+          return {} if data.blank?
+
+          { "open_previous_period" => data["open"], "overdue_previous_period" => data["overdue"] }
         end
 
         def notable_items

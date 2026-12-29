@@ -9,7 +9,7 @@ class Adm::Offers::ProvidersController < Adm::Offers::BaseController
     @pagy, @providers = pagy(
       Adm::OfferProvidersQuery.new(
         policy_scope(Offer::Provider, policy_scope_class: Adm::Offers::ProviderPolicy::Scope)
-          .includes(:users, :offers),
+          .includes(:users, :offers, :image),
         params
       ).call
     )
@@ -71,6 +71,9 @@ class Adm::Offers::ProvidersController < Adm::Offers::BaseController
     end
 
     def provider_params
-      params.require(:offer_provider).permit(:name, :email_list)
+      params.require(:offer_provider).permit(
+        :name, :email_list,
+        image_attributes: [:id, :attachment, :cached_attachment, :user_id, :_destroy]
+      )
     end
 end

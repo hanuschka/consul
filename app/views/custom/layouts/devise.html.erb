@@ -8,9 +8,10 @@
 
   <% if Setting.new_design_enabled? %>
     <body class="<%= yield(:body_class) %> custom-new-design public">
+      <%= render "layouts/skip_links" %>
       <%= render "layouts/header", with_subnavigation: true %>
       <%= render "layouts/flash" %>
-      <div class="wrapper">
+      <div id="main-content" class="wrapper" tabindex="-1">
         <%= yield %>
       </div>
       <div class="footer">

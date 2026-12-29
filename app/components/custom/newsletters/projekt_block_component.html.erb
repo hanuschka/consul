@@ -1,0 +1,68 @@
+<table border="0" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">
+  <% if intro.present? %>
+    <tr>
+      <td align="left" style="padding:0 0 20px 0;">
+        <p style="<%= text_style %>"><%= intro %></p>
+      </td>
+    </tr>
+  <% end %>
+  <% if image? %>
+    <tr>
+      <td align="center" style="padding:0 0 20px 0;">
+        <img
+          src="<%= image_url %>"
+          alt=""
+          width="<%= CONTENT_WIDTH %>"
+          style="display:block;width:100%;max-width:<%= CONTENT_WIDTH %>px;height:auto;border:0;text-decoration:none;"
+        />
+      </td>
+    </tr>
+  <% end %>
+  <tr>
+    <td align="left" style="padding:0 0 12px 0;">
+      <h2 style="margin:0;padding:0;font-family:<%= FONT_FAMILY %>;font-size:22px;line-height:1.3;font-weight:bold;color:<%= brand_color %>;">
+        <%= title %>
+      </h2>
+    </td>
+  </tr>
+  <% if description.present? %>
+    <tr>
+      <td align="left" style="padding:0 0 16px 0;">
+        <p style="<%= text_style %>"><%= description %></p>
+      </td>
+    </tr>
+  <% end %>
+  <% if runtime.present? || current_phase_titles.any? %>
+    <tr>
+      <td align="left" style="padding:0 0 20px 0;">
+        <% if runtime.present? %>
+          <p style="<%= text_style %>">
+            <strong style="color:<%= brand_color %>;"><%= block_text("runtime_label") %>:</strong>
+            <%= runtime %>
+          </p>
+        <% end %>
+        <% if current_phase_titles.any? %>
+          <p style="<%= text_style %>">
+            <strong style="color:<%= brand_color %>;"><%= current_phases_label %>:</strong>
+            <%= current_phase_titles.join(", ") %>
+          </p>
+        <% end %>
+      </td>
+    </tr>
+  <% end %>
+  <tr>
+    <td align="left" style="padding:0;">
+      <table border="0" cellpadding="0" cellspacing="0" style="border-collapse:separate;">
+        <tr>
+          <td align="center" style="background-color:<%= brand_color %>;border-radius:4px;padding:12px 28px;">
+            <a
+              href="<%= projekt_url %>"
+              target="_blank"
+              style="color:#ffffff;text-decoration:none;font-family:<%= FONT_FAMILY %>;font-size:16px;font-weight:bold;line-height:1;display:inline-block;"
+            ><%= block_text("button") %></a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>

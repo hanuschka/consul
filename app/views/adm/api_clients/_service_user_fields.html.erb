@@ -27,7 +27,7 @@
   hint: t("adm.api_clients.form.service_user_avatar_description"),
   stacked: true
 ) do %>
-  <%= render Kern::Form::ImageableImageComponent.new(form: form, show_actions: false, crop: true, crop_aspect_ratio: 1) %>
+  <%= render Kern::Form::ImageableImageComponent.new(form: form, show_actions: false, crop: true, crop_aspect_ratio: 1, credits: false) %>
 <% end %>
 
 <%= render Kern::FormFieldComponent.new(

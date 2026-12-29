@@ -7,7 +7,7 @@
 <% planned = @survey["planned"] == true && @survey["starts_on"].present? %>
 <% published = @survey["current_version"].present? || @survey["current_version_id"].present? %>
 <% open_disabled = @survey["current_version_id"].nil? %>
-<% badge_variants = { "open" => "kern-badge--success", "closed" => "kern-badge--warning", "draft" => "kern-badge--info" } %>
+<% badge_styles = { "open" => :success, "closed" => :warning, "draft" => :info } %>
 <% badge_icons = { "open" => "radio_button_checked", "closed" => "pause_circle", "draft" => "radio_button_unchecked", "archived" => "inventory_2" } %>
 <% responses = t("#{scope}.responses_count", count: @survey["responses_count"].to_i) %>
 <%# All versions count in responses_count; the answers on the questions as they are now can be fewer. %>
@@ -65,15 +65,17 @@
     <% end %>
     <p class="<%= lifecycle_action ? "mt-3" : "" %> mb-0" data-mitmachbox-status>
       <% if planned %>
-        <span class="kern-badge kern-badge--info">
-          <span class="material-symbols-outlined" aria-hidden="true">event</span>
-          <span class="kern-label"><%= t("#{overview_scope}.planned_badge", date: l(Date.parse(@survey["starts_on"]), format: :date_only)) %> · <%= responses %></span>
-        </span>
+        <%= kern_badge(
+          safe_join([t("#{overview_scope}.planned_badge", date: l(Date.parse(@survey["starts_on"]), format: :date_only)), responses], " · "),
+          style: :info,
+          leading: tag.span("event", class: "material-symbols-outlined", aria: { hidden: true })
+        ) %>
       <% else %>
-        <span class="kern-badge <%= badge_variants[state] %>">
-          <span class="material-symbols-outlined" aria-hidden="true"><%= badge_icons[state] %></span>
-          <span class="kern-label"><%= t("#{scope}.status_badges.#{state}") %> · <%= responses %></span>
-        </span>
+        <%= kern_badge(
+          safe_join([t("#{scope}.status_badges.#{state}"), responses], " · "),
+          style: badge_styles[state],
+          leading: tag.span(badge_icons[state], class: "material-symbols-outlined", aria: { hidden: true })
+        ) %>
       <% end %>
     </p>
     <% if lifecycle_action && state != "open" && open_disabled %>
@@ -111,15 +113,13 @@
             <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
           <% end %>
           <% if current %>
-            <span class="kern-badge kern-badge--primary" aria-current="step">
-              <strong class="kern-label"><%= label %></strong>
-            </span>
+            <%= kern_badge(tag.strong(label), style: :primary, aria: { current: "step" }) %>
           <% elsif phase %>
             <%= link_to mitmachbox_overview_adm_projekts_phase_path(phase), class: "kern-badge" do %>
               <span class="kern-label"><%= label %></span>
             <% end %>
           <% else %>
-            <span class="kern-badge"><span class="kern-label"><%= label %></span></span>
+            <%= kern_badge(label) %>
           <% end %>
         </li>
       <% end %>

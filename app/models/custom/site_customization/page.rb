@@ -13,7 +13,17 @@ include MachineTranslatable
   AUDITED_ATTRIBUTES = %i[
     slug status footer_position landing_show_in_top_nav landing_hide_title_and_subtitle
     landing_site_logo_follow_to_landing_page landing_navigation_link_color brand_color
+    landing_navigation_over_header landing_header_title_large
   ].freeze
+
+  # Whether a light veil, a dark veil or none sits behind the top navigation on the header image
+  # of the homepage or a landing page. The colour of the navigation is a setting of its own (link
+  # colour below).
+  NAVIGATION_OVER_HEADER_STYLES = %w[veil veil_dark clear].freeze
+
+  # Link colour of the top navigation over the header image, homepage and landing pages alike:
+  # the dark ink of the new design.
+  DEFAULT_NAVIGATION_LINK_COLOR = "#1b1f24".freeze
 
   # Footer and landing pages are instance configuration; projekt pages are
   # content saved by the studio editor far too often to keep every revision.
@@ -58,8 +68,23 @@ include MachineTranslatable
                    netiquette contact_us open_source accessibility_report].freeze
 
   validates :footer_key, uniqueness: true, inclusion: { in: FOOTER_KEYS }, allow_nil: true
+  validates :landing_navigation_over_header, inclusion: { in: NAVIGATION_OVER_HEADER_STYLES }
 
   scope :footer_pages, -> { where(footer_key: FOOTER_KEYS).reorder(:footer_position, :id) }
+
+  def self.adoptable_footer_page(key)
+    where(projekt_id: nil).find_by("lower(slug) = ?", key)
+  end
+
+  def self.available_footer_slug(key)
+    taken_slugs = where("lower(slug) LIKE ?", "#{sanitize_sql_like(key)}%").pluck(:slug).map(&:downcase)
+    return key if taken_slugs.exclude?(key)
+
+    (2..).each do |number|
+      slug = "#{key}-#{number}"
+      return slug if taken_slugs.exclude?(slug)
+    end
+  end
 
   def self.order_footer_pages(ordered_ids)
     pages_by_id = footer_pages.where(id: ordered_ids).index_by(&:id)

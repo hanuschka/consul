@@ -269,7 +269,13 @@ class MapLocation < ApplicationRecord
       lat = to_geo_json["features"].first["geometry"]["coordinates"][1]
       lon = to_geo_json["features"].first["geometry"]["coordinates"][0]
 
-      update_column(:geocoder_data, Geocoder.search([lat, lon]).first&.data)
+      data = if ::Geocoding::AddressLookup.available?
+               ::Geocoding::AddressLookup.nearest(lat, lon)&.geocoder_data || {}
+             else
+               Geocoder.search([lat, lon]).first&.data
+             end
+
+      update_column(:geocoder_data, data)
       update_column(:approximated_address, get_approximated_address)
     rescue StandardError => e
       Sentry.capture_exception(e)

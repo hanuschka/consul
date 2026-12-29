@@ -15,7 +15,7 @@ module SDG::TagList
     tags = record.send(association_name)
 
     if tags.respond_to?(:limit)
-      tags.order(:code).limit(limit)
+      tags.sorted.with_presentation.limit(limit)
     else
       tags.sort[0..(limit.to_i - 1)]
     end

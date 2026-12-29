@@ -42,6 +42,11 @@ class Budgets::Ballot::MineComponent < ApplicationComponent
       end
     end
 
+    # The button ends no vote, it only opens the confirmation (Budgets::Ballot::FinishedComponent).
+    def finish_button?
+      lines.any? && Budgets::Ballot::FinishedComponent.offered?(budget)
+    end
+
     # The same rule as the vote itself: whoever may no longer vote cannot take a vote back,
     # unless only money or votes have run out.
     def removable?(line)

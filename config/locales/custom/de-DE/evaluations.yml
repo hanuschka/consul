@@ -51,6 +51,36 @@ de:
           regenerate_phase_confirm: >
             Möchten Sie diese Phase wirklich neu generieren? Die bestehende
             Auswertung dieser Phase wird überschrieben.
+          ai_notices:
+            refresh_failed_title: Die letzte KI-Analyse ist fehlgeschlagen
+            refresh_failed_text: >
+              Zusammenfassung, Tonalität und Themengruppen wurden nicht
+              aktualisiert, Sie sehen den vorherigen Stand. Bitte generieren
+              Sie die KI-Analyse neu.
+            clustering_failed_title: Ein Teil der KI-Analyse ist fehlgeschlagen
+            clustering_failed_text: >
+              Nicht aktualisiert: %{sections}. Gab es dazu schon ein Ergebnis,
+              sehen Sie den vorherigen Stand. Bitte generieren Sie die
+              KI-Analyse neu.
+            shortened_title: Lange Texte wurden gekürzt
+            shortened_text:
+              one: >
+                Alle Beiträge zusammen sind zu lang für die KI-Analyse. Von
+                einem Beitrag wurden nur die ersten %{limit} Zeichen
+                berücksichtigt.
+              other: >
+                Alle Beiträge zusammen sind zu lang für die KI-Analyse. Von
+                %{count} Beiträgen wurden nur jeweils die ersten %{limit}
+                Zeichen berücksichtigt.
+            shortened_comments_text:
+              one: >
+                Alle Kommentare zusammen sind zu lang für die KI-Analyse. Von
+                einem Kommentar wurden nur die ersten %{limit} Zeichen
+                berücksichtigt.
+              other: >
+                Alle Kommentare zusammen sind zu lang für die KI-Analyse. Von
+                %{count} Kommentaren wurden nur jeweils die ersten %{limit}
+                Zeichen berücksichtigt.
           phase_download_pdf_button: PDF-Report erstellen
           download_csv_file: CSV-Datei herunterladen
           download_stats_pdf_button: Statistik-PDF exportieren…
@@ -106,6 +136,10 @@ de:
           answer_detail_close: "Schließen"
           answer_no_data: "Keine Daten verfügbar"
           bundle_question_caption: "Gebündelte Frage"
+          matrix_question_caption: "Matrixfrage"
+          matrix_row: "Zeile"
+          matrix_total_unique: "Antworten"
+          matrix_total_multiple: "Nennungen"
           open_contributions: Offene Beiträge
           avg_per_proposal: "Ø pro Vorschlag"
           ranking_by_supports: Ranking nach Unterstützungen

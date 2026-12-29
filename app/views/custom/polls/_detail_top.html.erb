@@ -5,7 +5,7 @@
 <% fallback_path = if @poll.related.present?
                       proposal_path(@poll.related)
                     elsif phase&.projekt&.page.present? && phase.projekt.visible_for?(current_user)
-                      page_path(phase.projekt.page.slug)
+                      page_path(phase.projekt.page.slug, projekt_phase_id: phase.id, anchor: "filter-subnav")
                     else
                       polls_path
                     end %>

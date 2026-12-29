@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_29_150000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_29_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -528,6 +528,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_150000) do
     t.text "search_text"
     t.text "review_result"
     t.datetime "edited_by_author_at"
+    t.datetime "rejection_email_sent_at"
     t.index ["administrator_id"], name: "index_budget_investments_on_administrator_id"
     t.index ["author_id"], name: "index_budget_investments_on_author_id"
     t.index ["budget_id", "external_source", "external_id"], name: "index_budget_investments_on_budget_and_external_id", unique: true, where: "(external_id IS NOT NULL)"

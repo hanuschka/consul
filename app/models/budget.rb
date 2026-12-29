@@ -305,6 +305,7 @@ class Budget < ApplicationRecord
       else
         Mailer.budget_investment_not_preselected(investment).deliver_later
       end
+      investment.update_column(:rejection_email_sent_at, investment.preselected? ? nil : Time.zone.now)
     end
   end
 

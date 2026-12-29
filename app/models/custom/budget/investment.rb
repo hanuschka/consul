@@ -20,7 +20,7 @@ class Budget
     # Online and physical supports of a proposal, for queries grouped by budget_investments.id.
     TOTAL_VOTES_SQL = <<~SQL.squish.freeze
       COALESCE(SUM(CASE WHEN votes.conditional = false THEN votes.vote_weight ELSE 0 END), 0)
-      + budget_investments.physical_votes
+      + COALESCE(budget_investments.physical_votes, 0)
     SQL
 
     delegate :projekt, :projekt_phase, :find_or_create_stats_version, :show_percentage_values_only?,
@@ -99,7 +99,7 @@ to: :budget
     end
 
     def total_votes
-      votes_for.where(conditional: false).sum(:vote_weight) + physical_votes
+      votes_for.where(conditional: false).sum(:vote_weight) + physical_votes.to_i
     end
 
     def total_ballot_votes
@@ -153,25 +153,35 @@ to: :budget
     end
 
     def selection_email_due?
-      feasible? && email_on_selected_pending? && !budget.reviewing_ballots? && !budget.finished?
+      feasible? && selection_news? && !budget.reviewing_ballots? && !budget.finished?
     end
 
     def send_selection_email
       return unless selection_email_due?
-      return update_column(:selection_email_deferred, true) unless selection_announced?
+      return update_column(:selection_email_deferred, true) unless valuation_finished? && selection_announced?
 
       if selected?
         Mailer.budget_investment_selected(self).deliver_later
       else
         Mailer.budget_investment_unselected(self).deliver_later
       end
-      update_columns(email_on_selected_sent_at: Time.zone.now, selection_email_deferred: false)
+      update_columns(email_on_selected_sent_at: Time.zone.now, selection_email_deferred: false,
+                     rejection_email_sent_at: selected? ? nil : Time.zone.now)
     end
 
     # The result of the review as everybody may see it: saved, it stays with the administration
     # until the valuation is finished.
     def public_feasibility
       valuation_finished? ? feasibility : "undecided"
+    end
+
+    # Whether the current selection is news to the author. rejection_email_sent_at is set while a rejection
+    # is the last thing they were told, by the preselection or the selection: no second one follows then,
+    # but a selection after all does.
+    def selection_news?
+      rejected = rejection_email_sent_at.present?
+
+      selected? ? email_on_selected_pending? || rejected : email_on_selected_pending? && !rejected
     end
 
     # Whether the author may hear about the selection yet, see Budget#non_selection_public?.

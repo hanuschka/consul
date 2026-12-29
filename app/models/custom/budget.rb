@@ -54,13 +54,14 @@ class Budget < ApplicationRecord
       next unless investment.budget && investment.selection_announced?
 
       investment.send_selection_email
-      investment.update_column(:selection_email_deferred, false) if investment.selection_email_deferred?
+      investment.update_column(:selection_email_deferred, false) unless investment.selection_email_due?
     end
   end
 
   # Tells the authors of proposals that nobody selected, also when nobody touched them. A week from the
   # start of the phase catches up on missed nights without mailing about phases long under way. While no
-  # proposal is selected at all, the selection has not been made yet.
+  # proposal is selected at all, the selection has not been made yet. An author who was already told that
+  # the proposal is not preselected gets no second rejection.
   def self.send_unselected_emails
     just_started = Budget::Phase.enabled.where(kind: SELECTION_ANNOUNCING_PHASES,
                                                starts_at: 7.days.ago.beginning_of_day..Time.zone.now)
@@ -68,7 +69,8 @@ class Budget < ApplicationRecord
     where(id: just_started.select(:budget_id)).find_each do |budget|
       next unless budget.non_selection_public? && budget.investments.selected.exists?
 
-      budget.investments.feasible.where(selected: false, email_on_selected_sent_at: nil)
+      budget.investments.valuation_finished_feasible
+            .where(selected: false, email_on_selected_sent_at: nil, rejection_email_sent_at: nil)
             .find_each(&:send_selection_email)
     end
   end

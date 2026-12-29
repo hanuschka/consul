@@ -26,9 +26,11 @@ module SimilarContributionsSupporting
     if match_resource.is_a?(::Budget::Investment)
       ::Budgets::Investments::VotesComponent.new(match_resource)
     else
+      # counter: the look of the redesign without the way to share, as on the detail page
       ::Proposals::NewVotesComponent.new(
         match_resource,
-        vote_url: vote_proposal_path(match_resource, value: "yes")
+        vote_url: vote_proposal_path(match_resource, value: "yes"),
+        counter: true
       )
     end
   end

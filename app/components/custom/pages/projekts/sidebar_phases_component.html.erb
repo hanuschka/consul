@@ -21,13 +21,13 @@
     </div>
   <% end %>
 
-  <% phases.each_with_index do |phase, index| %>
+  <% phases.each do |phase| %>
     <% next if phase.name == 'budget_phase' && phase.budget.blank? %>
     <% next unless phase.active? %>
 
     <% status_class = phase_status_class(phase) %>
     <% is_budget_phase = phase.name == 'budget_phase' && phase.budget.present? %>
-    <div class="sidebar-projekt-phase <%= status_class %>" <%= 'aria-expanded="true"'.html_safe if is_budget_phase %>>
+    <div class="sidebar-projekt-phase <%= status_class %>">
       <div class='sidebar-projekt-phase-status' aria-hidden="true">
         <% if status_class == "-completed" %>
           <i class="fas fa-check sidebar-projekt-phase-status-icon"></i>
@@ -40,7 +40,7 @@
           onclick: "$('#footer-content').addClass('show-loader');",
           class: "sidebar-projekt-phase-link js-remote-link-push-state js-sidebar-phase-link",
           data: {
-            index: index - 1,
+            index: footer_tab_index(phase),
             remote: true,
             "footer-tab-back-url": page_path(@projekt.page.slug, projekt_phase_id: phase.id, anchor: "projekt-footer"),
           } do %>
@@ -52,15 +52,27 @@
         <span class='sidebar-projekt-phase-duration'><%= phase_duration_text(phase) %></span>
 
         <% if is_budget_phase %>
-          <button type="button"
-                class='js-icon-toggle-budget-phases toggle-arrow js-prevent-key-scroll'
-                aria-expanded="true"
-                aria-label="<%= t('custom.links.projekts_filter.arrow_label') %>" >
-          </button>
+          <% steps = Pages::Projekts::SidebarBudgetPhasesComponent.new(phase.budget) %>
+          <% if steps.phases.any? %>
+            <% steps_id = "sidebar-budget-steps-#{phase.id}" %>
+            <%# Closed at first: a budget brings up to nine steps, which made this card the longest of the page. %>
+            <button type="button"
+                    class="sidebar-projekt-phase-steps-toggle js-icon-toggle-budget-phases js-prevent-key-scroll"
+                    aria-expanded="false"
+                    aria-controls="<%= steps_id %>">
+              <span class="sidebar-projekt-phase-steps-toggle--text">
+                <% if steps.current_phase %>
+                  <span class="sidebar-projekt-phase-steps-toggle--now"><%= t("custom.projekts.page.sidebar.phases.steps_now", name: steps.current_phase.name) %></span>
+                <% end %>
+                <span class="sidebar-projekt-phase-steps-toggle--count"><%= t("custom.projekts.page.sidebar.phases.steps_count", count: steps.phases.size) %></span>
+              </span>
+              <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
 
-          <div class='sidebar-projekt-budget-phases'>
-            <%= render Pages::Projekts::SidebarBudgetPhasesComponent.new(phase.budget) %>
-          </div>
+            <div class="sidebar-projekt-budget-phases" id="<%= steps_id %>">
+              <%= render steps %>
+            </div>
+          <% end %>
         <% end %>
       </div>
     </div>

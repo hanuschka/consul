@@ -6,6 +6,7 @@ en:
       copy: Copy
       edit: Edit
       delete: Delete
+      no_text: No text entered.
       created_at: Created on
       audits:
         title: Change log

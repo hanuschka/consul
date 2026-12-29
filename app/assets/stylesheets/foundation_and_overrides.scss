@@ -47,6 +47,25 @@
 @include foundation-tooltip;
 @include foundation-top-bar;
 @include foundation-visibility-classes;
+
+@each $size in (xlarge, xxlarge) {
+  .hide-for-#{$size} {
+    @include hide-for($size);
+  }
+
+  .show-for-#{$size} {
+    @include show-for($size);
+  }
+
+  .hide-for-#{$size}-only {
+    @include hide-for-only($size);
+  }
+
+  .show-for-#{$size}-only {
+    @include show-for-only($size);
+  }
+}
+
 @include foundation-float-classes;
 @include motion-ui-transitions;
 @include motion-ui-animations;

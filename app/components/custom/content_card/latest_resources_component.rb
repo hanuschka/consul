@@ -62,7 +62,7 @@ class ContentCard::LatestResourcesComponent < ApplicationComponent
     end
 
     def latest_debates
-      scoped_projekt_ids = Debate.scoped_projekt_ids_for_index(current_user)
+      scoped_projekt_ids = Debate.scoped_projekt_ids_for_index(helpers.listing_user)
 
       if @custom_page&.landing?
         scoped_projekt_ids = scoped_projekt_ids & landing_page_projekt_ids
@@ -75,16 +75,14 @@ class ContentCard::LatestResourcesComponent < ApplicationComponent
     end
 
     def latest_proposals
-      scoped_projekt_ids = Proposal.scoped_projekt_ids_for_index(current_user)
+      scoped_projekt_ids = Proposal.scoped_projekt_ids_for_index(helpers.listing_user)
 
       if @custom_page&.landing?
         scoped_projekt_ids = scoped_projekt_ids & landing_page_projekt_ids
       end
 
       Proposal
-        .published
-        .not_archived
-        .not_retired
+        .base_selection
         .with_current_projekt
         .meets_minimum_supports
         .merge(Projekt.show_in_homepage)
@@ -98,6 +96,7 @@ class ContentCard::LatestResourcesComponent < ApplicationComponent
         Budget::Investment
         .joins(budget: { projekt_phase: :projekt })
         .merge(Projekt.show_in_homepage)
+        .merge(Projekt.visible_for(helpers.listing_user))
         .where.not(budgets: { projekt_phase_id: nil })
 
       if @custom_page&.landing?
@@ -121,7 +120,7 @@ class ContentCard::LatestResourcesComponent < ApplicationComponent
       end
 
       DeficiencyReport
-        .accessible_by(current_ability)
+        .accessible_by(helpers.listing_ability)
         .order(created_at: :desc)
         .limit(@deficiency_reports_limit)
     end

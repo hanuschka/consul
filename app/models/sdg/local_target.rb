@@ -24,6 +24,15 @@ class SDG::LocalTarget < ApplicationRecord
     find_by!(code: code)
   end
 
+  # Targets break down the UN goals, so own goals leave none to show.
+  def self.active
+    SDG.own_goals? ? where("1 = 0") : all
+  end
+
+  def active?
+    !SDG.own_goals?
+  end
+
   private
 
     def set_related_goal

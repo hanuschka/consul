@@ -52,6 +52,40 @@ describe "Projekt evaluation PDF in /adm" do
     end
   end
 
+  context "with a matrix question" do
+    let(:voting_phase) { create(:voting_phase, projekt: projekt, active: true) }
+    let(:poll) { create(:poll, projekt_phase: voting_phase) }
+    let(:matrix) do
+      create(:poll_question, :matrix, poll: poll, title: "Wie wichtig?",
+                                      votation_type: VotationType.new(vote_type: :matrix, max_votes: 1))
+    end
+
+    before do
+      Polls::MatrixBuilder.new(matrix, rows: "Lebensmittel\nKleidung", answers: "wichtig\negal",
+                                       vote_type: "unique").call
+      option = matrix.question_answers.find { |answer| answer.title == "wichtig" }
+      matrix.answers.create!(author: create(:user), row: matrix.rows.first, question_answer: option,
+                             answer: option.title)
+      ProjektEvaluations::GenerateEvaluation.call(projekt)
+    end
+
+    it "prints the matrix as one plain table" do
+      printed = nil
+      allow(Grover).to receive(:new) do |html, **_options|
+        printed = html
+        instance_double(Grover, to_pdf: "%PDF-1.4")
+      end
+
+      get evaluation_pdf_adm_projekts_projekt_path(projekt)
+
+      expect(response).to have_http_status(:ok)
+      table = Nokogiri::HTML(printed).css("table.poll-question-matrix__table")
+      expect(table.size).to eq 1
+      expect(table.css("tbody th").map { |th| th.text.strip }).to eq %w[Lebensmittel Kleidung]
+      expect(table.css(".poll-answer-actions, turbo-frame, a")).to be_empty
+    end
+  end
+
   it "sends the admin back to the evaluation while there is no completed evaluation" do
     get evaluation_pdf_adm_projekts_projekt_path(projekt)
 

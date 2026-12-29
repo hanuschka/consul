@@ -1,0 +1,51 @@
+<%# What stands between the head and the first question: after a vote at the booth and
+    after the end a card that says what applies. Who cannot answer yet for another reason
+    reads it in the head of the poll and in the window that opens when an answer is tapped
+    (Polls::GateLineComponent, Polls::GateComponent). %>
+<% if @poll.voted_in_booth?(current_user) %>
+  <div class="dt-poll-access">
+    <p class="dt-poll-access--text"><%= t("polls.show.already_voted_in_booth") %></p>
+  </div>
+<% end %>
+
+<%# After the end (round 13, 2A): what now applies and where to go, for everyone, also
+    for a visitor who is not signed in. It takes the place of the line of the key
+    permission_problem.poll_votes.phase_expired on this page. %>
+<% if @poll.expired? %>
+  <% phase = @poll.projekt_phase %>
+  <% voters = phase.feature?("general.public_kpi_stats") ? @poll.voters.count : 0 %>
+  <% took_part = current_user.present? && @poll.voters.exists?(user_id: current_user.id) %>
+  <section class="dt-poll-access -ended" aria-labelledby="poll-ended-title">
+    <span class="dt-poll-access--badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
+    <div class="dt-poll-access--body">
+      <h2 id="poll-ended-title" class="dt-poll-access--title"><%= t("custom.polls.detail.ended.title") %></h2>
+      <p class="dt-poll-access--text">
+        <% if phase.start_date.present? %>
+          <%= t("custom.polls.detail.ended.period", from: l(phase.start_date.to_date, format: :long), to: l(phase.end_date.to_date, format: :long)) %>
+        <% else %>
+          <%= t("custom.polls.detail.ended.until", to: l(phase.end_date.to_date, format: :long)) %>
+        <% end %>
+        <% if voters.positive? %>
+          <%= t(took_part ? "custom.polls.detail.ended.voters_with_you" : "custom.polls.detail.ended.voters", count: voters) %>
+        <% elsif took_part %>
+          <%= t("custom.polls.detail.ended.you") %>
+        <% end %>
+      </p>
+      <%# When the result comes belongs to what applies: same text, above the way on. %>
+      <% unless can?(:results, @poll) %>
+        <p class="dt-poll-access--text"><%= t("custom.polls.detail.ended.results_later") %></p>
+      <% end %>
+      <div class="dt-poll-access--actions">
+        <% if can?(:results, @poll) %>
+          <%= link_to t("custom.polls.detail.ended.results"), results_poll_path(id: @poll.id), class: "button", data: { turbolinks: false } %>
+          <% if poll_evaluation_admin?(@poll) && !phase.evaluation_tab_publicly_visible?("stats") %>
+            <span class="dt-poll-access--flag"><%= t("custom.polls.detail.insights.not_public") %></span>
+          <% end %>
+        <% end %>
+        <% if phase.projekt&.page.present? %>
+          <%= link_to t("custom.polls.detail.projekt.link"), page_path(phase.projekt.page.slug), class: "button hollow" %>
+        <% end %>
+      </div>
+    </div>
+  </section>
+<% end %>

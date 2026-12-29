@@ -77,7 +77,7 @@ class Api::PollQuestionAnswersController < Api::BaseController
 
   # Clones of the questions contextualised by this one reference the answer
   # through context_id, so they go first and are rebuilt afterwards, as in
-  # /adm.
+  # /adm. Test votes on the clones go with them.
   def destroy
     check_admin_access!
 
@@ -90,9 +90,7 @@ class Api::PollQuestionAnswersController < Api::BaseController
     end
 
     Poll::Question::Answer.transaction do
-      question.contextualized_dependents.each do |dependent|
-        dependent.contexted_clones.each(&:really_destroy!)
-      end
+      question.contextualized_dependents.each(&:discard_contexted_clones!)
 
       @answer.destroy!
     end
@@ -106,6 +104,7 @@ class Api::PollQuestionAnswersController < Api::BaseController
     check_admin_access!
 
     Poll::Question::Answer.order_answers(params[:ordered_list])
+    regenerate_contexted_clones(@question)
 
     render json: { message: "Answers reordered" }
   end
@@ -161,13 +160,15 @@ class Api::PollQuestionAnswersController < Api::BaseController
       end
     end
 
-    # Questions contextualised by this one are rebuilt from its answers, as
-    # /adm does after every answer change, unless the poll already has votes.
+    # Questions contextualised by this one are rebuilt from its answers, and so is
+    # the repeated bundle it belongs to, as /adm does after every answer change,
+    # unless the poll already has votes.
     # The reload drops the answers preloaded before the change.
     def regenerate_contexted_clones(question)
       question.reload
 
-      [question, *question.contextualized_dependents].each(&:regenerate_contexted_clones_if_safe)
+      [question, *question.contextualized_dependents].filter_map(&:contexted_template).uniq
+        .each(&:regenerate_contexted_clones_if_safe)
     end
 
     # Once the poll has votes, renaming an option would change what people

@@ -7,5 +7,9 @@ class Pages::Projekts::SidebarMapComponent < ApplicationComponent
     @default_phase_name = default_phase_name
   end
 
-  private
+  # On the redesigned pages the small map is a preview and the larger view is opened by a
+  # button (custom_pages.js): there the knobs of the map are within reach of the keyboard.
+  def keyboard_controls?
+    Setting.new_design_enabled?
+  end
 end

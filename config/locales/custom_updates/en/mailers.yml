@@ -4,6 +4,10 @@ en:
       sincerely: Kind regards
       signature: "Your participation team"
       greeting_without_name: "Hello,"
+      criteria_explanation: "Explanation of the criteria check:"
+      review_result: "Review result of the administration:"
+    config:
+      unsubscribe_notifications_link_short: Unsubscribe from the newsletter
     budget_investment_unfeasible:
       subject: "Unfortunately, your proposal does not meet the criteria."
       title: "Unfortunately, your proposal does not meet the criteria."

@@ -109,6 +109,19 @@ describe ProjektImports::ExecuteImportJob, "for a projekt from another instance"
     expect(content).not_to include("active_storage")
   end
 
+  it "points phase links with the address the projekt was fetched from at the phases of the copy" do
+    source.page.update!(
+      content: %(<a href="https://beteiligung.example.org/#{source.page.slug}?projekt_phase_id=#{source_phase.id}">) +
+               "Mitmachen</a>"
+    )
+
+    projekt = run(import_of(exported_bundle)).projekt
+
+    expect(projekt.page.content).to include(
+      %(href="#{projekt.page.full_url}?projekt_phase_id=#{projekt.projekt_phases.sole.id}")
+    )
+  end
+
   it "fails without building anything when the fetched projekt is gone" do
     projekt_import = import_of(nil)
 

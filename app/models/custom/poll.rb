@@ -17,6 +17,9 @@ include MachineTranslatable
   has_many :geozone_affiliations, through: :projekt_phase
   has_many :registered_address_district_affiliations, through: :projekt_phase
 
+  # Has to run before the questions are deleted along with the poll.
+  before_destroy :release_question_contexts, prepend: true
+
   enum :ai_stats_refresh_status, {
     pending: "pending",
     processing: "processing",
@@ -89,6 +92,22 @@ include MachineTranslatable
       Poll::Voter.where(poll_id: id).delete_all
       update!(live: true)
     end
+  end
+
+  def test_mode?
+    !live?
+  end
+
+  # Deleting a poll deletes its questions and, for good, their answers. The database
+  # refuses that while a question asked per answer still points at one of them as
+  # its context; a clone keeps that reference even after it was deleted. The poll
+  # goes as a whole, so every question lets go of it. Votes stay stored.
+  def release_question_contexts
+    Poll::Question.with_deleted.where(poll_id: id).where.not(context_id: nil).update_all(context_id: nil)
+  end
+
+  def booth_voters_count
+    voters.booth.count
   end
 
   def stats_age_groups

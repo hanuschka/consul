@@ -30,6 +30,9 @@ class EventSerializer < BaseSerializer
       ]
     )
 
+    event_data[:url] = Rails.application.routes.url_helpers.projekt_event_url(
+      projekt_event, **UrlOptions.default.to_h
+    )
     event_data[:translations] = serialize_translations(projekt_event, TRANSLATED_ATTRIBUTES)
     event_data[:registrations] = serialize_registration_counts
 

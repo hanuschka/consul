@@ -1,22 +1,16 @@
-<%= render Resources::List::BaseComponent.new(
-  title: @content_card.title || t("custom.content_cards.current_projekts.title"),
-  empty_text: t("custom.projekts.empty_list_text")
-) do |c| %>
-  <% c.with_toolbar %>
-
-  <% if current_projekts.present? %>
+<%= render ContentCard::SectionComponent.new(
+  title: @content_card.title.presence || t("custom.content_cards.current_projekts.title"),
+  more_url: more_url,
+  kind: :projekts
+) do %>
+  <%= render Resources::List::BaseComponent.new(
+    empty_text: t("custom.projekts.empty_list_text"),
+    view_cookie: ContentCard::SectionComponent::VIEW_COOKIE
+  ) do |c| %>
     <% c.with_items do %>
       <% current_projekts.each do |projekt| %>
         <%= render Projekts::ListItemComponent.new(projekt: projekt) %>
       <% end %>
-    <% end %>
-  <% end %>
-
-  <% if !@custom_page&.landing? || helpers.navbar_item_preset_for_landing_page?(@custom_page, "projekts") %>
-    <% c.with_footer do %>
-      <div class="resources-list--bottom-content">
-        <%= link_to(t("custom.content_cards.active_projekts.all_projekts_link"), projekts_path(order: "index_order_all"), class: "resources-list--more-link") %>
-      </div>
     <% end %>
   <% end %>
 <% end %>

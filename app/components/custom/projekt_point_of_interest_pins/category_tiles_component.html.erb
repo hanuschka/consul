@@ -1,0 +1,23 @@
+<%# The tiles stand alone in their box: App.Map takes the chosen look from the one tile
+    marked among its neighbours. %>
+<%= tag.div(**group_attributes) do %>
+  <% categories.each do |category| %>
+    <% icon_url = image_icon_url(category) %>
+    <%= tag.label class: "dt-place-tile js-map-change-feature-style #{"marked" if selected?(category)}",
+                  for: input_id(category),
+                  data: style_data(category),
+                  style: "--category-color: #{category.color};" do %>
+      <%= radio_button_tag ProjektPointOfInterestPins::CategoryTilesComponent::FIELD, category.id, selected?(category),
+                           id: input_id(category), class: "dt-place-tile--input js-dt-place-category" %>
+      <span class="dt-place-tile--icon" aria-hidden="true">
+        <% if icon_url.present? %>
+          <img src="<%= icon_url %>" alt="">
+        <% else %>
+          <i class="fas fa-<%= category.icon %>"></i>
+        <% end %>
+      </span>
+      <span class="dt-place-tile--name"><%= category.name %></span>
+      <span class="dt-place-tile--dot" aria-hidden="true"></span>
+    <% end %>
+  <% end %>
+<% end %>

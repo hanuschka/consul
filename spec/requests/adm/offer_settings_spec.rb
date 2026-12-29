@@ -59,8 +59,9 @@ describe "Angebote settings in /adm", type: :request do
     get adm_offers_settings_path
 
     expect(response.body).to include(I18n.t("setting.offers.default_view"))
-    expect(response.body).to include(I18n.t("setting.offers.default_view_options.list"))
     expect(response.body).to include(I18n.t("setting.offers.default_view_options.tiles"))
+    expect(response.body).to include(I18n.t("setting.offers.default_view_options.rows"))
+    expect(response.body).to include(I18n.t("setting.offers.default_view_options.table"))
     expect(Setting.defaults[:"offers.default_view"]).to eq "tiles"
   end
 

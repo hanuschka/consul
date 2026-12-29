@@ -55,6 +55,8 @@ en:
         form:
           feasibility_title: Criteria review
           feasibility_hint: Check whether the proposal meets the criteria. After the assessment is completed, the author can no longer edit the proposal.
+          review_result_title: Review result
+          review_result_hint: Record what your detailed review has shown. The text appears on the proposal page in a section of its own as soon as you save it. The explanation from the criteria review stays unchanged.
         notice:
           updated: Dossier updated
 

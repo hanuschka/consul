@@ -56,12 +56,18 @@ App.Studio.ContentBlocks.SimpleEditMode.ImageAltEdit = {
     this.currentImg = img
 
     this.hideTooltip()
-    this.showPopupForImage(img)
+    this.showPopupForImage(img, this.getAltButton())
   },
 
-  showPopupForImage(img) {
+  openForImage(img) {
+    this.currentImg = img
+
+    this.showPopupForImage(img, img)
+  },
+
+  showPopupForImage(img, anchorElement) {
     App.Studio.ContentBlocks.SimpleEditMode.EditPopup.show(
-      this.getPopup(), this.getAltButton(), "above", () => this.hidePopup()
+      this.getPopup(), anchorElement, "above", () => this.hidePopup()
     )
 
     const altInput = this.getAltInput()

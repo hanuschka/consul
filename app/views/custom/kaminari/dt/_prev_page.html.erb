@@ -1,0 +1,4 @@
+<% attrs ||= {} %>
+<li class="dt-pagination--step -prev">
+  <%= link_to url, rel: "prev", remote: remote, class: "dt-pagination--link", **attrs do %><i class="fas fa-chevron-left" aria-hidden="true"></i><%= t("custom.pagination.previous") %><% end %>
+</li>

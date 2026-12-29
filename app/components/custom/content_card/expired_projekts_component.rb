@@ -1,4 +1,6 @@
 class ContentCard::ExpiredProjektsComponent < ApplicationComponent
+  include ContentCard::MoreLink
+
   delegate :current_user, to: :helpers
 
   def initialize(content_card, custom_page: nil)
@@ -13,8 +15,13 @@ class ContentCard::ExpiredProjektsComponent < ApplicationComponent
 
   private
 
+    def more_url
+      overview_url("projekts", order: "index_order_expired")
+    end
+
     def expired_projekts
       @expired_projekts ||=
-        ContentCard::ProjektBuckets.for(@custom_page, current_user).expired.first(@limit)
+        ContentCard::Items.new(@content_card, custom_page: @custom_page, user: helpers.listing_user)
+                          .first(@limit)
     end
 end

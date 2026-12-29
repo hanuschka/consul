@@ -1,0 +1,13 @@
+<%# Chips as group of Sidebar::FilterBoxComponent.
+    Locals: box, identifier, title, options ([[label, value, { icon:, color: }], ...]),
+    id_prefix; optional: join ("," when the param holds one joined value), single (one
+    chip at a time). %>
+<% single = local_assigns[:single] %>
+<% join = single ? "," : local_assigns[:join] %>
+<% selected = (join ? params[identifier].to_s.split(join) : Array(params[identifier])).compact_blank %>
+<% box.with_group(title: title, selected_count: selected.size, param_keys: [identifier]) do %>
+  <%= render Sidebar::ChipFilterComponent.new(
+        identifier: identifier, title: title, options: options, selected: selected,
+        id_prefix: id_prefix, join: join, single: single
+      ) %>
+<% end %>

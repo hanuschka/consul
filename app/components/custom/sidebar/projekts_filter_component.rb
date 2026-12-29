@@ -1,6 +1,5 @@
 class Sidebar::ProjektsFilterComponent < ApplicationComponent
   delegate :projekt_filter_resources_name, :show_archived_projekts_in_sidebar?, to: :helpers
-  attr_reader :aggregations
 
   def initialize(
     top_level_active_projekts:,
@@ -9,7 +8,7 @@ class Sidebar::ProjektsFilterComponent < ApplicationComponent
     all_resources:,
     current_tab_phase: nil,
     current_projekt: nil,
-    aggregations: nil
+    boxed: false
   )
     @top_level_active_projekts = top_level_active_projekts
     @top_level_archived_projekts = top_level_archived_projekts
@@ -17,7 +16,8 @@ class Sidebar::ProjektsFilterComponent < ApplicationComponent
     @all_resources = all_resources
     @current_tab_phase = current_tab_phase
     @current_projekt = current_projekt
-    @aggregations = aggregations
+    # Inside Sidebar::FilterBoxComponent: only the list, applied on every change.
+    @boxed = boxed
   end
 
     def show_filter?

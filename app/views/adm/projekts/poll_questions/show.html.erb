@@ -24,6 +24,47 @@
       <% end %>
     </div>
 
+  <% elsif @question.matrix_question? %>
+    <div class="d-flex gap-2 mb-4">
+      <%= kern_link_button edit_adm_projekts_phase_poll_question_path(@projekt_phase, @question),
+            text: t("adm.projekts.poll_questions.matrix.edit"), icon: "edit", style: :secondary %>
+    </div>
+
+    <% max_votes = @question.votation_type&.max_votes.to_i %>
+    <% marker = max_votes > 1 ? "check_box_outline_blank" : "radio_button_unchecked" %>
+
+    <p class="kern-body mb-3">
+      <% if @question.answer_mandatory? %>
+        <strong><%= t("custom.polls.questions.hint.mandatory") %></strong> ·
+      <% end %>
+      <%= max_votes > 1 ? t("custom.polls.questions.hint.matrix_multiple", count: max_votes) : t("custom.polls.questions.hint.matrix_unique") %>
+    </p>
+
+    <div class="kern-table-responsive mb-4" tabindex="0">
+      <table class="kern-table">
+        <thead class="kern-table__head">
+          <tr class="kern-table__row">
+            <th scope="col" class="kern-table__header"><%= t("adm.projekts.poll_questions.matrix.rows_label") %></th>
+            <% @question.question_answers.each do |answer| %>
+              <th scope="col" class="kern-table__header text-center"><%= answer.title %></th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody class="kern-table__body">
+          <% @question.rows.each do |row| %>
+            <tr class="kern-table__row">
+              <th scope="row" class="kern-table__header"><%= row.title %></th>
+              <% @question.question_answers.each do %>
+                <td class="kern-table__cell text-center">
+                  <span class="material-symbols-outlined" aria-hidden="true"><%= marker %></span>
+                </td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
   <% elsif !@question.bundle_question? %>
     <%= new_resource_link(new_adm_projekts_phase_poll_question_poll_question_answer_path(@projekt_phase, @question), t(".add_answer")) %>
 

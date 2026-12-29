@@ -15,6 +15,9 @@ class Shared::CollapseTextComponent < ApplicationComponent
         '-normal'
       when :small
         '-small'
+      when :phone
+        # Folds on a phone only, after six lines (custom_new_design/components/shared/collapse_text.scss).
+        '-phone'
       end
 
     class_name +=

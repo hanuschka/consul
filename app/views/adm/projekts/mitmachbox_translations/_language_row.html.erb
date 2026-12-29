@@ -1,0 +1,35 @@
+<%# locals: code, name, position (in the platform's list, to keep the others in order), chosen,
+    key (2 to 5 when chosen), first, last, full (four chosen, nothing to add).
+    The script moves the row between the two tables; without it the page still saves as shown. %>
+<% scope = "adm.projekts.mitmachbox.languages" %>
+<% button = lambda do |action, icon, label, disabled: false, hidden: false|
+     tag.button(type: "button", class: "round-icon-button kern-table__inline-action",
+                aria: { label: label }, title: label, disabled: disabled, hidden: hidden,
+                data: { action: "adm--mitmachbox-languages##{action}", role: action }) do
+       tag.span(icon, class: "material-symbols-outlined", aria: { hidden: true })
+     end
+   end %>
+<tr class="kern-table__row" data-code="<%= code %>" data-name="<%= name %>" data-position="<%= position %>">
+  <td class="kern-table__cell">
+    <span class="mmb-language-key" <%= "hidden" unless chosen %>><%= key %></span>
+  </td>
+  <th scope="row" class="kern-table__header">
+    <%= name %>
+    <%= hidden_field_tag "languages[]", code, id: nil, disabled: !chosen %>
+  </th>
+  <td class="kern-table__cell">
+    <div class="kern-table__inline-actions d-flex align-items-center justify-content-end gap-1">
+      <%= button.call("up", "arrow_upward", t("#{scope}.move_up", language: name),
+                      disabled: first, hidden: !chosen) %>
+      <%= button.call("down", "arrow_downward", t("#{scope}.move_down", language: name),
+                      disabled: last, hidden: !chosen) %>
+      <%= button.call("remove", "close", t("#{scope}.remove", language: name), hidden: !chosen) %>
+      <%= tag.button(type: "button", class: "kern-btn kern-btn--tertiary",
+                     aria: { label: t("#{scope}.add", language: name) }, disabled: full, hidden: chosen,
+                     data: { action: "adm--mitmachbox-languages#add", role: "add" }) do %>
+        <span class="kern-label material-symbols-outlined" aria-hidden="true">add</span>
+        <span class="kern-label"><%= t("#{scope}.add_short") %></span>
+      <% end %>
+    </div>
+  </td>
+</tr>

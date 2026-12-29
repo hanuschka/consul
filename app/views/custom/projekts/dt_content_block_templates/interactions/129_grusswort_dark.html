@@ -1,40 +1,28 @@
-<!-- BlockID: F11 Grußwort dunkel - Zitat mit ausklappbarem Grußwort auf dunkler Fläche -->
+<!-- BlockID: F11 Grußwort dunkel - Farbfläche in der Kundenfarbe, großes Zitat oben, darunter Porträt mit Name und Funktion und ausklappbares Grußwort -->
 <!-- Geeignet für: prominentes Grußwort, Projektschirmherrschaft, feierlicher Auftakt -->
 <!-- Voraussetzung: Foundation 6 JS ist auf der Seite geladen (in Consul enthalten) -->
-<!-- Editor: Porträt über das Bild-Werkzeug austauschen (Maus auf das Bild, Alternativtext setzen). Das vollständige Grußwort steht im aufklappbaren Bereich, dort Absätze wie gewohnt bearbeiten. -->
-<!-- Umbruch: Porträt steht neben Name und Funktion, das Zitat läuft darunter über die volle Breite, damit es am Handy nicht eingeengt wird. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
-<!-- Typo v3: Zitat = Zitat-Ausnahme 1.25rem im abgesetzten Zitatblock, Etikett, Name, Funktion und Grußworttext 1rem in Weiß -->
+<!-- Editor: Porträt über das Bild-Werkzeug austauschen (Maus auf das Bild, Alternativtext setzen), quadratische Fotos passen am besten. Das vollständige Grußwort steht im aufklappbaren Bereich, dort Absätze wie gewohnt bearbeiten. -->
+<!-- Umbruch: Porträt steht neben Name und Funktion, das Zitat läuft darüber über die volle Breite, damit es am Handy nicht eingeengt wird. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Typo v3: Zitat = Zitat-Ausnahme 1.25rem im eigenen Zitatelement, Etikett, Name, Funktion und Grußworttext 1rem in Weiß -->
 
-<div style="position: relative; overflow: hidden; background: #1a2e44; background: linear-gradient(135deg, #1a2e44 0%, var(--brand-color, #1779ba) 140%); color: #ffffff; border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: 0 1px 2px rgba(16,24,40,0.12), 0 18px 40px -14px rgba(26,46,68,0.55);">
-
-  <div style="position: relative; z-index: 1; display: flex; align-items: center; gap: 16px; margin: 0 0 20px;">
-    <img src="https://placehold.co/192x192/1779ba/ffffff?text=OB" alt="Oberbürgermeister Thomas Müller" style="flex: 0 0 auto; width: 88px; height: auto; aspect-ratio: 1 / 1; object-fit: cover; display: block; border-radius: 50%; border: 3px solid rgba(255,255,255,0.35); box-shadow: 0 12px 24px -12px rgba(0,0,0,0.55); margin: 0;">
-    <div style="flex: 1 1 auto; min-width: 0;">
-      <span style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.18); color: #ffffff; border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; padding: 2px 14px; margin: 0 0 6px; font-size: 1rem; line-height: 1.6; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);">Grußwort des Oberbürgermeisters</span>
-      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff;">Thomas Müller</span>
-      <span style="display: block; font-size: 1rem; line-height: 1.6; color: #ffffff;">Oberbürgermeister</span>
-    </div>
+<div style="background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: radial-gradient(90% 130% at 100% 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.52) min(c, 0.2) h) 0%, transparent 62%), linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.22) min(c, 0.09) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) min(c, 0.15) h) 100%); border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); color: #ffffff; padding: 28px 20px; padding: clamp(28px, 5vw, 52px) clamp(20px, 5vw, 44px);">
+  <div style="display: flex; align-items: flex-start; gap: 18px; margin: 0 0 26px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-quote-left" style="font-size: 22px;"></i></span><blockquote style="flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; border: 0; max-width: 44rem;"><p style="font-size: 1.25rem; line-height: 1.5; font-weight: 600; color: #ffffff; margin: 0;">„Bürgerbeteiligung ist das Fundament guter Kommunalpolitik. Diese Plattform gibt Ihnen die Möglichkeit, unsere Stadt aktiv mitzugestalten.“</p>
+</blockquote>
+</div>
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; margin: 0 0 22px; padding: 22px 0 0; border-top: 1px solid rgba(255,255,255,0.22);">
+    <div style="flex: 1 1 18rem; min-width: 0; display: flex; align-items: center; gap: 16px;"><img src="/content_block_samples/portrait_3.jpg" alt="Oberbürgermeister Thomas Müller" style="flex: 0 0 auto; width: 88px; height: auto; aspect-ratio: 1 / 1; object-fit: cover; display: block; margin: 0; border-radius: 12px; border: 3px solid rgba(255,255,255,0.85); box-shadow: 0 12px 24px -16px rgba(0,0,0,0.55);">
+<div style="flex: 1 1 auto; min-width: 0;"><p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 0;">Thomas Müller</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0;">Oberbürgermeister</p>
+</div>
+</div>
+    <div style="flex: 0 1 auto; min-width: 0;"><span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-landmark" aria-hidden="true" style="font-size: 12px;"></i> Grußwort des Oberbürgermeisters</span></div>
   </div>
-
-  <div style="position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 14px; margin: 0 0 20px;">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: rgba(255,255,255,0.18); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);"><i class="fas fa-quote-left" style="font-size: 18px;"></i></span>
-    <p style="flex: 1 1 17rem; min-width: 0; font-size: 1.25rem; line-height: 1.5; font-weight: 600; color: #ffffff; margin: 0; max-width: 40rem;">„Bürgerbeteiligung ist das Fundament guter Kommunalpolitik. Diese Plattform gibt Ihnen die Möglichkeit, unsere Stadt aktiv mitzugestalten.“</p>
-  </div>
-
-  <ul class="accordion" data-accordion data-allow-all-closed="true" style="position: relative; z-index: 1; list-style: none; margin: 0; padding: 0; background: transparent; border: 0;">
-    <li class="accordion-item" data-accordion-item style="margin: 0; background: rgba(255,255,255,0.10); background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.06) 100%); border: 1px solid rgba(255,255,255,0.22); border-radius: 12px; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 12px 24px -12px rgba(0,0,0,0.55);">
-
-      <a href="#" class="accordion-title" style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; padding: 14px 48px 14px 18px; min-height: 44px; border: 0; background: transparent;">Vollständiges Grußwort lesen</a>
-
-      <div class="accordion-content" data-tab-content style="border: 0; padding: 0 18px 18px; background: transparent; color: #ffffff;">
-        <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 0 12px;">Liebe Bürgerinnen und Bürger,</p>
-        <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 0 12px;">ich begrüße Sie herzlich auf unserer Beteiligungsplattform. In den kommenden Monaten haben Sie die Möglichkeit, Ihre Ideen und Anregungen direkt in die Stadtentwicklung einzubringen.</p>
-        <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 0 12px;">Die Ergebnisse dieses Beteiligungsprozesses werden dem Stadtrat vorgelegt und bilden eine wichtige Grundlage für die weiteren Planungen. Jeder Beitrag wird gesichtet, dokumentiert und in den Ergebnisbericht aufgenommen.</p>
-        <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 0 16px;">Nutzen Sie diese Chance – denn Demokratie lebt von Ihrer Beteiligung!</p>
-        <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff;">Ihr Thomas Müller</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #ffffff;">Oberbürgermeister der Stadt Musterstadt</span></p>
-      </div>
-
-    </li>
-  </ul>
-
+  <ul class="accordion" data-accordion data-allow-all-closed="true" style="list-style: none; margin: 0; padding: 0; background: transparent; border: 0;"><li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border-radius: 12px; color: #1b1f24; box-shadow: 0 12px 24px -16px rgba(0,0,0,0.55); overflow: hidden;"><a href="#" class="accordion-title" style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); padding: 14px 48px 14px 18px; min-height: 48px; border: 0; background: transparent;">Vollständiges Grußwort lesen</a><div class="accordion-content" data-tab-content style="border: 0; padding: 0 18px 18px; background: transparent;"><p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 12px;">Liebe Bürgerinnen und Bürger,</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 12px;">ich begrüße Sie herzlich auf unserer Beteiligungsplattform. In den kommenden Monaten haben Sie die Möglichkeit, Ihre Ideen und Anregungen direkt in die Stadtentwicklung einzubringen.</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 12px;">Die Ergebnisse dieses Beteiligungsprozesses werden dem Stadtrat vorgelegt und bilden eine wichtige Grundlage für die weiteren Planungen. Jeder Beitrag wird gesichtet, dokumentiert und in den Ergebnisbericht aufgenommen.</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 16px;">Nutzen Sie diese Chance, denn Demokratie lebt von Ihrer Beteiligung!</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700;">Ihr Thomas Müller</span><span style="display: block; font-size: 1rem; line-height: 1.6;">Oberbürgermeister der Stadt Musterstadt</span></p>
+</div>
+</li>
+</ul>
 </div>

@@ -8,6 +8,10 @@ module Consul
 
     config.middleware.insert_before(0, DowncaseRoute)
 
+    # A request that ends in an error is answered inside the platform (ErrorsController), with
+    # the static files of public/ as the fallback.
+    config.exceptions_app = ->(env) { ErrorsController.action(:show).call(env) }
+
     def secrets
       @secrets ||= read_secrets
     end

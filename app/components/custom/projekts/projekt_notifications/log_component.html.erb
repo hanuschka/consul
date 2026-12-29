@@ -1,0 +1,23 @@
+<% if notifications.empty? %>
+  <%= render Resources::List::EmptyComponent.new(text: t("custom.projekts.projekt_notifications.empty"), icon: "bell") %>
+<% else %>
+  <div class="dt-messages">
+    <ol class="dt-messages--list" aria-label="<%= t("custom.projekts.projekt_notifications.label") %>">
+      <%= rows(shown) %>
+    </ol>
+
+    <% if older.any? %>
+      <details class="dt-messages--older js-dt-messages-older">
+        <summary class="dt-messages--toggle">
+          <i class="fas fa-chevron-down" aria-hidden="true"></i>
+          <span class="dt-messages--show"><%= t("custom.projekts.projekt_notifications.show_older", count: older.size) %></span>
+          <span class="dt-messages--hide"><%= t("custom.projekts.projekt_notifications.hide_older") %></span>
+        </summary>
+
+        <ol class="dt-messages--list" aria-label="<%= t("custom.projekts.projekt_notifications.older_label") %>">
+          <%= rows(older) %>
+        </ol>
+      </details>
+    <% end %>
+  </div>
+<% end %>

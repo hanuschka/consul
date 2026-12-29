@@ -1,0 +1,46 @@
+<div class="dt-info-page<%= " -with-toc" if toc? %>">
+  <% if toc? %>
+    <nav class="dt-info-page--toc js-info-page-toc" aria-label="<%= t("custom.info_pages.toc.title") %>">
+      <button type="button" class="dt-info-page--toc-toggle js-info-page-toc-toggle"
+              aria-expanded="false" aria-controls="info-page-toc-list">
+        <span><%= t("custom.info_pages.toc.title") %></span>
+        <span class="dt-info-page--toc-count"><%= t("custom.info_pages.toc.count", count: sections.size) %></span>
+        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+      </button>
+      <p class="dt-info-page--toc-title" aria-hidden="true"><%= t("custom.info_pages.toc.title") %></p>
+      <ol class="dt-info-page--toc-list" id="info-page-toc-list">
+        <% sections.each do |section| %>
+          <li><a href="#<%= section.id %>" class="js-info-page-toc-link"><%= section.title %></a></li>
+        <% end %>
+      </ol>
+    </nav>
+  <% end %>
+
+  <div class="dt-info-page--main">
+    <% if empty? %>
+      <%= render Resources::List::EmptyComponent.new(text: t("custom.info_pages.empty.title"),
+                                                     sentence: t("custom.info_pages.empty.text"),
+                                                     icon: "file-alt") %>
+    <% else %>
+      <article class="dt-info-page--card">
+        <% if print? %>
+          <div class="dt-info-page--tools">
+            <button type="button" class="button hollow -compact dt-info-page--print js-info-page-print">
+              <i class="fas fa-print" aria-hidden="true"></i>
+              <%= t("custom.info_pages.print") %>
+            </button>
+          </div>
+        <% end %>
+        <div class="custom-page-content dt-info-page--content" id="page-content">
+          <%= body %>
+        </div>
+      </article>
+    <% end %>
+
+    <% if content.to_s.strip.present? %>
+      <div class="dt-info-page--card dt-info-page--more">
+        <%= content %>
+      </div>
+    <% end %>
+  </div>
+</div>

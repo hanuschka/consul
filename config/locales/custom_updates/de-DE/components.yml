@@ -24,6 +24,8 @@ de:
         tooltip: "Dieses Bild wurde mit künstlicher Intelligenz erstellt oder bearbeitet und zeigt keine reale Aufnahme. Der Hinweis ist gesetzlich vorgeschrieben."
       image_credit_component:
         prefix: "Bildnachweis:"
+      map_credits:
+        label: "Kartenausschnitte:"
     similar_contributions:
       check_section_component:
         checking_hint: "Ihr Beitrag wird mit den bereits eingereichten Beiträgen dieser Phase verglichen. Das dauert nur einen Moment."

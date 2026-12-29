@@ -1,0 +1,98 @@
+<% scope = "adm.projekts.mitmachbox.languages" %>
+<% title = t("#{scope}.edit_title") %>
+<% max = Adm::Projekts::MitmachboxTranslationsController::MAX_LANGUAGES %>
+<% available = Array(@working_detail["available_languages"]) %>
+<% names = @working_detail["language_names"] || {} %>
+<% name_for = lambda do |code|
+     names[code].presence || available.find { |language| language["code"] == code }&.dig("name") || code
+   end %>
+<% chosen = Array(@working_detail["languages"]).map(&:to_s) %>
+<% others = available.map { |language| language["code"].to_s } - chosen %>
+<% order = available.map { |language| language["code"].to_s } %>
+<% full = chosen.size >= max %>
+<%= content_for :title, [@projekt_phase.title, title].join(" | ") %>
+
+<%= render Adm::HeaderComponent.new(title: @projekt_phase.title,
+                                    breadcrumbs: @breadcrumbs,
+                                    back_button_url: mitmachbox_questions_adm_projekts_phase_path(@projekt_phase)) %>
+
+<%= render Adm::TabsComponent.new(tabs: projekt_phase_tabs(@projekt_phase, current_action: "mitmachbox_questions")) %>
+
+<div class="kern-container mb-5">
+  <h2 class="kern-title kern-title--medium mt-5 mb-2"><%= title %></h2>
+  <p class="kern-body kern-body--small mb-4"><%= t("#{scope}.hint") %></p>
+
+  <% unless @working_is_draft %>
+    <p class="kern-body mb-4"><%= t("#{scope}.new_draft") %></p>
+  <% end %>
+
+  <%= form_with url: languages_adm_projekts_phase_mitmachbox_translations_path(@projekt_phase), method: :patch,
+        data: { controller: "adm--mitmachbox-languages",
+                "adm--mitmachbox-languages-max-value": max,
+                "adm--mitmachbox-languages-moved-value": t("#{scope}.moved", language: "%{language}", key: "%{key}"),
+                "adm--mitmachbox-languages-removed-value": t("#{scope}.removed", language: "%{language}") } do %>
+    <%= hidden_field_tag "languages[]", "", id: nil %>
+
+    <div class="mmb-languages-edit">
+      <section aria-labelledby="mitmachbox-languages-chosen">
+        <h3 id="mitmachbox-languages-chosen" class="kern-title kern-title--small mb-3"><%= t("#{scope}.chosen_title") %></h3>
+        <table class="kern-table mmb-languages-table">
+          <thead class="kern-table__head">
+            <tr class="kern-table__row">
+              <th scope="col" class="kern-table__header"><%= t("#{scope}.col_key") %></th>
+              <th scope="col" class="kern-table__header"><%= t("#{scope}.col_language") %></th>
+              <th scope="col" class="kern-table__header">
+                <span class="kern-sr-only"><%= t("#{scope}.col_actions") %></span>
+              </th>
+            </tr>
+          </thead>
+          <tbody class="kern-table__body">
+            <tr class="kern-table__row">
+              <td class="kern-table__cell"><span class="mmb-language-key mmb-language-key--german">1</span></td>
+              <th scope="row" class="kern-table__header"><%= name_for.call(Mitmachbox::FormLanguage::GERMAN) %></th>
+              <td class="kern-table__cell"></td>
+            </tr>
+          </tbody>
+          <tbody class="kern-table__body" data-adm--mitmachbox-languages-target="chosen">
+            <% chosen.each_with_index do |code, index| %>
+              <%= render "language_row", code: code, name: name_for.call(code), position: order.index(code).to_i,
+                                         chosen: true, key: index + 2,
+                                         first: index.zero?, last: index == chosen.size - 1, full: full %>
+            <% end %>
+          </tbody>
+        </table>
+      </section>
+
+      <section aria-labelledby="mitmachbox-languages-more">
+        <h3 id="mitmachbox-languages-more" class="kern-title kern-title--small mb-3"><%= t("#{scope}.more_title") %></h3>
+        <p class="kern-body kern-body--small mb-3" data-adm--mitmachbox-languages-target="full" <%= "hidden" unless full %>>
+          <%= t("#{scope}.full") %>
+        </p>
+        <table class="kern-table mmb-languages-table">
+          <thead class="kern-table__head">
+            <tr class="kern-table__row">
+              <th scope="col" class="kern-table__header"><span class="kern-sr-only"><%= t("#{scope}.col_key") %></span></th>
+              <th scope="col" class="kern-table__header"><%= t("#{scope}.col_language") %></th>
+              <th scope="col" class="kern-table__header">
+                <span class="kern-sr-only"><%= t("#{scope}.col_actions") %></span>
+              </th>
+            </tr>
+          </thead>
+          <tbody class="kern-table__body" data-adm--mitmachbox-languages-target="available">
+            <% others.each do |code| %>
+              <%= render "language_row", code: code, name: name_for.call(code), position: order.index(code).to_i,
+                                         chosen: false, key: nil, first: false, last: false, full: full %>
+            <% end %>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <p class="kern-sr-only" role="status" aria-live="polite" data-adm--mitmachbox-languages-target="status"></p>
+
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <%= kern_button type: :submit, text: t("#{scope}.save"), icon: "save" %>
+      <%= link_to t("#{scope}.cancel"), mitmachbox_questions_adm_projekts_phase_path(@projekt_phase), class: "kern-link" %>
+    </div>
+  <% end %>
+</div>

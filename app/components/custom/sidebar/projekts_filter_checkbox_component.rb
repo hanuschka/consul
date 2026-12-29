@@ -1,6 +1,6 @@
 class Sidebar::ProjektsFilterCheckboxComponent < ApplicationComponent
   delegate :projekt_filter_resources_name, to: :helpers
-  attr_reader :aggregations, :f, :projekt
+  attr_reader :f, :projekt
 
   def initialize(
     f:,
@@ -9,7 +9,7 @@ class Sidebar::ProjektsFilterCheckboxComponent < ApplicationComponent
     group:,
     all_resources:,
     current_projekt: nil,
-    aggregations: nil
+    boxed: false
   )
     @f = f
     @projekt = projekt
@@ -17,24 +17,20 @@ class Sidebar::ProjektsFilterCheckboxComponent < ApplicationComponent
     @group = group
     @all_resources = all_resources
     @current_projekt = current_projekt
-    @aggregations = aggregations
+    @boxed = boxed
   end
 
   private
 
     def resource_count
-      return if params[:controller] == "search"
-
       projekt_ids_to_count = projekt.all_children_ids.unshift(projekt.id)
 
       @all_resources.where(projekt_phases: { projekt_id: projekt_ids_to_count }).count
     end
 
     def selectable_children
-      return @projekt.children.activated if params[:controller] == "search"
-
       projekt.children.select do |projekt|
-        (projekt.all_children_ids.unshift(projekt.id) & @scoped_projekt_ids).any?
+        (projekt.all_children_ids.unshift(projekt.id)  & @scoped_projekt_ids).any?
       end
     end
 
@@ -46,8 +42,9 @@ class Sidebar::ProjektsFilterCheckboxComponent < ApplicationComponent
       end
     end
 
+    # The chosen projects come as a list of ids or as one text "3,12"; project 1 is not
+    # chosen by "12".
     def checkbox_checked
-      selected_projekts_ids = params[:filter_projekt_ids]
-      selected_projekts_ids && projekt.id.to_s.in?(selected_projekts_ids)
+      Array(params[:filter_projekt_ids]).flat_map { |ids| ids.to_s.split(",") }.include?(projekt.id.to_s)
     end
 end

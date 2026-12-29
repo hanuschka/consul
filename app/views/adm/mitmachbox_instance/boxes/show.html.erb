@@ -1,0 +1,17 @@
+<% scope = "adm.mitmachbox_instance.boxes" %>
+<%= render "adm/mitmachbox_instance/header", page: :boxes, hint: t("#{scope}.hint"),
+      actions: kern_link_button(adm_mitmachbox_box_order_path, icon: "add", text: t("#{scope}.request.title_order"), style: :primary) %>
+
+<%# What is there: the year's figures, the loaned boxes with what can be done for each, the requests. %>
+<div class="kern-container my-3 mmb-instance">
+  <%= render "adm/mitmachbox_instance/boxes/loan_summary", summary: @summary, years: @years, year: @year %>
+
+  <hr class="kern-divider mb-5" aria-hidden="true" />
+
+  <%= render "adm/mitmachbox_instance/boxes/assignments", assignments: @assignments,
+                                                                return_labels_available: (@summary || {})["return_labels_available"] %>
+
+  <hr class="kern-divider mb-5" aria-hidden="true" />
+
+  <%= render "adm/mitmachbox_instance/boxes/requests", requests: @requests %>
+</div>

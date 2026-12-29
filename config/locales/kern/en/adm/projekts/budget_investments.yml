@@ -84,6 +84,8 @@ en:
           title: Administer
           phase_2_3_title: "Phase 2 & 3: Criteria review"
           phase_2_3_hint: "Check whether the proposal meets the criteria. Once a result is saved, the author can no longer edit the proposal. Proposals that do not meet the criteria cannot be supported in the support phase. When you tick \"Valuation finished\", the result and your explanation are published on the frontend, the author receives a one-time email about it, and valuators can no longer change the valuation. For proposals that do not meet the criteria, an explanation is then required and comments are closed. Proposals are admitted to voting only through the selection in phase 6."
+          review_result_title: "Phase 5: Review result"
+          review_result_hint: "Record what the detailed review of the proposal has shown. The text appears on the proposal page in a section of its own, “Review result of the administration”, as soon as you save it. The explanation from the criteria check stays next to it unchanged. Without a text no review result is shown."
           phase_5_title: "Phase 5: Pricing"
           phase_5_hint: "Define the price that will be publicly displayed on the frontend from phase 6 onward. Additionally, ongoing costs and the timeframe can be defined, which are intended for internal information only. Note: pricing can also be done before phase 5 if the proposal has passed the criteria review."
           phase_5_early_access: Available early (meets criteria)

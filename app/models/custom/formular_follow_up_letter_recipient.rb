@@ -4,15 +4,17 @@ class FormularFollowUpLetterRecipient < ApplicationRecord
 
   delegate :formular, to: :formular_follow_up_letter
 
-  after_create :copy_email_address, :set_token
+  scope :deliverable, -> { where.not(email: [nil, ""]) }
+
+  before_create :set_token
+
+  def self.generate_subscription_token
+    SecureRandom.base58(32)
+  end
 
   private
 
-    def copy_email_address
-      update(email: formular_answer.email_address)
-    end
-
     def set_token
-      update(subscription_token: SecureRandom.base58(32))
+      self.subscription_token = self.class.generate_subscription_token
     end
 end

@@ -44,7 +44,7 @@ gem "redcarpet", "~> 3.6.0"
 gem "responders", "~> 3.1.0"
 gem "rinku", "~> 2.0.6", require: "rails_rinku"
 gem "sassc-rails", "~> 2.1.2"
-gem "savon", "~> 2.17.5"
+gem "savon", "~> 2.18.1"
 gem "sitemap_generator", "~> 6.3.0"
 gem "social-share-button", "~> 1.2.4"
 gem "sprockets", "~> 4.2.2"
@@ -76,7 +76,7 @@ group :test do
   gem "email_spec", "~> 2.2.2"
   gem "rspec-rails", "~> 8.1.0"
   gem "selenium-webdriver", "~> 4.51.0"
-  gem "simplecov", "~> 0.22.0", require: false
+  gem "simplecov", "~> 1.4.0", require: false
   gem "simplecov-lcov", "~> 0.8.0", require: false
 end
 

@@ -105,6 +105,13 @@ de:
             one: "%{spent} von 1 Stimme"
             other: "%{spent} von %{count} Stimmen"
           close: Schließen
+        finish:
+          button: Abstimmung abschließen
+          title: Ihre Abstimmung ist abgeschlossen
+          saved:
+            one: "Ihre Stimme für diesen Vorschlag ist gespeichert:"
+            other: "Ihre Stimmen für diese %{count} Vorschläge sind gespeichert:"
+          done: Fertig
       investments:
         index:
           informing:

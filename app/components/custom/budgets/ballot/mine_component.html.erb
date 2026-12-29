@@ -35,6 +35,12 @@
     <p class="ballot-mine--empty"><%= words("empty") %></p>
   <% end %>
 
+  <% if finish_button? %>
+    <button type="button" class="button ballot-mine--finish js-ballot-finish" aria-haspopup="dialog">
+      <%= t("custom.budgets.ballot_status.finish.button") %>
+    </button>
+  <% end %>
+
   <% if last_day.present? %>
     <p class="ballot-mine--hint"><i class="far fa-calendar" aria-hidden="true"></i><span><%= words("hint", date: last_day) %></span></p>
   <% end %>

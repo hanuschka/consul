@@ -1,0 +1,33 @@
+<div class="ballot-finished">
+  <svg class="ballot-finished--check" width="48" height="48" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <circle cx="12" cy="12" r="12"/>
+    <path d="M6.8 12.6l3.5 3.5 7-7.5"/>
+  </svg>
+
+  <h2 id="<%= TITLE_ID %>" class="ballot-sheet--title ballot-finished--title" tabindex="-1" autofocus><%= finish_words("title") %></h2>
+  <p class="ballot-finished--saved"><%= finish_words("saved", count: lines.size) %></p>
+
+  <ul class="ballot-mine--list">
+    <% lines.each do |line| %>
+      <li class="ballot-mine--row">
+        <span class="ballot-mine--title"><%= line.investment.title %></span>
+        <span class="ballot-mine--worth"><%= worth(line) %></span>
+      </li>
+    <% end %>
+  </ul>
+
+  <p class="ballot-mine--sum">
+    <span class="ballot-mine--sum-label"><%= words("sum") %></span>
+    <span class="ballot-mine--sum-value"><%= sum %></span>
+  </p>
+
+  <% if conditional? %>
+    <p class="ballot-finished--note"><%= t("custom.shared.conditional_vote_note") %></p>
+  <% end %>
+
+  <% if last_day.present? %>
+    <p class="ballot-mine--hint"><i class="far fa-calendar" aria-hidden="true"></i><span><%= words("hint", date: last_day) %></span></p>
+  <% end %>
+
+  <button type="button" class="button ballot-mine--finish js-shared-modal-close"><%= finish_words("done") %></button>
+</div>

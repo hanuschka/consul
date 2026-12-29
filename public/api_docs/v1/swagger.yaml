@@ -34284,6 +34284,9 @@ components:
         feature.resource.hide_ballots_count:
           type: boolean
           description: boolean (projekt_phase)
+        feature.resource.show_ballot_finish_button:
+          type: boolean
+          description: boolean (projekt_phase)
         feature.resource.hide_comments_count_order:
           type: boolean
           description: boolean (projekt_phase)

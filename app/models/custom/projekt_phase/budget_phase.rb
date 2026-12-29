@@ -133,6 +133,27 @@ class ProjektPhase::BudgetPhase < ProjektPhase
     enabled_stages.last&.ends_at&.then { |ends_at| (ends_at - 1.second).to_date }
   end
 
+  # The steps of a budget begin and end at a time of day, so on its first and its last day the date
+  # alone doesn't say whether it runs.
+  def expired?
+    return super if budget.blank?
+
+    ends_at = enabled_stages.last&.ends_at
+    ends_at.present? && ends_at <= Time.current
+  end
+
+  def current?(timestamp = Time.zone.today)
+    return super if timestamp != Time.zone.today
+
+    super && !expired? && !still_ahead?
+  end
+
+  def time_state
+    return :upcoming if still_ahead? && !expired?
+
+    super
+  end
+
   def sidebar_cta_kind
     return :new_button if budget&.accepting?
     return :budget_vote if budget&.selecting?
@@ -274,6 +295,10 @@ class ProjektPhase::BudgetPhase < ProjektPhase
   end
 
   private
+
+    def still_ahead?
+      budget.present? && enabled_stages.first&.starts_at&.future? || false
+    end
 
     def enabled_stages
       budget.phases

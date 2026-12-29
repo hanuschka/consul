@@ -35,14 +35,14 @@ module OdtServices
       end
 
       def summary
-        "**#{@report.categories.size}** #{I18n.t("custom.ai_stats.topic_clustering.category_groups")}    " \
-          "**#{@report.resources_count}** #{I18n.t("custom.ai_stats.topic_clustering.resources")}"
+        @report.summary.map { |number, label| "**#{number}** #{label}" }.join("    ")
       end
 
       def category_markdown(category, index)
         [
           "## #{index + 1}. #{escape(category.name)}",
           category.counts_label,
+          *category.notes.map { note_markdown(it) },
           *category.subcategories.map { subcategory_markdown(it) }
         ].join(BLOCK_SEPARATOR)
       end
@@ -55,10 +55,17 @@ module OdtServices
       end
 
       def resource_markdown(resource)
-        title = "**#{escape(resource.title)}**"
-        return title if resource.url.blank?
+        [
+          "**#{escape(resource.title)}**",
+          (escape(resource.quote) if resource.quote.present?),
+          ("<#{resource.url}>" if resource.url.present?)
+        ].compact.join("\\\n")
+      end
 
-        "#{title}\\\n<#{resource.url}>"
+      def note_markdown(note)
+        note.split(/\n{2,}/).map do |paragraph|
+          paragraph.split("\n").map { escape(it) }.join("\\\n")
+        end.join(BLOCK_SEPARATOR)
       end
 
       def escape(text)

@@ -1,0 +1,17 @@
+<%# locals: statement, source_titles (titles by report id, only of reports the user may open) %>
+<% scope = "adm.deficiency_reports.management_reports.show" %>
+<% report_ids = Array(statement["report_ids"]) %>
+<p class="kern-body mb-0"><%= statement["text"] %></p>
+<% if report_ids.any? %>
+  <details class="insight-disclosure mt-1">
+    <summary><%= t("#{scope}.sources", count: report_ids.size) %></summary>
+    <ul class="insight-disclosure-list">
+      <% report_ids.each do |report_id| %>
+        <li>
+          <%= link_to source_titles[report_id] ? "##{report_id} #{source_titles[report_id]}" : t("#{scope}.report_link", id: report_id),
+                      adm_deficiency_reports_deficiency_report_path(report_id), class: "insight-source-link" %>
+        </li>
+      <% end %>
+    </ul>
+  </details>
+<% end %>

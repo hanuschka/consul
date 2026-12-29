@@ -12,13 +12,13 @@
 
   <div class="row">
     <div class="column medium-6 date-field">
-      <%= f.date_field :starts_at, id: "start_date" %>
+      <%= f.datetime_local_field :starts_at, include_seconds: false, id: "start_date" %>
     </div>
   </div>
 
   <div class="row">
     <div class="column medium-6 date-field">
-      <%= f.date_field :ends_at, id: "end_date" %>
+      <%= f.datetime_local_field :ends_at, include_seconds: false, id: "end_date" %>
     </div>
   </div>
 

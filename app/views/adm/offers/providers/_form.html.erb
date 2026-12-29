@@ -1,6 +1,6 @@
 <% url = @provider.persisted? ? adm_offers_provider_path(@provider) : adm_offers_providers_path %>
 
-<%= form_with model: @provider, scope: :offer_provider, url: url do |f| %>
+<%= form_with model: @provider, scope: :offer_provider, url: url, multipart: true do |f| %>
   <%= render Kern::FormFieldComponent.new(label: Offer::Provider.human_attribute_name(:name), hint: t(".hints.name"),
                                           required: true, form: f, attribute: :name) do %>
     <%= f.text_field :name, label: false, placeholder: t(".placeholders.name") %>
@@ -10,6 +10,11 @@
                                           hint: t(".hints.email_list"), stacked: true,
                                           form: f, attribute: :email_list) do %>
     <%= f.text_area :email_list, label: false, rows: 8, placeholder: t(".placeholders.email_list") %>
+  <% end %>
+
+  <%= render Kern::FormFieldComponent.new(label: Offer::Provider.human_attribute_name(:logo),
+                                          hint: t(".hints.logo"), stacked: true) do %>
+    <%= render Kern::Form::ImageableImageComponent.new(form: f, credits: false, ai_marker: false) %>
   <% end %>
 
   <div class="d-flex gap-2 mb-4">

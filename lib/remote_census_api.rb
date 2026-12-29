@@ -2,6 +2,12 @@ class RemoteCensusApi
   require "uri"
   require "net/http"
 
+  OPEN_TIMEOUT = 5
+  READ_TIMEOUT = 15
+  CONNECTION_ERRORS = [Timeout::Error, SocketError, SystemCallError, IOError, OpenSSL::SSL::SSLError].freeze
+
+  class Unavailable < StandardError; end
+
   GENDER_CODES = { "male" => "m", "female" => "w", "other_gen" => "d" }.freeze
 
   def call(first_name:, last_name:, street_name:, street_number:, street_number_extension:, plz:, city_name:, date_of_birth:, gender:)
@@ -192,6 +198,8 @@ class RemoteCensusApi
       url = URI(settings[:endpoint])
       https = Net::HTTP.new(url.host, url.port, *proxy)
       https.use_ssl = true
+      https.open_timeout = OPEN_TIMEOUT
+      https.read_timeout = READ_TIMEOUT
 
       request = Net::HTTP::Post.new(url)
       request["X-username"] = settings[:username]
@@ -210,6 +218,9 @@ class RemoteCensusApi
 
       response = https.request(request)
       Nokogiri::XML(response.read_body)
+    rescue *CONNECTION_ERRORS => e
+      Sentry.capture_exception(e, level: :warning)
+      raise Unavailable, e.message
     end
 
     def form_request_xml(first_name:, last_name:, street_name:, street_number:, street_number_extension:, plz:, city_name:, date_of_birth:, gender:)

@@ -1,6 +1,8 @@
 load Rails.root.join("app", "models", "comment.rb")
 
 class Comment < ApplicationRecord
+  include EvaluationSourceable
+
   scope :seen, -> { where.not(ignored_flag_at: nil) }
   scope :unseen, -> { where(ignored_flag_at: nil) }
   scope :created_after_date, ->(datetime) {

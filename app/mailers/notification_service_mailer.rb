@@ -50,7 +50,7 @@ class NotificationServiceMailer < ApplicationMailer
     @deficiency_report = deficiency_report
     @new_comments = @deficiency_report.comments.where("created_at > ?", last_notified_time)
     @initial = params[:initial]
-    email_to = @officer ? @officer.email : deficiency_report.responsible.default_email
+    email_to = @officer ? @officer.email : deficiency_report.responsible&.default_email
     return if email_to.blank?
 
     I18n.with_locale(@officer ? @officer.user.locale : :de) do
@@ -98,6 +98,30 @@ class NotificationServiceMailer < ApplicationMailer
     end
   end
 
+  # Names projekt, phase and time of the entry and links to the entries in /adm; never the answers.
+  def new_formular_answer(user_id, formular_answer_id)
+    @user = User.find(user_id)
+    formular_answer = FormularAnswer.find(formular_answer_id)
+    @projekt_phase = formular_answer.formular.projekt_phase
+
+    with_user(@user) do
+      @projekt_title = @projekt_phase.projekt.page.title
+      @phase_title = @projekt_phase.title
+      @answer_time = I18n.l(formular_answer.created_at, format: :long)
+      @answers_url = formular_answers_adm_projekts_phase_url(@projekt_phase)
+
+      mail_with_custom_template(@projekt_phase, {
+        "username" => @user.username,
+        "recipient_greeting" => @user.recipient_greeting,
+        "projekt_title" => @projekt_title,
+        "phase_title" => @phase_title,
+        "answer_time" => @answer_time,
+        "answers_url" => @answers_url
+      }, to: @user.email,
+         default_subject: t("custom.notification_service_mailers.new_formular_answer.subject"))
+    end
+  end
+
   def new_debate(user_id, debate_id)
     @user = User.find(user_id)
     @debate = Debate.find(debate_id)
@@ -114,6 +138,8 @@ class NotificationServiceMailer < ApplicationMailer
     @user = User.find(user_id)
     @poll = Poll.find(poll_id)
     @projekt_phase = @poll&.projekt_phase
+
+    offer_unfollow_without_sign_in(@user)
 
     with_user(@user) do
       mail_with_custom_template(@projekt_phase, {
@@ -188,6 +214,8 @@ class NotificationServiceMailer < ApplicationMailer
     @projekt_phase = ProjektPhase.find(projekt_phase_id)
     @url = page_url(@projekt_phase.projekt.page.slug, projekt_phase_id: @projekt_phase.id, anchor: "filter-subnav")
 
+    offer_unfollow_without_sign_in(@user)
+
     with_user(@user) do
       mail_with_custom_template(@projekt_phase, {
         "username" => @user.username,
@@ -201,6 +229,8 @@ class NotificationServiceMailer < ApplicationMailer
     @user = User.find(user_id)
     @projekt_phase = ProjektPhase.find(projekt_phase_id)
     @url = page_url(@projekt_phase.projekt.page.slug, projekt_phase_id: @projekt_phase.id, anchor: "filter-subnav")
+
+    offer_unfollow_without_sign_in(@user)
 
     with_user(@user) do
       mail_with_custom_template(@projekt_phase, {
@@ -235,6 +265,8 @@ class NotificationServiceMailer < ApplicationMailer
     @projekt_phase = @projekt_notification.projekt_phase
     @url = page_url(@projekt_phase.projekt.page.slug, projekt_phase_id: @projekt_phase.id, anchor: "filter-subnav")
 
+    offer_unfollow_without_sign_in(@user)
+
     with_user(@user) do
       mail_with_custom_template(@projekt_phase, {
         "username" => @user.username,
@@ -252,6 +284,8 @@ class NotificationServiceMailer < ApplicationMailer
     # templates customised before the event page existed keep their link.
     @url = projekt_event_url(@projekt_event)
     phase_url = page_url(@projekt_phase.projekt.page.slug, projekt_phase_id: @projekt_phase.id, anchor: "filter-subnav")
+
+    offer_unfollow_without_sign_in(@user)
 
     with_user(@user) do
       mail_with_custom_template(@projekt_phase, {
@@ -274,6 +308,8 @@ class NotificationServiceMailer < ApplicationMailer
       return
     end
 
+    offer_unfollow_without_sign_in(@user)
+
     with_user(@user) do
       mail_with_custom_template(@projekt_phase, {
         "username" => @user.username,
@@ -288,6 +324,8 @@ class NotificationServiceMailer < ApplicationMailer
     @projekt_livestream = ProjektLivestream.find(projekt_livestream_id)
     @projekt_phase = @projekt_livestream.projekt_phase
     @url = page_url(@projekt_phase.projekt.page.slug, projekt_phase_id: @projekt_phase.id, anchor: "filter-subnav")
+
+    offer_unfollow_without_sign_in(@user)
 
     with_user(@user) do
       mail_with_custom_template(@projekt_phase, {
@@ -385,6 +423,14 @@ class NotificationServiceMailer < ApplicationMailer
   end
 
   private
+
+    # Mails to the followers of a projekt carry the key of the account, so
+    # "Abbestellen" opens the subscriptions page, where each followed projekt has
+    # its own switch and no sign-in is needed.
+    def offer_unfollow_without_sign_in(user)
+      user.add_subscriptions_token
+      @subscriptions_token = user.subscriptions_token
+    end
 
     def with_user(user)
       I18n.with_locale(user.locale) do

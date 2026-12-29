@@ -4,6 +4,8 @@ de:
       sincerely: Mit freundlichen Grüßen
       signature: Ihr Beteiligungs-Team
       greeting_without_name: "Guten Tag,"
+      criteria_explanation: "Erläuterung zur Prüfung der Kriterien:"
+      review_result: "Prüfergebnis der Verwaltung:"
     budget_investment_unfeasible:
       subject: "Ihr Vorschlag entspricht leider nicht den Kriterien."
       title: "Ihr Vorschlag entspricht leider nicht den Kriterien."

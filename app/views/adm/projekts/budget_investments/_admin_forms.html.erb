@@ -23,8 +23,15 @@
     <span class="adm-detail-meta__separator"></span>
     <div class="adm-detail-meta-bar__item">
       <span class="adm-detail-meta-bar__label"><%= t("adm.projekts.budget_investments.show.created_at") %></span>
-      <span class="adm-detail-meta-bar__value"><%= I18n.l(investment.created_at.to_date) %></span>
+      <span class="adm-detail-meta-bar__value"><%= l(investment.created_at.to_date, format: "%d.%m.%Y") %></span>
     </div>
+    <% if investment.edited_by_author_at.present? %>
+      <span class="adm-detail-meta__separator"></span>
+      <div class="adm-detail-meta-bar__item">
+        <span class="adm-detail-meta-bar__label"><%= t("adm.projekts.budget_investments.show.edited_by_author_at") %></span>
+        <span class="adm-detail-meta-bar__value"><%= l(investment.edited_by_author_at, format: "%d.%m.%Y %H:%M") %></span>
+      </div>
+    <% end %>
     <span class="adm-detail-meta__separator"></span>
     <div class="adm-detail-meta-bar__item">
       <span class="adm-detail-meta-bar__label"><%= t("adm.projekts.budget_investments.show.total_votes") %></span>
@@ -45,6 +52,8 @@
   </div>
 
   <%= render "adm/projekts/budget_investments/feasibility_section", **section_locals %>
+
+  <%= render "adm/projekts/budget_investments/review_result_section", **section_locals %>
 
   <% if budget.show_money? %>
     <%= render "adm/projekts/budget_investments/pricing_section", **section_locals %>

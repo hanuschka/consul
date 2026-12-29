@@ -21,13 +21,11 @@ class Resources::PillsComponent < ApplicationComponent
     feasible_with_changes: "#2e7d32", unfeasible: "#b3261e", not_selected: "#5b6470"
   }.freeze
 
-  # What the phase of the budget says about an investment the review has not closed.
-  BUDGET_PHASE_STATUS = {
-    "accepting" => :submitted, "valuating" => :in_review, "reviewing" => :in_review,
-    "reviewing_ballots" => :counting
+  # What the phase of the budget says about an investment without a result.
+  BUDGET_UNDECIDED_STATUS = {
+    "accepting" => :submitted, "reviewing" => :in_review, "selecting" => :in_review,
+    "valuating" => :in_review, "publishing_prices" => :not_selected, "reviewing_ballots" => :counting
   }.freeze
-  BUDGET_UNDECIDED_STATUS = BUDGET_PHASE_STATUS.merge("selecting" => :in_review,
-                                                      "publishing_prices" => :not_selected).freeze
 
   # What an offer that is not public says instead of its date, and the symbol it wears.
   OFFER_STATE_ICONS = { suspended: "eye-slash", deactivated: "power-off",
@@ -110,23 +108,19 @@ class Resources::PillsComponent < ApplicationComponent
     end
 
     # The result of the review while the budget runs, the winners once it is finished. The
-    # same cases the note on the page of an investment tells in a sentence.
+    # same cases the note on the page of an investment tells in a sentence. A result that is
+    # saved while the valuation is not finished stays with the administration.
     def budget_status
       budget = resource.budget
       return :winner if budget.finished? && resource.winner?
 
-      kind = budget.current_phase.kind
-
-      if resource.feasible_with_changes? && !resource.valuation_finished?
-        BUDGET_PHASE_STATUS[kind]
-      elsif resource.feasible?
-        return if budget.finished?
-
-        resource.feasible_with_changes? ? :feasible_with_changes : :feasible
-      elsif resource.unfeasible?
-        :unfeasible
+      case resource.public_feasibility
+      when "unfeasible" then :unfeasible
+      when "feasible", "feasible_with_changes"
+        resource.public_feasibility.to_sym unless budget.finished?
       else
-        BUDGET_UNDECIDED_STATUS[kind]
+        status = BUDGET_UNDECIDED_STATUS[budget.current_phase.kind]
+        status unless status == :not_selected && resource.selected?
       end
     end
 

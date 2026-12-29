@@ -23,3 +23,5 @@ load Rails.root.join("db", "content_blocks.rb")
 
 # Default icons
 load Rails.root.join("db", "awesome_icons.rb")
+
+load Rails.root.join("db", "offer_category_groups.rb")

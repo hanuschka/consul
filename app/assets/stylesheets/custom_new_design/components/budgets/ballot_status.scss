@@ -774,6 +774,51 @@ body.custom-new-design {
     }
   }
 
+  .button.ballot-mine--finish {
+    width: 100%;
+    margin: 16px 0 0;
+  }
+
+  // The confirmation after "Finish voting" (Budgets::Ballot::FinishedComponent).
+  .ballot-finished--check {
+    display: block;
+    margin: 4px auto 12px;
+
+    circle {
+      fill: $ballot-full;
+    }
+
+    path {
+      fill: none;
+      stroke: #fff;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2;
+    }
+  }
+
+  .ballot-finished--title {
+    text-align: center;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .ballot-finished--saved {
+    margin: 8px 0 12px;
+    color: $ballot-quiet;
+    font-size: 15px;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .ballot-finished--note {
+    margin: 14px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
   // The sheet of the own votes: on a small screen it comes up from the bottom edge.
   .ballot-sheet {
     width: 480px;

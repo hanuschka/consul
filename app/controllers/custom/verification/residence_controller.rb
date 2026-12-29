@@ -34,6 +34,9 @@ class Verification::ResidenceController < ApplicationController
       end
       render :new #, alert: t("custom.verification.residence.create.flash.error")
     end
+  rescue RemoteCensusApi::Unavailable
+    flash.now[:alert] = t("custom.verification.residence.create.flash.register_unavailable")
+    render :new
   end
 
   private

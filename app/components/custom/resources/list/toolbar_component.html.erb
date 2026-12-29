@@ -33,7 +33,8 @@
         says how many more are chosen. On a phone a line of its own below, with all of them. %>
     <div class="list-toolbar--meta">
       <% if count_text %>
-        <p class="list-toolbar--count"><%= count_text %></p>
+        <%# App.ListRefresh announces this number once a filter or search has changed the list. %>
+        <p class="list-toolbar--count js-list-count"><%= count_text %></p>
       <% end %>
 
       <ul class="list-toolbar--chips js-list-filter-chips" hidden

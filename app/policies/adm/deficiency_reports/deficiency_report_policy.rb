@@ -5,11 +5,11 @@ class Adm::DeficiencyReports::DeficiencyReportPolicy < ApplicationPolicy
   end
 
   def new?
-    deficiency_report_manager?
+    deficiency_report_manager_or_officer?
   end
 
   def create?
-    deficiency_report_manager?
+    deficiency_report_manager_or_officer?
   end
 
   def show?

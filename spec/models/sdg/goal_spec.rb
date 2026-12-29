@@ -29,8 +29,15 @@ describe SDG::Goal do
       first = create(:own_sdg_goal)
       second = create(:own_sdg_goal)
 
-      expect([first.code, second.code]).to eq [101, 102]
+      expect(first.code).to be > 100
+      expect(second.code).to be > first.code
       expect([first.place, second.place]).to eq [1, 2]
+    end
+
+    it "never takes over the number of a deleted goal" do
+      deleted = create(:own_sdg_goal).tap(&:destroy!)
+
+      expect(create(:own_sdg_goal).code).not_to eq deleted.code
     end
 
     it "reads as short code and title" do

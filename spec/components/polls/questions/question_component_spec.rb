@@ -96,5 +96,41 @@ describe Polls::Questions::QuestionComponent do
       expect(page).to have_css ".poll-question--nested-question", count: 3
       expect(page).to have_text I18n.t("custom.polls.questions.hint.bundle", count: 3)
     end
+
+    describe "inside a bundle" do
+      let(:bundle) { create(:poll_question, :bundle, poll: poll, title: "About your first child") }
+
+      def nested_matrix(**options)
+        matrix(**options).tap { |question| question.update!(parent_question: bundle) }
+      end
+
+      it "draws the sub-question as a table beside the other sub-questions" do
+        create(:poll_question, poll: poll, parent_question: bundle, title: "Age group")
+        question = nested_matrix
+
+        render_question(bundle.reload)
+
+        expect(page).to have_css ".poll-question--nested-question-title", text: "Age group"
+        expect(page).to have_css ".poll-question--nested-question-title", text: "Where do you shop?"
+        expect(page).to have_css ".dt-matrix.js-poll-matrix[data-max='2']", count: 1
+        expect(page).to have_css ".dt-matrix[style*='--dt-matrix-columns: 5']"
+        expect(page).to have_css ".dt-matrix > .poll-question--nested-question.dt-matrix--row", count: 3
+        expect(page).to have_css ".dt-matrix--row .poll-answer-group", count: 15
+        expect(page).not_to have_css "#poll_question_#{question.id}_answers"
+      end
+
+      it "leaves the mandatory check to the rows and says what each row allows" do
+        question = nested_matrix(vote_type: "unique", max_votes: 1)
+
+        render_question(bundle.reload)
+
+        wrapper = page.find("#poll_question_#{question.id}")
+        expect(wrapper["data-answer-mandatory"]).to eq "false"
+        expect(wrapper).to have_css ".dt-matrix--row[data-answer-mandatory='true']", count: 3
+        hint = wrapper.find(".poll-question--hint", match: :first)
+        expect(hint).to have_text I18n.t("custom.polls.questions.hint.mandatory")
+        expect(hint).to have_text I18n.t("custom.polls.questions.hint.matrix_unique")
+      end
+    end
   end
 end

@@ -240,4 +240,72 @@ describe "Poll votes", type: :request do
       expect(weighted.reload.answer_weight).to eq 2
     end
   end
+
+  describe "a vote sent with a weight of the sender's choosing" do
+    let(:participant) { create(:user, guest: true) }
+    let(:votation_type) { VotationType.new(vote_type: :unique) }
+    let(:question) { create(:poll_question, poll: poll, given_order: 1, votation_type: votation_type) }
+
+    before { poll.projekt_phase.update!(user_status: "guest", active: true) }
+
+    def vote_with(weight)
+      post answer_question_path(question, answer: "Source title", question_answer_id: answer.id,
+                                          answer_weight: weight), xhr: true
+    end
+
+    {
+      "single-choice" => { vote_type: :unique },
+      "rating" => { vote_type: :rating_scale },
+      "multiple-choice" => { vote_type: :multiple, max_votes: 2 }
+    }.each do |name, attributes|
+      context "in a #{name} question" do
+        let(:votation_type) { VotationType.new(attributes) }
+
+        ["1000", "-1000", "0", "2.5", "99999999999", "many"].each do |weight|
+          it "counts #{weight} as one vote" do
+            vote_with(weight)
+
+            expect(response).to have_http_status(:ok)
+            expect(answer.total_votes).to eq 1
+          end
+        end
+
+        it "counts a repeated vote as one vote" do
+          2.times { vote_with(1000) }
+
+          expect(answer.total_votes).to eq 1
+        end
+      end
+    end
+
+    context "in a question with points" do
+      let(:votation_type) do
+        VotationType.new(vote_type: :multiple_with_weight, max_votes: 5, max_votes_per_answer: 3)
+      end
+
+      it "accepts as many points as one answer may get" do
+        vote_with(3)
+
+        expect(answer.total_votes).to eq 3
+      end
+
+      ["4", "-1", "-1000", "2.5", "99999999999", "many"].each do |weight|
+        it "refuses #{weight} and records nothing" do
+          vote_with(weight)
+
+          expect(response).to have_http_status(:ok)
+          expect(question.answers.count).to eq 0
+          expect(poll.voters.count).to eq 0
+        end
+
+        it "keeps the points given before when #{weight} is refused" do
+          vote_with(1)
+          vote_with(weight)
+
+          expect(response).to have_http_status(:ok)
+          expect(answer.total_votes).to eq 1
+        end
+      end
+    end
+  end
 end

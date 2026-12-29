@@ -3,8 +3,8 @@ class SDG::Goal < ApplicationRecord
 
   UN_CODES = (1..17)
   # Own goals share the numeric code column, so filter links and API ids work
-  # the same for both lists. Their numbers start well above the UN goals.
-  FIRST_OWN_CODE = 101
+  # the same for both lists. Their numbers lie well above the UN goals.
+  OWN_CODE_OFFSET = 100
   SHORT_CODE_FORMAT = /\A[[:alnum:]]+\z/
   SHORT_CODE_MAX_LENGTH = 10
   ICON_CONTENT_TYPES = %w[image/png image/jpeg].freeze
@@ -131,8 +131,11 @@ class SDG::Goal < ApplicationRecord
 
   private
 
+    # The code follows the id, because the database never hands out an id twice.
+    # Evaluation reports keep the code and must not find another goal under it later.
     def assign_own_code
-      self.code ||= [self.class.own.maximum(:code).to_i + 1, FIRST_OWN_CODE].max
+      self.id ||= self.class.connection.select_value("SELECT nextval('#{self.class.sequence_name}')")
+      self.code ||= OWN_CODE_OFFSET + id
       self.position = self.class.own.maximum(:position).to_i + 1 if position.to_i.zero?
     end
 

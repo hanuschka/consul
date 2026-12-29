@@ -106,7 +106,7 @@ describe "Adm sustainability goals", type: :request do
     it "cannot create a UN goal" do
       create_goal(own: "0", code: "5")
 
-      expect(SDG::Goal.own.last).to have_attributes(own: true, code: 101)
+      expect(SDG::Goal.own.last).to have_attributes(own: true, code: be > 100)
     end
   end
 

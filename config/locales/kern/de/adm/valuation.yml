@@ -43,6 +43,7 @@ de:
           budget: Budget
           current_phase: Aktuelle Phase
           created_at: Erstellungsdatum
+          edited_by_author_at: Zuletzt vom Autor bearbeitet
           frontend: Frontend
           implementation_performer_label: Umsetzung
           implementation_performer:
@@ -54,7 +55,7 @@ de:
           undefined: Noch nicht begutachtet
         form:
           feasibility_title: Prüfung auf Kriterienerfüllung
-          feasibility_hint: Prüfen Sie, ob der Vorschlag den Kriterien entspricht. Nach Abschluss der Begutachtung kann der Vorschlag vom Autor nicht mehr bearbeitet werden.
+          feasibility_hint: "Prüfen Sie, ob der Vorschlag den Kriterien entspricht. %{author_editing}"
           review_result_title: Prüfergebnis
           review_result_hint: Halten Sie fest, was Ihre fachliche Prüfung ergeben hat. Der Text steht auf der Vorschlagsseite in einem eigenen Bereich, sobald Sie ihn speichern. Die Erläuterung aus der Prüfung auf Kriterienerfüllung bleibt unverändert.
         notice:

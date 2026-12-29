@@ -3,7 +3,7 @@
 
 <%= render Kern::FormFieldComponent.new(
   label: t("adm.valuation.investments.form.feasibility_title"),
-  hint: t("adm.valuation.investments.form.feasibility_hint"),
+  hint: t("adm.valuation.investments.form.feasibility_hint", author_editing: t("adm.projekts.budget_investments.administer.author_editing.#{investment.author_editing_rule}")),
   stacked: true,
   divider: false) do %>
   <%= form_with(model: investment, url: adm_valuation_investment_path(investment), method: :patch) do |f| %>

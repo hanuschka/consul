@@ -43,6 +43,7 @@ en:
           budget: Budget
           current_phase: Current phase
           created_at: Created on
+          edited_by_author_at: Last edited by the author
           frontend: Frontend
           implementation_performer_label: Implementation
           implementation_performer:
@@ -54,7 +55,7 @@ en:
           undefined: Not yet assessed
         form:
           feasibility_title: Criteria review
-          feasibility_hint: Check whether the proposal meets the criteria. After the assessment is completed, the author can no longer edit the proposal.
+          feasibility_hint: "Check whether the proposal meets the criteria. %{author_editing}"
           review_result_title: Review result
           review_result_hint: Record what your detailed review has shown. The text appears on the proposal page in a section of its own as soon as you save it. The explanation from the criteria review stays unchanged.
         notice:

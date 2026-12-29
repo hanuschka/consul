@@ -44,11 +44,14 @@
               </td>
               <td class="kern-table__cell">
                 <% if letter.sent_at.present? %>
-                  <span class="kern-badge kern-badge--success"><%= t(".letters_table.sent_at", date: l(letter.sent_at, format: :long)) %></span>
+                  <%= kern_badge(
+                    t("adm.projekts.phases.formular_follow_up_emails.letters_table.sent_at", date: l(letter.sent_at, format: :long)),
+                    style: :success
+                  ) %>
                 <% elsif deliverability.sendable? %>
-                  <span class="kern-badge kern-badge--info"><%= t(".letters_table.draft") %></span>
+                  <%= kern_badge(t("adm.projekts.phases.formular_follow_up_emails.letters_table.draft"), style: :info) %>
                 <% else %>
-                  <span class="kern-badge kern-badge--warning"><%= t("adm.projekts.phases.formular_follow_up_emails.letters_table.not_sendable") %></span>
+                  <%= kern_badge(t("adm.projekts.phases.formular_follow_up_emails.letters_table.not_sendable"), style: :warning) %>
                   <span class="kern-body kern-body--muted d-block mt-1">
                     <%= t("adm.projekts.formular_follow_up_letters.undeliverable_reasons.#{deliverability.reason}") %>
                   </span>
@@ -72,10 +75,6 @@
                       }
                     ) %>
                     <% actions.with_action(label: t("shared.delete"), url: adm_projekts_phase_formular_follow_up_letter_path(@projekt_phase, letter), style: :delete, divider: true, data: { turbo_method: :delete, turbo_confirm: t(".letters_table.delete_confirm") }) %>
-                  <% end %>
-                <% else %>
-                  <%= link_to adm_projekts_phase_formular_follow_up_letter_path(@projekt_phase, letter), class: "text-decoration-none px-2", style: "color: var(--bs-danger)", data: { turbo_method: :delete, turbo_confirm: t(".letters_table.delete_confirm") } do %>
-                    <span class="material-symbols-outlined">delete</span>
                   <% end %>
                 <% end %>
               </td>

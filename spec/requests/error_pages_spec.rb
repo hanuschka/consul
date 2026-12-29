@@ -102,6 +102,40 @@ describe "Error pages", :show_exceptions, type: :request do
     expect(page).to have_css(".error-page--code", text: "Fehler 404")
   end
 
+  describe "with the language switcher in the menu" do
+    before do
+      Setting["extended_feature.general.language_switcher_in_menu"] = "active"
+      Setting["extended_feature.general.enable_google_translate"] = nil
+    end
+
+    it "shows a missing page inside the platform and offers its address in every language" do
+      get "/proposals/0?order=recent", headers: html
+
+      expect(response).to have_http_status(:not_found)
+      expect_error_page("We could not find this page", status: 404)
+      expect(page).to have_css("a[hreflang='de'][href='/proposals/0?locale=de&order=recent']")
+      expect(page).to have_css("a[hreflang='en'][href='/proposals/0?locale=en&order=recent']")
+    end
+
+    it "keeps the languages on the platform when the address looks like another site" do
+      get "http://www.example.com//elsewhere.example.org/a/b", headers: html
+
+      expect(response).to have_http_status(:not_found)
+      expect(page).to have_css("a[hreflang='en'][href='/elsewhere.example.org/a/b?locale=en']")
+    end
+
+    it "shows an error of the platform inside the platform" do
+      allow_any_instance_of(ProposalsController).to receive(:index).and_raise("broken")
+
+      get "/proposals", headers: html
+
+      expect(response).to have_http_status(:internal_server_error)
+      expect(page).to have_css("main.error-page .error-page--code", text: "Error 500")
+      expect(page).to have_css("header #locale-menu-items a[href='/proposals?locale=de']")
+      expect(page).to have_css("footer")
+    end
+  end
+
   it "gives a missing picture or file the status alone" do
     get "/eine-datei-die-es-nicht-gibt.png", headers: { "Accept" => "image/avif,image/webp,*/*" }
 

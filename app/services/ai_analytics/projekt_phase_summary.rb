@@ -15,6 +15,8 @@ class AiAnalytics::ProjektPhaseSummary < ApplicationService
 
     Rails.logger.info("[AI Analytics] ProjektPhaseSummary: Starting summary generation for #{resources.count} resources (projekt_phase ##{projekt_phase.id})")
 
+    @texts = AiAnalytics::ClusteringCore.contribution_texts(resources)
+
     result = {
       summary: generate_summary(resources),
       tone_of_participation: generate_tone_of_participation(resources)
@@ -22,6 +24,7 @@ class AiAnalytics::ProjektPhaseSummary < ApplicationService
 
     unless projekt_phase.is_a?(ProjektPhase::CommentPhase)
       result[:tone_of_comments] = generate_tone_of_comments(resources)
+      result[:shortened_comments] = @shortened_comments
     end
 
     result.tap do
@@ -62,13 +65,17 @@ class AiAnalytics::ProjektPhaseSummary < ApplicationService
       end
     end
 
+    def text_of(resource)
+      @texts[AiAnalytics::ClusteringCore.raw_text(resource)]
+    end
+
     def generate_summary(resources)
       resource_type = resource_type_name(resources)
       items_text = resources.map do |item|
         if item.is_a?(Comment)
-          item.body&.truncate(300)
+          text_of(item)
         else
-          "Title: #{item.title}. Description: #{item.description&.truncate(200)}"
+          "Title: #{item.title}. Description: #{text_of(item)}"
         end
       end.join("\n")
 
@@ -91,9 +98,9 @@ class AiAnalytics::ProjektPhaseSummary < ApplicationService
       resource_type = resource_type_name(resources)
       items_text = resources.map do |item|
         if item.is_a?(Comment)
-          item.body&.truncate(200)
+          text_of(item)
         else
-          "#{item.title}. #{item.description&.truncate(150)}"
+          "#{item.title}. #{text_of(item)}"
         end
       end.join("\n")
 
@@ -119,11 +126,9 @@ class AiAnalytics::ProjektPhaseSummary < ApplicationService
 
       return nil if comments.empty?
 
-      comments_text =
-        comments
-          .map { |c| c.body&.truncate(150) }
-          .compact
-          .join("\n")
+      texts = AiAnalytics::ClusteringCore.contribution_texts(comments)
+      @shortened_comments = texts.shortening
+      comments_text = comments.map { |c| texts[c.body] }.compact_blank.join("\n")
 
       return nil if comments_text.blank?
 

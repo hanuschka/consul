@@ -10,7 +10,8 @@ class Adm::Officing::PollAnswersController < Adm::Officing::BaseController
   def create
     authorize :base, policy_class: Adm::Officing::BasePolicy
 
-    @answer = @question.find_or_initialize_user_answer(@offline_user, submitted_question_answer)
+    row = @question.rows.find(params[:row_id]) if @question.matrix_question?
+    @answer = @question.find_or_initialize_user_answer(@offline_user, submitted_question_answer, row: row)
     @answer.answer_weight = validated_answer_weight
     @answer.officing_manager_id = @officing_manager.id
 

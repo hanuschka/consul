@@ -45,6 +45,14 @@ body.custom-new-design.-preview-mode div.footer:not(:has(.footer-content-block:n
   }
 }
 
+// With one block filled, the column of the empty one is gone in the user view too, so the
+// filled block and the contact column share the row as for citizens. The same holds for a
+// block switched off by the eye or outside its period.
+body.custom-new-design.-preview-mode .footer .footer-column:has(> .footer-content-block.is-content-empty),
+body.custom-new-design.-preview-mode .footer .footer-column:has(.custom-content-block-wrapper.-hidden-from-visitors) {
+  display: none;
+}
+
 // Narrower than the page width the rows keep a distance to the edge of the screen.
 body.custom-new-design .footer .footer-main,
 body.custom-new-design .footer .subfooter-inner {

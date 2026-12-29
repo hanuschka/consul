@@ -18,62 +18,132 @@ describe "Matrix questions in /adm", type: :request do
     post adm_projekts_phase_poll_questions_path(projekt_phase),
          params: {
            poll_question: { poll_id: poll.id, title: "Wie wichtig ist Ihnen das?",
-                            bundle_question: true, matrix: true },
+                            votation_type_attributes: { vote_type: "matrix" } },
            matrix_setup: { rows: rows.join("\n"), answers: answers.join("\n"), vote_type: vote_type,
                            max_votes: max_votes, mandatory: mandatory }
          }
   end
 
-  def bundle
-    poll.questions.where(bundle_question: true).order(:id).last
+  def matrix
+    poll.questions.joins(:votation_type).where(votation_types: { vote_type: :matrix }).order(:id).last
   end
 
-  def update_matrix(question, rows:, answers:, matrix: "1", vote_type: "multiple", title: question.title)
+  def update_matrix(question, rows:, answers:, title: question.title)
     patch adm_projekts_phase_poll_question_path(projekt_phase, question),
           params: {
-            poll_question: { title: title, matrix: matrix },
-            matrix_setup: { rows: rows.join("\n"), answers: answers.join("\n"), vote_type: vote_type,
+            poll_question: { title: title },
+            matrix_setup: { rows: rows.join("\n"), answers: answers.join("\n"), vote_type: "multiple",
                             max_votes: 2, mandatory: "1" }
           }
   end
 
-  def counts
-    [Poll::Question.count, Poll::Question::Answer.count, Poll::Answer.count]
+  def vote_type_select
+    html.at_css("select[name='poll_question[votation_type_attributes][vote_type]']")
   end
 
-  it "offers a third button on the list of questions" do
+  def vote_type_options
+    vote_type_select.css("option").map { |option| option["value"] }
+  end
+
+  def counts
+    [Poll::Question.count, Poll::Question::Row.count, Poll::Question::Answer.count]
+  end
+
+  def answer_titles(question)
+    question.question_answers.sort_by(&:given_order).map(&:title)
+  end
+
+  it "has no button of its own on the list of questions" do
     get poll_questions_adm_projekts_phase_path(projekt_phase)
 
-    label = I18n.t("adm.projekts.phases.poll_questions.create_matrix_question")
-    link = html.css("a").find { |a| a.text.include?(label) }
-
-    expect(link).to be_present
-    expect(link["href"]).to include("bundle_question=true")
-    expect(link["href"]).to include("matrix=true")
+    expect(html.css("a").map { |a| a["href"].to_s }.grep(/matrix=/)).to be_empty
   end
 
-  it "opens the form with rows and answers" do
-    get new_adm_projekts_phase_poll_question_path(projekt_phase, bundle_question: true, matrix: true)
+  it "offers the matrix in the choice of type of a new question, with its rows and answers" do
+    get new_adm_projekts_phase_poll_question_path(projekt_phase)
 
-    expect(response.body).to include(I18n.t("adm.projekts.poll_questions.new.matrix_title"))
+    expect(response.body).to include(I18n.t("adm.projekts.poll_questions.new.title"))
+    expect(vote_type_options).to include("unique", "matrix")
     expect(html.at_css("textarea[name='matrix_setup[rows]']")).to be_present
     expect(html.at_css("textarea[name='matrix_setup[answers]']")).to be_present
-    expect(html.at_css("input[type=hidden][name='poll_question[matrix]'][value='true']")).to be_present
+    expect(html.css("input[type=hidden]").map { |input| input["name"] })
+      .not_to include("poll_question[votation_type_attributes][vote_type]")
   end
 
-  it "creates the bundle with one row per line, all with the same answers" do
-    create_matrix
+  it "does not offer the matrix to a new bundle" do
+    get new_adm_projekts_phase_poll_question_path(projekt_phase, bundle_question: true)
 
-    expect(bundle.matrix).to be true
-    expect(bundle.nested_questions.map(&:title)).to eq rows
-    answers_per_row = bundle.nested_questions.map do |row|
-      row.question_answers.sort_by(&:given_order).map(&:title)
+    expect(vote_type_select).to be_nil
+    expect(html.at_css("textarea[name='matrix_setup[rows]']")).to be_nil
+  end
+
+  it "offers the matrix to a new sub-question of a bundle" do
+    bundle = create(:poll_question, :bundle, poll: poll)
+    get new_adm_projekts_phase_poll_question_path(projekt_phase, parent_question_id: bundle.id)
+
+    expect(vote_type_options).to include("unique", "matrix")
+    expect(html.at_css("textarea[name='matrix_setup[rows]']")).to be_present
+    expect(html.at_css("input[name='poll_question[parent_question_id]']")["value"]).to eq bundle.id.to_s
+  end
+
+  describe "inside a bundle" do
+    let!(:bundle) { create(:poll_question, :bundle, poll: poll) }
+
+    def create_nested_matrix
+      post adm_projekts_phase_poll_questions_path(projekt_phase),
+           params: {
+             poll_question: { poll_id: poll.id, title: "Wie zufrieden sind Sie?",
+                              parent_question_id: bundle.id,
+                              votation_type_attributes: { vote_type: "matrix" } },
+             matrix_setup: { rows: "Kita\nSchule\nFreizeit", answers: "gut\nmittel\nschlecht\nweiß nicht",
+                             vote_type: "unique", max_votes: 1, mandatory: "1" }
+           }
     end
-    expect(answers_per_row.uniq).to eq [answers]
-    expect(bundle.nested_questions.map(&:max_votes).uniq).to eq [2]
-    expect(bundle.nested_questions.map(&:answer_mandatory).uniq).to eq [true]
-    expect(bundle).to be_show_as_matrix
-    expect(response).to redirect_to(adm_projekts_phase_poll_question_path(projekt_phase, bundle))
+
+    it "creates the matrix as a sub-question with its rows and answers and returns to the bundle" do
+      expect { create_nested_matrix }.to change { Poll::Question.count }.by(1)
+
+      expect(matrix.parent_question).to eq bundle
+      expect(matrix.rows.map(&:title)).to eq %w[Kita Schule Freizeit]
+      expect(answer_titles(matrix)).to eq ["gut", "mittel", "schlecht", "weiß nicht"]
+      expect(matrix).to be_answer_mandatory
+      expect(bundle.reload.nested_questions).to eq [matrix]
+      expect(response).to redirect_to(adm_projekts_phase_poll_question_path(projekt_phase, bundle))
+    end
+
+    it "edits the rows of the matrix inside the bundle and returns to the bundle" do
+      create_nested_matrix
+
+      get edit_adm_projekts_phase_poll_question_path(projekt_phase, matrix)
+      expect(html.at_css("textarea[name='matrix_setup[rows]']").text).to include("Schule")
+
+      update_matrix(matrix, rows: %w[Kita Schule Sport], answers: ["gut", "schlecht"])
+
+      expect(matrix.reload.rows.map(&:title)).to eq %w[Kita Schule Sport]
+      expect(answer_titles(matrix)).to eq ["gut", "schlecht"]
+      expect(response).to redirect_to(adm_projekts_phase_poll_question_path(projekt_phase, bundle))
+    end
+  end
+
+  it "does not offer the matrix when an ordinary question is edited" do
+    question = create(:poll_question, poll: poll)
+
+    get edit_adm_projekts_phase_poll_question_path(projekt_phase, question)
+
+    expect(vote_type_options).to include("unique")
+    expect(vote_type_options).not_to include("matrix")
+    expect(html.at_css("textarea[name='matrix_setup[rows]']")).to be_nil
+  end
+
+  it "creates one question with its rows and answers" do
+    expect { create_matrix }.to change { Poll::Question.count }.by(1)
+
+    expect(matrix.rows.map(&:title)).to eq rows
+    expect(answer_titles(matrix)).to eq answers
+    expect(matrix.votation_type.max_votes).to eq 2
+    expect(matrix).to be_answer_mandatory
+    expect(matrix).not_to be_bundle_question
+    expect(response).to redirect_to(adm_projekts_phase_poll_question_path(projekt_phase, matrix))
   end
 
   it "saves nothing and names the problem when an answer appears twice" do
@@ -82,12 +152,13 @@ describe "Matrix questions in /adm", type: :request do
     expect(response).to have_http_status(:unprocessable_entity)
     expect(response.body).to include(I18n.t("adm.projekts.poll_questions.matrix.errors.answers_duplicate"))
     expect(html.at_css("textarea[name='matrix_setup[answers]']").text).to include("wichtig")
+    expect(vote_type_select.at_css("option[selected]")["value"]).to eq "matrix"
   end
 
-  it "fills the form of a table bundle with its rows and answers" do
+  it "fills the form of a matrix question with its rows and answers" do
     create_matrix
 
-    get edit_adm_projekts_phase_poll_question_path(projekt_phase, bundle)
+    get edit_adm_projekts_phase_poll_question_path(projekt_phase, matrix)
 
     expect(response.body).to include(I18n.t("adm.projekts.poll_questions.edit.matrix_title"))
     lines_in = lambda do |field|
@@ -96,104 +167,59 @@ describe "Matrix questions in /adm", type: :request do
 
     expect(lines_in.call("rows")).to eq rows
     expect(lines_in.call("answers")).to eq answers
-    expect(html.at_css("input[type=checkbox][name='poll_question[matrix]']")["checked"]).to be_present
   end
 
   it "adds a row and renames an answer, keeping the records it can" do
     create_matrix
-    question = bundle
-    kept_ids = question.nested_questions.map(&:id)
+    question = matrix
+    kept_ids = question.rows.map(&:id)
+    renamed = ["sehr wichtig", "eher wichtig", "neutral", "unwichtig", "egal"]
 
-    update_matrix(question, rows: rows + ["Fahrraeder"],
-                            answers: ["sehr wichtig", "eher wichtig", "neutral", "unwichtig", "egal"])
+    update_matrix(question, rows: rows + ["Fahrraeder"], answers: renamed)
 
     question.reload
-    expect(question.nested_questions.map(&:title)).to eq rows + ["Fahrraeder"]
-    expect(question.nested_questions.map(&:id).first(8)).to eq kept_ids
-    expect(question.matrix_columns).to eq ["sehr wichtig", "eher wichtig", "neutral", "unwichtig", "egal"]
-    expect(question).to be_show_as_matrix
+    expect(question.rows.map(&:title)).to eq rows + ["Fahrraeder"]
+    expect(question.rows.map(&:id).first(8)).to eq kept_ids
+    expect(answer_titles(question)).to eq renamed
   end
 
-  it "keeps the rows and answers when the bundle itself cannot be saved" do
+  it "keeps the rows and answers when the question itself cannot be saved" do
     create_matrix
-    question = bundle
+    question = matrix
 
     expect do
       update_matrix(question, rows: rows + ["Fahrraeder"], answers: answers + ["weiss nicht"], title: "")
     end.not_to change { counts }
 
     expect(response).to have_http_status(:unprocessable_entity)
-    expect(question.reload.nested_questions.map(&:title)).to eq rows
-    expect(question.matrix_columns).to eq answers
+    expect(question.reload.rows.map(&:title)).to eq rows
+    expect(answer_titles(question)).to eq answers
   end
 
-  it "rebuilds the clones of a question contextualized by a row when its answers change" do
+  it "shows the rows and answers on the page of the question" do
     create_matrix
-    dependent = create(:poll_question, poll: poll, contextualize_by_question: bundle.nested_questions.first)
-    dependent.regenerate_contexted_clones
-    new_answers = ["sehr wichtig", "wichtig", "egal", "ganz neu"]
 
-    update_matrix(bundle, rows: rows, answers: new_answers)
+    get adm_projekts_phase_poll_question_path(projekt_phase, matrix)
 
-    expect(response).to redirect_to(poll_questions_adm_projekts_phase_path(projekt_phase))
-    expect(dependent.reload.contexted_clones.map { |clone| clone.context.title }).to match_array new_answers
+    expect(response).to have_http_status(:ok)
+    table = html.at_css(".kern-table-responsive table.kern-table")
+    expect(table.css("thead th[scope=col]").map { |th| th.text.strip }.drop(1)).to eq answers
+    expect(table.css("tbody th[scope=row]").map { |th| th.text.strip }).to eq rows
+    markers = table.css("tbody td span[aria-hidden='true']").map { |span| span.text.strip }
+    expect(markers.uniq).to eq ["check_box_outline_blank"]
+    expect(markers.size).to eq rows.size * answers.size
+    expect(table.css("input, form")).to be_empty
+    expect(response.body).to include(I18n.t("custom.polls.questions.hint.matrix_multiple", count: 2))
+    expect(response.body).to include(I18n.t("custom.polls.questions.hint.mandatory"))
   end
 
-  it "switches a fitting bundle on and off without touching its rows and answers" do
-    question = create(:poll_question, :bundle, poll: poll)
-    Polls::MatrixBuilder.new(question, rows: "Lebensmittel\nKleidung", answers: "ja\nnein",
-                                       vote_type: "unique").call
-    row = question.nested_questions.first
-    Poll::Answer.create!(question: row, answer: row.question_answers.first.title, author: create(:user))
-    ids = -> { [Poll::Question.ids.sort, Poll::Question::Answer.ids.sort, Poll::Answer.ids.sort] }
-    before = ids.call
-
-    switch_on = { poll_question: { title: question.title, matrix: "1" }}
-    patch adm_projekts_phase_poll_question_path(projekt_phase, question), params: switch_on
-    expect(question.reload).to be_show_as_matrix
-
-    switch_off = { poll_question: { title: question.title, matrix: "0" }}
-    patch adm_projekts_phase_poll_question_path(projekt_phase, question), params: switch_off
-    expect(question.reload.matrix).to be false
-    expect(ids.call).to eq before
-  end
-
-  it "refuses the switch with the reason when the rows have different answers" do
-    question = create(:poll_question, :bundle, poll: poll)
-    first = create(:poll_question, poll: poll, parent_question: question, title: "Lebensmittel")
-    second = create(:poll_question, poll: poll, parent_question: question, title: "Kleidung")
-    create(:poll_question_answer, question: first, title: "ja", given_order: 1)
-    create(:poll_question_answer, question: first, title: "nein", given_order: 2)
-    create(:poll_question_answer, question: second, title: "ja", given_order: 1)
-    create(:poll_question_answer, question: second, title: "vielleicht", given_order: 2)
-
-    switch_on = { poll_question: { title: question.title, matrix: "1" }}
-    patch adm_projekts_phase_poll_question_path(projekt_phase, question), params: switch_on
-
-    expect(response).to have_http_status(:unprocessable_entity)
-    expect(response.body).to include(
-      CGI.escapeHTML(I18n.t("activerecord.errors.models.poll/question.attributes.matrix.answers"))
-    )
-    expect(question.reload.matrix).to be false
-  end
-
-  it "shows the switch disabled with the reason for a bundle that cannot be a table" do
+  it "no longer offers a bundle the switch to a table" do
     question = create(:poll_question, :bundle, poll: poll)
 
     get edit_adm_projekts_phase_poll_question_path(projekt_phase, question)
 
-    expect(html.at_css("input[type=checkbox][name='poll_question[matrix]']")["disabled"]).to be_present
+    expect(html.at_css("input[name='poll_question[matrix]']")).to be_nil
     expect(html.at_css("textarea[name='matrix_setup[rows]']")).to be_nil
-  end
-
-  it "notes the table on the page of the bundle" do
-    create_matrix
-
-    get adm_projekts_phase_poll_question_path(projekt_phase, bundle)
-
-    note = I18n.t("adm.projekts.poll_questions.matrix.shown_as_table").strip
-
-    expect(response.body).to include(CGI.escapeHTML(note))
   end
 
   it "lets a project manager of the project open and save the form" do
@@ -202,10 +228,10 @@ describe "Matrix questions in /adm", type: :request do
                                         permissions: ["manage"])
     login_as(manager.user)
 
-    get new_adm_projekts_phase_poll_question_path(projekt_phase, bundle_question: true, matrix: true)
+    get new_adm_projekts_phase_poll_question_path(projekt_phase)
     expect(response).to have_http_status(:ok)
 
     create_matrix
-    expect(bundle).to be_show_as_matrix
+    expect(matrix.rows.map(&:title)).to eq rows
   end
 end

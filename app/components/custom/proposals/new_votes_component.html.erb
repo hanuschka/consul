@@ -5,6 +5,11 @@
     <% end %>
 
     <%= render Shared::ParticipationNotAllowedComponent.new(proposal, cannot_vote_text: cannot_vote_text) %>
+    <% if user_view_cannot_vote_text.present? %>
+      <div class="js-studio-show-on-preview">
+        <%= render Shared::ParticipationNotAllowedComponent.new(proposal, cannot_vote_text: user_view_cannot_vote_text) %>
+      </div>
+    <% end %>
   <% end %>
 <% elsif rating? %>
   <%= render Resources::RatingComponent.new(**rating_attributes) do %>
@@ -13,6 +18,11 @@
     <% end %>
 
     <%= render Shared::ParticipationNotAllowedComponent.new(proposal, cannot_vote_text: cannot_vote_text) %>
+    <% if user_view_cannot_vote_text.present? %>
+      <div class="js-studio-show-on-preview">
+        <%= render Shared::ParticipationNotAllowedComponent.new(proposal, cannot_vote_text: user_view_cannot_vote_text) %>
+      </div>
+    <% end %>
   <% end %>
 <% else %>
   <div class="supports text-center">
@@ -83,5 +93,10 @@
     <% end %>
 
     <%= render Shared::ParticipationNotAllowedComponent.new(proposal, cannot_vote_text: cannot_vote_text) %>
+    <% if user_view_cannot_vote_text.present? %>
+      <div class="js-studio-show-on-preview">
+        <%= render Shared::ParticipationNotAllowedComponent.new(proposal, cannot_vote_text: user_view_cannot_vote_text) %>
+      </div>
+    <% end %>
   </div>
 <% end %>

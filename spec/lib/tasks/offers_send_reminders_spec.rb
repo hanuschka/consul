@@ -15,8 +15,6 @@ describe "offers:send_reminders" do
     set_setting("offers.reminder_interval", "monthly")
   end
 
-  after { Current.settings = nil }
-
   def run_task_on(time)
     travel_to(time) do
       task.reenable

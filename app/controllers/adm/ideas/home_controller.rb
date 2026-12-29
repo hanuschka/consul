@@ -24,12 +24,13 @@ class Adm::Ideas::HomeController < Adm::Ideas::BaseController
         @pagy_activities, @activities = pagy(
           SectionActivity.for_section("ideas").for_trackables("Idea", base_scope.select(:id)),
           limit: 10,
-          page_param: :activity_page
+          page_key: "activity_page"
         )
 
         @stats = [
           { value: Idea.count, label: t("adm.ideas.home.stats.total"), icon: "lightbulb" },
-          { value: Idea.where("created_at >= ?", 1.week.ago).count, label: t("adm.ideas.home.stats.new_this_week"), icon: "new_releases" },
+          { value: Idea.where(created_at: Time.current.all_week).count,
+            label: t("adm.ideas.home.stats.new_this_week"), icon: "new_releases" },
           { value: Idea.active.count, label: t("adm.ideas.home.stats.active"), icon: "pending" },
           { value: Idea.archived.count, label: t("adm.ideas.home.stats.archived"), icon: "check_circle" }
         ]

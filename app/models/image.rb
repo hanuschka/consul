@@ -16,6 +16,7 @@ class Image < ApplicationRecord
       banner: { coalesce: true, gravity: "center", resize: "1920x250^", crop: "1920x250+0+0", loader: { page: nil }},
       popup: { coalesce: true, gravity: "center", resize: "140x140^", crop: "140x140+0+0", loader: { page: nil }},
       thumb2: { coalesce: true, gravity: "center", resize: "100x100^", crop: "100x100+0+0", loader: { page: nil }},
+      logo: { coalesce: true, resize: "240x240>", loader: { page: nil }},
       projekt_event_thumb: { coalesce: true, gravity: "center", saver: { quality: 100 }, resize: "350x250^", crop: "350x250+0+0", loader: { page: nil }},
       card_thumb: { coalesce: true, gravity: "center", resize: "300x300^", saver: { quality: 85 }, format: "jpeg", loader: { page: nil }},
       pdf: { coalesce: true, resize: "700x700>", background: "white", alpha: "remove", saver: { quality: 85 }, format: "jpeg", loader: { page: nil }}
@@ -107,6 +108,7 @@ class Image < ApplicationRecord
         return true if imageable_class == Widget::Card
         return true if imageable_class == SiteCustomization::Page
         return true if imageable_class == User
+        return true if imageable_class == Offer::Provider
 
         unless attachment.analyzed?
           attachment_changes["attachment"].upload

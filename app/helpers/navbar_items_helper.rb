@@ -104,7 +104,7 @@ module NavbarItemsHelper
     navbar_item_url(item) == request.path
   end
 
-  def navbar_item_visible?(item, user = current_user)
+  def navbar_item_visible?(item, user = listing_user)
     return false if item.resource_missing?
 
     if item.kind == "landing_pages" && !item.linked_page.published?
@@ -119,14 +119,15 @@ module NavbarItemsHelper
 
   def landing_pages_for_top_nav
     pages = SiteCustomization::Page.landing.landing_show_in_top_nav
+    user = listing_user
 
     scope =
-      if current_user&.administrator? ||
-          current_user&.landing_page_manager&.manage_all_landing_pages?
+      if user&.administrator? ||
+          user&.landing_page_manager&.manage_all_landing_pages?
         pages
-      elsif current_user&.landing_page_manager.present?
+      elsif user&.landing_page_manager.present?
         pages.published.or(
-          pages.where(id: current_user.landing_page_manager.landing_page_manager_assignments.select(:page_id))
+          pages.where(id: user.landing_page_manager.landing_page_manager_assignments.select(:page_id))
         )
       else
         pages.published

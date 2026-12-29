@@ -26,8 +26,10 @@ class Adm::Valuation::InvestmentsController < Adm::Valuation::BaseController
     end
 
     def valuation_params
-      params.require(:budget_investment).permit(
-        :feasibility, :valuator_explanation, :valuation_finished
+      permitted = params.require(:budget_investment).permit(
+        :feasibility, :valuator_explanation, :valuation_finished, :review_result
       )
+
+      @investment.budget.valuating? ? permitted : permitted.except(:review_result)
     end
 end

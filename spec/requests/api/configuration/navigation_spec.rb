@@ -175,8 +175,8 @@ RSpec.describe 'Configuration Navigation API', type: :request, openapi_spec: 'v1
     type: :object,
     properties: {
       id: { type: :integer },
-      active_from: { type: :string, format: :date },
-      active_to: { type: :string, format: :date },
+      active_from: { type: :string, format: :date, nullable: true, description: 'Empty: from creation on' },
+      active_to: { type: :string, format: :date, nullable: true, description: 'Empty: without an end' },
       current: { type: :boolean, description: 'Whether this is the notification shown today' },
       translations: Schemas::Configuration.translations_object(
         title: { type: :string }, html_content: { type: :string }
@@ -190,8 +190,8 @@ RSpec.describe 'Configuration Navigation API', type: :request, openapi_spec: 'v1
   modal_notification_input = {
     type: :object,
     properties: {
-      active_from: { type: :string, format: :date },
-      active_to: { type: :string, format: :date },
+      active_from: { type: :string, format: :date, description: 'First day shown; empty means from now on' },
+      active_to: { type: :string, format: :date, description: 'Last day shown; empty means without an end' },
       translations: Schemas::Configuration.translations_object(
         title: { type: :string },
         html_content: { type: :string, description: 'HTML, sanitized before it is stored' }
@@ -932,7 +932,8 @@ RSpec.describe 'Configuration Navigation API', type: :request, openapi_spec: 'v1
       produces 'application/json'
       security [bearer_auth: []]
       description "Modal notifications, newest first. The newest one whose period covers today " \
-                  "is shown to visitors.#{ApiAccessRequirements::CONFIGURATION_REQUIRED}"
+                  "is shown to visitors; a period without start or end is open on that side." \
+                  "#{ApiAccessRequirements::CONFIGURATION_REQUIRED}"
       parameter name: :page, in: :query, type: :integer, required: false
       parameter name: :per_page, in: :query, type: :integer, required: false
 
@@ -962,20 +963,19 @@ RSpec.describe 'Configuration Navigation API', type: :request, openapi_spec: 'v1
       consumes 'application/json'
       produces 'application/json'
       security [bearer_auth: []]
-      description "Adds a modal notification for a period. The HTML is sanitized before it is " \
-                  "stored.#{ApiAccessRequirements::CONFIGURATION_REQUIRED}"
+      description "Adds a modal notification. Both dates are optional: without active_from it is " \
+                  "shown from now on, without active_to it has no end. The HTML is sanitized before " \
+                  "it is stored.#{ApiAccessRequirements::CONFIGURATION_REQUIRED}"
       parameter name: :body, in: :body, required: true, schema: {
         type: :object,
         properties: { modal_notification: modal_notification_input },
         required: ['modal_notification']
       }
 
-      response '201', 'modal notification created, scripts removed' do
+      response '201', 'modal notification created without a period, scripts removed' do
         let(:body) do
           {
             modal_notification: {
-              active_from: '2026-11-01',
-              active_to: '2026-11-30',
               translations: {
                 de: { title: 'Hinweis', html_content: '<p>Wartung</p><script>alert(1)</script>' }
               }
@@ -990,13 +990,14 @@ RSpec.describe 'Configuration Navigation API', type: :request, openapi_spec: 'v1
             JSON.parse(response.body)['data']['modal_notification']['id']
           )
 
+          expect(JSON.parse(response.body)['data']['modal_notification']['current']).to be(true)
           expect(modal_notification.html_content).to include('Wartung')
           expect(modal_notification.html_content).not_to include('script')
           expect_audited_by_client(modal_notification)
         end
       end
 
-      response '422', 'period missing or reversed' do
+      response '422', 'period reversed' do
         let(:body) { { modal_notification: { active_from: '2026-11-30', active_to: '2026-11-01' } } }
 
         schema '$ref' => '#/components/schemas/ConfigurationValidationError'

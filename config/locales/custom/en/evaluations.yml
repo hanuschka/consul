@@ -49,6 +49,33 @@ en:
           regenerate_phase_confirm: >
             Are you sure you want to regenerate this phase? The existing
             evaluation of this phase will be overwritten.
+          ai_notices:
+            refresh_failed_title: The last AI analysis failed
+            refresh_failed_text: >
+              Summary, tone and topic groups were not updated, you see the
+              previous version. Please regenerate the AI analysis.
+            clustering_failed_title: Part of the AI analysis failed
+            clustering_failed_text: >
+              Not updated: %{sections}. If there was a result before, you see
+              the previous version. Please regenerate the AI analysis.
+            shortened_title: Long texts were shortened
+            shortened_text:
+              one: >
+                All contributions together are too long for the AI analysis. Of
+                one contribution only the first %{limit} characters were
+                considered.
+              other: >
+                All contributions together are too long for the AI analysis. Of
+                %{count} contributions only the first %{limit} characters each
+                were considered.
+            shortened_comments_text:
+              one: >
+                All comments together are too long for the AI analysis. Of one
+                comment only the first %{limit} characters were considered.
+              other: >
+                All comments together are too long for the AI analysis. Of
+                %{count} comments only the first %{limit} characters each were
+                considered.
           phase_download_pdf_button: Create PDF report
           download_csv_file: Download CSV file
           download_stats_pdf_button: Export statistics PDF…
@@ -103,6 +130,10 @@ en:
           answer_detail_close: "Close"
           answer_no_data: "No data available"
           bundle_question_caption: "Bundled question"
+          matrix_question_caption: "Matrix question"
+          matrix_row: "Row"
+          matrix_total_unique: "Answers"
+          matrix_total_multiple: "Mentions"
           open_contributions: Open contributions
           avg_per_proposal: "Avg per proposal"
           ranking_by_supports: Ranking by supports

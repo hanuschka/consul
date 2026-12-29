@@ -9,6 +9,7 @@ class Poll::QuestionSerializer < BaseSerializer
     :map_location,
     { votation_type: :translations },
     { question_answers: ANSWER_PRELOADS },
+    { rows: :translations },
     :nested_questions
   ].freeze
 
@@ -31,7 +32,6 @@ class Poll::QuestionSerializer < BaseSerializer
         :bundle_question,
         :randomize_answers,
         :answers_in_columns,
-        :matrix,
         :randomize_position,
         :parent_question_id,
         :contextualize_by_poll_question_id,
@@ -54,10 +54,12 @@ class Poll::QuestionSerializer < BaseSerializer
       nested_question_ids: question.nested_questions.map(&:id)
     )
 
+    question_data[:rows] = serialize_rows if question.matrix_question?
+
     if question.question_answers.any?
       question_data[:answers] = Poll::Question::AnswerSerializer.serialize_collection(
         question.question_answers,
-        vote_totals: @vote_totals
+        vote_totals: question.matrix_question? ? nil : @vote_totals
       )
     end
 
@@ -69,6 +71,17 @@ class Poll::QuestionSerializer < BaseSerializer
   end
 
   private
+
+    def serialize_rows
+      question.rows.map do |row|
+        {
+          id: row.id,
+          title: row.title,
+          given_order: row.given_order,
+          translations: serialize_translations(row, %w[title])
+        }
+      end
+    end
 
     def serialize_votation_type
       votation_type = question.votation_type

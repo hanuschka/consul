@@ -28,6 +28,7 @@ class Polls::ResultsSummary < ApplicationService
           .root_questions
           .includes(
             :translations, :votation_type, :question_answers,
+            rows: :translations,
             nested_questions: [:translations, :votation_type, :question_answers]
           )
           .order(:given_order, :id)
@@ -70,7 +71,57 @@ class Polls::ResultsSummary < ApplicationService
           end
     end
 
+    def voters_by_row_and_answer
+      @voters_by_row_and_answer ||=
+        Poll::Answer
+          .where(question_id: question_ids)
+          .where.not(question_answer_id: nil)
+          .where.not(row_id: nil)
+          .group(:row_id, :question_answer_id)
+          .distinct
+          .count(:author_id)
+    end
+
+    def serialize_matrix(question)
+      rows = question.rows.map { |row| serialize_row(question, row) }
+
+      {
+        id: question.id,
+        title: question.title,
+        vote_type: "matrix",
+        max_votes: question.votation_type&.max_votes,
+        total_votes: rows.sum { |row| row[:total_votes] },
+        answers: [],
+        nested_questions: [],
+        rows: rows
+      }
+    end
+
+    def serialize_row(question, row)
+      totals = question.question_answers.to_h do |answer|
+        [answer.id, vote_totals.votes_for(answer, row: row)]
+      end
+      row_total = totals.values.sum
+
+      {
+        id: row.id,
+        title: row.title,
+        total_votes: row_total,
+        answers: question.question_answers.map do |answer|
+          {
+            id: answer.id,
+            title: answer.title,
+            total_votes: totals[answer.id],
+            percentage: row_total.zero? ? 0 : (totals[answer.id] * 100.0 / row_total).round(2),
+            voters_count: voters_by_row_and_answer.fetch([row.id, answer.id], 0)
+          }
+        end
+      }
+    end
+
     def serialize_question(question)
+      return serialize_matrix(question) if question.matrix_question?
+
       vote_type = question.votation_type&.vote_type
 
       question_data = {

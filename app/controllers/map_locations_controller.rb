@@ -2,7 +2,7 @@ class MapLocationsController < ApplicationController
   def get_coordinates
     authorize! :get_coordinates, MapLocation
 
-    address_query = params[:address_query]&.gsub(/[^\w\s,.-]/, "")
+    address_query = params[:address_query]&.gsub(/[^[:alnum:]\s,.-]/, "")
 
     if address_query.present?
       @matching_addresses =

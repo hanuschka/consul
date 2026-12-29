@@ -230,7 +230,7 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
 
     participation =
       if answer.present?
-        PollAnswerDetailsQuery.new(answer).participation
+        PollAnswerDetailsQuery.new(answer, row: poll_answer_row(answer)).participation
       else
         {}
       end
@@ -247,7 +247,7 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
 
     crossectional =
       if answer.present?
-        PollAnswerDetailsQuery.new(answer).crossectional
+        PollAnswerDetailsQuery.new(answer, row: poll_answer_row(answer)).crossectional
       else
         { answer: nil, groups: [] }
       end
@@ -750,6 +750,10 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
         .eager_load(question: { poll: :projekt_phase })
         .where(projekt_phases: { projekt_id: @projekt.id })
         .find_by(id: params[:answer_id])
+    end
+
+    def poll_answer_row(answer)
+      answer.question.rows.find_by(id: params[:row_id]) if params[:row_id].present?
     end
 
     def generated_banner_image_url

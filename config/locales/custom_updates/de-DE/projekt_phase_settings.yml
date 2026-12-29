@@ -118,10 +118,10 @@ de:
             default_order: Standardsortierung
             default_order_description: Definieren Sie wie die Inhalte standardmäßig sortiert werden sollen
             default_order_options:
-              hot_score: Aktivste
+              hot_score: Im Trend
               created_at: Neueste zuerst
               alphabet: Alphabetisch
-              votes_up: Am meisten gewählt
+              votes_up: Meiste Unterstützung
               random: Zufällig
       polls:
         feature:
@@ -211,10 +211,10 @@ de:
             default_order_description: Definieren Sie wie die Inhalte standardmäßig sortiert werden sollen
             default_order_options:
               random: Zufällig
-              ballot_line_weight: Aktuelle Stimmenverteilung
-              total_votes: Aktuelles Ranking
+              ballot_line_weight: Meiste Stimmen
+              total_votes: Meiste Unterstützung
               newest: Neueste zuerst
-              comments_count: Meist kommentiert
+              comments_count: Meiste Kommentare
         option:
           resource:
             max_submissions_per_user: "Maximale Einreichungen pro Nutzer"

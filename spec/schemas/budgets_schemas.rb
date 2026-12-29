@@ -168,6 +168,7 @@ module Schemas
         valuation_finished: { type: :boolean, nullable: true },
         unfeasibility_explanation: { type: :string, nullable: true, description: 'Why the investment is unfeasible. Read-only clients: once the valuation finished as unfeasible.' },
         valuator_explanation: { type: :string, nullable: true, description: 'Explanation of the feasibility assessment as HTML. Read-only clients: where the public page shows it (price, unfeasibility, feasibility or changes explanation). Omitted when empty.', example: '<p>Does not meet the criteria.</p>' },
+        review_result: { type: :string, nullable: true, description: 'Review result of the administration as HTML, separate from the explanation of the criteria check. Omitted when empty.', example: '<p>The office for parks can build it in spring.</p>' },
         selected: { type: :boolean, nullable: true, description: 'Selected for the ballot. Read-only clients see true only once the selection is public.' },
         preselected: { type: :boolean, nullable: true, description: 'Preselected by staff. Read-only. Read-only clients: from the valuating phase on.' },
         winner: { type: :boolean, nullable: true, description: 'Read-only clients: once the budget is finished and its results are public.' },

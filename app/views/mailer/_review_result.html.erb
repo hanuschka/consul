@@ -1,0 +1,9 @@
+<% if @investment.review_result.present? %>
+  <p style="<%= css_for_mailer_text %>">
+    <%= t("mailers.shared.review_result") %>
+  </p>
+
+  <p style="<%= css_for_mailer_text + css_for_mailer_quote %>">
+    <%= mailer_inline_html(@investment.review_result) %>
+  </p>
+<% end %>

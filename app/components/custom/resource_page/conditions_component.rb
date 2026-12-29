@@ -29,7 +29,8 @@ class ResourcePage::ConditionsComponent < ApplicationComponent
   end
 
   def rows
-    @rows ||= [place_row, address_row, age_row, group_row, account_row, period_row, concerns_row].compact
+    @rows ||= [test_mode_row, place_row, address_row, age_row, group_row, account_row, period_row,
+               concerns_row].compact
   end
 
   def call
@@ -91,6 +92,14 @@ class ResourcePage::ConditionsComponent < ApplicationComponent
 
     def group_row
       row(:group, "fas fa-users", phase.individual_group_values.map(&:name).join(", "))
+    end
+
+    # A poll in test mode keeps no vote: going live deletes them all. Said first, so that
+    # nobody takes a test vote for a real one.
+    def test_mode_row
+      return unless resource.is_a?(Poll) && !resource.live?
+
+      row(:test_mode, "fas fa-flask", t("#{KEYS}.test_mode_text"))
     end
 
     def account_row

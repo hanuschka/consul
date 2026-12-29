@@ -1,0 +1,22 @@
+<%= matrix_table do %>
+  <% question.rows.each do |row| %>
+    <% row_id = dom_id(row) %>
+    <div class="poll-question--nested-question dt-matrix--row" data-answer-mandatory="<%= question.answer_mandatory? ? 'true' : 'false' %>">
+      <div class="dt-matrix--label">
+        <div class="poll-question--nested-question-title" id="<%= row_id %>_title">
+          <%= row.title %>
+        </div>
+        <span class="dt-matrix--chosen js-matrix-chosen" id="<%= row_id %>_chosen"></span>
+        <button type="button" class="dt-matrix--toggle js-matrix-toggle" aria-expanded="true"
+                aria-controls="<%= row_id %>_answers" aria-labelledby="<%= row_id %>_title"
+                aria-describedby="<%= row_id %>_chosen"></button>
+      </div>
+
+      <%= row_hint_line(row) %>
+
+      <div id="<%= row_id %>_answers" role="group" aria-labelledby="<%= row_id %>_title">
+        <%= render Polls::Questions::AnswersComponent.new(question, row: row) %>
+      </div>
+    </div>
+  <% end %>
+<% end %>

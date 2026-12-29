@@ -60,13 +60,16 @@ de:
           fast:
             name: Schnell
             used_for: WhatsApp-Assistent und kurze Antworten
+          light:
+            name: Leicht
+            used_for: Aussagen in Beiträgen finden
           ultrafast:
             name: Ultraschnell
             used_for: Ähnlichkeitsprüfung von Beiträgen
         tools_supported: Unterstützt
         tools_unsupported: Nicht unterstützt
         one_model_note: >
-          Alle drei Stufen laufen auf demselben Modell, weil ein eigener Anbieter, Endpunkt oder ein eigenes Modell konfiguriert ist. Ohne diese Angaben würde die Plattform je Aufgabe zwischen drei Modellen wählen.
+          Alle Stufen laufen auf demselben Modell, weil ein eigener Anbieter, Endpunkt oder ein eigenes Modell konfiguriert ist. Ohne diese Angaben würde die Plattform je Aufgabe zwischen mehreren Modellen wählen.
       index:
         switch_off: "Aus"
         switch_on: "Ein"

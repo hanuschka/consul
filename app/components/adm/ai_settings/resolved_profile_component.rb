@@ -7,6 +7,7 @@ class Adm::AiSettings::ResolvedProfileComponent < ApplicationComponent
     @tiers ||= [
       Tier.new(key: "default", profile: ::Ai::ModelProfile.default),
       Tier.new(key: "fast", profile: ::Ai::ModelProfile.fast),
+      Tier.new(key: "light", profile: ::Ai::ModelProfile.light),
       Tier.new(key: "ultrafast", profile: ::Ai::ModelProfile.ultrafast)
     ]
   end
@@ -35,7 +36,7 @@ class Adm::AiSettings::ResolvedProfileComponent < ApplicationComponent
 
   # Every tier resolving to the same model is the whole point of the panel
   # rather than a repetition to hide: it is how an admin sees that choosing a
-  # provider replaced the three tiers the platform would otherwise pick between.
+  # provider replaced the tiers the platform would otherwise pick between.
   def one_model_for_every_tier?
     tiers.map { |tier| tier.profile.model }.uniq.size == 1
   end
@@ -43,7 +44,7 @@ class Adm::AiSettings::ResolvedProfileComponent < ApplicationComponent
   private
 
     # Transport and effort are properties of the connection, not of a tier, so
-    # they are read off one profile rather than shown three times.
+    # they are read off one profile rather than shown once per tier.
     def connection
       tiers.first.profile
     end

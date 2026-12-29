@@ -1,7 +1,8 @@
+<% title = local_assigns[:title] || t("adm.projekts.projekts.evaluation.export") %>
 <div class="evaluation-export-menu <%= local_assigns[:wrapper_class] %>" data-controller="shared--dropdown-select-menu">
   <dropdown-select-menu
-    title="<%= t("adm.projekts.projekts.evaluation.export") %>"
-    selected="<%= t("adm.projekts.projekts.evaluation.export") %>"
+    title="<%= title %>"
+    selected="<%= title %>"
   >
     <%= yield %>
   </dropdown-select-menu>

@@ -86,6 +86,7 @@ RSpec.describe 'Configuration Pages API', type: :request, openapi_spec: 'v1/swag
       landing_nav_position: { type: :integer, nullable: true },
       landing_show_in_top_nav: { type: :boolean },
       landing_hide_title_and_subtitle: { type: :boolean },
+      landing_header_title_large: { type: :boolean },
       landing_site_logo_follow_to_landing_page: { type: :boolean },
       landing_navigation_link_color: { type: :string, example: '#1b1f24' },
       landing_navigation_over_header: {
@@ -124,6 +125,7 @@ RSpec.describe 'Configuration Pages API', type: :request, openapi_spec: 'v1/swag
           status: { type: :string, enum: SiteCustomization::Page::VALID_STATUSES },
           landing_show_in_top_nav: { type: :boolean },
           landing_hide_title_and_subtitle: { type: :boolean },
+          landing_header_title_large: { type: :boolean },
           landing_site_logo_follow_to_landing_page: { type: :boolean },
           landing_navigation_link_color: {
             type: :string, nullable: true, pattern: TypedValueParser::COLOR_FORMAT.source,
@@ -131,8 +133,9 @@ RSpec.describe 'Configuration Pages API', type: :request, openapi_spec: 'v1/swag
           },
           landing_navigation_over_header: {
             type: :string, enum: SiteCustomization::Page::NAVIGATION_OVER_HEADER_STYLES,
-            description: 'Whether a white veil sits behind the navigation on the header image: ' \
-                         'veil or clear. The text colour is landing_navigation_link_color'
+            description: 'Whether a light veil, a dark veil or none sits behind the navigation on the ' \
+                         'header image: veil, veil_dark or clear. The text colour is ' \
+                         'landing_navigation_link_color'
           },
           brand_color: { type: :string, nullable: true, pattern: TypedValueParser::COLOR_FORMAT.source },
           translations: translations_request_schema.call(landing_translation_properties),

@@ -4,17 +4,20 @@
 # the detail page with the person in a line on top and one row each to write, call or open
 # the website (ResourcePage::CardComponent).
 class Sidebar::ContactPersonComponent < ApplicationComponent
-  attr_reader :name, :role, :phone, :email, :website, :icon
+  attr_reader :name, :role, :phone, :email, :website, :icon, :image_url
 
   # icon: a Font Awesome name shown instead of the initials, e.g. "building"
   # for an organisation.
-  def initialize(name: nil, role: nil, phone: nil, email: nil, website: nil, icon: nil)
+  # image_url: a picture shown in full instead of icon and initials, e.g. the logo of the
+  # organisation.
+  def initialize(name: nil, role: nil, phone: nil, email: nil, website: nil, icon: nil, image_url: nil)
     @name = name
     @role = role
     @phone = phone
     @email = email
     @website = website
     @icon = icon
+    @image_url = image_url
   end
 
   def render?

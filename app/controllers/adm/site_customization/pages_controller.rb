@@ -66,13 +66,17 @@ module Adm
           missing_keys = FOOTER_KEYS - ::SiteCustomization::Page.footer_pages.pluck(:footer_key)
 
           missing_keys.each do |key|
-            existing_page = ::SiteCustomization::Page.where(projekt_id: nil).find_by(slug: key)
+            existing_page = ::SiteCustomization::Page.adoptable_footer_page(key)
 
             if existing_page
-              existing_page.update_columns(footer_key: key, footer_position: FOOTER_KEYS.index(key) + 1)
+              existing_page.update_columns(
+                slug: key,
+                footer_key: key,
+                footer_position: FOOTER_KEYS.index(key) + 1
+              )
             else
               ::SiteCustomization::Page.create!(
-                slug: key,
+                slug: ::SiteCustomization::Page.available_footer_slug(key),
                 footer_key: key,
                 footer_position: FOOTER_KEYS.index(key) + 1,
                 status: "draft",

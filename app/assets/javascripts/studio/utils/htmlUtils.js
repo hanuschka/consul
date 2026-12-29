@@ -286,10 +286,92 @@ App.Studio.utils.restoreConsentIframeSrc = function(iframe) {
   iframe.removeAttribute("data-src");
 }
 
+// An image with a credit (Dateien, Admin-Bilder) is rendered by the server
+// inside a .content-block-image-credit wrapper that also holds the label.
+// Both are display state only, the credit lives on the image and not in the
+// block. This takes the wrappers out of an element and returns what it
+// removed, so the labels can be put back once the block is no longer edited.
+App.Studio.utils.unwrapImageCreditsIn = function(element) {
+  const removed = [];
+
+  element.querySelectorAll(".content-block-image-credit").forEach((wrapper) => {
+    const image = wrapper.querySelector("img");
+    const label = wrapper.querySelector(":scope > .image-credit-label");
+
+    if (label) label.remove();
+
+    if (image && label) {
+      removed.push({ src: image.getAttribute("src"), wrapper: wrapper.cloneNode(false), label: label });
+    }
+
+    wrapper.replaceWith(...wrapper.childNodes);
+  });
+
+  return removed;
+}
+
+App.Studio.utils.stripImageCredits = function(html) {
+  if (!html || html.indexOf("content-block-image-credit") === -1) return html;
+
+  const container = App.Studio.utils.htmlToDomElement(html);
+
+  App.Studio.utils.unwrapImageCreditsIn(container);
+
+  return container.innerHTML;
+}
+
+App.Studio.utils.detachedImageCredits = new WeakMap();
+
+// Called before a block is edited: no edit mode ever sees a credit label, so
+// none can end up in the code editor or in a saved body.
+App.Studio.utils.detachImageCredits = function(contentBlock) {
+  const removed = App.Studio.utils.unwrapImageCreditsIn(contentBlock);
+
+  if (removed.length > 0) {
+    App.Studio.utils.detachedImageCredits.set(contentBlock, removed);
+  }
+}
+
+// Called after a block was saved or the edit was cancelled. Waits one tick,
+// as a switch between two edit modes leaves the first one before it enters
+// the second. An image that was replaced meanwhile stays without a label
+// until the page is loaded again.
+App.Studio.utils.restoreImageCreditsLater = function(contentBlock) {
+  if (!contentBlock || !App.Studio.utils.detachedImageCredits.has(contentBlock)) return;
+
+  setTimeout(() => {
+    const contentBlockWrapper = contentBlock.closest(".js-content-block-wrapper");
+
+    if (contentBlockWrapper && contentBlockWrapper.dataset.editMode) return;
+
+    const removed = App.Studio.utils.detachedImageCredits.get(contentBlock);
+
+    if (!removed) return;
+
+    App.Studio.utils.detachedImageCredits.delete(contentBlock);
+
+    removed.forEach(({ src, wrapper, label }) => {
+      const image = Array.from(contentBlock.querySelectorAll("img")).find((candidate) => {
+        return candidate.getAttribute("src") === src && !candidate.closest(".content-block-image-credit");
+      });
+
+      if (!image) return;
+
+      const target = image.parentElement.tagName === "PICTURE" ? image.parentElement : image;
+
+      target.replaceWith(wrapper);
+      wrapper.append(target, label);
+    });
+  }, 0);
+}
+
 // The HTML a content block is persisted (or versioned) with: map embeds back
-// to their token, consent-processed iframes back to their URL.
+// to their token, consent-processed iframes back to their URL, images
+// without their credit label.
 App.Studio.utils.persistableContentBlockHtml = function(html) {
-  return App.Studio.utils.restoreConsentIframes(App.Studio.utils.resetMapEmbeds(html));
+  return App.Studio.utils.stripImageCredits(
+    App.Studio.utils.restoreConsentIframes(App.Studio.utils.resetMapEmbeds(html))
+  );
 }
 
 // Elements whose content is not re-indented: whitespace inside them is shown

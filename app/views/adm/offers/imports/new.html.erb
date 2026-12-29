@@ -116,10 +116,18 @@
     <section class="kern-accordion__body">
       <ul class="kern-list kern-list--bullet">
         <li><%= Offers::CsvImport.id_header %> <%= t(".id_marker") %></li>
-        <% Offers::CsvImport::COLUMNS.zip(Offers::CsvImport.headers).each do |column, header| %>
+        <% Offers::CsvImport::FIXED_COLUMNS.each do |column| %>
           <li>
-            <%= header %>
+            <%= Offers::CsvImport.column_header(column) %>
             <% if Offers::CsvImport::REQUIRED_COLUMNS.include?(column) %>
+              <%= t(".required_marker") %>
+            <% end %>
+          </li>
+        <% end %>
+        <% Offer::CategoryGroup.filled.each do |group| %>
+          <li>
+            <%= Offers::CsvImport.group_header(group) %>
+            <% if group.required? %>
               <%= t(".required_marker") %>
             <% end %>
           </li>

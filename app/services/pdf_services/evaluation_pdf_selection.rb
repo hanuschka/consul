@@ -20,7 +20,11 @@ class PdfServices::EvaluationPdfSelection
   # the visibility page; the PDF still offers them.
   PUBLIC_EXCLUDED_SECTIONS = %w[open_answer_themes].freeze
 
-  ALL_SECTIONS = (PHASE_SECTIONS.values.flatten + MITMACHBOX_AI_SECTIONS).uniq.freeze
+  # The approved themes of the statements (EvaluationStatements). Only the PDF
+  # offers them, so they are not among the available sections of a phase.
+  THEMES_SECTION = "themes".freeze
+
+  ALL_SECTIONS = [*PHASE_SECTIONS.values.flatten, *MITMACHBOX_AI_SECTIONS, THEMES_SECTION].uniq.freeze
 
   attr_reader :phase_ids, :sections_by_phase, :include_report
 
@@ -29,7 +33,8 @@ class PdfServices::EvaluationPdfSelection
     phase_ids = phases.map { |p| p["phase_id"].to_i }
     records = phase_records(phase_ids)
     sections_by_phase = phases.each_with_object({}) do |phase, hash|
-      hash[phase["phase_id"].to_i] = available_sections(phase["phase_type"], phase: records[phase["phase_id"].to_i])
+      id = phase["phase_id"].to_i
+      hash[id] = sections_with_themes(phase["phase_type"], records[id])
     end
 
     new(phase_ids: phase_ids, sections_by_phase: sections_by_phase, include_report: true)
@@ -68,7 +73,7 @@ class PdfServices::EvaluationPdfSelection
     phase = evaluation.phases_data.find { |p| p["phase_id"].to_i == phase_id.to_i }
     return all(evaluation) if phase.nil?
 
-    available = available_sections(phase["phase_type"], phase: ProjektPhase.find_by(id: phase_id))
+    available = sections_with_themes(phase["phase_type"], ProjektPhase.find_by(id: phase_id))
     visible = visible_section_keys_for(phase_id, available)
     scoped = filter_by_section_group(visible, section_group)
 
@@ -149,8 +154,16 @@ class PdfServices::EvaluationPdfSelection
   end
 
   def self.pdf_available_sections(phase_type, phase: nil)
-    available_sections(phase_type, phase: phase) - PDF_EXCLUDED_SECTIONS
+    sections_with_themes(phase_type, phase) - PDF_EXCLUDED_SECTIONS
   end
+
+  def self.sections_with_themes(phase_type, phase)
+    sections = available_sections(phase_type, phase: phase)
+    return sections unless phase && ::EvaluationStatements.approved_themes?(phase)
+
+    sections.dup.insert(sections.index("key_findings") + 1, THEMES_SECTION)
+  end
+  private_class_method :sections_with_themes
 
   def initialize(phase_ids:, sections_by_phase:, include_report: true)
     @phase_ids = phase_ids

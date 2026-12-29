@@ -72,5 +72,17 @@
         <%= render Budgets::Ballot::MineComponent.new(ballot, heading, investment_ids: investment_ids) %>
       </div>
     <% end %>
+
+    <% if Budgets::Ballot::FinishedComponent.offered?(budget) %>
+      <%= render Shared::ModalComponent.new(id: Budgets::Ballot::FinishedComponent::DIALOG_ID,
+                                            closeable: false,
+                                            blur_backdrop: false,
+                                            modal_class: "ballot-sheet",
+                                            aria: { labelledby: Budgets::Ballot::FinishedComponent::TITLE_ID }) do %>
+        <div id="ballot_finished_content">
+          <%= render Budgets::Ballot::FinishedComponent.new(ballot, heading) %>
+        </div>
+      <% end %>
+    <% end %>
   <% end %>
 <% end %>

@@ -155,7 +155,7 @@ class Polls::QuestionsController < ApplicationController
   # because the button under it says either "next question" or "finish", and only
   # this side can tell which.
   def wizard_next
-    return head(:not_found) if !wizard_navigable?(@question)
+    return head(:not_found) if @question.poll.blank? || !wizard_navigable?(@question)
     return head(:forbidden) if !wizard_readable?(@question)
 
     following = traversal.next_after(@question)
@@ -169,6 +169,7 @@ class Polls::QuestionsController < ApplicationController
       has_next: has_next,
       html: render_to_string(
         partial: "polls/wizard_item",
+        formats: [:html],
         layout: false,
         locals: { question: following, has_next: has_next }
       )

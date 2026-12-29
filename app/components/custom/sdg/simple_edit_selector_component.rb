@@ -12,7 +12,7 @@ class SDG::SimpleEditSelectorComponent < ApplicationComponent
   private
 
   def goals
-    SDG::Goal.order(:code)
+    SDG::Goal.active.sorted.with_presentation
   end
 
   def goal_field(checkbox_form)

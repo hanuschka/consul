@@ -9,7 +9,7 @@ class Adm::Officing::BudgetInvestmentVotesController < Adm::Officing::BaseContro
   def create
     authorize :base, policy_class: Adm::Officing::BasePolicy
 
-    @investment.vote_by(voter: @offline_user, vote: "yes", vote_weight: params[:vote_weight].presence || 1)
+    @investment.add_support(@offline_user, params[:vote_weight])
 
     redirect_to officing_desk_adm_officing_budget_path(@budget, offline_user_id: @offline_user.id)
   end

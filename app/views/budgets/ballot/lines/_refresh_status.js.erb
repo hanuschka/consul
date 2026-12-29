@@ -18,6 +18,7 @@
     });
 
     $("#ballot_sheet_list").html("<%= j render(Budgets::Ballot::MineComponent.new(@ballot, @heading, investment_ids: @investment_ids)) %>");
+    $("#ballot_finished_content").html("<%= j render(Budgets::Ballot::FinishedComponent.new(@ballot, @heading)) %>");
 
     // A vote taken back in the own votes takes its button along: the focus stays where it was,
     // in the sheet on its button to close, in the card of the side column on its first line.

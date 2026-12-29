@@ -55,6 +55,23 @@ describe SiteCustomization::ContentBlock do
       end
     end
 
+    it "never stores the credit label the page shows on an image" do
+      image = create(:admin_image, credits: "©Stadt Jena", width: 1200)
+      body = "<p><img src=\"#{image.content_block_thumb_url}\"></p>"
+      rendered = ContentBlocks::ImageCredits.apply(body) do |credits|
+        "<span class=\"image-credit-label\">#{credits}</span>"
+      end
+
+      expect(rendered).to include("content-block-image-credit")
+
+      block = create_block(rendered)
+
+      expect(block.body_stripped?).to be false
+      expect(block.reload.body).not_to include("image-credit")
+      expect(block.body).not_to include("©Stadt Jena")
+      expect(Nokogiri::HTML::DocumentFragment.parse(block.body).at_css("p > img")).to be_present
+    end
+
     it "still removes event handlers and javascript links and reports them" do
       block = create_block(
         %(<p onclick="alert(1)">Text</p><a href="javascript:alert(1)" style="min-height: 44px">Link</a>)

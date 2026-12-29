@@ -72,6 +72,19 @@
       <% end %>
     <% end %>
 
+    <% if @investment.review_result.present? %>
+      <% sheet.with_second_band do %>
+        <%= render ResourcePage::OfficialAnswerComponent.new(
+          resource: @investment,
+          name: :review_result,
+          title: t("custom.budgets.investments.show.review_result"),
+          tone: :neutral,
+          text: @investment.review_result,
+          toggle: t("custom.budgets.investments.show.read_review_result")
+        ) %>
+      <% end %>
+    <% end %>
+
     <% if projekt_phase_feature?(phase, "form.show_user_cost_estimate") && @investment.user_cost_estimate.present? %>
       <% sheet.with_fact do %>
         <i class="fas fa-euro-sign" aria-hidden="true"></i>

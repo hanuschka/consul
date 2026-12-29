@@ -1,0 +1,19 @@
+<%# locals: (entry:) %>
+<% theme = entry.theme %>
+
+<article class="adm-content-card adm-statement-entry mb-4" id="<%= dom_id(theme) %>">
+  <div class="adm-content-card__header">
+    <h2 class="adm-detail-content-title">
+      <%= link_to theme.title, adm_projekts_phase_evaluation_theme_path(@projekt_phase, theme), class: "kern-link" %>
+    </h2>
+    <%= evaluation_theme_status_badge(theme) %>
+  </div>
+
+  <div class="adm-content-card__body">
+    <p class="adm-theme-figures"><%= evaluation_theme_figures(entry) %></p>
+    <% if theme.summary %>
+      <p class="adm-theme-text"><%= theme.summary %></p>
+    <% end %>
+    <%= render "adm/projekts/evaluation_themes/approval", entry: entry %>
+  </div>
+</article>

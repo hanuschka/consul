@@ -21,7 +21,11 @@
         <% entry.statements.each do |statement| %>
           <li>
             <%= evaluation_statement_kind_badge(statement) %>
-            <span><%= statement.label %></span>
+            <%= link_to statement.label, edit_adm_projekts_phase_statement_path(@projekt_phase, statement),
+                        class: "kern-link" %>
+            <% if statement.evaluation_theme&.projekt_phase_id == @projekt_phase.id %>
+              <span class="adm-statement-list__theme"><%= t(".theme", title: statement.evaluation_theme.title) %></span>
+            <% end %>
           </li>
         <% end %>
       </ol>

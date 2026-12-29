@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_29_150000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_29_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -1157,6 +1157,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_150000) do
     t.datetime "dismissed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "assigned_at"
     t.index ["evaluation_source_id"], name: "index_evaluation_statements_on_evaluation_source_id"
     t.index ["evaluation_theme_id"], name: "index_evaluation_statements_on_evaluation_theme_id"
   end
@@ -1177,6 +1178,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_150000) do
     t.bigint "response_author_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "summarized_at"
     t.index ["approved_by_id"], name: "index_evaluation_themes_on_approved_by_id"
     t.index ["formular_field_id"], name: "index_evaluation_themes_on_formular_field_id"
     t.index ["poll_question_id"], name: "index_evaluation_themes_on_poll_question_id"

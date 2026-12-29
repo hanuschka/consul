@@ -14,8 +14,8 @@ en:
         llm_api_endpoint_description: Custom API endpoint URL for OpenAI-compatible services (e.g., Azure OpenAI, proxy services)
         evaluation_context: Global AI context
         evaluation_context_description: Store background information about your municipality once, for example its name and size, the desired form of address, the names of its districts, agreed spellings and thematic priorities. The text is never shown publicly; it feeds into every AI evaluation generated on this platform afterwards. Fill it in so that AI evaluations match your municipality from the start.
-        evaluation_statements: Find statements in contributions
-        evaluation_statements_description: The AI reads the proposals, budget proposals and comments of a phase and marks the single statements in them, each with a short summary and classified as problem, solution, concern or information. The result appears only here in the admin area, in the evaluation of the phase under the "AI analysis" tab, and is started there by hand for each phase. Switch this on if you want to see quickly what people say in detail when there are many or long contributions.
+        evaluation_statements: Find statements and themes in contributions
+        evaluation_statements_description: The AI reads the proposals, budget proposals and comments of a phase, marks the single statements in them and groups them into themes. The result appears only in the admin area, in the evaluation of the phase under the "AI analysis" tab; there you start the evaluation by hand for each phase, correct the themes and approve them for the PDF report. Switch this on if you want to see quickly what matters to people when there are many or long contributions.
         llm_api_key: API Key
         llm_api_key_description: API key for authenticating with the OpenAI service
       features:

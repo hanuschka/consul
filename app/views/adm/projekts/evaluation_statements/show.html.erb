@@ -11,12 +11,7 @@
 
 <%= render Adm::TabsComponent.new(tabs: projekt_phase_tabs(@projekt_phase, current_action: "evaluation")) %>
 
-<%
-  processing = @run_status == "processing"
-  available = EvaluationStatements.available?
-  url = adm_projekts_phase_evaluation_statements_path(@projekt_phase)
-  never_run = @run_status.nil?
-%>
+<% processing = @run_status == "processing" %>
 
 <div
   class="kern-container mb-5"
@@ -33,67 +28,21 @@
 
   <% unless processing %>
     <div data-adm--phase-regenerate-target="content">
-      <%
-        failed_count = @overview.count(:failed)
-        open_count = @overview.count(:unread, :edited)
-      %>
       <% if @overview.total.zero? %>
         <%= empty_state(title: t(".no_contributions_title"), description: t(".no_contributions_text"), icon: "forum") %>
       <% else %>
-        <div class="adm-statements-bar">
-          <p class="adm-statements-bar__figures">
-            <%= t(".contributions", count: @overview.total) %> ·
-            <%= t(".statements", count: @overview.statements_count) %>
-          </p>
+        <%= render "bar" %>
+        <%= render "notices" %>
 
-          <div class="adm-statements-bar__actions">
-            <%= kern_button(
-              text: never_run ? t(".start") : t(".refresh"),
-              icon: "auto_awesome",
-              class: "kern-btn--compact",
-              disabled: !available,
-              data: { url: url, action: "adm--phase-regenerate#start" }
-            ) %>
-            <% unless never_run %>
-              <%= kern_button(
-                text: t(".restart"),
-                icon: "autorenew",
-                style: :secondary,
-                class: "kern-btn--compact",
-                disabled: !available,
-                data: {
-                  url: adm_projekts_phase_evaluation_statements_path(@projekt_phase, restart: true),
-                  action: "adm--phase-regenerate#start",
-                  "adm--phase-regenerate-confirm-param": t(".restart_confirm", count: @overview.total)
-                }
-              ) %>
-            <% end %>
+        <% if @run_status %>
+          <div class="adm-statements-tabs">
+            <%= render Adm::TabsComponent.new(tabs: evaluation_statements_tabs(@projekt_phase, @overview, @view)) %>
           </div>
-        </div>
-
-        <% unless available %>
-          <%= render "notice", title: t(".unavailable_title"), text: t(".unavailable_text") %>
         <% end %>
 
-        <% if @run_status == "failed" %>
-          <%= render "notice", title: t(".failed_title"), text: t(".failed_text") %>
-        <% end %>
+        <%= render @view %>
 
-        <% if failed_count.positive? %>
-          <%= render "notice",
-            title: t(".failed_contributions_title", count: failed_count, total: @overview.total),
-            text: t(".failed_contributions_text") %>
-        <% end %>
-
-        <% if open_count.positive? && @run_status == "completed" %>
-          <%= render "notice", style: :info,
-            title: t(".open_title", count: open_count),
-            text: t(".open_text") %>
-        <% end %>
-
-        <%= render partial: "entry", collection: @entries %>
-
-        <%== @pagy.series_nav if @pagy.pages > 1 %>
+        <%== @pagy.series_nav if @pagy && @pagy.pages > 1 %>
       <% end %>
     </div>
   <% end %>

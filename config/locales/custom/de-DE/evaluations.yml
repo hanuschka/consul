@@ -193,6 +193,7 @@ de:
               crosstabs: Kreuztabellen
               rounds: Rundenvergleich
               open_answer_themes: Themen aus Freitexten
+              themes: Themen in den Beiträgen
             section_descriptions:
               kpis: Wichtigste Kennzahlen der Phase — Teilnehmende, Vorschläge, Stimmen, Unterstützungen.
               key_metrics: Detaillierte Aufschlüsselung der Teilnahmewerte je Metrik.
@@ -217,6 +218,7 @@ de:
               crosstabs: Antworten einer Frage, aufgeteilt nach einem Merkmal.
               rounds: Veränderung gegenüber früheren Runden bei wörtlich gleich gestellten Fragen.
               open_answer_themes: KI-Themen und Tonalität der Freitexte.
+              themes: Freigegebene Themen der Aussagen mit Anzahl und Zusammenfassung.
           votes_label: Stimmen
           map_points:
             pin_count:

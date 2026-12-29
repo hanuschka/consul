@@ -17,6 +17,11 @@ class EvaluationStatement < ApplicationRecord
   enum :origin, { ai: "ai", manual: "manual" }, prefix: true
 
   scope :kept, -> { where(dismissed_at: nil) }
+  scope :dismissed, -> { where.not(dismissed_at: nil) }
+  # Nobody has looked for a theme yet. Without a theme but with assigned_at the
+  # statement was left out on purpose and is not sent to the AI again.
+  scope :ungrouped, -> { kept.where(evaluation_theme_id: nil, assigned_at: nil) }
+  scope :corrected, -> { where.not(edited_at: nil).or(dismissed) }
 
   validates :kind, presence: true
   validates :label, presence: true, length: { maximum: LABEL_MAX }

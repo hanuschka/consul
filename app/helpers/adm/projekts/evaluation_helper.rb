@@ -14,6 +14,7 @@ module Adm::Projekts::EvaluationHelper
     semantic_clustering
     ai_questions
     open_answer_themes
+    themes
   ].freeze
 
   MITMACHBOX_PHASE_TYPE = "ProjektPhase::MitmachboxPhase".freeze

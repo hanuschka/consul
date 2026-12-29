@@ -26,8 +26,8 @@ describe EvaluationStatements::Run do
   def run_to_the_end!(limit: 10)
     jobs = [["run", {}]]
     phase.update_columns(evaluation_statements_run: "run")
-    allow(EvaluationStatements::ExtractJob).to receive(:perform_later) do |_id, run, failures, any_read|
-      jobs << [run, { failures: failures, any_read: any_read }]
+    allow(EvaluationStatements::ExtractJob).to receive(:perform_later) do |_id, run, failures, success, **state|
+      jobs << [run, { failures: failures, any_success: success, **state }]
     end
 
     count = 0
@@ -53,7 +53,7 @@ describe EvaluationStatements::Run do
       expect(EvaluationStatements::Run.start(phase)).to be(true)
       expect(EvaluationStatements::Run.start(ProjektPhase.find(phase.id))).to be(false)
       expect(EvaluationStatements::ExtractJob).to have_received(:perform_later).once
-        .with(phase.id, kind_of(String))
+        .with(phase.id, kind_of(String), restart: false)
       expect(EvaluationStatements::Run).to be_running(phase.reload)
     end
 
@@ -138,7 +138,8 @@ describe EvaluationStatements::Run do
     run!
 
     expect(calls).to be_empty
-    expect(EvaluationStatements::ExtractJob).to have_received(:perform_later).with(phase.id, "run", 0, false)
+    expect(EvaluationStatements::ExtractJob).to have_received(:perform_later)
+      .with(phase.id, "run", 0, false, restart: false, themes_built: false)
     expect(phase.reload).to be_evaluation_statements_processing
   end
 

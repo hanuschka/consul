@@ -1,0 +1,32 @@
+<details class="kern-accordion adm-theme-edit" <%= "open" if @theme.errors.any? %>>
+  <summary class="kern-accordion__header">
+    <span class="kern-title kern-title--small"><%= t(".title") %></span>
+  </summary>
+  <div class="kern-accordion__body">
+    <%= form_with model: @theme, url: adm_projekts_phase_evaluation_theme_path(@projekt_phase, @theme),
+                  class: "adm-theme-form" do |f| %>
+      <%= f.text_field :title, label: t(".theme_title"), maxlength: EvaluationTheme::TITLE_MAX, required: true %>
+      <%= f.text_area :summary, label: t(".summary"), hint: t(".summary_hint"), rows: 4 %>
+      <%= kern_button(text: t(".save"), type: "submit") %>
+    <% end %>
+
+    <% if @other_themes.any? %>
+      <hr class="kern-divider my-4" aria-hidden="true">
+      <%= form_with url: merge_adm_projekts_phase_evaluation_theme_path(@projekt_phase, @theme),
+                    class: "adm-statements-inline-form",
+                    data: { turbo_confirm: t(".merge_confirm", title: @title) } do |f| %>
+        <%= f.select :other_id, @other_themes.map { [it.title, it.id] }, { prompt: t(".merge_prompt") },
+                     label: t(".merge_label"), required: true %>
+        <%= kern_button(text: t(".merge"), type: "submit", style: :secondary) %>
+      <% end %>
+    <% end %>
+
+    <hr class="kern-divider my-4" aria-hidden="true">
+    <%= button_to adm_projekts_phase_evaluation_theme_path(@projekt_phase, @theme), method: :delete,
+                  class: "kern-btn kern-btn--secondary",
+                  form: { data: { turbo_confirm: t(".delete_confirm", title: @title) } } do %>
+      <span class="kern-label material-symbols-outlined" aria-hidden="true">delete</span>
+      <span class="kern-label"><%= t(".delete") %></span>
+    <% end %>
+  </div>
+</details>

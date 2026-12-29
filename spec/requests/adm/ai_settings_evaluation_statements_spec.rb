@@ -23,14 +23,15 @@ describe "Switch for statements in /adm/ai_settings" do
     get adm_ai_settings_path
 
     page = Capybara.string(response.body)
-    expect(page).to have_content("Aussagen in Beiträgen finden")
-    expect(page).to have_select("Aussagen in Beiträgen finden", options: %w[Aus Ein], selected: "Aus")
+    expect(page).to have_content("Aussagen und Themen in Beiträgen finden")
+    expect(page).to have_select("Aussagen und Themen in Beiträgen finden",
+                                     options: %w[Aus Ein], selected: "Aus")
   end
 
   it "names the model that reads the contributions" do
     get adm_ai_settings_path
 
-    row = Capybara.string(response.body).find("tr", text: "Aussagen in Beiträgen finden")
+    row = Capybara.string(response.body).find("tr", text: "Aussagen und Themen in Beiträgen finden")
     expect(row).to have_content(Ai::Settings::LIGHT_MODEL)
   end
 
@@ -53,6 +54,6 @@ describe "Switch for statements in /adm/ai_settings" do
     get admin_ai_settings_path
 
     expect(response.body).not_to include(EvaluationStatements::SETTING_KEY)
-    expect(response.body).not_to include("Aussagen in Beiträgen finden")
+    expect(response.body).not_to include("Aussagen und Themen in Beiträgen finden")
   end
 end

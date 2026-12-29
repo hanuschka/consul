@@ -187,6 +187,7 @@ en:
               crosstabs: Cross tabs
               rounds: Round comparison
               open_answer_themes: Themes from free texts
+              themes: Themes in the contributions
             section_descriptions:
               kpis: Headline figures for the phase — participation count, proposals, votes, supports.
               key_metrics: Detailed breakdown of participation numbers per metric.
@@ -211,6 +212,7 @@ en:
               crosstabs: Responses to one question, split by a feature.
               rounds: Change compared with earlier rounds for questions worded exactly the same.
               open_answer_themes: AI themes and tone of the free texts.
+              themes: Approved themes of the statements with figures and summary.
           votes_label: Votes
           map_points:
             pin_count:

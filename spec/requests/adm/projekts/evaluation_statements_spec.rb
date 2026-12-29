@@ -24,7 +24,9 @@ describe "Statements of a phase", type: :request do
       projekt_phase: phase, status: status,
       text_digest: EvaluationStatements::ContributionText.new(contribution).digest
     )
-    statements.each { source.evaluation_statements.create!(kind: :problem, label: "Kurz", **it) }
+    statements.each do |statement|
+      source.evaluation_statements.create!(kind: :problem, label: "Kurz", assigned_at: Time.current, **statement)
+    end
   end
 
   def page
@@ -50,7 +52,7 @@ describe "Statements of a phase", type: :request do
     expect(html.all(".adm-statement-list li").map { it.text.squish })
       .to eq(["Lösung Schatten fehlt", "Problem Bänke kaputt", "Problem Beleuchtung fehlt"])
     expect(html).to have_link("Spielplatz", href: adm_projekts_phase_proposal_path(phase, contribution))
-    expect(html).to have_text("1 Beitrag · 3 Aussagen", normalize_ws: true)
+    expect(html).to have_text("1 Beitrag · 3 Aussagen · 0 Themen · 3 nicht zugeordnet", normalize_ws: true)
     expect(html).not_to have_css(".kern-alert")
     expect(response.headers["Cache-Control"]).to eq("no-store")
   end

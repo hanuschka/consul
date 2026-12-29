@@ -1,4 +1,11 @@
 de:
+  activemodel:
+    errors:
+      models:
+        evaluation_statements/correction:
+          attributes:
+            last_sentence:
+              before_first: liegt vor dem ersten Satz
   adm:
     projekts:
       evaluation_statements:
@@ -11,44 +18,106 @@ de:
           failed: Nicht ausgewertet
           edited: Geändert
           unread: Noch nicht ausgewertet
+        theme_status:
+          approved: Freigegeben
+          draft: Entwurf
         mark:
           one: "Aussage %{numbers}"
           other: "Aussagen %{numbers}"
-        link:
-          text: Welche einzelnen Aussagen stecken in den Beiträgen?
-          button: Aussagen ansehen
-        show:
-          title: Aussagen
-          intro: >
-            Eine KI sucht in jedem Beitrag nach einzelnen Aussagen und markiert
-            die Stelle im Originaltext. Sie kann etwas übersehen oder falsch
-            einordnen. Bitte prüfen Sie die Aussagen, bevor Sie damit arbeiten.
+        passage_mark: Stelle der Aussage
+        running: Die Auswertung läuft gerade. Danach können Sie wieder etwas ändern.
+        gone: Das gibt es nicht mehr. Jemand hat es gelöscht, oder der Beitrag wurde geändert.
+        views:
+          themes: Themen
+          unassigned: Nicht zugeordnet
+          dismissed: Verworfen
+          contributions: Beiträge
+        figures:
           contributions:
             one: 1 Beitrag
             other: "%{count} Beiträge"
           statements:
             one: 1 Aussage
             other: "%{count} Aussagen"
-          start: Aussagen finden
-          refresh: Aktualisieren
-          restart: Alles neu auswerten
+          themes:
+            one: 1 Thema
+            other: "%{count} Themen"
+          people:
+            one: 1 Person
+            other: "%{count} Personen"
+          unassigned: "%{count} nicht zugeordnet"
+          dismissed: "%{count} verworfen"
+          failed: "%{count} nicht auswertbar"
+        theme_figures: "%{statements} von %{people}"
+        approved_by: "Freigegeben am %{date} von %{name}."
+        approved_on: "Freigegeben am %{date}."
+        losses:
+          text: "Verloren gehen dabei: %{list}."
+          corrections:
+            one: 1 Korrektur
+            other: "%{count} Korrekturen"
+          approvals:
+            one: 1 Freigabe
+            other: "%{count} Freigaben"
+          responses:
+            one: 1 Antwort
+            other: "%{count} Antworten"
+        move:
+          to_theme: In ein Thema verschieben
+          others: Sonstiges
+          none: Kein Thema
+          dismiss: Verwerfen
+        link:
+          text: Welche Aussagen stecken in den Beiträgen, und zu welchen Themen gehören sie?
+          button: Aussagen ansehen
+        show:
+          title: Aussagen
+          intro: >
+            Eine KI markiert in jedem Beitrag die einzelnen Aussagen und ordnet
+            sie nach Themen. Sie kann etwas übersehen oder falsch einordnen.
+            Bitte prüfen und korrigieren Sie die Themen, bevor Sie sie
+            freigeben.
           restart_confirm:
-            one: Den Beitrag neu auswerten? Die bisherigen Aussagen werden ersetzt.
-            other: "Alle %{count} Beiträge neu auswerten? Die bisherigen Aussagen werden ersetzt."
+            one: Den Beitrag neu auswerten? Die bisherigen Aussagen und Themen werden ersetzt.
+            other: "Alle %{count} Beiträge neu auswerten? Die bisherigen Aussagen und Themen werden ersetzt."
           processing_title: Beiträge werden ausgewertet
           processing_text: >
             Bei vielen Beiträgen dauert das einige Minuten. Sie können die Seite
             verlassen, die Auswertung läuft weiter.
           no_contributions_title: Noch keine Beiträge
           no_contributions_text: Sobald Beiträge veröffentlicht sind, können Sie sie hier auswerten.
+        bar:
+          start: Aussagen finden
+          refresh: Aktualisieren
+          restart: Alles neu auswerten
+        report:
+          approved_intro: Eine KI hat die Beiträge ausgewertet, die Verwaltung hat die Themen geprüft und freigegeben.
+          title: Aussagen nach Themen
+          filename: aussagen
+          draft: Noch nicht freigegeben
+          response: "Was daraus folgt: %{text}"
+          quote: "„%{text}“"
+          columns:
+            theme: Thema
+            kind: Art
+            label: Kurzfassung
+            passage: Stelle
+            link: Link
+        downloads:
+          title: Herunterladen
+          pdf: PDF
+          docx: Word (DOCX)
+          odt: OpenDocument (ODT)
+          csv: Tabelle (CSV)
+        notices:
           unavailable_title: Die KI ist gerade nicht verfügbar
           unavailable_text: >
-            Vorhandene Aussagen bleiben sichtbar. Für eine neue Auswertung
-            prüfen Sie bitte die KI-Einstellungen.
+            Vorhandene Aussagen und Themen bleiben sichtbar. Für eine neue
+            Auswertung prüfen Sie bitte die KI-Einstellungen.
           failed_title: Die letzte Auswertung wurde nicht fertig
           failed_text: >
             Was schon ausgewertet ist, bleibt erhalten. „Aktualisieren“ macht
-            mit den offenen Beiträgen weiter.
+            dort weiter.
           failed_contributions_title:
             one: "1 von %{total} Beiträgen konnte nicht ausgewertet werden"
             other: "%{count} von %{total} Beiträgen konnten nicht ausgewertet werden"
@@ -56,13 +125,120 @@ de:
           open_title:
             one: 1 Beitrag ist neu oder wurde geändert
             other: "%{count} Beiträge sind neu oder wurden geändert"
-          open_text: „Aktualisieren“ wertet nur diese Beiträge aus.
+          open_text: „Aktualisieren“ wertet nur diese Beiträge aus. Ihre Korrekturen bleiben erhalten.
+          ungrouped_title:
+            one: 1 Aussage wartet noch auf ein Thema
+            other: "%{count} Aussagen warten noch auf ein Thema"
+          ungrouped_text: „Aktualisieren“ ordnet sie zu. Die Beiträge werden dafür nicht neu gelesen.
+        themes:
+          new: Neues Thema anlegen
+          new_title: Titel des neuen Themas
+          create: Anlegen
+          approve_all: Alle freigeben
+          approve_all_confirm:
+            one: Ein Thema freigeben? Es kann danach in den PDF-Bericht und in die „Zentralen Erkenntnisse“.
+            other: "%{count} Themen freigeben? Sie können danach in den PDF-Bericht und in die „Zentralen Erkenntnisse“."
+          empty_title: Noch keine Themen
+          empty_text: „Aktualisieren“ ordnet die Aussagen nach Themen. Sie können Themen auch selbst anlegen.
+        unassigned:
+          empty_title: Alle Aussagen haben ein Thema
+          empty_text: Hier stehen Aussagen, die zu keinem Thema passen.
+        dismissed:
+          empty_title: Nichts verworfen
+          empty_text: Hier stehen Aussagen, die Sie verworfen haben. Sie können sie wiederherstellen.
         entry:
           comment: Kommentar
           list_label: Aussagen in diesem Beitrag
+          theme: "Thema: %{title}"
           empty:
             read: In diesem Beitrag wurde keine einzelne Aussage erkannt.
             failed: Dieser Beitrag konnte nicht ausgewertet werden.
             edited: >
               Der Beitrag wurde seit der Auswertung geändert. Die Aussagen
               erscheinen nach dem nächsten Aktualisieren.
+      evaluation_themes:
+        create:
+          created: Das Thema ist angelegt.
+        update:
+          saved: Gespeichert.
+        destroy:
+          deleted: "Das Thema „%{title}“ ist gelöscht. Seine Aussagen stehen unter „Nicht zugeordnet“."
+        approve:
+          approved: "Das Thema „%{title}“ ist freigegeben."
+        withdraw_approval:
+          withdrawn: "Die Freigabe für „%{title}“ ist zurückgenommen."
+        approve_all:
+          approved:
+            zero: Es gab kein Thema zum Freigeben.
+            one: 1 Thema ist freigegeben.
+            other: "%{count} Themen sind freigegeben."
+        merge:
+          choose: Bitte wählen Sie ein anderes Thema aus.
+          merged: "„%{title}“ gehört jetzt zu diesem Thema. Bitte prüfen Sie den Text und geben Sie das Thema frei."
+        approval:
+          approve: Freigeben
+          approve_label: "Thema „%{title}“ freigeben"
+          approve_again: Erneut freigeben
+          approve_again_label: "Thema „%{title}“ erneut freigeben"
+          new_statements:
+            one: Seitdem kam 1 Aussage dazu.
+            other: "Seitdem kamen %{count} Aussagen dazu."
+        show:
+          theme_label: Thema
+          no_summary: Noch keine Zusammenfassung.
+          withdraw: Freigabe zurücknehmen
+          response_title: Was daraus folgt
+          response_label: Antwort der Verwaltung
+          response_hint: Was passiert mit diesen Aussagen? Die Antwort ist nur im Adminbereich zu sehen.
+          save_response: Antwort speichern
+          statements_title: Aussagen zu diesem Thema
+          empty_title: Keine Aussagen
+          empty_text: Verschieben Sie Aussagen aus anderen Themen oder aus „Nicht zugeordnet“ hierher.
+        edit_theme:
+          title: Bearbeiten, zusammenlegen oder löschen
+          theme_title: Titel
+          summary: Zusammenfassung
+          summary_hint: Nach dem Speichern ändert „Aktualisieren“ den Titel und die Zusammenfassung nicht mehr.
+          save: Speichern
+          merge_label: Mit einem anderen Thema zusammenlegen
+          merge_prompt: Thema auswählen
+          merge: Zusammenlegen
+          merge_confirm: >
+            „%{title}“ mit dem gewählten Thema zusammenlegen? Zusammenfassung
+            und Antwort werden dort angehängt. Das gewählte Thema müssen Sie
+            danach neu freigeben.
+          delete: Thema löschen
+          delete_confirm: >
+            „%{title}“ löschen? Titel, Zusammenfassung und Antwort gehen
+            verloren. Die Aussagen stehen danach unter „Nicht zugeordnet“.
+      statements:
+        list:
+          all: Alle auf dieser Seite auswählen
+          target: Ausgewählte Aussagen
+          prompt: Bitte wählen
+          apply: Anwenden
+          restore: Ausgewählte wiederherstellen
+          comment: Kommentar
+          edit: Bearbeiten
+          edit_label: "Aussage „%{label}“ bearbeiten"
+        move:
+          choose: Bitte wählen Sie Aussagen aus und was damit geschehen soll.
+          done:
+            one: 1 Aussage ist geändert.
+            other: "%{count} Aussagen sind geändert."
+        update:
+          saved: Gespeichert.
+        edit:
+          title: Aussage bearbeiten
+          comment: Kommentar
+          theme: Thema
+          no_theme: Kein Thema
+          kind: Art
+          label: Kurzfassung
+          first_sentence: Erster Satz der Stelle
+          last_sentence: Letzter Satz der Stelle
+          save: Speichern
+          dismiss: Aussage verwerfen
+          restore: Aussage wiederherstellen
+          dismissed_title: Diese Aussage ist verworfen
+          dismissed_text: Sie zählt nicht mit und steht in keinem Export.

@@ -1310,6 +1310,12 @@ paths:
                         because ...</p>"). Required when feasibility is "unfeasible"
                         or "feasible_with_changes" and valuation_finished is true;
                         can be sent in the same request.'
+                    review_result:
+                      type: string
+                      nullable: true
+                      description: 'Admin-only: Review result of the administration,
+                        shown on the public proposal page with a heading of its own,
+                        separate from valuator_explanation. HTML, stored as-is.'
                     valuation_finished:
                       type: boolean
                       nullable: true
@@ -1771,6 +1777,12 @@ paths:
                         because ...</p>"). Required when feasibility is "unfeasible"
                         or "feasible_with_changes" and valuation_finished is true;
                         can be sent in the same request.'
+                    review_result:
+                      type: string
+                      nullable: true
+                      description: 'Admin-only: Review result of the administration,
+                        shown on the public proposal page with a heading of its own,
+                        separate from valuator_explanation. HTML, stored as-is.'
                     valuation_finished:
                       type: boolean
                       nullable: true
@@ -29962,6 +29974,12 @@ components:
             clients: where the public page shows it (price, unfeasibility, feasibility
             or changes explanation). Omitted when empty.'
           example: "<p>Does not meet the criteria.</p>"
+        review_result:
+          type: string
+          nullable: true
+          description: Review result of the administration as HTML, separate from the
+            explanation of the criteria check. Omitted when empty.
+          example: "<p>The office for parks can build it in spring.</p>"
         selected:
           type: boolean
           nullable: true

@@ -1,0 +1,14 @@
+<% disabled = !investment.budget.valuating? %>
+
+<%= render Kern::FormFieldComponent.new(
+  label: t("adm.valuation.investments.form.review_result_title"),
+  hint: t("adm.valuation.investments.form.review_result_hint"),
+  divider: false) do %>
+  <%= form_with(model: investment, url: adm_valuation_investment_path(investment), method: :patch) do |f| %>
+    <div class="mb-3">
+      <%= f.rich_text_area :review_result, disabled: disabled %>
+    </div>
+
+    <%= form_submit_button(disabled: disabled) %>
+  <% end %>
+<% end %>

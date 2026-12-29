@@ -36,6 +36,7 @@ en:
           author: Author
           heading: Heading
           created_at: Submitted
+          edited_by_author_at: Last edited by the author
           feasibility: Criteria
           valuation_finished: Valuation finished
           valuation_short: Valuation
@@ -83,7 +84,10 @@ en:
         administer:
           title: Administer
           phase_2_3_title: "Phase 2 & 3: Criteria review"
-          phase_2_3_hint: "Check whether the proposal meets the criteria. Once a result is saved, the author can no longer edit the proposal. Proposals that do not meet the criteria cannot be supported in the support phase. When you tick \"Valuation finished\", the result and your explanation are published on the frontend, the author receives a one-time email about it, and valuators can no longer change the valuation. For proposals that do not meet the criteria, an explanation is then required and comments are closed. Proposals are admitted to voting only through the selection in phase 6."
+          phase_2_3_hint: "Check whether the proposal meets the criteria. %{author_editing} Proposals that do not meet the criteria cannot be supported in the support phase. When you tick \"Valuation finished\", the result and your explanation are published on the frontend, the author receives a one-time email about it, and valuators can no longer change the valuation. For proposals that do not meet the criteria, an explanation is then required and comments are closed. Proposals are admitted to voting only through the selection in phase 6."
+          author_editing:
+            until_first_result: "The author can edit the proposal only in the submission phase and only until a result is saved."
+            during_review: "The author can edit the proposal until the end of phase 3, as long as “Valuation finished” is not ticked."
           review_result_title: "Phase 5: Review result"
           review_result_hint: "Record what the detailed review of the proposal has shown. The text appears on the proposal page in a section of its own, “Review result of the administration”, as soon as you save it. The explanation from the criteria check stays next to it unchanged. Without a text no review result is shown."
           phase_5_title: "Phase 5: Pricing"

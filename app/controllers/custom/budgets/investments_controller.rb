@@ -75,6 +75,10 @@ module Budgets
 
     def update
       if @investment.update(investment_params)
+        if @investment.author_id == current_user.id
+          @investment.update_column(:edited_by_author_at, Time.current)
+        end
+
         redirect_to budget_investment_path(@budget, @investment),
                     notice: t("flash.actions.update.budget_investment")
       else

@@ -36,6 +36,7 @@ de:
           author: Autor
           heading: Überschrift
           created_at: Eingereicht
+          edited_by_author_at: Zuletzt vom Autor bearbeitet
           feasibility: Kriterien
           valuation_finished: Bewertung beendet
           valuation_short: Bewertung
@@ -83,7 +84,10 @@ de:
         administer:
           title: Administrieren
           phase_2_3_title: "Phase 2 & 3: Prüfung auf Kriterienerfüllung"
-          phase_2_3_hint: "Prüfen Sie, ob der Vorschlag den Kriterien entspricht. Sobald ein Ergebnis gespeichert ist, kann die einreichende Person ihren Vorschlag nicht mehr bearbeiten. Vorschläge, die den Kriterien nicht entsprechen, können in der Unterstützungsphase nicht unterstützt werden. Wenn Sie „Gutachten abgeschlossen“ setzen, wird das Ergebnis mit Ihrer Erläuterung im Frontend veröffentlicht, die einreichende Person erhält einmalig eine E-Mail dazu, und Gutachter*innen können ihr Gutachten nicht mehr ändern. Bei Vorschlägen, die den Kriterien nicht entsprechen, ist dann eine Erläuterung Pflicht, und die Kommentare werden geschlossen. Zur Abstimmung zugelassen werden Vorschläge erst mit der Auswahl in Phase 6."
+          phase_2_3_hint: "Prüfen Sie, ob der Vorschlag den Kriterien entspricht. %{author_editing} Vorschläge, die den Kriterien nicht entsprechen, können in der Unterstützungsphase nicht unterstützt werden. Wenn Sie „Gutachten abgeschlossen“ setzen, wird das Ergebnis mit Ihrer Erläuterung im Frontend veröffentlicht, die einreichende Person erhält einmalig eine E-Mail dazu, und Gutachter*innen können ihr Gutachten nicht mehr ändern. Bei Vorschlägen, die den Kriterien nicht entsprechen, ist dann eine Erläuterung Pflicht, und die Kommentare werden geschlossen. Zur Abstimmung zugelassen werden Vorschläge erst mit der Auswahl in Phase 6."
+          author_editing:
+            until_first_result: "Die einreichende Person kann ihren Vorschlag nur in der Einreichungsphase bearbeiten und nur, bis ein Ergebnis gespeichert ist."
+            during_review: "Die einreichende Person kann ihren Vorschlag bis zum Ende der Phase 3 bearbeiten, solange „Gutachten abgeschlossen“ nicht gesetzt ist."
           review_result_title: "Phase 5: Prüfergebnis"
           review_result_hint: "Halten Sie fest, was die fachliche Prüfung des Vorschlags ergeben hat. Der Text steht auf der Vorschlagsseite in einem eigenen Bereich „Prüfergebnis der Verwaltung“, sobald Sie ihn speichern. Die Erläuterung aus der Prüfung auf Kriterienerfüllung bleibt daneben unverändert stehen. Ohne Text erscheint kein Prüfergebnis."
           phase_5_title: "Phase 5: Preisgestaltung"

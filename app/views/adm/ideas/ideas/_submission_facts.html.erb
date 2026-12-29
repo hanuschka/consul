@@ -1,0 +1,72 @@
+<% scope = "adm.ideas.ideas.show" %>
+
+<div class="adm-detail-facts__card">
+  <h3 class="adm-detail-facts__title">
+    <span class="material-symbols-outlined" aria-hidden="true">description</span>
+    <%= t("#{scope}.section_submission") %>
+  </h3>
+  <dl class="adm-detail-facts__list">
+    <div>
+      <dt><%= t("#{scope}.author") %></dt>
+      <dd><%= idea.author.username %></dd>
+    </div>
+
+    <% if idea.on_behalf_of.present? %>
+      <div>
+        <dt><%= t("#{scope}.on_behalf_of_label") %></dt>
+        <dd><%= idea.on_behalf_of %></dd>
+      </div>
+    <% end %>
+
+    <div>
+      <dt><%= t("#{scope}.created_at") %></dt>
+      <dd><%= l(idea.created_at, format: "%d.%m.%Y %H:%M") %></dd>
+    </div>
+
+    <div>
+      <dt><%= t("#{scope}.updated_at") %></dt>
+      <dd><%= l(idea.updated_at, format: "%d.%m.%Y %H:%M") %></dd>
+    </div>
+
+    <% if idea.category.present? %>
+      <div>
+        <dt><%= t("#{scope}.category") %></dt>
+        <dd>
+          <span class="adm-detail-pill" style="background: color-mix(in srgb, <%= idea.category.color %> 15%, transparent); color: <%= idea.category.color %>;">
+            <% if idea.category.icon.present? %>
+              <i class="fas fa-<%= idea.category.icon %>" aria-hidden="true"></i>
+            <% end %>
+            <%= idea.category.name %>
+          </span>
+        </dd>
+      </div>
+    <% end %>
+
+    <% if idea.approximated_address.present? %>
+      <div>
+        <dt><%= t("#{scope}.address") %></dt>
+        <dd><%= idea.approximated_address %></dd>
+      </div>
+    <% end %>
+
+    <% if idea.documents.any? %>
+      <div>
+        <dt><%= t("#{scope}.documents_label") %></dt>
+        <dd>
+          <ul>
+            <% idea.documents.each do |document| %>
+              <li><%= link_to document.title, document.attachment, target: "_blank", rel: "noopener" %></li>
+            <% end %>
+          </ul>
+        </dd>
+      </div>
+    <% end %>
+
+    <% if idea.video_url.present? %>
+      <div>
+        <dt><%= t("#{scope}.video_url") %></dt>
+        <dd><%= link_to idea.video_url, idea.video_url, target: "_blank", rel: "noopener" %></dd>
+      </div>
+    <% end %>
+  </dl>
+</div>

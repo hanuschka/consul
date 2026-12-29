@@ -93,7 +93,11 @@ de:
           status_active: Aktiv
           status_archived: Archiviert
           status_pending: Ausstehend
-          votes_needed_for_success: Benötigte Stimmen
+          section_submission: Angaben zur Idee
+          section_progress: Freigabe und Unterstützung
+          votes: Stimmen
+          votes_of_needed: "%{given} von %{needed} benötigten"
+          comments: Kommentare
           timeframe: Zeitrahmen
           timeframe_days:
             one: "%{count} Tag"
@@ -105,8 +109,6 @@ de:
           hidden_at: Ausgeblendet am
           created_at: Erstellt am
           updated_at: Zuletzt aktualisiert
-          title_label: Titel
-          description_label: Beschreibung
           image_label: Bild
           documents_label: Dokumente
           category: Kategorie

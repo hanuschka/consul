@@ -1,0 +1,53 @@
+<% scope = "adm.ideas.ideas.show" %>
+
+<div class="adm-detail-facts__card">
+  <h3 class="adm-detail-facts__title">
+    <span class="material-symbols-outlined" aria-hidden="true">thumb_up</span>
+    <%= t("#{scope}.section_progress") %>
+  </h3>
+  <dl class="adm-detail-facts__list">
+    <div>
+      <dt><%= t("#{scope}.admin_accepted_status") %></dt>
+      <dd>
+        <%= idea.accepted? ? t("#{scope}.accepted") : t("#{scope}.not_accepted") %>
+        <% if idea.admin_accepted_at.present? %>
+          <span class="adm-detail-facts__note"><%= l(idea.admin_accepted_at, format: "%d.%m.%Y %H:%M") %></span>
+        <% end %>
+      </dd>
+    </div>
+
+    <div>
+      <dt><%= t("#{scope}.status") %></dt>
+      <dd><%= t("#{scope}.status_#{idea.status}") %></dd>
+    </div>
+
+    <div>
+      <dt><%= t("#{scope}.votes") %></dt>
+      <dd><%= t("#{scope}.votes_of_needed", given: idea.cached_votes_up, needed: idea.votes_needed_for_success) %></dd>
+    </div>
+
+    <div>
+      <dt><%= t("#{scope}.timeframe") %></dt>
+      <dd><%= t("#{scope}.timeframe_days", count: idea.timeframe) %></dd>
+    </div>
+
+    <% if idea.remaining_days.present? %>
+      <div>
+        <dt><%= t("#{scope}.remaining_days") %></dt>
+        <dd><%= t("#{scope}.remaining_days_count", count: idea.remaining_days) %></dd>
+      </div>
+    <% end %>
+
+    <div>
+      <dt><%= t("#{scope}.comments") %></dt>
+      <dd><%= idea.comments_count %></dd>
+    </div>
+
+    <% if idea.hidden_at.present? %>
+      <div>
+        <dt><%= t("#{scope}.hidden_at") %></dt>
+        <dd><%= l(idea.hidden_at, format: "%d.%m.%Y %H:%M") %></dd>
+      </div>
+    <% end %>
+  </dl>
+</div>

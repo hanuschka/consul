@@ -204,7 +204,7 @@ describe Mailer do
   describe "the review result in the emails about a proposal" do
     let(:investment) do
       create(:budget_investment, author: create(:user, locale: "de"), feasibility: "feasible",
-                                 valuator_explanation: "<p>Criteria note</p>")
+                                 valuation_finished: true, valuator_explanation: "<p>Criteria note</p>")
     end
 
     def text_of(email)
@@ -241,6 +241,37 @@ describe Mailer do
         )
 
         expect(text_of(Mailer.public_send(action, investment))).to include("Ergebnis: Built in spring")
+      end
+    end
+
+    %w[selected unselected].each do |result|
+      action = "budget_investment_#{result}"
+
+      context "in #{action} while the criteria check is not finished" do
+        before { investment.update!(valuation_finished: false, review_result: "<p>Built in spring</p>") }
+
+        it "keeps the criteria note out and still shows the review result" do
+          text = text_of(Mailer.public_send(action, investment))
+
+          expect(text).not_to include("Criteria note")
+          expect(text).not_to include(I18n.t("mailers.shared.criteria_explanation", locale: :de))
+          expect(text).to include("#{I18n.t("mailers.shared.review_result", locale: :de)} Built in spring")
+        end
+
+        it "leaves feasibility_explanation empty in a customized email until the check is finished" do
+          SiteCustomization::EmailTemplate.create!(
+            projekt_phase: investment.budget.projekt_phase, mailer_class: "Mailer", mailer_action: action,
+            locale: "de", subject: "Bürgerbudget",
+            body: "<p>Hinweis: [{{ feasibility_explanation }}] Ergebnis: {{ review_result }}</p>"
+          )
+
+          expect(text_of(Mailer.public_send(action, investment)))
+            .to include("Hinweis: [] Ergebnis: Built in spring")
+
+          investment.update!(valuation_finished: true)
+
+          expect(text_of(Mailer.public_send(action, investment))).to include("Hinweis: [Criteria note]")
+        end
       end
     end
   end

@@ -226,7 +226,7 @@ class Mailer < ApplicationMailer
         "username" => @author.username,
         "recipient_greeting" => @author.recipient_greeting,
         "investment_title" => @investment.title,
-        "feasibility_explanation" => view_context.mailer_inline_html(@investment.valuator_explanation),
+        "feasibility_explanation" => view_context.mailer_inline_html(@investment.public_valuator_explanation),
         "review_result" => view_context.mailer_inline_html(@investment.review_result),
         "investment_url" => budget_investment_url(@investment.budget, @investment)
       }, to: @email_to, default_subject: t("mailers.budget_investment_selected.subject"))
@@ -244,7 +244,7 @@ class Mailer < ApplicationMailer
         "username" => @author.username,
         "recipient_greeting" => @author.recipient_greeting,
         "investment_title" => @investment.title,
-        "feasibility_explanation" => view_context.mailer_inline_html(@investment.valuator_explanation),
+        "feasibility_explanation" => view_context.mailer_inline_html(@investment.public_valuator_explanation),
         "review_result" => view_context.mailer_inline_html(@investment.review_result),
         "investment_url" => budget_investment_url(@investment.budget, @investment),
         "projekt_title" => @projekt&.name

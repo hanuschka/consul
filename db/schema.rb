@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_29_210000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_30_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -2987,6 +2987,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_210000) do
     t.boolean "show_crosstabs", default: false, null: false
     t.boolean "show_rounds", default: false, null: false
     t.boolean "show_open_answer_themes", default: false, null: false
+    t.boolean "show_themes", default: false, null: false
     t.index ["projekt_phase_id"], name: "index_projekt_phase_evaluation_visibilities_on_projekt_phase_id", unique: true
   end
 

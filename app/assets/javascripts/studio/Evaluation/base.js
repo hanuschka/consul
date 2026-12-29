@@ -84,7 +84,11 @@
     },
 
     onTabSuccess(checkbox, visible, response) {
+      const tab = checkbox.closest(".footer-evaluation-tab-toggle").dataset.tab;
+
       this.syncSectionToggles(checkbox, visible);
+      // The themes stand beside the evaluation: only switching the tab off reaches them.
+      if (tab === "ai" && !visible) this.syncSectionToggleGroup("themes", false);
       this.applyTabsPublicState(response && response.tabs);
     },
 

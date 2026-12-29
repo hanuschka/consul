@@ -58,6 +58,13 @@ module EvaluationStatements
     )
   end
 
+  # Who wrote it. Staff enter contributions for several people under one account.
+  def self.person_of(contribution)
+    return contribution.user_id if contribution.is_a?(::Comment)
+
+    [contribution.author_id, contribution.on_behalf_of.to_s.squish.downcase]
+  end
+
   # What was written in the contributions of the given statements.
   def self.texts_of(projekt_phase, statements)
     sources = EvaluationSource.where(id: statements.reorder(nil).select(:evaluation_source_id))

@@ -43,11 +43,24 @@ describe PdfServices::EvaluationPdfSelection, :evaluation_statements do
     expect(offered).not_to include("themes")
   end
 
-  it "never counts them among the sections with a switch or a public side" do
-    theme.approve!(create(:user))
-
+  it "has a switch of its own wherever the feature is on, but is not one of the available sections" do
+    expect(selection.visibility_sections(phase.type, phase: phase)).to include("themes")
     expect(selection.available_sections(phase.type, phase: phase)).not_to include("themes")
+    expect(selection.visibility_sections("ProjektPhase::VotingPhase", phase: create(:voting_phase)))
+      .not_to include("themes")
+
+    Setting["ai.evaluation_statements"] = ""
     expect(selection.visibility_sections(phase.type, phase: phase)).not_to include("themes")
+  end
+
+  it "follows the switch in the preselection of the PDF" do
+    theme.approve!(create(:user))
+    visibility = phase.create_projekt_phase_evaluation_visibility!
+    chosen = -> { selection.defaults_for(evaluation: evaluation, phase_id: phase.id) }
+    expect(chosen.call).not_to be_include_section(phase.id, "themes")
+
+    visibility.update!(show_themes: true)
+    expect(chosen.call).to be_include_section(phase.id, "themes")
   end
 
   it "accepts them from the form" do

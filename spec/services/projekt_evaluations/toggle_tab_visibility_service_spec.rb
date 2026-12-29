@@ -30,6 +30,19 @@ describe ProjektEvaluations::ToggleTabVisibilityService do
       )
     end
 
+    it "leaves the switch of the themes off when the AI tab is switched on, and takes them along when off" do
+      described_class.call(projekt_phase: phase, tab: "ai", visible: "1")
+      expect(visibility.show_themes).to be(false)
+
+      visibility.update!(show_themes: true)
+      described_class.call(projekt_phase: phase, tab: "stats", visible: "0")
+      described_class.call(projekt_phase: phase, tab: "ai", visible: "1")
+      expect(visibility.show_themes).to be(true)
+
+      described_class.call(projekt_phase: phase, tab: "ai", visible: "0")
+      expect(visibility.show_themes).to be(false)
+    end
+
     it "switches only the poll stats for the poll_stats tab" do
       described_class.call(projekt_phase: phase, tab: "poll_stats", visible: "1")
 
@@ -55,6 +68,14 @@ describe ProjektEvaluations::ToggleTabVisibilityService do
 
       expect(phase.reload.feature?("general.public_ai_stats")).to be false
     end
+  end
+
+  it "switches the themes off with the AI tab before there is an evaluation" do
+    phase.create_projekt_phase_evaluation_visibility!(show_themes: true)
+
+    described_class.call(projekt_phase: phase, tab: "ai", visible: "0")
+
+    expect(visibility.show_themes).to be(false)
   end
 
   it "ignores an unknown tab" do

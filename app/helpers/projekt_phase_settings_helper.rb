@@ -56,9 +56,21 @@ module ProjektPhaseSettingsHelper
   end
 
   def footer_evaluation_tab_public_visible?(projekt_phase, tab)
-    return false if !footer_phase_evaluation_completed?(projekt_phase)
+    if !footer_phase_evaluation_completed?(projekt_phase)
+      return tab == "ai" && projekt_phase.public_evaluation_themes?
+    end
 
     projekt_phase.evaluation_tab_publicly_visible?(tab)
+  end
+
+  # Whether the stored evaluation belongs on the tab for this viewer. A visitor
+  # who gets the tab only for its themes must not see that the rest is missing,
+  # still running or failed.
+  def footer_evaluation_analysis_shown?(projekt_phase, tab)
+    return true if footer_admin_or_projekt_manager?
+
+    footer_phase_evaluation_completed?(projekt_phase) &&
+      projekt_phase.publicly_visible_analysis_tabs.include?(tab)
   end
 
   def footer_evaluation_tab_sections_with_data?(projekt_phase, phase_data, tab)
@@ -105,7 +117,7 @@ module ProjektPhaseSettingsHelper
     return false if tab != "ai"
     return false if Ai::Settings.ai_available?
 
-    !footer_frozen_ai_content?(projekt_phase)
+    !footer_frozen_ai_content?(projekt_phase) && !projekt_phase.public_evaluation_themes?
   end
 
   def footer_frozen_ai_content?(projekt_phase)

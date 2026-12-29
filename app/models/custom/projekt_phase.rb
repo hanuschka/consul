@@ -561,7 +561,23 @@ class ProjektPhase < ApplicationRecord
     projekt_phase_evaluation.present? && projekt_phase_evaluation.completed?
   end
 
+  # The themes of the statements that visitors see. Independent of the stored
+  # evaluation: they also show where nobody has created one.
+  def public_evaluation_themes?
+    return false unless projekt_phase_evaluation_visibility&.show_themes
+
+    ::EvaluationStatements.enabled_for?(self) && ::EvaluationStatements::PublicThemes.new(self).any?
+  end
+
   def publicly_visible_evaluation_tabs
+    tabs = publicly_visible_analysis_tabs
+    tabs |= ["ai"] if public_evaluation_themes?
+
+    tabs
+  end
+
+  # The same without the themes: what the stored evaluation shows to visitors.
+  def publicly_visible_analysis_tabs
     visibility = projekt_phase_evaluation_visibility
     return [] if visibility.blank?
 
@@ -587,7 +603,7 @@ class ProjektPhase < ApplicationRecord
     if evaluation_completed?
       publicly_visible_evaluation_tabs.include?(tab)
     elsif tab == "ai"
-      feature?("general.public_ai_stats")
+      feature?("general.public_ai_stats") || public_evaluation_themes?
     else
       feature?("general.public_kpi_stats")
     end

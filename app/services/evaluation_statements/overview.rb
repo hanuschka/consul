@@ -106,15 +106,18 @@ class EvaluationStatements::Overview
   end
 
   # The given statements with the words they stand for, in the given order.
+  # Without those whose contribution does not count or was edited since.
   def passages(statements)
     sources = EvaluationSource.where(id: statements.map(&:evaluation_source_id)).index_by(&:id)
     contributions = EvaluationStatements.contributions(@projekt_phase)
       .where(id: sources.values.map(&:source_id)).index_by(&:id)
     texts = contributions.transform_values { EvaluationStatements::ContributionText.new(it) }
+    fitting = sources.values.select { |source| texts[source.source_id]&.digest == source.text_digest }.to_set
 
     statements.filter_map do |statement|
-      contribution = contributions[sources[statement.evaluation_source_id]&.source_id]
-      next unless contribution
+      source = sources[statement.evaluation_source_id]
+      contribution = contributions[source&.source_id]
+      next unless contribution && fitting.include?(source)
 
       text = texts[contribution.id]
       Passage.new(statement: statement, contribution: contribution, title: text.title, text: text.text)
@@ -144,7 +147,7 @@ class EvaluationStatements::Overview
         contributions.each do |contribution|
           source = sources[contribution.id]
           current = current?(source, EvaluationStatements::ContributionText.new(contribution))
-          @people_by_source[source.id] = person(contribution) if current
+          @people_by_source[source.id] = EvaluationStatements.person_of(contribution) if current
           @states[contribution.id] = state(source, current)
         end
       end
@@ -156,13 +159,6 @@ class EvaluationStatements::Overview
 
       sources = EvaluationSource.where(id: EvaluationStatement.where(id: @only).select(:evaluation_source_id))
       contributions.where(id: sources.select(:source_id))
-    end
-
-    # Staff enter contributions for several people under one account.
-    def person(contribution)
-      return contribution.user_id if contribution.is_a?(::Comment)
-
-      [contribution.author_id, contribution.on_behalf_of.to_s.squish.downcase]
     end
 
     def assigned

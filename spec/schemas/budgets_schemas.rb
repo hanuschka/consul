@@ -160,7 +160,7 @@ module Schemas
         duration: { type: :string, nullable: true, description: 'Expected duration. Only returned to admin clients.' },
         external_url: { type: :string, nullable: true, description: 'External link. Only returned to admin clients.' },
         location: { type: :string, nullable: true, description: 'Location as text. Only returned to admin clients.' },
-        feasibility: { type: :string, nullable: true, enum: ['feasible', 'feasible_with_changes', 'unfeasible', 'undecided', nil], description: 'Feasibility assessment' },
+        feasibility: { type: :string, nullable: true, enum: ['feasible', 'feasible_with_changes', 'unfeasible', 'undecided', nil], description: 'Feasibility assessment. Read-only clients: undecided until the valuation is finished.' },
         feasible: { type: :boolean, description: 'Meets the criteria, with or without changes by the administration.' },
         feasible_with_changes: { type: :boolean, description: 'Meets the criteria only with changes by the administration, described in valuator_explanation.' },
         unfeasible: { type: :boolean },

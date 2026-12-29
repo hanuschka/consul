@@ -53,7 +53,7 @@ RSpec.describe 'Budget Investments API', type: :request, openapi_spec: 'v1/swagg
       parameter name: :per_page, in: :query, type: :integer, required: false, description: 'Number of items per page (**default:** 500, max: 2000)'
       parameter name: :heading_id, in: :query, type: :integer, required: false, description: 'Filter results to investments in a specific category heading'
       parameter name: :group_id, in: :query, type: :integer, required: false, description: 'Filter results to investments in a specific category group'
-      parameter name: :feasibility, in: :query, type: :string, required: false, description: 'Filter by feasibility assessment: "feasible" (includes "feasible_with_changes"), "feasible_with_changes", "unfeasible", or "undecided"'
+      parameter name: :feasibility, in: :query, type: :string, required: false, description: 'Filter by feasibility assessment: "feasible" (includes "feasible_with_changes"), "feasible_with_changes", "unfeasible", or "undecided". Read-only clients: "undecided" until the valuation is finished'
       parameter name: :selected, in: :query, type: :string, required: false, description: 'Filter by selection status: "true" for selected investments, "false" for unselected'
       parameter name: :order, in: :query, type: :string, required: false, description: 'Sort by: "id" (**default**, highest id first), "supports" (vote count), "confidence_score", "price", "ballots", or "newest". Ties are broken by id, highest first.'
 

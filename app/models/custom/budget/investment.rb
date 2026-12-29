@@ -37,6 +37,12 @@ to: :budget
     scope :not_preselected, -> { where(preselected: false) }
     scope :masterportal_linked, -> { where.not(masterportal_pin_id: nil) }
     scope :user_created, -> { where(masterportal_pin_id: nil) }
+    # Those whose result everybody may see, and those that still count as under review.
+    scope :with_public_feasibility, ->(result) { valuation_finished.where(feasibility: result) }
+    scope :without_public_feasibility, -> do
+      where("budget_investments.valuation_finished IS NOT TRUE OR " \
+            "budget_investments.feasibility = 'undecided'")
+    end
 
     enum :implementation_performer, { city: 0, user: 1 }
 
@@ -162,6 +168,12 @@ to: :budget
       update_columns(email_on_selected_sent_at: Time.zone.now, selection_email_deferred: false)
     end
 
+    # The result of the review as everybody may see it: saved, it stays with the administration
+    # until the valuation is finished.
+    def public_feasibility
+      valuation_finished? ? feasibility : "undecided"
+    end
+
     # Whether the author may hear about the selection yet, see Budget#non_selection_public?.
     def selection_announced?
       selected? ? budget.selection_public? : budget.non_selection_public?
@@ -174,6 +186,7 @@ to: :budget
     def should_show_feasibility_explanation?
       feasible? &&
         selected? &&
+        valuation_finished? &&
         valuator_explanation.present?
     end
 

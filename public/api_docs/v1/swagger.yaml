@@ -1101,7 +1101,8 @@ paths:
         in: query
         required: false
         description: 'Filter by feasibility assessment: "feasible" (includes "feasible_with_changes"),
-          "feasible_with_changes", "unfeasible", or "undecided"'
+          "feasible_with_changes", "unfeasible", or "undecided". Read-only clients:
+          "undecided" until the valuation is finished'
         schema:
           type: string
       - name: selected
@@ -29947,7 +29948,8 @@ components:
           - unfeasible
           - undecided
           -
-          description: Feasibility assessment
+          description: 'Feasibility assessment. Read-only clients: undecided until
+            the valuation is finished.'
         feasible:
           type: boolean
           description: Meets the criteria, with or without changes by the administration.

@@ -7,22 +7,24 @@
 # investment is not in it: the box beside the sheet names it already.
 # ResourcePage::SheetComponent places it; a page only hands in what differs from the answer.
 class ResourcePage::OfficialAnswerComponent < ApplicationComponent
-  TONES = %i[success error].freeze
+  TONES = %i[success error neutral].freeze
 
   attr_reader :resource, :label
 
   # title:  what the head says instead of the default (the result of a review)
-  # tone:   :success or :error, the colour and the symbol of the band
+  # tone:   :success, :error or :neutral (says no verdict), the colour and the symbol of the band
   # text:   the text instead of the official answer of the entry (the explanation of a review)
   # label:  a small line above the text (that it tells what the administration changed)
   # toggle: the words that open the text
-  def initialize(resource:, title: nil, tone: :success, text: nil, label: nil, toggle: nil)
+  # name:   tells two bands of the same entry apart (the id of the head)
+  def initialize(resource:, title: nil, tone: :success, text: nil, label: nil, toggle: nil, name: :answer)
     @resource = resource
     @title = title
     @tone = TONES.include?(tone) ? tone : :success
     @text = text
     @label = label
     @toggle = toggle
+    @name = name
   end
 
   # A band with a title of its own stands even without a text: it says the result.
@@ -51,7 +53,7 @@ class ResourcePage::OfficialAnswerComponent < ApplicationComponent
   end
 
   def heading_id
-    dom_id(resource, :answer)
+    dom_id(resource, @name)
   end
 
   def sanitized_text

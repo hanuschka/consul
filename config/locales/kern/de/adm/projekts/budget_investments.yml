@@ -84,6 +84,8 @@ de:
           title: Administrieren
           phase_2_3_title: "Phase 2 & 3: Prüfung auf Kriterienerfüllung"
           phase_2_3_hint: "Prüfen Sie, ob der Vorschlag den Kriterien entspricht. Sobald ein Ergebnis gespeichert ist, kann die einreichende Person ihren Vorschlag nicht mehr bearbeiten. Vorschläge, die den Kriterien nicht entsprechen, können in der Unterstützungsphase nicht unterstützt werden. Wenn Sie „Gutachten abgeschlossen“ setzen, wird das Ergebnis mit Ihrer Erläuterung im Frontend veröffentlicht, die einreichende Person erhält einmalig eine E-Mail dazu, und Gutachter*innen können ihr Gutachten nicht mehr ändern. Bei Vorschlägen, die den Kriterien nicht entsprechen, ist dann eine Erläuterung Pflicht, und die Kommentare werden geschlossen. Zur Abstimmung zugelassen werden Vorschläge erst mit der Auswahl in Phase 6."
+          review_result_title: "Phase 5: Prüfergebnis"
+          review_result_hint: "Halten Sie fest, was die fachliche Prüfung des Vorschlags ergeben hat. Der Text steht auf der Vorschlagsseite in einem eigenen Bereich „Prüfergebnis der Verwaltung“, sobald Sie ihn speichern. Die Erläuterung aus der Prüfung auf Kriterienerfüllung bleibt daneben unverändert stehen. Ohne Text erscheint kein Prüfergebnis."
           phase_5_title: "Phase 5: Preisgestaltung"
           phase_5_hint: "Definieren Sie den Preis, der ab der Phase 6 öffentlich im Frontend angezeigt wird. Ergänzend dazu können die fortlaufenden Kosten und der Zeitrahmen festgelegt werden, welche ausschließlich für interne Informationen bestimmt sind. Hinweis: Die Preisgestaltung kann auch vor Phase 5 vorgenommen werden, sofern der Vorschlag die Kriterienprüfung bestanden hat."
           phase_5_early_access: Vorzeitig möglich (Entspricht den Kriterien)

@@ -33,6 +33,13 @@ to: :budget
 
     enum :implementation_performer, { city: 0, user: 1 }
 
+    # What the administration found out in the valuating step, told apart from the note of the
+    # criteria check (valuator_explanation). An editor left empty still sends markup: no result then.
+    normalizes :review_result, with: ->(html) do
+      fragment = Nokogiri::HTML.fragment(html)
+      html if fragment.text.gsub(/[[:space:]]/, "").present? || fragment.at_css("img, iframe").present?
+    end
+
     scope :sort_by_newest, -> { reorder(created_at: :desc) }
 
     # validates :terms_of_service, acceptance: { allow_nil: false }, on: :create

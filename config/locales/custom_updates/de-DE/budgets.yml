@@ -203,6 +203,8 @@ de:
             Die Karte hilft Ihnen dabei, den Beitrag in der Stadt zu verorten, des Weiteren haben Sie die Möglichkeit, den Beitrag zu kommentieren."
           feasibility_explanation: Einschätzung der Verwaltung
           read_feasibility_explanation: Einschätzung der Verwaltung lesen
+          review_result: Prüfergebnis der Verwaltung
+          read_review_result: Prüfergebnis lesen
           changes_explanation: Änderungen der Verwaltung
           implementation_city_text: "Umsetzung: Soll von Stadtverwaltung umgesetzt werden"
           implementation_user_text: "Umsetzung: %{author} unterstützt bei der Durchführung"

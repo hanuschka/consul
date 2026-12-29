@@ -178,6 +178,7 @@ RSpec.describe 'Budget Investments API', type: :request, openapi_spec: 'v1/swagg
               price: { type: :number, nullable: true, description: 'Estimated budget/cost for the investment in the budget\'s currency.' },
               feasibility: { type: :string, enum: %w[feasible feasible_with_changes unfeasible undecided], description: 'Admin feasibility assessment (admin only). Set to "feasible" (can be completed), "feasible_with_changes" (can be completed with changes by the administration, described in the valuator explanation), "unfeasible" (cannot be done), or "undecided" (still evaluating).' },
               valuator_explanation: { type: :string, nullable: true, description: 'Admin-only: Explanation of the feasibility assessment, shown on the public proposal page. HTML, stored as-is like the /adm feasibility editor (e.g. "<p>Does not meet the criteria because ...</p>"). Required when feasibility is "unfeasible" or "feasible_with_changes" and valuation_finished is true; can be sent in the same request.' },
+              review_result: { type: :string, nullable: true, description: 'Admin-only: Review result of the administration, shown on the public proposal page with a heading of its own, separate from valuator_explanation. HTML, stored as-is.' },
               valuation_finished: { type: :boolean, nullable: true, description: 'Admin-only: Whether feasibility assessment is complete' },
               selected: { type: :boolean, nullable: true, description: 'Admin-only: Whether this investment is selected as a winner' },
               visible_to_valuators: { type: :boolean, nullable: true, description: 'Admin-only: Whether this investment is visible to valuators during the assessment phase' },
@@ -630,6 +631,7 @@ RSpec.describe 'Budget Investments API', type: :request, openapi_spec: 'v1/swagg
               price: { type: :number, nullable: true, description: 'Estimated project cost in budget currency' },
               feasibility: { type: :string, enum: %w[feasible feasible_with_changes unfeasible undecided], description: 'Admin feasibility assessment (admin only). Set to "feasible" (can be completed), "feasible_with_changes" (can be completed with changes by the administration, described in the valuator explanation), "unfeasible" (cannot be done), or "undecided" (still evaluating).' },
               valuator_explanation: { type: :string, nullable: true, description: 'Admin-only: Explanation of the feasibility assessment, shown on the public proposal page. HTML, stored as-is like the /adm feasibility editor (e.g. "<p>Does not meet the criteria because ...</p>"). Required when feasibility is "unfeasible" or "feasible_with_changes" and valuation_finished is true; can be sent in the same request.' },
+              review_result: { type: :string, nullable: true, description: 'Admin-only: Review result of the administration, shown on the public proposal page with a heading of its own, separate from valuator_explanation. HTML, stored as-is.' },
               valuation_finished: { type: :boolean, nullable: true, description: 'Admin-only: Whether feasibility assessment is complete' },
               selected: { type: :boolean, nullable: true, description: 'Admin-only: Whether this investment is selected as a winner' },
               visible_to_valuators: { type: :boolean, nullable: true, description: 'Admin-only: Whether this investment is visible to valuators during the assessment phase' },
@@ -793,6 +795,22 @@ RSpec.describe 'Budget Investments API', type: :request, openapi_spec: 'v1/swagg
           expect(existing_investment.valuation_finished).to be(true)
           expect(existing_investment.email_on_feasibility_sent_at).to be_present
           expect(Mailer).to have_received(:budget_investment_unfeasible).with(existing_investment)
+        end
+      end
+
+      response '200', 'review result set beside the explanation of the criteria check' do
+        let(:existing_investment) { create_investment_for_valuation }
+        let(:id) { existing_investment.id }
+        let(:budget_investment) do
+          { budget_investment: { valuator_explanation: '<p>Meets the criteria.</p>', review_result: '<p>Built in spring.</p>' }}
+        end
+
+        run_test! do |response|
+          data = JSON.parse(response.body)['data']['budget_investment']
+
+          expect(data['valuator_explanation']).to eq('<p>Meets the criteria.</p>')
+          expect(data['review_result']).to eq('<p>Built in spring.</p>')
+          expect(existing_investment.reload.review_result).to eq('<p>Built in spring.</p>')
         end
       end
 

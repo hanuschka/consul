@@ -9,6 +9,7 @@ class ProjektImport < ApplicationRecord
   # format-checked before the review step so the copy at the end has nothing
   # left that can fail on arrival. An attachment rather than a column: the list
   # page loads whole rows, and a bundle carries every record of a projekt.
+  # An import from a template keeps the template here as it was when it started.
   has_one_attached :source_bundle
 
   # The pictures found inside the source documents, extracted once during
@@ -28,13 +29,14 @@ class ProjektImport < ApplicationRecord
     abandoned: "abandoned"
   }
 
-  # Where the projekt being imported comes from. All three run the same record
+  # Where the projekt being imported comes from. All of them run the same record
   # through the same states; they differ in how the material is gathered before
   # the review step and in what the execute step builds from it.
   enum :source_kind, {
     file: "file",
     url: "url",
-    consul_projekt: "consul_projekt"
+    consul_projekt: "consul_projekt",
+    template: "template"
   }, prefix: :from
 
   enum :image_status, {
@@ -106,9 +108,20 @@ class ProjektImport < ApplicationRecord
   # Whether the material for this import is something the AI produced and the
   # chat can therefore renegotiate. A copied Consul projekt is not: it arrives
   # as a finished structure, so its review step is a plain form and it stays
-  # usable on an instance with the AI switched off.
+  # usable on an instance with the AI switched off. A template is refined in the
+  # chat where there is one and otherwise confirmed on the plain review step.
   def ai_negotiated?
+    return Ai::Settings.ai_available? if from_template?
+
     !from_consul_projekt?
+  end
+
+  # The projekt being prepared from a template, read from the stored state on
+  # every call because the form and the chat both change it.
+  def template_draft
+    @projekt_template ||= ProjektTemplate.from_snapshot(JSON.parse(source_bundle.download))
+
+    ProjektTemplate::Draft.new(template: @projekt_template, state: source_overlay)
   end
 
   def review_step_path_key
@@ -127,6 +140,7 @@ class ProjektImport < ApplicationRecord
   # files, the address or the fetched bundle are all still on the record.
   def retryable?
     return false if !failed?
+    return source_bundle.attached? if from_template?
 
     from_file? ? source_files.attached? : source_url.present?
   end

@@ -43,6 +43,9 @@ class ResourcePage::SheetComponent < ApplicationComponent
   # with the result of a review): it says where the review stands, so the pill that says the
   # same leaves the image. Without it the sheet shows the official answer of the entry there.
   renders_one :band
+  # A second answer right below the band (the result of a review beside the note of its criteria
+  # check). It never says the status of the entry, so the pills stay as they are.
+  renders_one :second_band
 
   attr_reader :resource, :date, :map_options, :chips_label, :text_title
 

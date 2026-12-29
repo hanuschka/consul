@@ -9,12 +9,19 @@ class Budget
     include ConditionallyVotable
     include SimilarContributionsCheckable
     include MarkedAreasValidation
+    include EvaluationSourceable
 
     default_scope { where(draft: false) }
 
     DEFAULT_ORDERS = %w[
       random total_votes ballot_line_weight newest comments_count
     ].freeze
+
+    # Online and physical supports of a proposal, for queries grouped by budget_investments.id.
+    TOTAL_VOTES_SQL = <<~SQL.squish.freeze
+      COALESCE(SUM(CASE WHEN votes.conditional = false THEN votes.vote_weight ELSE 0 END), 0)
+      + budget_investments.physical_votes
+    SQL
 
     delegate :projekt, :projekt_phase, :find_or_create_stats_version, :show_percentage_values_only?,
 to: :budget
@@ -33,6 +40,13 @@ to: :budget
 
     enum :implementation_performer, { city: 0, user: 1 }
 
+    # What the administration found out in the valuating step, told apart from the note of the
+    # criteria check (valuator_explanation). An editor left empty still sends markup: no result then.
+    normalizes :review_result, with: ->(html) do
+      fragment = Nokogiri::HTML.fragment(html)
+      html if fragment.text.gsub(/[[:space:]]/, "").present? || fragment.at_css("img, iframe").present?
+    end
+
     scope :sort_by_newest, -> { reorder(created_at: :desc) }
 
     # validates :terms_of_service, acceptance: { allow_nil: false }, on: :create
@@ -44,7 +58,7 @@ to: :budget
     def self.sort_by_total_votes
       left_joins(:votes_for)
         .group("budget_investments.id")
-        .order(Arel.sql("COALESCE(SUM(CASE WHEN votes.conditional = false THEN votes.vote_weight ELSE 0 END), 0) + budget_investments.physical_votes DESC"))
+        .order(Arel.sql("#{TOTAL_VOTES_SQL} DESC"))
     end
 
     def self.sort_by_ballot_line_weight
@@ -54,8 +68,20 @@ to: :budget
         .order(id: :desc)
     end
 
-    def register_selection(user, vote_weight = 1)
-      vote_by(voter: user, vote: "yes", vote_weight:) if selectable_by?(user)
+    def register_selection(user, vote_weight = nil)
+      add_support(user, vote_weight) if selectable_by?(user)
+    end
+
+    # Every total adds up the weights, so only the ones the page offers count.
+    # A request without a weight is a single support.
+    def add_support(user, vote_weight = nil)
+      weight = vote_weight.blank? ? 1 : Integer(vote_weight, exception: false)
+
+      vote_by(voter: user, vote: "yes", vote_weight: weight) if weight.in?(offered_support_weights)
+    end
+
+    def offered_support_weights
+      budget.distributed_voting? ? [1, 2, 3] : [1]
     end
 
     def sentiment_required?
@@ -126,7 +152,7 @@ to: :budget
 
     def send_selection_email
       return unless selection_email_due?
-      return update_column(:selection_email_deferred, true) unless budget.selection_public?
+      return update_column(:selection_email_deferred, true) unless selection_announced?
 
       if selected?
         Mailer.budget_investment_selected(self).deliver_later
@@ -134,6 +160,11 @@ to: :budget
         Mailer.budget_investment_unselected(self).deliver_later
       end
       update_columns(email_on_selected_sent_at: Time.zone.now, selection_email_deferred: false)
+    end
+
+    # Whether the author may hear about the selection yet, see Budget#non_selection_public?.
+    def selection_announced?
+      selected? ? budget.selection_public? : budget.non_selection_public?
     end
 
     def publicly_selected?

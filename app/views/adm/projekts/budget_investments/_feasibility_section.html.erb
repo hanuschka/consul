@@ -54,7 +54,7 @@
         <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 16px;">help</span>
         <%= t("adm.projekts.budget_investments.show.show_details") %>
       </summary>
-      <p class="adm-admin-hint__text"><%= t("adm.projekts.budget_investments.administer.phase_2_3_hint") %></p>
+      <p class="adm-admin-hint__text"><%= t("adm.projekts.budget_investments.administer.phase_2_3_hint", author_editing: t("adm.projekts.budget_investments.administer.author_editing.#{investment.author_editing_rule}")) %></p>
     </details>
 
     <%= render "adm/projekts/budget_investments/feasibility_form",

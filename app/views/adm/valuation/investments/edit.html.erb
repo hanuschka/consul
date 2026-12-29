@@ -19,4 +19,12 @@
   <div class="my-5">
     <%= render "valuation_form", investment: @investment %>
   </div>
+
+  <% if @investment.budget.valuating? || @investment.review_result.present? %>
+    <hr class="kern-divider" />
+
+    <div class="my-5">
+      <%= render "review_result_form", investment: @investment %>
+    </div>
+  <% end %>
 </div>

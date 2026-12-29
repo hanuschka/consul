@@ -41,6 +41,7 @@ de:
         submit: Offline-Stimme hinzufügen
         errors:
           missing_fields: Bitte stellen Sie sicher, dass alle Felder ausgefüllt sind.
+          register_unavailable: Das Melderegister ist gerade nicht erreichbar. Versuchen Sie es später noch einmal oder setzen Sie das Häkchen bei „Als verifiziert markieren“.
       budgets:
         officing_desk:
           title: Abstimmung

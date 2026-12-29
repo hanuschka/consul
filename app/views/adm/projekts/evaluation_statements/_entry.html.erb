@@ -1,0 +1,32 @@
+<%# locals: (entry:) %>
+<% contribution = entry.contribution %>
+
+<article class="adm-content-card adm-statement-entry mb-4" id="<%= dom_id(contribution, :statements) %>">
+  <div class="adm-content-card__header">
+    <h2 class="adm-detail-content-title">
+      <%= link_to entry.title || t(".comment"), evaluation_statements_contribution_path(contribution), class: "kern-link" %>
+    </h2>
+    <%= evaluation_statements_state_badge(entry.state) %>
+  </div>
+
+  <div class="adm-content-card__body">
+    <p class="kern-body kern-body--small kern-body--muted"><%= l(contribution.created_at.to_date, format: :date_only) %></p>
+
+    <% if entry.text.present? %>
+      <p class="adm-statement-text"><%= evaluation_statements_text(entry.text, entry.statements) %></p>
+    <% end %>
+
+    <% if entry.statements.any? %>
+      <ol class="adm-statement-list" aria-label="<%= t(".list_label") %>">
+        <% entry.statements.each do |statement| %>
+          <li>
+            <%= evaluation_statement_kind_badge(statement) %>
+            <span><%= statement.label %></span>
+          </li>
+        <% end %>
+      </ol>
+    <% elsif entry.state != :unread %>
+      <p class="kern-body kern-body--small"><%= t(".empty.#{entry.state}") %></p>
+    <% end %>
+  </div>
+</article>

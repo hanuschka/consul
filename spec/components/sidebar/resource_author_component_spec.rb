@@ -13,4 +13,17 @@ describe Sidebar::ResourceAuthorComponent, type: :component do
 
     expect(page).to have_css(".sidebar-resource-author--resources a", text: /\b1\b/)
   end
+
+  it "leaves out a background image that cannot be resized" do
+    author = create(:user)
+    author.background_image.attach(
+      io: file_fixture("clippy.jpg").open, filename: "clippy.jpg", content_type: "image/jpeg"
+    )
+    author.background_image.blob.update_columns(content_type: "image/svg+xml")
+
+    render_inline(Sidebar::ResourceAuthorComponent.new(resource: create(:proposal, author: author)))
+
+    expect(page).to have_css(".sidebar-resource-author--name", text: author.name)
+    expect(page).not_to have_css(".sidebar-resource-author--background-image img")
+  end
 end

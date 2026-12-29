@@ -121,6 +121,7 @@ class Api::Budgets::InvestmentsController < Api::BaseController
         :feasibility,
         :unfeasibility_explanation,
         :valuator_explanation,
+        :review_result,
         :valuation_finished,
         :selected,
         :visible_to_valuators,

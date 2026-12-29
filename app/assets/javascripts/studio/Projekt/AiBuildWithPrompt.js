@@ -2,13 +2,19 @@
   "use strict";
 
   App.Studio.Projekt.AiBuildWithPrompt = {
+    initialized: false,
+
     initialize() {
+      if (this.initialized) return;
+
       const $document = $(document);
 
       $document.on("click", ".js-projekt-prompt-trigger", this.handlePromptTrigger.bind(this));
       $document.on("click", ".js-projekt-prompt-submit", this.handleSubmit.bind(this));
       $document.on("click", ".js-projekt-prompt-cancel", this.handleCancel.bind(this));
       $document.on("input", ".js-projekt-prompt-input", this.clearError.bind(this));
+
+      this.initialized = true;
     },
 
     handlePromptTrigger(e) {

@@ -43,6 +43,11 @@ module SDG::Related
     end
   end
 
+  # The code people see. Own goals have one next to their number.
+  def display_code
+    code.to_s
+  end
+
   def code_and_title
     "#{code}. #{title}"
   end

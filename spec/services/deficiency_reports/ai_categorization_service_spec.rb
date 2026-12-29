@@ -192,6 +192,19 @@ describe DeficiencyReports::AiCategorizationService do
       end
     end
 
+    it "sends an image uploaded with a report that is not saved yet" do
+      upload = Rack::Test::UploadedFile.new(file_fixture("clippy.jpg"), "image/jpeg")
+      unsaved = build(:deficiency_report, image: Image.new(attachment: upload, user: create(:user)))
+      chat = stub_llm_content("category_id" => category.id, "subcategory_id" => nil,
+                              "confidence" => 0.9)
+
+      DeficiencyReports::AiCategorizationService.new(unsaved).call
+
+      expect(chat).to have_received(:ask) do |_prompt, options|
+        expect(options[:with].read.b).to eq file_fixture("clippy.jpg").binread
+      end
+    end
+
     it "sends no attachment for a report without an image" do
       chat = stub_llm_content("category_id" => category.id, "subcategory_id" => nil,
                               "confidence" => 0.9)

@@ -15,7 +15,7 @@ en:
           administrator: Administrator
           administrator_hint: Choose the administrator responsible for this proposal.
           valuator_groups: Valuator groups
-          valuator_groups_hint: Choose the valuator groups responsible for evaluating this proposal.
+          valuator_groups_hint: Choose the valuator groups responsible for evaluating this proposal. All members receive a one-time email and can evaluate the proposal.
           no_administrators: No administrators available for this budget.
           no_valuator_groups: No valuator groups available.
           no_valuators: No valuators available for this budget.
@@ -36,6 +36,7 @@ en:
           author: Author
           heading: Heading
           created_at: Submitted
+          edited_by_author_at: Last edited by the author
           feasibility: Criteria
           valuation_finished: Valuation finished
           valuation_short: Valuation
@@ -83,12 +84,17 @@ en:
         administer:
           title: Administer
           phase_2_3_title: "Phase 2 & 3: Criteria review"
-          phase_2_3_hint: "Check whether the proposal meets the criteria. Once a result is saved, the author can no longer edit the proposal. Proposals that do not meet the criteria cannot be supported in the support phase. When you tick \"Valuation finished\", the result and your explanation are published on the frontend, the author receives a one-time email about it, and valuators can no longer change the valuation. For proposals that do not meet the criteria, an explanation is then required and comments are closed. Proposals are admitted to voting only through the selection in phase 6."
+          phase_2_3_hint: "Check whether the proposal meets the criteria. %{author_editing} Proposals that do not meet the criteria cannot be supported in the support phase. When you tick \"Valuation finished\", the result and your explanation are published on the frontend, the author receives a one-time email about it, and valuators can no longer change the valuation. For proposals that do not meet the criteria, an explanation is then required and comments are closed. Proposals are admitted to voting only through the selection in phase 6."
+          author_editing:
+            until_first_result: "The author can edit the proposal only in the submission phase and only until a result is saved."
+            during_review: "The author can edit the proposal until the end of phase 3, as long as “Valuation finished” is not ticked."
+          review_result_title: "Phase 5: Review result"
+          review_result_hint: "Record what the detailed review of the proposal has shown. The text appears on the proposal page in a section of its own, “Review result of the administration”, as soon as you save it. The explanation from the criteria check stays next to it unchanged. Without a text no review result is shown."
           phase_5_title: "Phase 5: Pricing"
           phase_5_hint: "Define the price that will be publicly displayed on the frontend from phase 6 onward. Additionally, ongoing costs and the timeframe can be defined, which are intended for internal information only. Note: pricing can also be done before phase 5 if the proposal has passed the criteria review."
           phase_5_early_access: Available early (meets criteria)
           phase_6_title: "Phase 6: Admission to voting"
-          phase_6_hint: "Define whether this proposal should be considered for phase 7 (voting phase)."
+          phase_6_hint: "Define whether this proposal should be considered for phase 7 (voting phase). Make the selection before phase 6 starts or, without phase 6, before voting starts: the authors of all proposals that meet the criteria but are not selected then automatically receive a one-time rejection by email, even if nothing was saved here. As long as no proposal is selected, no automatic rejection is sent."
           phase_8_title: "Phase 8: Winners list"
           phase_8_hint: "Define whether this proposal should be excluded from the calculation of winning proposals (phase 9). In that case, the proposal may be excluded from the winners list."
           selected_true: Proposal should be considered for voting

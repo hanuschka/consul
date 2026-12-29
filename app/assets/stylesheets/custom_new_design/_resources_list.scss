@@ -107,7 +107,7 @@
       margin: 0;
 
       // A long name of the chosen sorting goes below its label instead of pushing the page
-      // sideways; one longer than the line is cut.
+      // sideways; one longer than the line wraps.
       flex-wrap: wrap;
       row-gap: 2px;
 
@@ -121,12 +121,12 @@
       }
     }
 
-    // A name of the sorting longer than the room it has is cut, here and in the bar of a
-    // list (components/resources/list_toolbar.scss).
+    // A name of the sorting longer than the room it has wraps, here and in the bar of a
+    // list (components/resources/list_toolbar.scss): cut, it would lose words with wider
+    // text spacing (WCAG 1.4.12).
     .dropdown-select-menu-toggle {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .dropdown-menu {
@@ -301,5 +301,13 @@ body.custom-new-design .resources-list--inner > li.resource-item {
 
   .resource-item--footer {
     flex-grow: 0;
+  }
+}
+
+// On a phone each tile has a line to itself (below 600px, _resource_item.scss): there is no
+// neighbour to end on one line with, so the text block is as high as its text.
+@media (max-width: 599px) {
+  body.custom-new-design .resources-list:not(.-wide) .resources-list--inner > li.resource-item .resource-item--body {
+    min-height: 0;
   }
 }

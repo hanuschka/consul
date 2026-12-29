@@ -238,6 +238,7 @@ de:
         in: in
         topic_groups: Themengruppen
         category_groups: Themengruppen
+        unassigned: Nicht zugeordnet
       semantic_clustering:
         title: Sentimentanalyse
         subcategories: Unterkategorien

@@ -1,0 +1,34 @@
+<%= content_for :title, t("adm.projekts.templates.review.title") %>
+
+<%= render Adm::HeaderComponent.new(
+      title: t("adm.projekts.templates.review.title"),
+      breadcrumbs: @breadcrumbs,
+      back_button_url: adm_projekts_imports_path,
+      compact: true
+    ) %>
+
+<div class="kern-container my-3">
+  <div class="projekt-import-review">
+    <p class="kern-body projekt-import-review--intro"><%= t("adm.projekts.templates.review.intro") %></p>
+
+    <%= render Adm::Projekts::Imports::TemplateSummaryComponent.new(draft: @projekt_import.template_draft) %>
+
+    <hr class="kern-divider projekt-import-review--divider" aria-hidden="true" />
+
+    <div class="projekt-import-review--actions">
+      <%= form_with(url: execute_adm_projekts_import_review_path(@projekt_import), method: :post) do %>
+        <%= kern_button(text: t("adm.projekts.imports.reviews.show.execute"), type: :submit) %>
+      <% end %>
+
+      <%= kern_link_button edit_adm_projekts_import_template_details_path(@projekt_import),
+            text: t("adm.projekts.templates.details.title"),
+            icon: "edit",
+            style: :secondary %>
+
+      <%= kern_link_button reset_adm_projekts_import_path(@projekt_import),
+            text: t("adm.projekts.imports.reviews.show.start_over"),
+            style: :tertiary,
+            data: { turbo_method: :post } %>
+    </div>
+  </div>
+</div>

@@ -36,4 +36,14 @@ describe ResourcePage::OfficialAnswerComponent, type: :component do
     expect(page).to have_css(".dt-detail-answer.-error .dt-detail-answer--title", text: "Meets the criteria")
     expect(page).not_to have_css("details")
   end
+
+  it "tells a second band of the same entry apart by its name" do
+    proposal = create(:proposal)
+
+    render_inline(described_class.new(resource: proposal, name: :review_result, title: "Review result",
+                                      tone: :neutral, text: "<p>Built in spring</p>"))
+
+    expect(page).to have_css("section.-neutral[aria-labelledby='review_result_proposal_#{proposal.id}']")
+    expect(page).to have_css("p#review_result_proposal_#{proposal.id}", text: "Review result")
+  end
 end

@@ -41,6 +41,7 @@ en:
         submit: Add offline vote
         errors:
           missing_fields: Please make sure all fields are filled in.
+          register_unavailable: The residents' register cannot be reached right now. Try again later or tick "Mark as verified".
       budgets:
         officing_desk:
           title: Vote

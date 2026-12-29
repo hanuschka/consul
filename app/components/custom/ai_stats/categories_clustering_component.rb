@@ -38,7 +38,7 @@ class AiStats::CategoriesClusteringComponent < ApplicationComponent
   end
 
   def total_categories_count
-    categories.size
+    categories.count { !it["unassigned"] }
   end
 
   def category_color(index)

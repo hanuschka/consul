@@ -432,6 +432,27 @@ mails:
         specs:
           sent: spec/services/notification_services/new_comment_notifier_spec.rb
           not_sent: spec/requests/comment_staff_emails_spec.rb
+  "NotificationServiceMailer#new_formular_answer":
+    block: project_notifications
+    summary: Staff learn that somebody submitted the form of a form phase.
+    status: active
+    sites:
+      - file: app/services/notification_services/new_formular_answer_notifier.rb
+        unit: NotificationServices::NewFormularAnswerNotifier
+        callers:
+          app/controllers/custom/formular_answers_controller.rb: spec/requests/formular_answer_emails_spec.rb
+        trigger: Somebody submits a form in a form phase and the answers are saved.
+        recipient: >-
+          Administrators, moderators and the projekt managers of the projekt who may get notifications, each
+          only with "email on new form entry" switched on.
+        condition: >-
+          Never the person who submitted the form, only users with a confirmed account, each user once. Not
+          when the answers are not saved. The email names projekt, phase and time and links to the entries in
+          /adm, it never contains the answers.
+        timing: immediate
+        specs:
+          sent: spec/services/notification_services/new_formular_answer_notifier_spec.rb
+          not_sent: spec/services/notification_services/new_formular_answer_notifier_spec.rb
   "NotificationServiceMailer#new_poll":
     block: project_notifications
     summary: Subscribers of a projekt learn about a poll.
@@ -701,14 +722,16 @@ mails:
       - file: app/models/custom/formular_follow_up_letter.rb
         trigger: >-
           A staff member presses "send" on a follow-up letter of a form phase in /adm (the same button
-          exists in the old /admin and /projekt_management backends). Every press sends the letter again,
-          also when it was sent before.
+          exists in the old /admin and /projekt_management backends). A letter goes out once; pressing
+          "send" on a letter that was already sent is refused.
         recipient: >-
           The recipients chosen for the letter: staff pick form answers, and each recipient gets the
-          address typed into that answer's confirmation field when the recipient was added. Administrators
-          and projekt managers with the manage permission on the projekt can send.
+          address typed into that answer's confirmation field, read again right before sending.
+          Administrators and projekt managers with the manage permission on the projekt can send.
         condition: >-
-          Recipients without an address are skipped. Not delivered to placeholder addresses.
+          Only a draft is sent, and only if the form has a confirmation email field and at least one
+          chosen recipient has an address. Recipients without an address are skipped. Not delivered to
+          placeholder addresses.
         timing: delayed
         specs:
           sent: spec/requests/adm/projekts/formular_follow_up_letters_spec.rb
@@ -1016,12 +1039,13 @@ mails:
           phase has become current; it moves the budget on and makes the preselection.
         recipient: >-
           The author of every feasible budget proposal of the budget (feasible or feasible with changes)
-          that is not among the "max preselected" proposals with the most votes.
+          with a finished criteria check that has fewer votes than the last of the "max preselected"
+          places.
         condition: >-
           Only when the budget has a preselection limit above 0, only once per budget (the job runs when
           the stored phase changes from support to valuation, so a budget whose support phase is switched
-          off never gets it), never for unfeasible or undecided proposals. It does not wait for the
-          valuation to be finished. Not delivered to guests (placeholder address).
+          off never gets it), never for unfeasible or undecided proposals and never while the criteria
+          check of the proposal is not finished. Not delivered to guests (placeholder address).
         timing: scheduled
         schedule: ["rake budgets:process_preselected_investments"]
         specs:
@@ -1038,12 +1062,13 @@ mails:
           phase has become current; it moves the budget on and makes the preselection.
         recipient: >-
           The author of each of the "max preselected" feasible budget proposals (feasible or feasible with
-          changes) with the most votes.
+          changes) with a finished criteria check and the most votes, and of every proposal tied with the
+          last of these places, even above the limit.
         condition: >-
           Only when the budget has a preselection limit above 0, only once per budget (the job runs when
           the stored phase changes from support to valuation, so a budget whose support phase is switched
-          off never gets it), never for unfeasible or undecided proposals. It does not wait for the
-          valuation to be finished. Not delivered to guests (placeholder address).
+          off never gets it), never for unfeasible or undecided proposals and never while the criteria
+          check of the proposal is not finished. Not delivered to guests (placeholder address).
         timing: scheduled
         schedule: ["rake budgets:process_preselected_investments"]
         specs:
@@ -1172,22 +1197,24 @@ mails:
           sent:
           not_sent:
       - file: app/models/custom/budget/investment.rb
-        # also sent by the nightly job for emails that were held back; one site cannot carry both timings
+        # also sent by the nightly job; one site cannot carry both timings
         schedule: ["rake budgets:send_deferred_selection_emails"]
         trigger: >-
           Staff save the selection editor of a budget proposal in /adm as "not selected" (administrators and
           projekt managers who may manage the projekt), also for a proposal that was never selected, or an
-          API client with admin access updates the budget proposal with selected false. When the budget has
-          an enabled price phase that has not started yet, the email is held back and the nightly job sends
-          it once the price phase is current.
+          API client with admin access updates the budget proposal with selected false. While the price
+          phase or, without an enabled one, the voting has not started yet, the email is held back and the
+          nightly job sends it once that phase is current. In the first week of the price phase and of the
+          voting the nightly job also sends it for proposals nobody saved, provided that at least one
+          proposal of the budget is selected.
         recipient: The author of the budget proposal.
         condition: >-
           Only for feasible budget proposals (feasible or feasible with changes; for others the email stays
           pending and goes out at the next save once the proposal is feasible), only once per budget
           proposal (a later change of the selection sends nothing), never once the voting has ended
-          (reviewing ballots or finished; an email held back until then is dropped). Held back while the
-          budget has an enabled price phase that has not started. Not delivered to guests (placeholder
-          address).
+          (reviewing ballots or finished; an email held back until then is dropped). Not held back when the
+          budget has neither an enabled price phase nor an enabled voting phase. Not delivered to guests
+          (placeholder address).
         timing: immediate
         specs:
           sent: spec/requests/adm/budget_investment_selection_spec.rb
@@ -1201,13 +1228,25 @@ mails:
         trigger: >-
           Staff tick a valuator in the people tab of a budget proposal in /adm (administrators and projekt
           managers who may manage the projekt) and save; the old /admin people form does the same.
-          Assigning a valuator group creates no assignment and sends nothing.
         recipient: The newly ticked valuator.
         condition: >-
           Only for valuators newly assigned to this budget proposal: saving an assigned valuator again sends
-          nothing, removing one sends nothing, removing and ticking again sends again. Members of an
-          assigned valuator group get nothing. No check of a confirmed account; not delivered to a
-          placeholder address.
+          nothing, removing one sends nothing, removing and ticking again sends again. Nothing for a
+          valuator whose group is already assigned to the proposal. No check of a confirmed account; not
+          delivered to a placeholder address.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/budget_investment_valuator_assignment_emails_spec.rb
+          not_sent: spec/requests/adm/budget_investment_valuator_assignment_emails_spec.rb
+      - file: app/models/budget/valuator_group_assignment.rb
+        trigger: >-
+          Staff tick a valuator group in the people tab of a budget proposal in /adm (administrators and
+          projekt managers who may manage the projekt) and save; the old /admin people form does the same.
+        recipient: Every member of the newly ticked valuator group.
+        condition: >-
+          Only for groups newly assigned to this budget proposal. Nothing for members who are already
+          assigned individually, and nothing for valuators who join the group later. No check of a confirmed
+          account; not delivered to a placeholder address.
         timing: immediate
         specs:
           sent: spec/requests/adm/budget_investment_valuator_assignment_emails_spec.rb
@@ -2333,7 +2372,8 @@ references:
   app/models/custom/projekt_phase/event_phase.rb: >-
     Names NotificationServiceMailer#new_projekt_event as the email template editable for this phase type.
   app/models/custom/projekt_phase/formular_phase.rb: >-
-    Names Mailer#formular_answer_created as the email template editable for this phase type.
+    Names Mailer#formular_answer_created and NotificationServiceMailer#new_formular_answer as the email
+    templates editable for this phase type.
   app/models/custom/projekt_phase/livestream_phase.rb: >-
     Names NotificationServiceMailer#new_projekt_livestream as the email template editable for this phase type.
   app/models/custom/projekt_phase/milestone_phase.rb: >-
@@ -2362,24 +2402,11 @@ references:
     mails themselves are listed in the devise section.
 
 indirect_delivery_calls:
-  app/controllers/adm/projekts/formular_follow_up_letters_controller.rb:
-    sends_email: true
-    note: >-
-      "@letter.delay.deliver" (line 45) runs FormularFollowUpLetter#deliver
-      (app/models/custom/formular_follow_up_letter.rb 14-26), which queues Mailer#formular_follow_up_letter for
-      every recipient with an address, in batches 20 minutes apart. Triggered by a staff member pressing
-      "send emails" on a follow-up letter of a form phase in /adm.
   app/controllers/admin/admin_notifications_controller.rb:
     sends_email: false
     note: >-
       AdminNotification#deliver (app/models/admin_notification.rb 31-34) only creates in-app notifications
       (Notification.add) for the chosen user segment; no mail. Old /admin backend.
-  app/controllers/concerns/custom/formular_follow_up_letters_admin_actions.rb:
-    sends_email: true
-    note: >-
-      "@formular_follow_up_letter.delay.deliver" (line 51) runs FormularFollowUpLetter#deliver, which queues
-      Mailer#formular_follow_up_letter per recipient as above. Included only by the old /admin and
-      /projekt_management follow-up letter controllers; /adm has the same action.
   app/controllers/custom/deficiency_reports_controller.rb:
     sends_email: true
     note: >-
@@ -2399,6 +2426,16 @@ indirect_delivery_calls:
     note: >-
       EmailDigest#deliver in Notification.send_pending queues Mailer#proposal_notification_digest per user;
       reachable only through the hidden old /admin system emails action (see the legacy block).
+  app/services/formular_follow_up_letters/send_service.rb:
+    sends_email: true
+    note: >-
+      "@letter.delay.deliver" runs FormularFollowUpLetter#deliver
+      (app/models/custom/formular_follow_up_letter.rb), which queues Mailer#formular_follow_up_letter for
+      every recipient with an address, in batches 20 minutes apart. Called when a staff member presses
+      "send emails" on a follow-up letter of a form phase, in /adm
+      (app/controllers/adm/projekts/formular_follow_up_letters_controller.rb) and in the old /admin and
+      /projekt_management backends
+      (app/controllers/concerns/custom/formular_follow_up_letters_admin_actions.rb).
   app/services/whatsapp/inbound/process_message_service.rb:
     sends_email: false
     note: Whatsapp::HelpMessage.deliver sends the help menu as a WhatsApp message; no mail.
@@ -2428,16 +2465,17 @@ scheduled_jobs:
     note: >-
       Daily 1:00. For each budget still cached in phase "selecting" whose current phase is "valuating" and
       that has a maximum of preselected proposals of 1 or more (set in /adm), marks the top feasible proposals
-      by votes and mails every feasible proposal's author preselected or not preselected
-      (app/models/budget.rb 71-79, 273-290).
+      with a finished criteria check by votes, ties with the last place included, and mails the authors of
+      all these proposals preselected or not preselected (Budget#update_preselected_investments).
   "rake budgets:send_deferred_selection_emails":
     sends_email: true
     mails:
       - "Mailer#budget_investment_selected"
       - "Mailer#budget_investment_unselected"
     note: >-
-      Daily 1:00. Sends the selection mails that were held back until the budget's price phase made the
-      selection public (app/models/custom/budget.rb 26-33, custom/budget/investment.rb 127-137).
+      Daily 1:00. Sends the selection mails that were held back until the price phase or the voting began
+      (Budget.send_deferred_selection_emails), and the "not selected" mail for proposals nobody saved in
+      the first week of these phases (Budget.send_unselected_emails).
   "rake budgets:update_cached_current_phase":
     sends_email: false
     note: Daily 2:00; writes the current phase kind into the budget's phase column with update_column.

@@ -7,6 +7,7 @@ class PollsController < ApplicationController
   include Takeable
   include GuestUsers
   include LandingPageResolvable
+  include HiddenSDGFilters
 
   before_action :set_geo_limitations, only: [:show, :results, :stats, :report, :evaluation, :ai_analysis]
 
@@ -81,6 +82,8 @@ class PollsController < ApplicationController
   end
 
   def show
+    raise ActiveRecord::RecordNotFound if @poll.projekt.blank?
+
     auto_sign_in_guest_for(@poll.projekt_phase)
 
     @projekt_phase = @poll.projekt_phase

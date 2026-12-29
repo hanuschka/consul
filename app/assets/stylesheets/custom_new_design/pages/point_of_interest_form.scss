@@ -295,10 +295,8 @@ body.custom-new-design main.dt-place-form {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .dt-place-form--map .map,
-    .dt-place-form--map .map.map_location {
-      height: 320px;
-    }
+    // The map keeps its height on a phone: the column of its buttons is as long there as on
+    // a wide screen, and on a lower map the source note lay on the marker button.
   }
 
   @media (prefers-reduced-motion: reduce) {

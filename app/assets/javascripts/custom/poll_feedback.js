@@ -656,6 +656,13 @@
       message.setAttribute("role", "alert");
       message.textContent = App.PollFeedback.texts.missing || "";
 
+      // Read out with the answers, whenever the keyboard gets there.
+      var box = App.PollFeedback.answersOf(item);
+      if (box) {
+        message.id = box.id + "_missing";
+        box.setAttribute("aria-describedby", message.id);
+      }
+
       var hint = item.querySelector(":scope > .poll-question--hint");
       if (hint) {
         hint.insertAdjacentElement("afterend", message);
@@ -670,6 +677,31 @@
       if (message) {
         message.remove();
       }
+
+      var box = App.PollFeedback.answersOf(item);
+      if (box) {
+        box.removeAttribute("aria-describedby");
+      }
+    },
+
+    // The answers of a question, of a sub-question or of a row of a matrix.
+    answersOf: function(item) {
+      return item.querySelector("[id$='_answers']");
+    },
+
+    // The first answer that can be reached right now. Not simply the first button of the
+    // question: in a matrix that is the one that opens a row, hidden where the rows
+    // stand in a table.
+    firstControl: function(item) {
+      var selector = "button:not(:disabled), textarea:not(:disabled), [tabindex='0']";
+      var find = function(scope) {
+        return Array.prototype.filter.call(scope.querySelectorAll(selector), function(control) {
+          return control.getClientRects().length > 0;
+        })[0];
+      };
+      var box = App.PollFeedback.answersOf(item);
+
+      return (box && find(box)) || find(item);
     },
 
     // Scrolls a question into view and puts the keyboard on its first answer.
@@ -685,7 +717,7 @@
 
       item.scrollIntoView({ behavior: App.PollFeedback.reducedMotion() ? "auto" : "smooth", block: "start" });
 
-      var control = item.querySelector("button:not(:disabled), textarea:not(:disabled), [tabindex='0']");
+      var control = App.PollFeedback.firstControl(item);
       if (control) {
         control.focus({ preventScroll: true });
       }

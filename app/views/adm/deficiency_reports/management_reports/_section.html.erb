@@ -1,0 +1,40 @@
+<%# locals: management_report, building_block, source_titles %>
+<% scope = "adm.deficiency_reports.management_reports" %>
+<% heading_id = "management-report-#{building_block.dasherize}" %>
+<% statements = management_report.statements_for(building_block) %>
+<% icons = { "incoming_and_closed" => "fa-exchange-alt", "status_overview" => "fa-tasks", "top_categories" => "fa-tags",
+             "open_and_overdue" => "fa-hourglass-half", "frequent_topics" => "fa-comments", "notable_items" => "fa-star" } %>
+
+<section class="er-section mb-0" aria-labelledby="<%= heading_id %>">
+  <div class="er-section-header flex-nowrap">
+    <div class="er-section-icon" style="color:var(--er-primary);background:var(--er-primary-lighter)" aria-hidden="true">
+      <i class="fas <%= icons[building_block] %>"></i>
+    </div>
+    <h2 id="<%= heading_id %>" class="adm-detail-section-title my-0"><%= t("#{scope}.sections.#{building_block}") %></h2>
+  </div>
+
+  <% if building_block.in?(DeficiencyReport::ManagementReport::DISTRIBUTION_BLOCKS) %>
+    <%= render "bars", rows: management_report.bar_rows(building_block) %>
+  <% elsif building_block == "notable_items" %>
+    <%= render "notable_items", rows: management_report.figure_rows(building_block) %>
+  <% end %>
+
+  <% if statements.empty? %>
+    <p class="kern-body kern-body--muted mb-0"><%= t("#{scope}.show.no_statements") %></p>
+  <% elsif building_block == "frequent_topics" %>
+    <div class="insight-grid">
+      <% statements.each do |statement| %>
+        <div class="insight-card insight--primary" style="background:white">
+          <div class="insight-stripe" style="background:var(--ic)"></div>
+          <%= render "statement", statement: statement, source_titles: source_titles %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <% statements.each_with_index do |statement, index| %>
+      <div class="insight--primary <%= "mt-3" if index.positive? %>">
+        <%= render "statement", statement: statement, source_titles: source_titles %>
+      </div>
+    <% end %>
+  <% end %>
+</section>

@@ -60,14 +60,19 @@ en:
           fast:
             name: Fast
             used_for: WhatsApp assistant and short answers
+          light:
+            name: Light
+            used_for: Finding statements in contributions
           ultrafast:
             name: Ultra fast
             used_for: Similarity checks on contributions
         tools_supported: Supported
         tools_unsupported: Not supported
         one_model_note: >
-          All three tiers run on the same model because a custom provider, endpoint or model is configured. Without those, the platform would pick between three models depending on the task.
+          All tiers run on the same model because a custom provider, endpoint or model is configured. Without those, the platform would pick between several models depending on the task.
       index:
+        switch_off: "Off"
+        switch_on: "On"
         title: AI settings
         default_model_info:
           title: Default model in use

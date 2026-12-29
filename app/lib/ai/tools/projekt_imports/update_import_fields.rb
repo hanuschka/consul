@@ -45,7 +45,7 @@ class Ai::Tools::ProjektImports::UpdateImportFields < Ai::Tools::ProjektImports:
     return [] if codes.empty?
     return [] if !sdg_goals_available?
 
-    codes - SDG::Goal.where(code: codes).pluck(:code).map(&:to_s)
+    codes - SDG::Goal.active_with_display_codes(codes).map(&:display_code)
   end
 
   def normalized_values(values)
@@ -53,7 +53,7 @@ class Ai::Tools::ProjektImports::UpdateImportFields < Ai::Tools::ProjektImports:
   end
 
   def sdg_goals_available?
-    SDG::Goal.exists?
+    SDG::Goal.active.exists?
   rescue NameError
     false
   end
@@ -73,7 +73,7 @@ class Ai::Tools::ProjektImports::UpdateImportFields < Ai::Tools::ProjektImports:
     when "categories"
       Tag.order(:name).limit(AVAILABLE_VALUES_LIMIT).pluck(:name).join(", ")
     when "sdg_codes"
-      SDG::Goal.order(:code).pluck(:code).join(", ")
+      SDG::Goal.active.sorted.map(&:display_code).join(", ")
     end
   end
 end

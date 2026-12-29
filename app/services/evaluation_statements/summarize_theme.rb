@@ -11,8 +11,12 @@ class EvaluationStatements::SummarizeTheme < ApplicationService
 
     Regeln:
     - summary: 2 bis 3 kurze Sätze auf Deutsch, was die Menschen zu dem Thema
-      sagen. Nenne zuerst, was oft vorkommt, und auch, worin sie sich
-      widersprechen.
+      sagen. Nenne zuerst, was oft vorkommt.
+    - Widersprechen sich Aussagen, sag auch, worin. Sonst erwähne Widersprüche
+      gar nicht.
+    - Jede Aussage steht für sich. Übertrage keinen Ort, keinen Grund und keinen
+      Vorschlag von einer Aussage auf eine andere. Fehlt in einer Aussage der
+      Ort, nenne dazu keinen.
     - Keine Zahlen und keine Mengenangaben, keine wörtlichen Zitate, keine Namen
       von Personen, keine Bewertung und keine Empfehlung.
     - Nur, was in den Aussagen steht.

@@ -201,6 +201,24 @@ describe EvaluationStatements::Run do
     expect(calls).to eq([[kept.description]])
   end
 
+  it "sends nothing that was hidden, withdrawn or edited while an earlier call was running" do
+    stub_const("#{EvaluationStatements::Run}::BATCH_CHARACTERS", 1)
+    _first, hidden, retired, edited = proposals("Eins", "Verborgen", "Zurück", "Alter Text")
+    allow(EvaluationStatements::ExtractBatch).to receive(:call) do |_phase, sources|
+      calls << sources.map { it.source.description }
+      hidden.update_columns(hidden_at: Time.current)
+      retired.update_columns(retired_at: Time.current)
+      edited.update!(description: "Neuer Text")
+      sources.each { finish_reading(it) }
+      true
+    end
+
+    run!
+
+    expect(calls).to eq([%w[Eins], ["Neuer Text"]])
+    expect(phase.reload).to be_evaluation_statements_completed
+  end
+
   it "stops when a newer run has taken over" do
     proposals("Eins")
     phase.update_columns(evaluation_statements_status: "processing", evaluation_statements_run: "newer")

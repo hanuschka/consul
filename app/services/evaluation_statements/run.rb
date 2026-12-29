@@ -110,20 +110,30 @@ class EvaluationStatements::Run < ApplicationService
     end
 
     # At most BATCH_SIZE contributions and, unless one alone is longer,
-    # BATCH_CHARACTERS characters at a time. What was hidden or withdrawn since
-    # the run started stays pending and is never sent.
-    def each_batch(&)
-      open_sources.ids.each_slice(BATCH_SIZE) do |ids|
-        sources = open_sources.where(id: ids)
-          .includes(source: :translations).select(&:source)
-        length = 0
+    # BATCH_CHARACTERS characters at a time. Every batch is loaded right before
+    # its call: what was hidden or withdrawn since the run started stays pending
+    # and is not sent, and an edited text goes out in its new version.
+    def each_batch
+      ids = open_sources.ids
 
-        sources.slice_when do |source, following|
-          length += characters(source)
-          full = length + characters(following) > BATCH_CHARACTERS
-          length = 0 if full
-          full
-        end.each(&)
+      while ids.any?
+        candidates = ids.first(BATCH_SIZE)
+        sources = open_sources.where(id: candidates)
+          .includes(source: :translations).select(&:source)
+        batch = within_limit(sources)
+        last_id = batch.size < sources.size ? batch.last.id : candidates.last
+        ids = ids.drop_while { it <= last_id }
+
+        yield batch if batch.any?
+      end
+    end
+
+    def within_limit(sources)
+      length = 0
+
+      sources.take_while.with_index do |source, index|
+        length += characters(source)
+        index.zero? || length <= BATCH_CHARACTERS
       end
     end
 

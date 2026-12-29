@@ -24,11 +24,11 @@ en:
       recipient: The user who submitted the project idea.
     budget_investment_selected:
       title: Project idea selected
-      description: 'Sent to the author during the "Valuating projects" budget phase (phase 5), once their project idea has been marked as selected by a valuator — and thereby qualifies for the voting phase (phase 7).'
+      description: 'Sent to the author once their project idea has been marked as selected and the criteria check is finished. With a price phase (phase 6) the email goes out when that phase starts. It is also sent when the project idea was rejected before.'
       recipient: The user who submitted the project idea.
     budget_investment_unselected:
       title: Project idea not selected
-      description: 'Sent to the author during the "Valuating projects" budget phase (phase 5), once their project idea has been marked as not selected by a valuator — and thereby will not move on to the voting phase (phase 7).'
+      description: 'Sent once at the start of the price phase (phase 6), without a price phase at the start of the voting phase (phase 7), to the authors of all project ideas that meet the criteria and were not selected. Authors who already received the email “Project idea not pre-selected” do not get this one.'
       recipient: The user who submitted the project idea.
     budget_investment_preselected:
       title: Project idea pre-selected

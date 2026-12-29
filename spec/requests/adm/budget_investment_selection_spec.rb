@@ -2,7 +2,7 @@ require "rails_helper"
 
 describe "Selection in the /adm investment form", type: :request do
   let(:admin) { create(:administrator).user }
-  let(:investment) { create(:budget_investment, feasibility: "feasible") }
+  let(:investment) { create(:budget_investment, feasibility: "feasible", valuation_finished: true) }
   let(:projekt_phase) { investment.budget.projekt_phase }
 
   before do
@@ -54,6 +54,36 @@ describe "Selection in the /adm investment form", type: :request do
     save_selection(true)
 
     expect { save_selection(false) }.not_to have_enqueued_mail
+  end
+
+  it "tells the author of a rejected proposal once when it is selected after all" do
+    save_selection(false)
+
+    expect { 2.times { save_selection(true) } }
+      .to have_enqueued_mail(Mailer, :budget_investment_selected).with(investment).once
+    expect { save_selection(false) }.not_to have_enqueued_mail
+  end
+
+  it "tells the author of a proposal that was not preselected when it is selected after all" do
+    investment.budget.update_column(:max_preselected, 1)
+    create(:budget_investment, heading: investment.heading, feasibility: "feasible", valuation_finished: true,
+                               physical_votes: 10)
+    investment.budget.update_preselected_investments
+
+    expect { save_selection(false) }.not_to have_enqueued_mail
+    expect { save_selection(true) }.to have_enqueued_mail(Mailer, :budget_investment_selected).once
+  end
+
+  it "keeps the mail back until the criteria check is finished" do
+    investment.update_column(:valuation_finished, false)
+
+    expect { save_selection(true) }.not_to have_enqueued_mail
+    expect(investment.reload).to be_selection_email_deferred
+
+    investment.update_column(:valuation_finished, true)
+
+    expect { Budget.send_deferred_selection_emails }
+      .to have_enqueued_mail(Mailer, :budget_investment_selected).with(investment)
   end
 
   it "sends nothing when the valuator's form already sent it" do
@@ -215,7 +245,7 @@ describe "Selection in the /adm investment form", type: :request do
     it "skips a kept-back proposal whose budget is gone" do
       save_selection(true)
       start_price_phase
-      orphan = create(:budget_investment, feasibility: "feasible")
+      orphan = create(:budget_investment, feasibility: "feasible", valuation_finished: true)
       orphan.update_columns(budget_id: 0, selection_email_deferred: true)
 
       expect { Budget.send_deferred_selection_emails }

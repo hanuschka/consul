@@ -5,7 +5,7 @@ describe Budget, "deferred selection emails" do
 
   let(:budget) { create(:budget, :with_heading) }
   let!(:investment) do
-    create(:budget_investment, heading: budget.heading, feasibility: "feasible")
+    create(:budget_investment, heading: budget.heading, feasibility: "feasible", valuation_finished: true)
   end
 
   def make_current(budget, kind, price_phase_next: false)
@@ -50,6 +50,18 @@ describe Budget, "deferred selection emails" do
       expect { Budget.send_deferred_selection_emails }.not_to have_enqueued_mail
 
       expect(investment.reload).not_to be_selection_email_deferred
+    end
+
+    it "waits for the criteria check, so that nobody hears about the selection before its result" do
+      investment.update_columns(selection_email_deferred: true, selected: true, valuation_finished: false)
+
+      expect { Budget.send_deferred_selection_emails }.not_to have_enqueued_mail
+      expect(investment.reload).to be_selection_email_deferred
+
+      investment.update_column(:valuation_finished, true)
+
+      expect { 2.times { Budget.send_deferred_selection_emails } }
+        .to have_enqueued_mail(Mailer, :budget_investment_selected).with(investment).once
     end
 
     # pins today's behaviour: a kept-back proposal that turned unfeasible is dropped silently
@@ -108,7 +120,8 @@ describe Budget, "deferred selection emails" do
 
   describe ".send_unselected_emails" do
     let!(:selected) do
-      create(:budget_investment, heading: budget.heading, feasibility: "feasible", selected: true)
+      create(:budget_investment, heading: budget.heading, feasibility: "feasible", valuation_finished: true,
+                                 selected: true)
     end
 
     def start(kind, on)
@@ -152,6 +165,39 @@ describe Budget, "deferred selection emails" do
       start("publishing_prices", 1.day.ago)
 
       expect { Budget.send_unselected_emails }.not_to have_enqueued_mail
+    end
+
+    it "sends nothing while the criteria check is still open and catches up once it is finished" do
+      investment.update_column(:valuation_finished, false)
+      start("publishing_prices", 1.day.ago)
+
+      expect { Budget.send_unselected_emails }.not_to have_enqueued_mail
+      expect(investment.reload.email_on_selected_sent_at).to be_nil
+
+      investment.update_column(:valuation_finished, true)
+
+      expect { Budget.send_unselected_emails }
+        .to have_enqueued_mail(Mailer, :budget_investment_unselected).with(investment).once
+    end
+
+    it "sends no second rejection to an author who was not preselected" do
+      budget.update_column(:max_preselected, 1)
+      selected.update_column(:physical_votes, 10)
+      expect { budget.update_preselected_investments }
+        .to have_enqueued_mail(Mailer, :budget_investment_not_preselected).with(investment)
+      start("publishing_prices", 1.day.ago)
+
+      expect { Budget.send_unselected_emails }.not_to have_enqueued_mail
+    end
+
+    it "still tells the author of a preselected proposal that it was not selected in the end" do
+      budget.update_column(:max_preselected, 1)
+      investment.update_column(:physical_votes, 10)
+      budget.update_preselected_investments
+      start("publishing_prices", 1.day.ago)
+
+      expect { Budget.send_unselected_emails }
+        .to have_enqueued_mail(Mailer, :budget_investment_unselected).with(investment).once
     end
 
     %w[unfeasible undecided].each do |feasibility|

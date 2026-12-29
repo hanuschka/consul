@@ -112,6 +112,31 @@ describe Budget, "preselection" do
       expect(budget.investments.preselected).to contain_exactly(leader, runner_up, supported_online)
     end
 
+    it "counts a proposal without a number of physical supports as having none" do
+      without_number = investment(5)
+      without_number.update_column(:physical_votes, nil)
+      budget.update_column(:max_preselected, 3)
+
+      budget.update_preselected_investments
+
+      expect(budget.investments.preselected).to contain_exactly(leader, runner_up, third)
+      expect(mailed(:budget_investment_not_preselected)).to contain_exactly(without_number)
+    end
+
+    it "saves a proposal without a number of physical supports" do
+      expect(investment(nil).total_votes).to eq 0
+    end
+
+    it "takes a later preselection as good news, after which a rejection is news again" do
+      budget.update_preselected_investments
+      expect(third.reload.rejection_email_sent_at).to be_present
+
+      budget.update_column(:max_preselected, 3)
+      budget.update_preselected_investments
+
+      expect(third.reload.rejection_email_sent_at).to be_nil
+    end
+
     context "with a proposal that meets the criteria but whose check is still open" do
       before { investment(60, valuation_finished: false) }
 

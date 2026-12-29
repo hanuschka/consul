@@ -1114,9 +1114,10 @@ mails:
         condition: >-
           Only for feasible budget proposals (feasible or feasible with changes; for others the email stays
           pending and goes out at the next save once the proposal is feasible), only once per budget
-          proposal (a later change of the selection sends nothing), never once the voting has ended
-          (reviewing ballots or finished; an email held back until then is dropped). Held back while the
-          budget has an enabled price phase that has not started. Not delivered to guests (placeholder
+          proposal, unless a rejection (not preselected or not selected) went out in between, never once
+          the voting has ended (reviewing ballots or finished; an email held back until then is dropped).
+          Held back while the criteria check is not finished or the budget has an enabled price phase that
+          has not started. Not delivered to guests (placeholder
           address).
         timing: immediate
         specs:
@@ -1211,9 +1212,10 @@ mails:
         condition: >-
           Only for feasible budget proposals (feasible or feasible with changes; for others the email stays
           pending and goes out at the next save once the proposal is feasible), only once per budget
-          proposal (a later change of the selection sends nothing), never once the voting has ended
-          (reviewing ballots or finished; an email held back until then is dropped). Not held back when the
-          budget has neither an enabled price phase nor an enabled voting phase. Not delivered to guests
+          proposal (a later change of the selection sends nothing), never when its author was already told
+          that it is not preselected, never once the voting has ended (reviewing ballots or finished; an
+          email held back until then is dropped). Held back while the criteria check is not finished. Not
+          held back when the budget has neither an enabled price phase nor an enabled voting phase. Not delivered to guests
           (placeholder address).
         timing: immediate
         specs:

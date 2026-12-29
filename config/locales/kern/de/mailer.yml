@@ -24,11 +24,11 @@ de:
       recipient: Der Nutzer, der den Vorschlag eingereicht hat.
     budget_investment_selected:
       title: Vorschlag ausgewählt
-      description: 'Wird in der Budget-Phase „Investitionsvorschläge begutachten" (5. Phase) an den Autor gesendet, sobald sein Vorschlag von einer Sachbearbeitung als ausgewählt markiert wurde — und damit für die Abstimmungsphase (7. Phase) qualifiziert ist.'
+      description: 'Wird in der Budget-Phase „Investitionsvorschläge begutachten" (5. Phase) an den Autor gesendet, sobald sein Vorschlag von einer Sachbearbeitung als ausgewählt markiert wurde und die Prüfung auf Kriterienerfüllung abgeschlossen ist. Gibt es eine Preisphase (6. Phase), geht die E-Mail erst zu deren Beginn raus. Sie wird auch gesendet, wenn der Vorschlag vorher abgelehnt wurde.'
       recipient: Der Nutzer, der den Vorschlag eingereicht hat.
     budget_investment_unselected:
       title: Vorschlag nicht ausgewählt
-      description: 'Wird in der Budget-Phase „Investitionsvorschläge begutachten" (5. Phase) an den Autor gesendet, sobald sein Vorschlag von einer Sachbearbeitung als nicht ausgewählt markiert wurde — und damit nicht in die Abstimmungsphase (7. Phase) übernommen wird.'
+      description: 'Wird zu Beginn der Preisphase (6. Phase), ohne Preisphase zu Beginn der Abstimmungsphase (7. Phase), einmalig an die Autoren aller Vorschläge gesendet, die den Kriterien entsprechen und nicht ausgewählt wurden. Wer schon die E-Mail „Vorschlag nicht vorausgewählt“ bekommen hat, erhält diese nicht mehr.'
       recipient: Der Nutzer, der den Vorschlag eingereicht hat.
     budget_investment_preselected:
       title: Vorschlag vorausgewählt

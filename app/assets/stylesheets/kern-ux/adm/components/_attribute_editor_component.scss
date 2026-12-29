@@ -56,7 +56,8 @@
 
   .attribute-form.string,
   .attribute-form.text,
-  .attribute-form.date {
+  .attribute-form.date,
+  .attribute-form.datetime {
     form {
       display: flex;
       flex-direction: column;

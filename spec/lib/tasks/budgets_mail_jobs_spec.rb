@@ -1,7 +1,7 @@
 require "rails_helper"
 
-# The nightly budget jobs from config/schedule.rb and the emails they send.
-describe "Nightly budget jobs and their emails" do
+# The recurring budget jobs from config/schedule.rb and the emails they send.
+describe "Recurring budget jobs and their emails" do
   include ActiveJob::TestHelper
 
   let(:budget) { create(:budget, :with_heading) }
@@ -95,12 +95,15 @@ describe "Nightly budget jobs and their emails" do
 
       expect(kept_back.reload).to be_selection_email_deferred
     end
+  end
 
+  describe "budgets:send_unselected_emails" do
     it "mails budget_investment_unselected for proposals nobody touched once the selection is public" do
+      investment(10, selected: true)
       untouched = investment(0)
       make_current("publishing_prices")
 
-      expect { 2.times { run("budgets:send_deferred_selection_emails") } }
+      expect { 2.times { run("budgets:send_unselected_emails") } }
         .to have_enqueued_mail(Mailer, :budget_investment_unselected).with(untouched).once
     end
   end

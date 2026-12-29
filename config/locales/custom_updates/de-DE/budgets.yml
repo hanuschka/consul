@@ -29,6 +29,7 @@ de:
             distributed: Sie können jederzeit Ihre Stimme ändern bis zum Ende dieser Phase. Es besteht keine Notwendigkeit, das gesamte verfügbare Budget auszugeben.
   custom:
     budgets:
+      phase_moment: "%{date}, %{time} Uhr"
       phase_head:
         step: "Schritt %{number} von %{total}: %{name}"
         starts: "Beginnt am %{date}: %{name}"

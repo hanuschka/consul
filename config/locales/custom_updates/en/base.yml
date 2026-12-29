@@ -190,6 +190,8 @@ en:
       dates:
         ends_on: Ends on %{date}
         ends_today: Ends today
+        ends_today_at: "Ends today at %{time}"
+        starts_today_at: "Starts today at %{time}"
         days_left:
           one: 1 more day
           other: '%{count} more days'

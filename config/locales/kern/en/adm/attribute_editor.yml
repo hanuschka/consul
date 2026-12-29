@@ -180,18 +180,18 @@ This logo should be readable on both light and dark backgrounds, since it appear
           Choose a clear label that uniquely describes the step — e.g. "Submit proposals",
           "Internal review", or "Vote". The name helps users understand the current state of
           the participatory budget.
-        starts_at_label: Start date
+        starts_at_label: Start
         starts_at_description: >
-          Defines when this budget phase becomes active. From this date, the phase is marked
-          as current on the frontend and the associated functions (e.g. submission, voting)
-          are unlocked. The start date should come chronologically after the end of the
-          previous phase, to ensure a seamless flow.
-        ends_at_label: End date
+          Defines the day and time from which this budget phase runs. From that minute it counts as current
+          on the frontend and its functions (e.g. submission, voting) are unlocked. With 00:00 it starts at
+          the beginning of the day, and the frontend shows the date only. The start is also the end of the
+          previous active phase and is copied there.
+        ends_at_label: End
         ends_at_description: >
-          Defines when this budget phase ends. After this date, the phase is marked as
-          completed on the frontend and the associated functions are disabled. The system
-          automatically switches to the next active phase. Make sure the end date is before
-          the start date of the following phase.
+          Defines the day and time at which this budget phase ends. From that minute the next active phase
+          runs, and its start is adjusted. If the phase ends at 00:00, the day before is its last day. For a
+          phase of a few hours, set start and end to the same day. Emails about the preselection and the
+          selection follow within an hour of the change.
       budget:
         voting_style_label: Voting style
         voting_style_description: "Defines how users cast their votes in the voting phase. 'Knapsack' allows multiple votes until the available budget is used up. 'Approval' limits to one vote per proposal. 'Multiple votes' allows a fixed number of votes, independent of the budget."

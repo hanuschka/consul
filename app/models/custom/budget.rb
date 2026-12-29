@@ -58,13 +58,14 @@ class Budget < ApplicationRecord
     end
   end
 
-  # Tells the authors of proposals that nobody selected, also when nobody touched them. A week from the
-  # start of the phase catches up on missed nights without mailing about phases long under way. While no
+  # Tells the authors of proposals that nobody selected, also when nobody touched them. Every hour for the
+  # phases that began since the last run; at night for the whole last week, which catches up on missed
+  # runs and leaves the staff the day where they select only after the phase has begun. While no
   # proposal is selected at all, the selection has not been made yet. An author who was already told that
   # the proposal is not preselected gets no second rejection.
-  def self.send_unselected_emails
+  def self.send_unselected_emails(since: 7.days.ago.beginning_of_day)
     just_started = Budget::Phase.enabled.where(kind: SELECTION_ANNOUNCING_PHASES,
-                                               starts_at: 7.days.ago.beginning_of_day..Time.zone.now)
+                                               starts_at: since..Time.zone.now)
 
     where(id: just_started.select(:budget_id)).find_each do |budget|
       next unless budget.non_selection_public? && budget.investments.selected.exists?

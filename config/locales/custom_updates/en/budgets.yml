@@ -37,6 +37,7 @@ en:
             distributed: You can change your vote at any time until the end of this phase. There is no need to spend all available budget.
   custom:
     budgets:
+      phase_moment: "%{date}, %{time}"
       phase_head:
         step: "Step %{number} of %{total}: %{name}"
         starts: "Starts on %{date}: %{name}"

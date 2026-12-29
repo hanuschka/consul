@@ -7,11 +7,10 @@ describe "Table mode of the lists in /adm", type: :system do
 
   before do
     login_as(create(:administrator).user)
-    @window_size = page.current_window.size
     page.current_window.resize_to(1400, 900)
   end
 
-  after { page.current_window.resize_to(*@window_size) }
+  after { page.current_window.resize_to(1200, 800) }
 
   def label(key)
     I18n.t("components.adm.index_table_component.#{key}")

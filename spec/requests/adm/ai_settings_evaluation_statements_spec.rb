@@ -27,6 +27,13 @@ describe "Switch for statements in /adm/ai_settings" do
     expect(page).to have_select("Aussagen in Beiträgen finden", options: %w[Aus Ein], selected: "Aus")
   end
 
+  it "names the model that reads the contributions" do
+    get adm_ai_settings_path
+
+    row = Capybara.string(response.body).find("tr", text: "Aussagen in Beiträgen finden")
+    expect(row).to have_content(Ai::Settings::LIGHT_MODEL)
+  end
+
   it "switches on and off again" do
     patch adm_ai_setting_path(setting), params: { setting: { value: "active" }}
     expect(EvaluationStatements).to be_enabled

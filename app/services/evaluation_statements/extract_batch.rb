@@ -105,10 +105,13 @@ class EvaluationStatements::ExtractBatch < ApplicationService
       end
     end
 
-    # The raw statements by contribution number, nil when the call failed.
+    # The raw statements by contribution number, nil when the call failed. On 150
+    # real contributions the light tier found as many statements as the medium
+    # one, in less than half the time and at a third of the price.
     def ask
       chat = ::Ai::RubyLlmFactory
-        .chat_with_json_output(SCHEMA, feature: FEATURE, request_timeout: REQUEST_TIMEOUT)
+        .chat_for(::Ai::ModelProfile.light, feature: FEATURE, request_timeout: REQUEST_TIMEOUT)
+        .with_schema(SCHEMA)
         .with_instructions(::Ai::EvaluationContext.prepend_to(INSTRUCTIONS, projekt_phase))
       answer = ::Ai::StructuredOutput.content_of(chat.ask(prompt))
       raise Unusable unless answer.is_a?(Hash) && answer["contributions"].is_a?(Array)

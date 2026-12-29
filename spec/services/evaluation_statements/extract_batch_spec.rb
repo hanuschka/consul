@@ -15,7 +15,8 @@ describe EvaluationStatements::ExtractBatch do
 
       RubyLLM::Message.new(role: :assistant, content: answer.is_a?(String) ? answer : answer.to_json)
     end
-    allow(::Ai::RubyLlmFactory).to receive(:chat_with_json_output).and_return(chat)
+    allow(chat).to receive(:with_schema).and_return(chat)
+    allow(::Ai::RubyLlmFactory).to receive(:chat_for).and_return(chat)
     allow(Rails.logger).to receive(:warn)
   end
 
@@ -55,8 +56,34 @@ describe EvaluationStatements::ExtractBatch do
       )
       expect(example).to be_done
       expect(example.text_digest).to eq(EvaluationStatements::ContributionText.new(example.source).digest)
-      expect(::Ai::RubyLlmFactory).to have_received(:chat_with_json_output)
+      expect(::Ai::RubyLlmFactory).to have_received(:chat_for)
         .with(anything, feature: "evaluation_statements.extract", request_timeout: 120)
+      expect(chat).to have_received(:with_schema).with(described_class::SCHEMA)
+    end
+  end
+
+  describe "the model" do
+    def model_asked
+      profile = nil
+      allow(::Ai::RubyLlmFactory).to receive(:chat_for) do |given, **|
+        profile = given
+        chat
+      end
+      EvaluationStatements::ExtractBatch.call(phase, [source("Zu laut.")])
+      profile.model
+    end
+
+    it "is the light tier on OpenAI, whatever the default model is" do
+      Setting["ai.llm_model"] = "gpt-6-astra"
+
+      expect(model_asked).to eq(::Ai::Settings::LIGHT_MODEL)
+    end
+
+    it "is the configured one on an instance with its own endpoint" do
+      Setting["ai.llm_api_endpoint"] = "https://llm.example.org/v1"
+      Setting["ai.llm_custom_model"] = "own-model"
+
+      expect(model_asked).to eq("own-model")
     end
   end
 

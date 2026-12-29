@@ -246,6 +246,23 @@
           <% end %>
         </div>
       </div>
+
+      <%# Inside the bar, so the notices move below the phase header with it. %>
+      <custom-tab-panel for="ai">
+        <% evaluation_ai_notices(phase, @projekt_phase).each do |notice| %>
+          <div class="kern-alert kern-alert--warning mt-4" role="status">
+            <div class="kern-alert__header">
+              <span class="kern-icon kern-icon--warning" aria-hidden="true"></span>
+              <span class="kern-title"><%= notice[:title] %></span>
+            </div>
+            <div class="kern-alert__body">
+              <% notice[:paragraphs].each do |paragraph| %>
+                <p class="kern-body kern-body--small"><%= paragraph %></p>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </custom-tab-panel>
       </div>
     <% end %>
 

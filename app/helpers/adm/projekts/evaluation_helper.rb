@@ -206,6 +206,41 @@ module Adm::Projekts::EvaluationHelper
     strip_tags(with_spaces).squish
   end
 
+  # What the admin should know about the last AI analysis of a phase: that it
+  # failed as a whole or in part, or that long texts were shortened for it.
+  # Each notice has a title and its paragraphs.
+  def evaluation_ai_notices(phase, projekt_phase)
+    scope = "adm.projekts.projekts.evaluation.ai_notices"
+    notes = (phase["ai_stats"] || {})["analysis_notes"] || {}
+    shortened = %w[shortened shortened_comments].filter_map do |key|
+      next if notes[key].blank?
+
+      t("#{scope}.#{key}_text", count: notes[key]["count"], limit: notes[key]["limit"])
+    end
+
+    notices = []
+
+    if projekt_phase.ai_stats_refresh_failed?
+      notices << { title: t("#{scope}.refresh_failed_title"),
+                   paragraphs: [t("#{scope}.refresh_failed_text")] }
+    elsif (failed = shown_failed_groupings(notes, projekt_phase)).any?
+      sections = failed.map { t("custom.ai_stats.#{it}.title") }.to_sentence
+      notices << { title: t("#{scope}.clustering_failed_title"),
+                   paragraphs: [t("#{scope}.clustering_failed_text", sections: sections)] }
+    end
+
+    notices << { title: t("#{scope}.shortened_title"), paragraphs: shortened } if shortened.any?
+
+    notices
+  end
+
+  # The evaluation of a comment phase does not show the groupings.
+  def shown_failed_groupings(notes, projekt_phase)
+    return [] if projekt_phase.is_a?(ProjektPhase::CommentPhase)
+
+    Array(notes["failed"]) & %w[topic_clustering semantic_clustering]
+  end
+
   def phase_has_ai_content?(phase)
     ai_stats = phase["ai_stats"] || {}
 

@@ -157,6 +157,16 @@ text: "1 von 3 Beiträgen konnte nicht ausgewertet werden")
     expect(page).to have_css(".kern-alert--warning", text: "Die letzte Auswertung wurde nicht fertig")
   end
 
+  it "says what to do when a restart has read everything but built no themes" do
+    phase.update!(evaluation_statements_status: :failed, evaluation_statements_restart: true)
+    read!(proposal("Mehr Schatten."), { start_pos: 0, end_pos: 14, assigned_at: nil })
+
+    html = page
+
+    expect(html).to have_css(".kern-alert--warning", text: "Die Themen wurden nicht neu gebildet")
+    expect(html).not_to have_text("Was schon ausgewertet ist, bleibt erhalten")
+  end
+
   it "does not exist for other phases" do
     other = create(:voting_phase, active: true)
 

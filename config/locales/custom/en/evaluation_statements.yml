@@ -116,6 +116,11 @@ en:
           failed_title: The last evaluation was not finished
           failed_text: >
             What has been evaluated is kept. “Refresh” continues from there.
+          regrouping_title: The themes were not built again
+          regrouping_text: >
+            The contributions have been read again, the earlier themes are still
+            there. “Refresh” assigns the statements to them again. Please approve
+            the themes once more afterwards.
           failed_contributions_title:
             one: "1 of %{total} contributions could not be evaluated"
             other: "%{count} of %{total} contributions could not be evaluated"

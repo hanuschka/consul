@@ -7,7 +7,9 @@
   <%= render "notice", title: t(".unavailable_title"), text: t(".unavailable_text") %>
 <% end %>
 
-<% if @run_status == "failed" %>
+<% if @run_status == "failed" && @projekt_phase.evaluation_statements_restart? && ungrouped_count.positive? %>
+  <%= render "notice", title: t(".regrouping_title"), text: t(".regrouping_text") %>
+<% elsif @run_status == "failed" %>
   <%= render "notice", title: t(".failed_title"), text: t(".failed_text") %>
 <% end %>
 

@@ -246,6 +246,9 @@ namespace :adm do
           post :send_notifications
         end
       end
+      resource :evaluation_statements, only: %i[show create] do
+        get :status, on: :member
+      end
       resources :stat_questions, only: [] do
         member do
           get :poll

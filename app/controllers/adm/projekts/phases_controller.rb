@@ -402,7 +402,8 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
           base_scope.preload(:author,
                              { budget: { projekt_phase: [:settings, :projekt] } },
                              image: { attachment_attachment: :blob },
-                             field_assignments: :value)
+                             field_assignments: :value,
+                             administrator: :user, valuators: :user, valuator_groups: [])
         )
         @similar_contributions_counts = ::SimilarContributions::StoredCounts.call(@investments)
         if @budget.heading && policy([:adm, :projekts, @budget]).resolve_tie?
@@ -426,6 +427,7 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
         @district_header_options = {
           filter_options: ::RegisteredAddress::District.order(:name).pluck(:id, :name)
         }
+        @valuator_header_options = { filter_options: reviewer_filter_options(@budget) }
         @assignment_fields = @budget.assignment_fields.includes(:values)
 
         @breadcrumbs = [
@@ -1049,6 +1051,20 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
       @ai_assistant_config = @ai_assistant_config_response["client_ai_assistant_config"]
     rescue DtApi::CacheMissError
       @dt_api_unavailable = true
+    end
+
+    def reviewer_filter_options(budget)
+      valuators = Valuator.where(id: budget.valuators.select(:id))
+        .or(Valuator.where(id: Budget::ValuatorAssignment.where(investment_id: budget.investments.select(:id))
+                                                         .select(:valuator_id)))
+        .includes(:user).sort_by { |valuator| valuator.description_or_email.to_s.downcase }
+
+      groups = ValuatorGroup.order(:name).map do |group|
+        ["group_#{group.id}", t("adm.projekts.budget_reviewers.group_option", name: group.name)]
+      end
+
+      [[BudgetInvestmentsQuery::WITHOUT_VALUE, t("adm.projekts.budget_reviewers.without_reviewer")]] +
+        groups + valuators.map { |valuator| ["valuator_#{valuator.id}", valuator.description_or_email] }
     end
 
     def moderation_filter_options

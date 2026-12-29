@@ -163,6 +163,28 @@ describe Mailer do
     end
   end
 
+  describe "the email about several new valuator assignments" do
+    let(:valuator) { create(:valuator) }
+
+    it "lists every proposal with a link to its valuation in /adm" do
+      investments = create_list(:budget_investment, 2)
+
+      mail = Mailer.new_valuator_assignments(valuator, investments.map(&:id))
+
+      expect(mail.to).to eq [valuator.user.email]
+      expect(mail.subject).to include "2"
+      investments.each do |investment|
+        expect(mail.body.decoded).to include investment.title
+        expect(mail.body.decoded).to include "/adm/valuation/investments/#{investment.id}/edit"
+      end
+    end
+
+    it "sends nothing when the proposals are gone by then" do
+      expect { Mailer.new_valuator_assignments(valuator, [0]).deliver_now }
+        .not_to change { ActionMailer::Base.deliveries.size }
+    end
+  end
+
   describe "#welcome" do
     let(:user) { create(:user, username: "lena84") }
 

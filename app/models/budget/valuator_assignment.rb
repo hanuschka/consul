@@ -3,7 +3,10 @@ class Budget
     belongs_to :valuator, counter_cache: :budget_investments_count
     belongs_to :investment, counter_cache: true
 
-    after_create :notify_valuator, unless: :assigned_through_group?
+    # Set when the caller tells the valuator itself, see BudgetInvestments::AssignReviewers.
+    attr_accessor :without_notice
+
+    after_create :notify_valuator, unless: -> { without_notice || assigned_through_group? }
 
     private
 

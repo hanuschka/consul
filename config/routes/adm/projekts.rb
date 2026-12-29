@@ -294,6 +294,7 @@ namespace :adm do
         patch :toggle_enabled, on: :member
       end
       resources :budget_assignment_fields, except: %i[index show]
+      resource :budget_reviewers, only: %i[new create]
       resources :budgets, only: [:update] do
         member do
           put :calculate_winners
@@ -318,6 +319,7 @@ namespace :adm do
       resources :budget_investments, only: [:show, :edit, :update, :destroy] do
         resource :map_location, controller: "/adm/map_locations", only: [:update]
         resource :field_assignments, controller: "budget_field_assignments", only: [:update]
+        resource :reviewers, controller: "budget_investment_reviewers", only: %i[edit update]
         resources :milestones, controller: "milestones/budget_investments", except: %i[index show]
         resources :progress_bars, controller: "progress_bars/budget_investments", except: %i[index show]
         member do

@@ -113,6 +113,13 @@ en:
             one: "%{spent} of 1 vote"
             other: "%{spent} of %{count} votes"
           close: Close
+        finish:
+          button: Finish voting
+          title: You have finished voting
+          saved:
+            one: "Your vote for this proposal is saved:"
+            other: "Your votes for these %{count} proposals are saved:"
+          done: Done
       investments:
         index:
           informing:

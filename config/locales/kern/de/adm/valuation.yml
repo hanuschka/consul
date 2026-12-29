@@ -44,7 +44,6 @@ de:
           current_phase: Aktuelle Phase
           created_at: Erstellungsdatum
           edited_by_author_at: Zuletzt vom Autor bearbeitet
-          frontend: Frontend
           implementation_performer_label: Umsetzung
           implementation_performer:
             city: Autor unterstützt bei der Umsetzung nicht

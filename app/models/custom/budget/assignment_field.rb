@@ -1,7 +1,7 @@
 # A field of its own for sorting the investments of a budget internally, such as the responsible
 # department. Staff see it in the administration and its exports, citizens never do.
 class Budget::AssignmentField < ApplicationRecord
-  MAX_PER_BUDGET = 3
+  MAX_PER_BUDGET = 6
   NAME_MAX_LENGTH = 100
 
   belongs_to :budget

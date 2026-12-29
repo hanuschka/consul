@@ -13,13 +13,13 @@ describe Budget::AssignmentField do
     investment.update_field_assignments({ value.field_id.to_s => value.id.to_s })
   end
 
-  it "allows three fields per budget and no more" do
-    create_list(:budget_assignment_field, 3, budget: budget)
-    fourth = described_class.new(budget: budget, name: "Fourth")
+  it "allows six fields per budget and no more" do
+    create_list(:budget_assignment_field, 6, budget: budget)
+    seventh = described_class.new(budget: budget, name: "Seventh")
 
     expect(described_class.available_for?(budget)).to be false
-    expect(fourth).not_to be_valid
-    expect(fourth.errors).to be_of_kind(:base, :too_many_fields)
+    expect(seventh).not_to be_valid
+    expect(seventh.errors).to be_of_kind(:base, :too_many_fields)
     expect(budget.assignment_fields.first.update(name: "Renamed")).to be true
     expect(build(:budget_assignment_field)).to be_valid
   end

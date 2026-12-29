@@ -44,7 +44,6 @@ en:
           current_phase: Current phase
           created_at: Created on
           edited_by_author_at: Last edited by the author
-          frontend: Frontend
           implementation_performer_label: Implementation
           implementation_performer:
             city: Author does not contribute to implementation

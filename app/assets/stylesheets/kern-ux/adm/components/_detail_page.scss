@@ -585,6 +585,52 @@ form:has(> .adm-detail-media-card__action) {
   }
 }
 
+// --- Facts (label above value, as many columns as fit) ---
+.adm-detail-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--kern-metric-space-default, 16px) var(--kern-metric-space-large, 24px);
+  margin: 0;
+  padding: var(--kern-metric-space-default, 16px);
+  border: var(--kern-metric-border-width-light, 1px) solid var(--kern-color-layout-border, #e0e0e0);
+  border-radius: var(--kern-metric-border-radius-default, 4px);
+  background: var(--kern-color-layout-background-default, #fff);
+}
+
+.adm-detail-facts__item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  dt {
+    margin-bottom: 2px;
+    font-size: var(--kern-font-size-14, 14px);
+    font-weight: 400;
+    color: var(--kern-color-layout-text-subtle, #666);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--kern-font-size-16, 16px);
+    font-weight: 600;
+    color: var(--kern-color-layout-text-default);
+
+    & + dd {
+      margin-top: 8px;
+    }
+
+    &.-empty {
+      font-weight: 400;
+      color: var(--kern-color-layout-text-subtle, #666);
+    }
+  }
+}
+
+.adm-detail-facts__note {
+  display: block;
+  font-size: var(--kern-font-size-14, 14px);
+  font-weight: 400;
+}
+
 // --- Pills (labels, sentiments) ---
 .adm-detail-pill {
   display: inline-flex;

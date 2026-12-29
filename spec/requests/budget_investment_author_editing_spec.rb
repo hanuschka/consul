@@ -170,7 +170,7 @@ describe "Editing the own budget proposal during the review", type: :request do
         open_step("reviewing")
         save_title("Two benches by the pond")
 
-        expect(review_form_text).to include "#{review_form_label}: 04.03.2027 15:07"
+        expect(review_form_text).to include "#{review_form_label} 04.03.2027 15:07"
         expect(proposal_page_text).to include "#{proposal_page_label} 04.03.2027 15:07"
       end
     end

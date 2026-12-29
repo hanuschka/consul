@@ -62,8 +62,8 @@ describe "Adm assignment fields of a budget", type: :request do
       expect(budget.assignment_fields).to be_empty
     end
 
-    it "offers and accepts no fourth field" do
-      create_list(:budget_assignment_field, 3, budget: budget)
+    it "offers and accepts no seventh field" do
+      create_list(:budget_assignment_field, 6, budget: budget)
 
       get settings_path
       expect(html).to have_no_link href: new_adm_projekts_phase_budget_assignment_field_path(projekt_phase)
@@ -72,7 +72,7 @@ describe "Adm assignment fields of a budget", type: :request do
       expect(response).to redirect_to settings_path
 
       expect { create_field }.not_to change(Budget::AssignmentField, :count)
-      expect(html).to have_css "[role='alert']", text: /3/
+      expect(html).to have_css "[role='alert']", text: /6/
     end
 
     it "warns with the number of proposals before a field or a value is deleted" do
@@ -242,8 +242,7 @@ describe "Adm assignment fields of a budget", type: :request do
         get edit_adm_valuation_investment_path(investment)
 
         expect(response).to have_http_status(:ok)
-        expect(html).to have_css "strong", text: "Department:"
-        expect(response.body).to include "Parks"
+        expect(html).to have_css "dl div", text: /Department\s+Parks/
         expect(html).to have_no_select "Department"
       end
     end

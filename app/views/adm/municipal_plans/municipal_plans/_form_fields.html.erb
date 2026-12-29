@@ -48,9 +48,11 @@
             placeholder: t(".placeholders.further_information") %>
     <% end %>
 
-    <%= render Kern::FormFieldComponent.new(divider: false, label: t(".labels.image"), hint: t(".hints.image"),
-                                            stacked: true) do %>
-      <%= render Kern::Form::ImageableImageComponent.new(form: form) %>
+    <% if municipal_plans_images? %>
+      <%= render Kern::FormFieldComponent.new(divider: false, label: t(".labels.image"), hint: t(".hints.image"),
+                                              stacked: true) do %>
+        <%= render Kern::Form::ImageableImageComponent.new(form: form) %>
+      <% end %>
     <% end %>
   </section>
 <% end %>

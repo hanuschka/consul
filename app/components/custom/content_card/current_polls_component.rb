@@ -21,6 +21,6 @@ class ContentCard::CurrentPollsComponent < ApplicationComponent
 
     def current_polls
       @current_polls ||=
-        ContentCard::Items.new(@content_card, custom_page: @custom_page, user: current_user).to_a
+        ContentCard::Items.new(@content_card, custom_page: @custom_page, user: helpers.listing_user).to_a
     end
 end

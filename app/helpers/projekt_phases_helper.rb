@@ -18,6 +18,14 @@ module ProjektPhasesHelper
   def link_to_footer_tab(projekt_phase)
   end
 
+  # Where staff may always take part, the answer a citizen gets instead: the
+  # user view of the admin topbar shows it in place of the control.
+  def user_view_permission_problem(projekt_phase, location: nil)
+    if projekt_phase.staff_participation?(current_user)
+      projekt_phase.permission_problem_without_staff_rights(current_user, location: location)
+    end
+  end
+
   def browse_mode_in_projekt_footer_tab?(projekt_phase)
     return false unless projekt_phase_feature?(projekt_phase, "general.browse_mode_in_phase_footer")
 

@@ -16,6 +16,8 @@ class Polls::Questions::AnswersController < ApplicationController
   def details
     raise ActiveRecord::RecordNotFound if @question.poll_id != @poll.id
 
+    @row = @question.rows.find(params[:row_id]) if @question.matrix_question?
+
     @show_results = can?(:results, @poll)
     @show_stats = can?(:stats, @poll)
     authorize!(@show_stats && !@show_results ? :stats : :results, @poll)

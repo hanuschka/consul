@@ -68,6 +68,8 @@ en:
         one_model_note: >
           All three tiers run on the same model because a custom provider, endpoint or model is configured. Without those, the platform would pick between three models depending on the task.
       index:
+        switch_off: "Off"
+        switch_on: "On"
         title: AI settings
         default_model_info:
           title: Default model in use

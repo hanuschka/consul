@@ -18,7 +18,7 @@ describe "Nightly budget jobs and their emails" do
 
   def investment(votes, **attributes)
     create(:budget_investment, heading: budget.heading, feasibility: "feasible", physical_votes: votes,
-                               **attributes)
+                               valuation_finished: true, **attributes)
   end
 
   def run(name)
@@ -52,14 +52,15 @@ describe "Nightly budget jobs and their emails" do
       expect(budget.reload.phase).to eq "selecting"
     end
 
-    # pins today's behaviour: the preselection mails go to every feasible proposal,
-    # also when its valuation is not finished and its author never got the feasibility email
-    it "mails authors of feasible proposals whose valuation is not finished" do
+    it "leaves out a proposal whose criteria check is not finished" do
       leader.update_columns(valuation_finished: false, email_on_feasibility_sent_at: nil)
       make_current("valuating")
 
       expect { run("budgets:process_preselected_investments") }
-        .to have_enqueued_mail(Mailer, :budget_investment_preselected).with(leader)
+        .to have_enqueued_mail(Mailer, :budget_investment_preselected).with(runner_up).once
+        .and have_enqueued_mail(Mailer, :budget_investment_preselected).once
+
+      expect(leader.reload).not_to be_preselected
     end
 
     # pins today's behaviour: the budget moves on to valuation but nobody is mailed without a limit
@@ -94,6 +95,14 @@ describe "Nightly budget jobs and their emails" do
 
       expect(kept_back.reload).to be_selection_email_deferred
     end
+
+    it "mails budget_investment_unselected for proposals nobody touched once the selection is public" do
+      untouched = investment(0)
+      make_current("publishing_prices")
+
+      expect { 2.times { run("budgets:send_deferred_selection_emails") } }
+        .to have_enqueued_mail(Mailer, :budget_investment_unselected).with(untouched).once
+    end
   end
 
   describe "budgets:update_cached_current_phase" do
@@ -105,6 +114,41 @@ describe "Nightly budget jobs and their emails" do
       expect { run("budgets:update_cached_current_phase") }.not_to have_enqueued_mail
 
       expect(budget.reload.phase).to eq "publishing_prices"
+    end
+  end
+
+  # Both jobs in the order of config/schedule.rb.
+  describe "the nights of a budget that counted as finished" do
+    let!(:leader) { investment(30) }
+    let!(:runner_up) { investment(20) }
+
+    before { budget.update_columns(phase: "finished", max_preselected: 1) }
+
+    def night
+      run("budgets:process_preselected_investments")
+      run("budgets:update_cached_current_phase")
+    end
+
+    it "preselects and mails once when its support phase ends" do
+      make_current("selecting")
+      expect { night }.not_to have_enqueued_mail
+
+      make_current("valuating")
+      expect { 2.times { night } }
+        .to have_enqueued_mail(Mailer, :budget_investment_preselected).with(leader).once
+        .and have_enqueued_mail(Mailer, :budget_investment_not_preselected).with(runner_up).once
+
+      expect(leader.reload).to be_preselected
+      expect(runner_up.reload).not_to be_preselected
+    end
+
+    it "sends no late mail when its support phase is already over" do
+      make_current("valuating")
+
+      expect { 2.times { night } }.not_to have_enqueued_mail
+
+      expect(budget.reload.phase).to eq "valuating"
+      expect(leader.reload).not_to be_preselected
     end
   end
 end

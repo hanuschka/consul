@@ -47,6 +47,22 @@ describe ResourcePage::ConditionsComponent, type: :component do
     expect(page).to have_css("li", text: I18n.t("#{keys}.account_guest"))
   end
 
+  it "says first that a poll in test mode deletes its votes when it goes live" do
+    poll.update!(live: false)
+
+    render_inline(described_class.new(resource: poll))
+
+    expect(page).to have_css("li:first-child", text: I18n.t("#{keys}.test_mode"))
+    expect(page).to have_css("li:first-child", text: I18n.t("#{keys}.test_mode_text"))
+    expect(page).to have_css("li:first-child i.fa-flask[aria-hidden='true']")
+  end
+
+  it "says nothing about test mode once the poll is live" do
+    render_inline(described_class.new(resource: poll))
+
+    expect(page).not_to have_css("li", text: I18n.t("#{keys}.test_mode"))
+  end
+
   it "is left out once the phase has ended" do
     phase.update!(start_date: 10.days.ago, end_date: 2.days.ago)
 
@@ -64,6 +80,7 @@ describe ResourcePage::ConditionsComponent, type: :component do
 
     expect(page).to have_css("section.dt-detail-conditions h3", text: I18n.t("#{keys}.title"))
     expect(page).to have_css("li", text: I18n.t("#{keys}.account_verified"))
+    expect(page).not_to have_css("li", text: I18n.t("#{keys}.test_mode"))
   end
 
   it "is left out for an entry without a phase" do

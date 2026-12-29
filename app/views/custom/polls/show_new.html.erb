@@ -34,6 +34,9 @@
   <%# On a phone the side column is left out; the number and the links stand here. %>
   <%= render Polls::InsightsComponent.new(poll: @poll, compact: true, current: "vote") %>
 
+  <%# What only the administration sees: in the side card, on a phone here. %>
+  <%= render Polls::ManageComponent.new(poll: @poll, current: "vote", compact: true) %>
+
   <%= render "polls/detail_access" %>
 
   <%# A poll without questions has no step line, no back and next and nothing to close:

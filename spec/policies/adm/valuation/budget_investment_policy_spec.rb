@@ -8,6 +8,12 @@ describe Adm::Valuation::BudgetInvestmentPolicy do
     Budget::ValuatorAssignment.create!(investment: investment, valuator: valuator)
   end
 
+  def assign_group(investment, member)
+    group = ValuatorGroup.create!(name: "Building office")
+    member.update!(valuator_group: group)
+    Budget::ValuatorGroupAssignment.create!(investment: investment, valuator_group: group)
+  end
+
   def switch_budgets(on)
     set_setting("feature.budgets", on ? "true" : nil)
     set_setting("process.budgets", on ? "true" : nil)
@@ -40,6 +46,12 @@ describe Adm::Valuation::BudgetInvestmentPolicy do
       expect(described_class.new(valuator.user, investment).update?).to be true
     end
 
+    it "is true for a member of a valuator group assigned to the investment" do
+      assign_group(investment, valuator)
+
+      expect(described_class.new(valuator.user, investment).update?).to be true
+    end
+
     it "is false for a valuator not assigned to the investment" do
       expect(described_class.new(valuator.user, investment).update?).to be false
     end
@@ -58,6 +70,19 @@ describe Adm::Valuation::BudgetInvestmentPolicy do
       assign(investment, valuator)
 
       expect(resolved_for(valuator.user)).to include(investment)
+    end
+
+    it "lists the investments assigned to the group of a valuator, each one once" do
+      assign_group(investment, valuator)
+      assign(investment, valuator)
+
+      expect(resolved_for(valuator.user).to_a).to eq [investment]
+    end
+
+    it "does not list investments assigned to another group" do
+      assign_group(investment, create(:valuator))
+
+      expect(resolved_for(valuator.user)).not_to include(investment)
     end
 
     it "does not list investments assigned to another valuator" do

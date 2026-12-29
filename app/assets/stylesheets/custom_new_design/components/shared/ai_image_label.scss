@@ -56,10 +56,14 @@
 
 // Card thumbs give the badge far less room than a banner and are read at a
 // glance, so it shrinks and hugs the corner while the wording stays legible.
+// The upper edge of the picture belongs to the pill of the entry and to its
+// round buttons (map, follow), which lay on the badge: on a card it takes the
+// lower right corner, as it does in a map popup.
 .resource-item {
   .ai-image-label {
-    top: 6px;
+    top: auto;
     right: 6px;
+    bottom: 6px;
     gap: 5px;
     max-width: calc(100% - 12px);
     padding: 4px 10px 4px 4px;
@@ -69,5 +73,23 @@
   .ai-image-label--icon {
     width: 18px;
     height: 18px;
+  }
+
+  // Who took the photo and what the entry shows at the foot of its picture
+  // leave the corner to the badge.
+  &:has(.ai-image-label) {
+    .image-credit-label {
+      max-width: calc(100% - 180px);
+    }
+
+    .resource-item--image-overlay-item {
+      padding-right: 170px;
+    }
+  }
+}
+
+@container resource-image (max-width: 260px) {
+  .resource-item:has(.ai-image-label) .image-credit-label {
+    max-width: calc(100% - 44px);
   }
 }

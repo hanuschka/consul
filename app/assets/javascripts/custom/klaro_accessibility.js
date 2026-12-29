@@ -76,8 +76,11 @@
 
       // The room the notice takes at the lower edge, with the gap below a floating card.
       // The browser keeps a focused element above the notice when it scrolls to it.
+      // In a low window the notice stands in the page (cookie_banner.scss) and needs no room.
       var notice = this.klaroElement.querySelector('.cookie-notice:not(.cookie-notice-hidden)');
-      var room = notice ? notice.offsetHeight + (parseFloat(window.getComputedStyle(notice).bottom) || 0) : 0;
+      var noticeStyle = notice ? window.getComputedStyle(notice) : null;
+      var floating = noticeStyle && noticeStyle.position === 'fixed';
+      var room = floating ? notice.offsetHeight + (parseFloat(noticeStyle.bottom) || 0) : 0;
 
       document.documentElement.style.scrollPaddingBottom = room ? room + 'px' : '';
 

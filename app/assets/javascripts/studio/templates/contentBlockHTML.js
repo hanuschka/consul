@@ -103,6 +103,7 @@ App.Studio.Projekt.templateFunctions.addStudioControlsToContentBlock = function(
   const emptyHintClasses = `${showEmptyHint ? ' js-toggle-empty-hint-on-content' : ''}${isEmpty ? ' is-content-empty' : ''}`;
   const showVisibility = context !== 'newsletter';
   const visibilityState = visibility || App.Studio.ContentBlocks.Visibility.readFromElement(null);
+  const imageControlLabels = App.Studio.ContentBlocks.SimpleEditMode.getImageControlLabels();
   let hiddenFromVisitorsClass = '';
 
   if (showVisibility && visibilityState.status !== 'visible') {
@@ -271,6 +272,20 @@ App.Studio.Projekt.templateFunctions.addStudioControlsToContentBlock = function(
                 `, {
                   title: "Datei-Link einfügen",
                   text: "Fügt in den markierten Text einen Link zu einer hochgeladenen Datei ein. Markieren Sie zuerst Text, um diese Funktion zu aktivieren."
+                })}
+                ${App.Studio.Projekt.templateFunctions.studioControlTooltip(`
+                  <button
+                    type="button"
+                    disabled
+                    tabindex="-1"
+                    class="studio-icon-button js-content-block-insert-image"
+                    aria-label="${imageControlLabels.insertTitle || ''}"
+                  >
+                    <i class="fas fa-image" aria-hidden="true"></i>
+                  </button>
+                `, {
+                  title: imageControlLabels.insertTitle,
+                  text: imageControlLabels.insertText
                 })}
               </div>
             </div>

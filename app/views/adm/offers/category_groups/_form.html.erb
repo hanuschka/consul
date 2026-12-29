@@ -1,0 +1,13 @@
+<% url = @group.persisted? ? adm_offers_category_group_path(@group) : adm_offers_category_groups_path %>
+
+<%= form_with model: @group, scope: :offer_category_group, url: url do |f| %>
+  <%= render Kern::FormFieldComponent.new(label: t(".name_label"), hint: t(".name_hint"), form: f, attribute: :name) do %>
+    <%= f.text_field :name, label: false, placeholder: t(".name_label") %>
+  <% end %>
+
+  <%= render Kern::FormFieldComponent.new(label: t(".required_label"), hint: t(".required_hint")) do %>
+    <%= f.check_box :required, label: false %>
+  <% end %>
+
+  <%= form_submit_button(text: f.object.new_record? ? t("shared.create") : t(".submit")) %>
+<% end %>

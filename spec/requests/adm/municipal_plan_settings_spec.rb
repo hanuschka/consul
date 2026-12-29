@@ -37,6 +37,15 @@ describe "Vorhabenliste settings in /adm", type: :request do
     expect(Setting.defaults[:"municipal_plans.default_view"]).to eq "table"
   end
 
+  it "shows the switch for images, which are on by default" do
+    login_as(admin)
+
+    get adm_municipal_plans_settings_path
+
+    expect(response.body).to include(I18n.t("setting.municipal_plans.images"))
+    expect(Setting.defaults[:"municipal_plans.images"]).to eq "active"
+  end
+
   it "turns an officer away" do
     login_as(officer.user)
 

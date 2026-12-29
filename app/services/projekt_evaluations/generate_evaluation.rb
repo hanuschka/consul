@@ -128,7 +128,7 @@ class ProjektEvaluations::GenerateEvaluation < ApplicationService
       open_phases: open_phase_titles,
       polls_count: polls_count,
       tags: @projekt.tags_list.map(&:name).compact_blank,
-      sdg_goals: @projekt.sdg_goals.order(:code).map { |g| { code: g.code.to_i, title: g.title.to_s } }
+      sdg_goals: @projekt.sdg_goals.sorted.map { |g| { code: g.code.to_i, title: g.title.to_s } }
     }
   end
 

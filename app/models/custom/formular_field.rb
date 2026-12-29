@@ -103,8 +103,12 @@ class FormularField < ApplicationRecord
       update!(key: "#{name.parameterize.underscore}_#{id}")
     end
 
+    # Added to what the field was created with: a copied e-mail field brings the
+    # confirmation mail in its options.
     def set_options
-      update!(options: send("#{kind}_field_options")) if kind.in?(["string", "email"])
+      return if !kind.in?(["string", "email"])
+
+      update!(options: options.to_h.merge(send("#{kind}_field_options").stringify_keys))
     end
 
     def string_field_options

@@ -20,7 +20,7 @@
       <% end %>
     <% end %>
   <% else %>
-    <%= form_with url: answer_question_path(question, answer: question_answer.title, question_answer_id: question_answer.id), local: false,
+    <%= form_with url: answer_question_path(question, answer: question_answer.title, question_answer_id: question_answer.id, row_id: row&.id), local: false,
                   class: "button_to js-question-answer",
                   data: {
                     next_question_id: question_answer.next_question_id,

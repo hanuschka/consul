@@ -54,6 +54,23 @@
       </div>
     <% end %>
   <% end %>
+  <% if newsletter_context? %>
+    <%= tag.div(**panel_attributes(NEWSLETTER_PROJEKTS_ID)) do %>
+      <p class="newsletter-projekt-templates--explanation">
+        <%= newsletter_text("projekts.explanation") %>
+      </p>
+      <p class="newsletter-projekt-templates--error js-projekt-content-block-error" role="alert" hidden>
+        <%= newsletter_text("projekts.load_error") %>
+      </p>
+      <% if newsletter_projekts.any? %>
+        <ul class="newsletter-projekt-templates--list">
+          <%= render Newsletters::ProjektTemplateItemComponent.with_collection(newsletter_projekts) %>
+        </ul>
+      <% else %>
+        <p class="newsletter-projekt-templates--empty"><%= newsletter_text("projekts.empty") %></p>
+      <% end %>
+    <% end %>
+  <% end %>
   <% saved_sections.each do |section| %>
     <%= tag.div(**panel_attributes(section[:id])) do %>
       <p class="saved-content-blocks-explanation">

@@ -17,6 +17,19 @@
     <% end %>
   </section>
 
+  <% if @projekt_page_settings.any? %>
+    <section class="mb-5">
+      <h2 class="kern-title kern-title--small mb-2"><%= t("adm.features.show.projekt_pages_title") %></h2>
+
+      <% @projekt_page_settings.each do |setting| %>
+        <%= render Adm::AttributeEditorComponent.new(
+          setting, :value, :select,
+          select_options: Adm::FeaturesController::PROJEKT_PAGE_SETTING_OPTIONS.fetch(setting.key)
+        ) %>
+      <% end %>
+    </section>
+  <% end %>
+
   <section class="mb-5">
     <h2 class="kern-title kern-title--small mb-2"><%= t("adm.features.show.oauth_logins_title") %></h2>
     <p class="kern-body mb-3"><%= t("adm.features.show.oauth_logins_intro") %></p>

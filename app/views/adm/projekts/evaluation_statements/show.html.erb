@@ -1,0 +1,100 @@
+<%= content_for :title, [@projekt_phase.title, t(".title")].join(" | ") %>
+
+<%# Never from Turbo's snapshot cache: the page shows what citizens wrote. %>
+<% turbo_exempts_page_from_cache %>
+
+<%= render Adm::HeaderComponent.new(title: t(".title"), breadcrumbs: @breadcrumbs) do |header| %>
+  <% header.with_hint do %>
+    <p class="adm-hint__text"><%= t(".intro") %></p>
+  <% end %>
+<% end %>
+
+<%= render Adm::TabsComponent.new(tabs: projekt_phase_tabs(@projekt_phase, current_action: "evaluation")) %>
+
+<%
+  processing = @run_status == "processing"
+  available = EvaluationStatements.available?
+  url = adm_projekts_phase_evaluation_statements_path(@projekt_phase)
+  never_run = @run_status.nil?
+%>
+
+<div
+  class="kern-container mb-5"
+  data-controller="adm--phase-regenerate"
+  data-adm--phase-regenerate-status-url-value="<%= status_adm_projekts_phase_evaluation_statements_path(@projekt_phase) %>"
+>
+  <div data-adm--phase-regenerate-target="loading" role="status" <%= "hidden" unless processing %>>
+    <div class="adm-empty-state">
+      <h2 class="adm-empty-state__title"><%= t(".processing_title") %></h2>
+      <p class="adm-empty-state__description"><%= t(".processing_text") %></p>
+      <span class="material-symbols-outlined adm-spinner adm-spinner--lg" aria-hidden="true">progress_activity</span>
+    </div>
+  </div>
+
+  <% unless processing %>
+    <div data-adm--phase-regenerate-target="content">
+      <%
+        failed_count = @overview.count(:failed)
+        open_count = @overview.count(:unread, :edited)
+      %>
+      <% if @overview.total.zero? %>
+        <%= empty_state(title: t(".no_contributions_title"), description: t(".no_contributions_text"), icon: "forum") %>
+      <% else %>
+        <div class="adm-statements-bar">
+          <p class="adm-statements-bar__figures">
+            <%= t(".contributions", count: @overview.total) %> ·
+            <%= t(".statements", count: @overview.statements_count) %>
+          </p>
+
+          <div class="adm-statements-bar__actions">
+            <%= kern_button(
+              text: never_run ? t(".start") : t(".refresh"),
+              icon: "auto_awesome",
+              class: "kern-btn--compact",
+              disabled: !available,
+              data: { url: url, action: "adm--phase-regenerate#start" }
+            ) %>
+            <% unless never_run %>
+              <%= kern_button(
+                text: t(".restart"),
+                icon: "autorenew",
+                style: :secondary,
+                class: "kern-btn--compact",
+                disabled: !available,
+                data: {
+                  url: adm_projekts_phase_evaluation_statements_path(@projekt_phase, restart: true),
+                  action: "adm--phase-regenerate#start",
+                  "adm--phase-regenerate-confirm-param": t(".restart_confirm", count: @overview.total)
+                }
+              ) %>
+            <% end %>
+          </div>
+        </div>
+
+        <% unless available %>
+          <%= render "notice", title: t(".unavailable_title"), text: t(".unavailable_text") %>
+        <% end %>
+
+        <% if @run_status == "failed" %>
+          <%= render "notice", title: t(".failed_title"), text: t(".failed_text") %>
+        <% end %>
+
+        <% if failed_count.positive? %>
+          <%= render "notice",
+            title: t(".failed_contributions_title", count: failed_count, total: @overview.total),
+            text: t(".failed_contributions_text") %>
+        <% end %>
+
+        <% if open_count.positive? && @run_status == "completed" %>
+          <%= render "notice", style: :info,
+            title: t(".open_title", count: open_count),
+            text: t(".open_text") %>
+        <% end %>
+
+        <%= render partial: "entry", collection: @entries %>
+
+        <%== @pagy.series_nav if @pagy.pages > 1 %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

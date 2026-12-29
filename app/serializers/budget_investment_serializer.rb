@@ -224,6 +224,11 @@ class BudgetInvestmentSerializer < BaseSerializer
         investment_data[:valuator_explanation] = budget_investment.valuator_explanation
       end
 
+      # The public page shows it as soon as it is saved.
+      if budget_investment.review_result.present?
+        investment_data[:review_result] = budget_investment.review_result
+      end
+
       if admin_client? || budget_investment.should_show_ballots_count?
         investment_data[:ballot_lines_count] = budget_investment.ballot_lines_count
         investment_data[:total_ballot_votes] = counts[:ballot_votes_count]

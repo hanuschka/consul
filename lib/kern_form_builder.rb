@@ -32,10 +32,10 @@ class KernFormBuilder < ActionView::Helpers::FormBuilder
   end
 
   def rich_text_area(field, options = {})
-    unless options[:disabled]
-      toolbar = options.delete(:toolbar) || @template.ck_editor_class(@template.current_user)
-      options[:data] = (options[:data] || {}).merge(controller: "ckeditor", ckeditor_toolbar_value: toolbar)
-    end
+    return locked_rich_text(field) if options[:disabled]
+
+    toolbar = options.delete(:toolbar) || @template.ck_editor_class(@template.current_user)
+    options[:data] = (options[:data] || {}).merge(controller: "ckeditor", ckeditor_toolbar_value: toolbar)
     text_area(field, options)
   end
 
@@ -187,6 +187,23 @@ class KernFormBuilder < ActionView::Helpers::FormBuilder
             yield,
             error_html(field, field_errors)
           ].compact
+        )
+      end
+    end
+
+    # A locked text area would show the markup of the editor, so the text is rendered instead.
+    def locked_rich_text(field)
+      label_id = "#{sanitized_object_name}_#{field}_label"
+      text = @template.wysiwyg(object.public_send(field)).presence || I18n.t("adm.shared.no_text")
+
+      @template.content_tag(:div, class: "kern-form-input") do
+        @template.safe_join(
+          [
+            @template.content_tag(:div, object.class.human_attribute_name(field),
+                                  class: "kern-label", id: label_id),
+            @template.content_tag(:div, text,
+                                  class: "adm-locked-text", role: "group", "aria-labelledby": label_id)
+          ]
         )
       end
     end

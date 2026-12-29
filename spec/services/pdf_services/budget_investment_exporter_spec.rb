@@ -65,6 +65,17 @@ describe PdfServices::BudgetInvestmentExporter do
       end
     end
 
+    it "shows the review result in a row of its own" do
+      investment.update_columns(valuator_explanation: "<p>Meets the criteria</p>",
+                                review_result: "<p>Built in spring</p>")
+
+      text = pdf_text(described_class.new(investment.reload, investment.budget.projekt_phase).call)
+
+      expect(text).to include("Meets the criteria")
+      label = Budget::Investment.human_attribute_name(:review_result)
+      expect(text).to match(row_pattern(label, "Built in spring"))
+    end
+
     context "with the optional form features of the projekt phase switched on" do
       before do
         investment.update_columns(on_behalf_of: "Neighbourhood club", video_url: "https://example.org/watch?v=abc",

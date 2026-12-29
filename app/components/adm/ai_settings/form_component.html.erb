@@ -8,6 +8,8 @@
         <%= form.select :value, ai_model_options, { include_blank: "Modell wählen" }, { label: false, class: "kern-select" } %>
       <% when ::Ai::EvaluationContext::SETTING_KEY %>
         <%= form.text_area :value, label: false, rows: 8 %>
+      <% when ::EvaluationStatements::SETTING_KEY %>
+        <%= form.select :value, evaluation_statements_options, {}, { label: false, class: "kern-select", "aria-label": t("custom.settings.#{key}") } %>
       <% else %>
         <%= form.text_field :value, label: false, class: "kern-input", required: custom_model_required? %>
       <% end %>

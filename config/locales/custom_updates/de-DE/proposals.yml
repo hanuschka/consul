@@ -52,10 +52,10 @@ de:
           confidence_score_title: Am besten bewertet
           created_at: Neueste zuerst
           created_at_title: Neueste zuerst
-          hot_score: Aktivste
-          hot_score_title: Aktivste
-          most_commented: Am meisten kommentiert
-          most_commented_title: Am meisten kommentiert
+          hot_score: Im Trend
+          hot_score_title: Im Trend
+          most_commented: Meiste Kommentare
+          most_commented_title: Meiste Kommentare
           relevance: Relevanz
           relevance_title: Relevanz
           archival_date: Archiviert
@@ -66,8 +66,8 @@ de:
           alphabet_title: Alphabetisch
           random: Zufällig
           random_title: Zufällig
-          votes_up: Am meisten gewählt
-          votes_up_title: Am meisten gewählt
+          votes_up: Meiste Unterstützung
+          votes_up_title: Meiste Unterstützung
       info:
         show_image: Bild einblenden
         hide_image: Bild ausblenden

@@ -1,0 +1,68 @@
+de:
+  adm:
+    projekts:
+      evaluation_statements:
+        kinds:
+          problem: Problem
+          solution: Lösung
+          concern: Bedenken
+          information: Information
+        states:
+          failed: Nicht ausgewertet
+          edited: Geändert
+          unread: Noch nicht ausgewertet
+        mark:
+          one: "Aussage %{numbers}"
+          other: "Aussagen %{numbers}"
+        link:
+          text: Welche einzelnen Aussagen stecken in den Beiträgen?
+          button: Aussagen ansehen
+        show:
+          title: Aussagen
+          intro: >
+            Eine KI sucht in jedem Beitrag nach einzelnen Aussagen und markiert
+            die Stelle im Originaltext. Sie kann etwas übersehen oder falsch
+            einordnen. Bitte prüfen Sie die Aussagen, bevor Sie damit arbeiten.
+          contributions:
+            one: 1 Beitrag
+            other: "%{count} Beiträge"
+          statements:
+            one: 1 Aussage
+            other: "%{count} Aussagen"
+          start: Aussagen finden
+          refresh: Aktualisieren
+          restart: Alles neu auswerten
+          restart_confirm:
+            one: Den Beitrag neu auswerten? Die bisherigen Aussagen werden ersetzt.
+            other: "Alle %{count} Beiträge neu auswerten? Die bisherigen Aussagen werden ersetzt."
+          processing_title: Beiträge werden ausgewertet
+          processing_text: >
+            Bei vielen Beiträgen dauert das einige Minuten. Sie können die Seite
+            verlassen, die Auswertung läuft weiter.
+          no_contributions_title: Noch keine Beiträge
+          no_contributions_text: Sobald Beiträge veröffentlicht sind, können Sie sie hier auswerten.
+          unavailable_title: Die KI ist gerade nicht verfügbar
+          unavailable_text: >
+            Vorhandene Aussagen bleiben sichtbar. Für eine neue Auswertung
+            prüfen Sie bitte die KI-Einstellungen.
+          failed_title: Die letzte Auswertung wurde nicht fertig
+          failed_text: >
+            Was schon ausgewertet ist, bleibt erhalten. „Aktualisieren“ macht
+            mit den offenen Beiträgen weiter.
+          failed_contributions_title:
+            one: "1 von %{total} Beiträgen konnte nicht ausgewertet werden"
+            other: "%{count} von %{total} Beiträgen konnten nicht ausgewertet werden"
+          failed_contributions_text: Mit „Aktualisieren“ versuchen Sie es noch einmal.
+          open_title:
+            one: 1 Beitrag ist neu oder wurde geändert
+            other: "%{count} Beiträge sind neu oder wurden geändert"
+          open_text: „Aktualisieren“ wertet nur diese Beiträge aus.
+        entry:
+          comment: Kommentar
+          list_label: Aussagen in diesem Beitrag
+          empty:
+            read: In diesem Beitrag wurde keine einzelne Aussage erkannt.
+            failed: Dieser Beitrag konnte nicht ausgewertet werden.
+            edited: >
+              Der Beitrag wurde seit der Auswertung geändert. Die Aussagen
+              erscheinen nach dem nächsten Aktualisieren.

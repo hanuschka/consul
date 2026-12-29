@@ -68,6 +68,8 @@ de:
         one_model_note: >
           Alle drei Stufen laufen auf demselben Modell, weil ein eigener Anbieter, Endpunkt oder ein eigenes Modell konfiguriert ist. Ohne diese Angaben würde die Plattform je Aufgabe zwischen drei Modellen wählen.
       index:
+        switch_off: "Aus"
+        switch_on: "Ein"
         title: KI-Einstellungen
         default_model_info:
           title: Standardmodell wird verwendet

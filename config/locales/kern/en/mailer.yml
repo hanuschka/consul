@@ -104,6 +104,10 @@ en:
       title: Notification of new proposal
       description: Sent to subscribers when a new proposal has been submitted.
       recipient: All users subscribed to the project.
+    new_formular_answer:
+      title: Notification of new form entry
+      description: Sent to staff when somebody submits the form of this phase. The answers are not part of the email.
+      recipient: Administrators, officers and project managers of the project who switched on "new form entries" in their account.
     new_poll:
       title: Notification of new vote
       description: Sent to subscribers when a new vote has been created.

@@ -213,8 +213,8 @@ de:
           title: Fragen
           create_question: Normale Frage erstellen
           create_bundle_question: Fragenbündel erstellen
-          create_matrix_question: Matrixfrage erstellen
           download_individual_answers: Einzelantworten herunterladen
+          download_individual_answers_with_address_grouping: Einzelantworten mit Adressgruppe
           test_mode:
             banner_title: Testmodus
             banner_text: Diese Abstimmung befindet sich im Testmodus. Sie können Antworten und Fragen frei bearbeiten und Teststimmen abgeben. Alle Teststimmen werden beim Freischalten unwiderruflich gelöscht.
@@ -273,6 +273,7 @@ de:
             bundle_question: Fragenbündel
             matrix_question: Matrixfrage
             edit_answers: Antwortliste
+            matrix_rows_and_answers: Zeilen und Antworten
             edit_questions: Fragenliste
             edit_question: Frage bearbeiten
             edit_bundle_question: Fragenbündel bearbeiten

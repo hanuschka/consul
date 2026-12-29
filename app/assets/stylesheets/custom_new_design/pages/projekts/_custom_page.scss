@@ -861,6 +861,12 @@ $phase-marker-border: #cbd5e1;
     scroll-margin-top: 270px;
     margin-top: 5px;
 
+    // The target of the way back from an entry and of the links in mails: the phase starts
+    // below the fixed topbar instead of behind it.
+    #filter-subnav {
+      scroll-margin-top: calc(var(--dt-menu-height) + var(--dt-admin-bar-height) + 20px);
+    }
+
     // Offset for the fixed topbar so the "Jetzt mitmachen" CTA anchor
     // (#new_comments_component) lands below it instead of behind it.
     #new_comments_component {

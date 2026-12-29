@@ -72,6 +72,20 @@ include MachineTranslatable
 
   scope :footer_pages, -> { where(footer_key: FOOTER_KEYS).reorder(:footer_position, :id) }
 
+  def self.adoptable_footer_page(key)
+    where(projekt_id: nil).find_by("lower(slug) = ?", key)
+  end
+
+  def self.available_footer_slug(key)
+    taken_slugs = where("lower(slug) LIKE ?", "#{sanitize_sql_like(key)}%").pluck(:slug).map(&:downcase)
+    return key if taken_slugs.exclude?(key)
+
+    (2..).each do |number|
+      slug = "#{key}-#{number}"
+      return slug if taken_slugs.exclude?(slug)
+    end
+  end
+
   def self.order_footer_pages(ordered_ids)
     pages_by_id = footer_pages.where(id: ordered_ids).index_by(&:id)
 

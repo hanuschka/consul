@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Ckeditor::PicturesController < ApplicationController
+  include UnreadableImageUpload
+
   def create
     picture = AdminImage.new(user: current_user)
     authorize! :create, picture

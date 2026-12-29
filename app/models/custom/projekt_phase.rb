@@ -158,6 +158,8 @@ class ProjektPhase < ApplicationRecord
   has_many :sentiments, dependent: :destroy
   has_one :projekt_phase_evaluation_visibility, dependent: :destroy
   has_one :projekt_phase_evaluation, dependent: :destroy
+  has_many :evaluation_sources, dependent: :destroy
+  has_many :evaluation_themes, dependent: :destroy
 
   has_many :age_range_projekt_phases_for_stats, -> {
  where("used_for" => "stats") }, class_name: "AgeRangeProjektPhase", dependent: :destroy
@@ -229,6 +231,13 @@ class ProjektPhase < ApplicationRecord
     completed: "completed",
     failed: "failed"
   }, prefix: :similar_search_recheck
+
+  # Nil until the phase is evaluated for statements for the first time.
+  enum :evaluation_statements_status, {
+    processing: "processing",
+    completed: "completed",
+    failed: "failed"
+  }, prefix: :evaluation_statements
 
   enum :masterportal_import_status, {
     pending: "pending",

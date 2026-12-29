@@ -189,6 +189,16 @@ body.custom-new-design #klaro {
       max-height: calc(100% - 24px);
     }
 
+    // A low window: the notice stands at the start of the page (#klaro follows the skip
+    // links in the layout) and scrolls away with it, instead of covering what is left.
+    @media (max-height: $short-viewport-max-height) {
+      position: static;
+      width: auto;
+      max-width: none;
+      max-height: none;
+      margin: 12px;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       animation: none;
     }

@@ -197,6 +197,15 @@ class Poll::Question < ApplicationRecord
     end
   end
 
+  # The question whose contexted clones repeat this one: the question itself or the
+  # bundle it belongs to. Read afresh, because it is asked for after a change to the
+  # sub-questions, rows or answers the clones are made from.
+  def contexted_template
+    template = [self, parent_question].compact.find(&:contextualize_by_poll_question_id)
+
+    Poll::Question.find_by(id: template.id) if template
+  end
+
   # Questions in the same poll that use this question as their contextualisation
   # source. Their contexted clones depend on this question's answer set, so they
   # must be regenerated whenever this question's answers change.
@@ -307,21 +316,16 @@ class Poll::Question < ApplicationRecord
 
       new_question.comments_count = 0
 
-      new_question.title = title
-      new_question.description = description
-      new_question.min_rating_scale_label = min_rating_scale_label
-      new_question.max_rating_scale_label = max_rating_scale_label
-      new_question.intro = intro
+      new_question.copy_translations_from(self)
 
       question_answers.each do |question_answer|
         new_question_answer = question_answer.dup
-        new_question_answer.title = question_answer.title
-        new_question_answer.description = question_answer.description
+        new_question_answer.copy_translations_from(question_answer)
         new_question.question_answers << new_question_answer
       end
 
       rows.each do |row|
-        new_question.rows.build(title: row.title, given_order: row.given_order)
+        new_question.rows.build(given_order: row.given_order).copy_translations_from(row)
       end
 
       new_votation_type = votation_type.dup

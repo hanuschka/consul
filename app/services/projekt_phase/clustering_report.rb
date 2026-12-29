@@ -71,6 +71,11 @@ class ProjektPhase::ClusteringReport
     end
   end
 
+  # The topics the AI found, without the group of contributions it left out.
+  def topics_count
+    raw_categories.count { !it["unassigned"] }
+  end
+
   def resources_count
     categories.sum(&:resources_count)
   end

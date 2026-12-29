@@ -62,6 +62,7 @@ class DeficiencyReportMailer < ApplicationMailer
 
     with_user(@deficiency_report_officer.user) do
       @recipient_greeting = @deficiency_report_officer.user.recipient_greeting
+      attach_deficiency_report_pdf
       mail_with_custom_template(nil, officer_notification_variables,
         to: @email_to, default_subject: officer_notification_subject)
     end
@@ -75,6 +76,7 @@ class DeficiencyReportMailer < ApplicationMailer
 
     I18n.with_locale(:de) do
       @recipient_greeting = t("mailer.recipient_greeting.without_name")
+      attach_deficiency_report_pdf
       mail_with_custom_template(nil, officer_notification_variables,
         to: @email_to, default_subject: officer_notification_subject) do |format|
         format.html { render "deficiency_report_mailer/notify_officer" }
@@ -163,6 +165,13 @@ class DeficiencyReportMailer < ApplicationMailer
         "deficiency_report_url" => adm_deficiency_reports_deficiency_report_url(@deficiency_report),
         "public_deficiency_report_url" =>
           (@deficiency_report.publicly_visible? ? deficiency_report_url(@deficiency_report) : "")
+      }
+    end
+
+    def attach_deficiency_report_pdf
+      pdf = PdfServices::DeficiencyReportExporter.call(@deficiency_report, default_url_options[:host])
+      attachments["deficiency_report_#{@deficiency_report.id}.pdf"] = {
+        mime_type: "application/pdf", content: pdf.render
       }
     end
 

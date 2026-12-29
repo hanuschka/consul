@@ -12,9 +12,13 @@ describe Offers::CsvImport do
   end
 
   def csv(*rows, col_sep: ";")
+    groups = Offer::CategoryGroup.filled.to_a
     CSV.generate(col_sep: col_sep) do |file|
-      file << headers
-      rows.each { |row| file << described_class::COLUMNS.map { |column| row[column] } }
+      file << described_class.headers(groups)
+      rows.each do |row|
+        file << (described_class::FIXED_COLUMNS.map { |column| row[column] } +
+                 groups.map { |group| row[described_class.group_column(group)] })
+      end
     end
   end
 
@@ -72,7 +76,7 @@ describe Offers::CsvImport do
     expect(result.rows[1].errors.join).to include("bald")
     expect(result.rows[2].errors).to include(
       I18n.t("activerecord.errors.models.offer.category_required",
-             category: I18n.t("activerecord.attributes.offer/category.kinds.offer_type"))
+             category: Offer::CategoryGroup.find_by!(key: "offer_type").name)
     )
   end
 
@@ -98,7 +102,17 @@ describe Offers::CsvImport do
     result = import("Name;Beschreibung\nSchwimmen;Für Kinder\n")
 
     expect(result.rows).to be_empty
-    expect(result.file_errors.join).to include(*described_class::REQUIRED_COLUMNS.map { |c| column_name(c) })
+    expect(result.file_errors.join).to include(*described_class::REQUIRED_COLUMNS.map { |c| column_name(c) },
+                                               "Offer type", "Social area")
+  end
+
+  it "requires the column of a required group created in the administration" do
+    rooms = create(:offer_category_group, name: "Raumart", required: true)
+    create(:offer_category, group: rooms, name: "Saal")
+
+    result = import("#{(headers - ["Raumart"]).join(";")}\nSportverein Nord;Schwimmen;Text\n")
+
+    expect(result.file_errors.join).to include("Raumart")
   end
 
   it "rejects a file with more rows than one request can import" do
@@ -148,9 +162,9 @@ describe Offers::CsvImport do
 
     it "imports cleanly once its provider and categories exist" do
       create(:offer_provider, name: sample_rows.first[:provider])
-      described_class::CATEGORY_COLUMNS.each do |column, kind|
+      described_class::GROUP_COLUMNS.each do |key, column|
         sample_rows.flat_map { |row| row[column].to_s.split(",").map(&:strip) }.compact_blank.uniq.each do |name|
-          create(:offer_category, kind: kind, name: name)
+          create(:offer_category, key: key, name: name)
         end
       end
 

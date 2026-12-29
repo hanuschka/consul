@@ -423,6 +423,9 @@ describe "The AI flow of an entry", type: :request do
     before do
       Setting["process.budgets"] = true
       projekt_phase.projekt.update!(activated: true)
+      ProjektPhaseSetting.create!(projekt_phase: projekt_phase,
+                                  key: "feature.resource.users_can_create_investment_proposals",
+                                  value: "active")
     end
 
     it "go through the same steps" do

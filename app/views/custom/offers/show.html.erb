@@ -12,21 +12,18 @@
   <%= render "shared/canonical", href: offer_url(@offer) %>
 <% end %>
 
-<% kind_label = ->(kind) { t("activerecord.attributes.offer/category.kinds.#{kind}") } %>
-<% category_names = ->(kind) { @offer.categories_of(kind).map(&:name).select(&:present?) } %>
+<% category_names = ->(group_or_key) { @offer.categories_of(group_or_key).map(&:name).select(&:present?) } %>
 <% provider_name = @offer.provider&.name %>
 <% contact_is_provider = provider_name.present? && (@offer.contact_name.blank? || @offer.contact_name == provider_name) %>
 <% online_note = (t("custom.offers.location_types.#{@offer.location_type}") unless @offer.location_on_site?) %>
-<% header_facts = [
-     [:social_area, "map-marker-alt", category_names.call(:social_area)],
-     [:target_group, "users", category_names.call(:target_group)],
-     [:costs, "euro-sign", category_names.call(:costs)],
-     [:accessibility, "universal-access", category_names.call(:accessibility)]
-   ].select { |_, _, names| names.any? } %>
+<% header_facts = Offer::CategoryGroup.active.includes(:translations)
+                                      .reject { |group| group.key == "offer_type" }
+                                      .map { |group| [group, category_names.call(group)] }
+                                      .select { |_, names| names.any? } %>
 <% details = [
      ([:location, "laptop", t("custom.offers.show.details.location"), online_note] if online_note),
      [:times, "clock", Offer.human_attribute_name(:times), @offer.times],
-     [:costs, "euro-sign", kind_label.call(:costs), @offer.costs],
+     [:costs, "euro-sign", t("custom.offers.show.details.costs"), @offer.costs],
      [:registration, "clipboard-check", Offer.human_attribute_name(:registration), @offer.registration]
    ].compact.select { |*, value| value.present? } %>
 <% lines = ->(text) { safe_join(text.to_s.strip.split(/\r?\n+/), tag.br) } %>
@@ -52,7 +49,7 @@
     resource: @offer,
     author: false,
     image: offers_images?,
-    chips_label: kind_label.call(:offer_type),
+    chips_label: offer_category_group(:offer_type)&.name,
     text_title: t("custom.offers.show.intro.title"),
     place: (map_location && (@offer.address.present? ? { heading_text: Offer.human_attribute_name(:address), address: @offer.address } : true)),
     map_options: (map_location ? { features: map_location.features_json_data } : {})
@@ -69,9 +66,9 @@
       <% sheet.with_chip(text: name, icon: "fas fa-tag") %>
     <% end %>
 
-    <% header_facts.each do |kind, icon, names| %>
-      <% sheet.with_meta_item(icon: icon, text: names.join(", "), label: kind_label.call(kind),
-                              class: "offer-hero--fact -#{kind.to_s.dasherize}") %>
+    <% header_facts.each do |group, names| %>
+      <% sheet.with_meta_item(icon: group.icon_name, text: names.join(", "), label: group.name,
+                              class: "offer-hero--fact -#{group.param_key.dasherize}") %>
     <% end %>
 
     <%# Without a map the address still belongs to the sheet: a section of its own. %>

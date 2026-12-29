@@ -8,7 +8,7 @@ Bundler.require(*Rails.groups)
 
 module Consul
   class Application < Rails::Application
-    config.load_defaults 7.2
+    config.load_defaults 8.1
 
     # Keep YJIT off: it adds memory per Puma worker on servers that already
     # run close to their limit
@@ -16,10 +16,6 @@ module Consul
 
     # Keep raw SQL date columns as strings, as the stats queries expect
     config.active_record.postgresql_adapter_decode_dates = false
-
-    # Keep enqueueing jobs at once, inside the open transaction; the
-    # delayed_job 4.2 adapter would otherwise hold them until commit
-    config.active_job.enqueue_after_transaction_commit = :never
 
     # Keep ImageMagick variants: the libvips path is exposed to CVE-2026-66066
     # until the app runs a patched Rails

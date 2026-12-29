@@ -105,6 +105,11 @@ module PdfServices
           rows << [I18n.t("adm.projekts.budget_investments.show.explanation", default: "Begründung"), html_to_paragraphs(@investment.valuator_explanation.to_s)]
         end
 
+        if @investment.review_result.present?
+          rows << [Budget::Investment.human_attribute_name(:review_result),
+                   html_to_paragraphs(@investment.review_result)]
+        end
+
         if @budget&.show_money?
           price_text = @investment.price.present? && @investment.price > 0 ? @investment.formatted_price : "–"
           rows << [I18n.t("adm.projekts.budget_investments.show.price", default: "Preis"), price_text]

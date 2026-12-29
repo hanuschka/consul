@@ -97,6 +97,20 @@ describe "Emails after a citizen changes the personal data in the account", type
       expect(user.reload.verified_at).to be_nil
     end
 
+    it "saves the new data unverified and says so when the register cannot be reached" do
+      user = create(:user, :verified, **person)
+      set_setting("feature.melderegister", "active")
+      allow_any_instance_of(RemoteCensusApi).to receive(:call).and_raise(RemoteCensusApi::Unavailable)
+      login_as(user)
+
+      expect { save_details }.to no_reverification_mail
+
+      expect(user.reload.last_name).to eq "Beispiel"
+      expect(user.verified_at).to be_nil
+      expect(response).to redirect_to(account_path)
+      expect(flash[:alert]).to eq I18n.t("custom.verification.residence.create.flash.saved_without_check")
+    end
+
     it "sends nothing and keeps the verification when the new data cannot be saved" do
       create(:user, username: "taken", **person)
       user = create(:user, :verified, **person)

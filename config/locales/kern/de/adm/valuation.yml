@@ -55,5 +55,7 @@ de:
         form:
           feasibility_title: Prüfung auf Kriterienerfüllung
           feasibility_hint: Prüfen Sie, ob der Vorschlag den Kriterien entspricht. Nach Abschluss der Begutachtung kann der Vorschlag vom Autor nicht mehr bearbeitet werden.
+          review_result_title: Prüfergebnis
+          review_result_hint: Halten Sie fest, was Ihre fachliche Prüfung ergeben hat. Der Text steht auf der Vorschlagsseite in einem eigenen Bereich, sobald Sie ihn speichern. Die Erläuterung aus der Prüfung auf Kriterienerfüllung bleibt unverändert.
         notice:
           updated: Dossier aktualisiert

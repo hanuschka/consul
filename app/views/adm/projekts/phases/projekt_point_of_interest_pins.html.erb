@@ -75,7 +75,7 @@
     </div>
 
     <div class="my-5">
-      <%== pagy_nav(@pagy) if @pagy && @pagy.pages > 1 %>
+      <%== @pagy.series_nav if @pagy && @pagy.pages > 1 %>
     </div>
   <% else %>
     <%= empty_state(title: t(".no_pins_title"), description: t(".no_pins_description"), icon: "location_on") %>

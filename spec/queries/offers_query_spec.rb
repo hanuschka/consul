@@ -22,6 +22,15 @@ describe OffersQuery do
       .to eq ["Schwimmen für Kinder"]
   end
 
+  it "filters by a value of a group created in /adm under its own parameter" do
+    rooms = create(:offer_category_group, name: "Raumart")
+    hall = create(:offer_category, group: rooms, name: "Saal")
+    create(:offer, title: "Tagungshaus", categories: [sport, north, hall])
+    create(:offer, title: "Werkstatt", categories: [sport, north])
+
+    expect(results("group_#{rooms.id}": [hall.id])).to eq ["Tagungshaus"]
+  end
+
   it "finds an offer in two Sozialräume by either of them" do
     create(:offer, title: "Stadtteilfest", categories: [culture, north, south])
 

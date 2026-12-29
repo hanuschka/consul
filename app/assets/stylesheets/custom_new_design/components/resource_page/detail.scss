@@ -313,10 +313,6 @@ body.custom-new-design main.dt-detail {
     gap: 8px;
     align-items: center;
     margin-top: 16px;
-
-    .resource-topics {
-      flex-wrap: wrap;
-    }
   }
 
   // On a phone the comments are far below the text: a chip beside the topics leads there.
@@ -752,6 +748,13 @@ body.custom-new-design main.dt-detail {
       --dt-answer-tint: var(--dt-error-tint, #fbf4f4);
       --dt-answer-edge: var(--dt-error-line, #e6bab7);
       --dt-answer-icon: #{$dt-notice-icon-error};
+    }
+
+    &.-neutral {
+      --dt-answer-tone: #3b5b7a;
+      --dt-answer-tint: #f1f5f9;
+      --dt-answer-edge: #c9d6e2;
+      --dt-answer-icon: #{$dt-notice-icon-info};
     }
   }
 

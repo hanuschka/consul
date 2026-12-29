@@ -246,6 +246,9 @@ namespace :adm do
           post :send_notifications
         end
       end
+      resource :evaluation_statements, only: %i[show create] do
+        get :status, on: :member
+      end
       resources :stat_questions, only: [] do
         member do
           get :poll
@@ -333,6 +336,7 @@ namespace :adm do
       resource :from_file, only: [:new, :create], controller: "from_files"
       resource :from_url, only: [:new, :create], controller: "from_urls"
       resource :from_consul_projekt, only: [:new, :create], controller: "from_consul_projekts"
+      resource :from_template, only: [:new, :create], controller: "from_templates"
       resources :prompts, controller: "prompts"
       resource :guidelines, only: [:update], controller: "guidelines"
     end
@@ -363,6 +367,8 @@ namespace :adm do
       resource :review, only: [:show, :update], controller: "imports/reviews" do
         post :execute
       end
+
+      resource :template_details, only: [:edit, :update], controller: "imports/template_details"
 
       resource :warnings, only: [:show], controller: "imports/warnings"
     end

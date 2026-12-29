@@ -575,8 +575,8 @@ class DemoInstance::Seeder
       data = content["offers"]
       categories = data["categories"].to_h do |kind, names|
         [kind, names.map do |name|
-          find_translated(Offer::Category.where(kind: kind), :name, name) ||
-            Offer::Category.create!(kind: kind, name: name)
+          group = Offer::CategoryGroup.find_by!(key: kind)
+          find_translated(group.categories, :name, name) || Offer::Category.create!(group: group, name: name)
         end]
       end
       providers = data["providers"].map { |name| Offer::Provider.find_or_create_by!(name: name) }

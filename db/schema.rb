@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_18_150000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_29_121500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -526,6 +526,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_18_150000) do
     t.string "external_source"
     t.string "external_id"
     t.text "search_text"
+    t.text "review_result"
     t.index ["administrator_id"], name: "index_budget_investments_on_administrator_id"
     t.index ["author_id"], name: "index_budget_investments_on_author_id"
     t.index ["budget_id", "external_source", "external_id"], name: "index_budget_investments_on_budget_and_external_id", unique: true, where: "(external_id IS NOT NULL)"
@@ -1125,6 +1126,61 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_18_150000) do
     t.datetime "updated_at", null: false
     t.index ["actionable_id", "actionable_type"], name: "index_email_activities_on_actionable_id_and_actionable_type"
     t.index ["actionable_type", "actionable_id"], name: "index_email_activities_on_actionable_type_and_actionable_id"
+  end
+
+  create_table "evaluation_sources", force: :cascade do |t|
+    t.bigint "projekt_phase_id", null: false
+    t.string "source_type", null: false
+    t.bigint "source_id", null: false
+    t.string "field_key", default: "", null: false
+    t.integer "poll_question_id"
+    t.string "text_digest"
+    t.string "status", default: "pending", null: false
+    t.datetime "analysed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["poll_question_id"], name: "index_evaluation_sources_on_poll_question_id"
+    t.index ["projekt_phase_id"], name: "index_evaluation_sources_on_projekt_phase_id"
+    t.index ["source_type", "source_id", "field_key"], name: "idx_on_source_type_source_id_field_key_b733a801fd", unique: true
+  end
+
+  create_table "evaluation_statements", force: :cascade do |t|
+    t.bigint "evaluation_source_id", null: false
+    t.bigint "evaluation_theme_id"
+    t.integer "start_pos", null: false
+    t.integer "end_pos", null: false
+    t.string "label", null: false
+    t.string "kind", null: false
+    t.string "origin", default: "ai", null: false
+    t.datetime "edited_at"
+    t.datetime "dismissed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["evaluation_source_id"], name: "index_evaluation_statements_on_evaluation_source_id"
+    t.index ["evaluation_theme_id"], name: "index_evaluation_statements_on_evaluation_theme_id"
+  end
+
+  create_table "evaluation_themes", force: :cascade do |t|
+    t.bigint "projekt_phase_id", null: false
+    t.integer "poll_question_id"
+    t.bigint "formular_field_id"
+    t.integer "position", default: 0, null: false
+    t.string "title", null: false
+    t.text "summary"
+    t.string "origin", default: "ai", null: false
+    t.datetime "edited_at"
+    t.datetime "approved_at"
+    t.bigint "approved_by_id"
+    t.text "response"
+    t.datetime "response_published_at"
+    t.bigint "response_author_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["approved_by_id"], name: "index_evaluation_themes_on_approved_by_id"
+    t.index ["formular_field_id"], name: "index_evaluation_themes_on_formular_field_id"
+    t.index ["poll_question_id"], name: "index_evaluation_themes_on_poll_question_id"
+    t.index ["projekt_phase_id"], name: "index_evaluation_themes_on_projekt_phase_id"
+    t.index ["response_author_id"], name: "index_evaluation_themes_on_response_author_id"
   end
 
   create_table "external_api_keys", force: :cascade do |t|
@@ -2157,11 +2213,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_18_150000) do
   end
 
   create_table "offer_categories", force: :cascade do |t|
-    t.string "kind", null: false
     t.integer "given_order"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["kind", "given_order"], name: "index_offer_categories_on_kind_and_given_order"
+    t.bigint "offer_category_group_id", null: false
+    t.index ["offer_category_group_id"], name: "index_offer_categories_on_offer_category_group_id"
   end
 
   create_table "offer_category_assignments", force: :cascade do |t|
@@ -2174,12 +2230,33 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_18_150000) do
     t.index ["offer_id"], name: "index_offer_category_assignments_on_offer_id"
   end
 
+  create_table "offer_category_group_translations", force: :cascade do |t|
+    t.bigint "offer_category_group_id", null: false
+    t.string "locale", null: false
+    t.string "name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["locale"], name: "index_offer_category_group_translations_on_locale"
+    t.index ["offer_category_group_id"], name: "idx_on_offer_category_group_id_8fb766f5c8"
+  end
+
+  create_table "offer_category_groups", force: :cascade do |t|
+    t.string "key"
+    t.string "icon"
+    t.boolean "required", default: false, null: false
+    t.integer "given_order"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_offer_category_groups_on_key", unique: true
+  end
+
   create_table "offer_category_translations", force: :cascade do |t|
     t.bigint "offer_category_id", null: false
     t.string "locale", null: false
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "keywords"
     t.index ["locale"], name: "index_offer_category_translations_on_locale"
     t.index ["offer_category_id"], name: "index_offer_category_translations_on_offer_category_id"
   end
@@ -2998,6 +3075,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_18_150000) do
     t.string "mitmachbox_survey_id"
     t.string "similar_search_recheck_status"
     t.datetime "similar_search_recheck_finished_at"
+    t.string "evaluation_statements_status"
+    t.string "evaluation_statements_run"
+    t.datetime "evaluation_statements_active_at"
+    t.datetime "evaluation_statements_finished_at"
     t.index ["age_range_id"], name: "index_projekt_phases_on_age_range_id"
     t.index ["projekt_id"], name: "index_projekt_phases_on_projekt_id"
     t.index ["registered_address_grouping_restrictions"], name: "index_p_phases_on_ra_grouping_restrictions", using: :gin
@@ -4324,6 +4405,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_18_150000) do
   add_foreign_key "deficiency_reports", "deficiency_report_statuses"
   add_foreign_key "deficiency_reports", "deficiency_report_subcategories"
   add_foreign_key "documents", "users"
+  add_foreign_key "evaluation_sources", "poll_questions", on_delete: :cascade
+  add_foreign_key "evaluation_sources", "projekt_phases", on_delete: :cascade
+  add_foreign_key "evaluation_statements", "evaluation_sources", on_delete: :cascade
+  add_foreign_key "evaluation_statements", "evaluation_themes", on_delete: :nullify
+  add_foreign_key "evaluation_themes", "formular_fields", on_delete: :cascade
+  add_foreign_key "evaluation_themes", "poll_questions", on_delete: :cascade
+  add_foreign_key "evaluation_themes", "projekt_phases", on_delete: :cascade
+  add_foreign_key "evaluation_themes", "users", column: "approved_by_id", on_delete: :nullify
+  add_foreign_key "evaluation_themes", "users", column: "response_author_id", on_delete: :nullify
   add_foreign_key "failed_census_calls", "poll_officers"
   add_foreign_key "failed_census_calls", "users"
   add_foreign_key "flags", "users"
@@ -4373,6 +4463,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_18_150000) do
   add_foreign_key "navbar_items", "projekts"
   add_foreign_key "newsletters", "recipient_groups"
   add_foreign_key "notifications", "users"
+  add_foreign_key "offer_categories", "offer_category_groups"
   add_foreign_key "offer_category_assignments", "offer_categories"
   add_foreign_key "offer_category_assignments", "offers"
   add_foreign_key "offer_managers", "users"

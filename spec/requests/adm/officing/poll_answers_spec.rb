@@ -52,6 +52,19 @@ describe "Adm officing booth votes", type: :request do
     expect(answer.total_votes).to eq 1
   end
 
+  it "counts a booth vote once, whatever weight is sent with it" do
+    [1000, -1000].each do |weight|
+      post adm_officing_voting_phase_poll_answers_path(voting_phase,
+                                                       offline_user_id: offline_user.id,
+                                                       question_id: question.id,
+                                                       question_answer_id: answer.id,
+                                                       answer: "Source title",
+                                                       answer_weight: weight)
+
+      expect(answer.total_votes).to eq 1
+    end
+  end
+
   it "shows the vote as recorded on the officing desk" do
     record_vote("Source title")
 

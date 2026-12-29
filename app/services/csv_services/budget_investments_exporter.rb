@@ -46,7 +46,8 @@ module CsvServices
           "KI-generiertes Bild",
           "Bildnachweis",
           "URL",
-          "Ähnliche Beiträge"
+          "Ähnliche Beiträge",
+          Budget::Investment.human_attribute_name(:review_result)
         ]
       end
 
@@ -70,7 +71,8 @@ module CsvServices
           investment.image&.ai_generated,
           sanitize_for_csv(investment.image&.credits),
           Rails.application.routes.url_helpers.budget_investment_url(investment.budget, investment, host: @host),
-          similar_contributions_count(investment)
+          similar_contributions_count(investment),
+          sanitize_for_csv(strip_tags(investment.review_result))
         ]
       end
 

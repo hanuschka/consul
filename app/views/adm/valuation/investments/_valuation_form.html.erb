@@ -4,6 +4,7 @@
 <%= render Kern::FormFieldComponent.new(
   label: t("adm.valuation.investments.form.feasibility_title"),
   hint: t("adm.valuation.investments.form.feasibility_hint"),
+  stacked: true,
   divider: false) do %>
   <%= form_with(model: investment, url: adm_valuation_investment_path(investment), method: :patch) do |f| %>
     <%= render "shared/errors", resource: investment %>
@@ -15,7 +16,7 @@
     </div>
 
     <div class="mb-3">
-      <%= f.text_area :valuator_explanation, class: "kern-input", rows: 6, disabled: disabled, label: false %>
+      <%= f.rich_text_area :valuator_explanation, disabled: disabled %>
     </div>
 
     <div class="mb-3">

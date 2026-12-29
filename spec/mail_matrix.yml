@@ -1035,8 +1035,8 @@ mails:
     sites:
       - file: app/models/budget.rb
         trigger: >-
-          The nightly job finds a budget whose stored phase is still the support phase while the valuation
-          phase has become current; it moves the budget on and makes the preselection.
+          The hourly job finds a budget whose stored phase is still the support phase while the valuation
+          phase has become current (or ended within the last day); it moves the budget on and makes the preselection.
         recipient: >-
           The author of every feasible budget proposal of the budget (feasible or feasible with changes)
           with a finished criteria check that has fewer votes than the last of the "max preselected"
@@ -1058,8 +1058,8 @@ mails:
     sites:
       - file: app/models/budget.rb
         trigger: >-
-          The nightly job finds a budget whose stored phase is still the support phase while the valuation
-          phase has become current; it moves the budget on and makes the preselection.
+          The hourly job finds a budget whose stored phase is still the support phase while the valuation
+          phase has become current (or ended within the last day); it moves the budget on and makes the preselection.
         recipient: >-
           The author of each of the "max preselected" feasible budget proposals (feasible or feasible with
           changes) with a finished criteria check and the most votes, and of every proposal tied with the
@@ -1103,13 +1103,13 @@ mails:
           sent:
           not_sent:
       - file: app/models/custom/budget/investment.rb
-        # also sent by the nightly job for emails that were held back; one site cannot carry both timings
+        # also sent by the hourly job for emails that were held back; one site cannot carry both timings
         schedule: ["rake budgets:send_deferred_selection_emails"]
         trigger: >-
           Staff save the selection editor of a budget proposal in /adm as "selected" (administrators and
           projekt managers who may manage the projekt), or an API client with admin access updates the
           budget proposal with selected. When the budget has an enabled price phase that has not started
-          yet, the email is held back and the nightly job sends it once the price phase is current.
+          yet, the email is held back and the hourly job sends it once the price phase is current.
         recipient: The author of the budget proposal.
         condition: >-
           Only for feasible budget proposals (feasible or feasible with changes; for others the email stays
@@ -1198,16 +1198,16 @@ mails:
           sent:
           not_sent:
       - file: app/models/custom/budget/investment.rb
-        # also sent by the nightly job; one site cannot carry both timings
-        schedule: ["rake budgets:send_deferred_selection_emails"]
+        # also sent by the hourly and the nightly job; one site cannot carry both timings
+        schedule: ["rake budgets:send_deferred_selection_emails", "rake budgets:send_unselected_emails"]
         trigger: >-
           Staff save the selection editor of a budget proposal in /adm as "not selected" (administrators and
           projekt managers who may manage the projekt), also for a proposal that was never selected, or an
           API client with admin access updates the budget proposal with selected false. While the price
           phase or, without an enabled one, the voting has not started yet, the email is held back and the
-          nightly job sends it once that phase is current. In the first week of the price phase and of the
-          voting the nightly job also sends it for proposals nobody saved, provided that at least one
-          proposal of the budget is selected.
+          hourly job sends it once that phase is current. The first hourly job after the start of the price
+          phase or the voting also sends it for proposals nobody saved, provided that at least one
+          proposal of the budget is selected; the nightly job does the same throughout the first week.
         recipient: The author of the budget proposal.
         condition: >-
           Only for feasible budget proposals (feasible or feasible with changes; for others the email stays
@@ -2465,8 +2465,8 @@ scheduled_jobs:
       - "Mailer#budget_investment_preselected"
       - "Mailer#budget_investment_not_preselected"
     note: >-
-      Daily 1:00. For each budget still cached in phase "selecting" whose current phase is "valuating" and
-      that has a maximum of preselected proposals of 1 or more (set in /adm), marks the top feasible proposals
+      Every hour on the hour. For each budget still cached in phase "selecting" whose current phase is
+      "valuating" (or whose valuation ended within the last day) and that has a maximum of preselected proposals of 1 or more (set in /adm), marks the top feasible proposals
       with a finished criteria check by votes, ties with the last place included, and mails the authors of
       all these proposals preselected or not preselected (Budget#update_preselected_investments).
   "rake budgets:send_deferred_selection_emails":
@@ -2475,12 +2475,21 @@ scheduled_jobs:
       - "Mailer#budget_investment_selected"
       - "Mailer#budget_investment_unselected"
     note: >-
-      Daily 1:00. Sends the selection mails that were held back until the price phase or the voting began
-      (Budget.send_deferred_selection_emails), and the "not selected" mail for proposals nobody saved in
-      the first week of these phases (Budget.send_unselected_emails).
+      Every hour at 10 past. Sends the selection mails that were held back until the price phase or the voting began
+      (Budget.send_deferred_selection_emails), and the "not selected" mail for proposals nobody saved where
+      one of these phases began within the last hour (Budget.send_unselected_emails).
+  "rake budgets:send_unselected_emails":
+    sends_email: true
+    mails:
+      - "Mailer#budget_investment_unselected"
+    note: >-
+      Daily 1:30. Sends the "not selected" mail for proposals nobody saved in the first week of the price
+      phase and of the voting (Budget.send_unselected_emails).
   "rake budgets:update_cached_current_phase":
     sends_email: false
-    note: Daily 2:00; writes the current phase kind into the budget's phase column with update_column.
+    note: >-
+      Every hour at 20 past; writes the current phase kind into the budget's phase column with
+      update_column. Leaves out a budget whose preselection is still due.
   "rake deficiency_reports:archive_closed":
     sends_email: false
     note: Daily 3:30; archives Anliegen closed for over 7 days with update_all, no callbacks.

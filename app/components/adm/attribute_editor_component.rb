@@ -89,6 +89,8 @@ class Adm::AttributeEditorComponent < ApplicationComponent
       Adm::AttributeEditors::ContentTypesComponent
     when :date
       Adm::AttributeEditors::DateComponent
+    when :datetime
+      Adm::AttributeEditors::DatetimeComponent
     else
       raise "Unsupported attribute editor kind: #{@kind}"
     end

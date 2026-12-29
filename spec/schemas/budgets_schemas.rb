@@ -108,8 +108,8 @@ module Schemas
         main_link_text: { type: :string, nullable: true, description: 'Text of the phase\'s main link (current language)' },
         main_link_url: { type: :string, nullable: true, description: 'URL of the phase\'s main link (current language)' },
         translations: Schemas::Miscellaneous.translations_schema(%w[name summary description main_link_text main_link_url]),
-        starts_at: { type: :string, format: :date_time, nullable: true, description: 'Phase start date' },
-        ends_at: { type: :string, format: :date_time, nullable: true, description: 'Phase end date' },
+        starts_at: { type: :string, format: :date_time, nullable: true, description: 'Start of the phase as date and time; midnight where only a date was set' },
+        ends_at: { type: :string, format: :date_time, nullable: true, description: 'End of the phase as date and time; the next phase starts at this moment' },
         enabled: { type: :boolean, description: 'Whether this phase is active' }
       },
       required: %w[id kind name enabled translations],

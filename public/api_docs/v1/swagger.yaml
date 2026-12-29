@@ -2314,11 +2314,15 @@ paths:
                     starts_at:
                       type: string
                       nullable: true
-                      description: Phase start date (YYYY-MM-DD)
+                      description: 'Start of the phase: a date (YYYY-MM-DD, midnight)
+                        or a date and time (YYYY-MM-DDTHH:MM, time zone of the instance
+                        unless an offset is given)'
                     ends_at:
                       type: string
                       nullable: true
-                      description: Phase end date (YYYY-MM-DD)
+                      description: 'End of the phase: a date (YYYY-MM-DD, midnight)
+                        or a date and time (YYYY-MM-DDTHH:MM, time zone of the instance
+                        unless an offset is given)'
                     enabled:
                       type: boolean
                       nullable: true
@@ -2504,11 +2508,15 @@ paths:
                       starts_at:
                         type: string
                         nullable: true
-                        description: Phase start date (YYYY-MM-DD)
+                        description: 'Start of the phase: a date (YYYY-MM-DD, midnight)
+                          or a date and time (YYYY-MM-DDTHH:MM, time zone of the instance
+                          unless an offset is given)'
                       ends_at:
                         type: string
                         nullable: true
-                        description: Phase end date (YYYY-MM-DD)
+                        description: 'End of the phase: a date (YYYY-MM-DD, midnight)
+                          or a date and time (YYYY-MM-DDTHH:MM, time zone of the instance
+                          unless an offset is given)'
                       enabled:
                         type: boolean
                         nullable: true
@@ -29790,12 +29798,14 @@ components:
           type: string
           format: date_time
           nullable: true
-          description: Phase start date
+          description: Start of the phase as date and time; midnight where only a
+            date was set
         ends_at:
           type: string
           format: date_time
           nullable: true
-          description: Phase end date
+          description: End of the phase as date and time; the next phase starts at
+            this moment
         enabled:
           type: boolean
           description: Whether this phase is active

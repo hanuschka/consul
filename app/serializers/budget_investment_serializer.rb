@@ -316,7 +316,7 @@ class BudgetInvestmentSerializer < BaseSerializer
       budget_data = {
         id: budget.id,
         name: budget.name,
-        phase: budget.phase,
+        phase: budget.current_phase&.kind || budget.phase,
         currency_symbol: budget.currency_symbol,
         voting_style: budget.voting_style,
         published: budget.published,

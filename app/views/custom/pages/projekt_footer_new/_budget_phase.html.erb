@@ -41,17 +41,17 @@
     <%# Nothing to see yet: the empty list of all lists, with the day the proposals begin,
         or the first stage where the budget collects none. %>
     <% accepting = @budget.phases.accepting %>
-    <% accepting_start = accepting.starts_at if accepting.enabled? || !@budget.not_started? %>
+    <% accepting_start = accepting.start_label(format: "%d. %B %Y") if accepting.enabled? || !@budget.not_started? %>
     <% first_stage = @budget.current_phase %>
     <%= render Resources::List::EmptyComponent.new(
           kind: :budget_informing,
           filtered: false,
           sentence: (if accepting_start.present?
                        t("custom.budgets.investments.index.informing.starts_on",
-                         date: I18n.l(accepting_start, format: :new_date_with_year))
+                         date: accepting_start)
                      elsif @budget.not_started?
                        t("custom.budgets.phase_head.starts",
-                         date: I18n.l(first_stage.starts_at, format: :new_date_with_year),
+                         date: first_stage.start_label(format: "%d. %B %Y"),
                          name: first_stage.name)
                      end)
         ) %>

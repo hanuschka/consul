@@ -69,12 +69,9 @@ class Budgets::Ballot::MineComponent < ApplicationComponent
                               mine: true)
     end
 
-    # The last day on which the choice can still change.
+    # The last day on which the choice can still change, with the time where the vote ends during it.
     def last_day
-      ends_at = budget.current_phase&.ends_at
-      return if ends_at.blank?
-
-      l((ends_at - 1.second).to_date, format: :long)
+      budget.current_phase&.end_label
     end
 
     def words(key, **options)

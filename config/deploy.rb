@@ -178,6 +178,22 @@ task :install_ruby do
   end
 end
 
+RVM_INSTALLER_URL = "https://raw.githubusercontent.com/rvm/rvm/6bfc9213c9d6914fe756f524eb034a403d51db81/binscripts/rvm-installer".freeze
+
+Rake::Task["rvm1:install:rvm"].clear_actions
+namespace :rvm1 do
+  namespace :install do
+    task :rvm do
+      on roles(fetch(:rvm1_roles, :all)) do
+        installer = "#{fetch(:rvm1_auto_script_path)}/rvm-installer.sh"
+        execute :mkdir, "-p", fetch(:rvm1_auto_script_path)
+        execute :curl, "-sSfL", RVM_INSTALLER_URL, "-o", installer
+        execute :bash, installer, "stable"
+      end
+    end
+  end
+end
+
 task :install_node do
   on roles(:app) do
     with rails_env: fetch(:rails_env) do

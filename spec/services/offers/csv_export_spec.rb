@@ -150,6 +150,54 @@ describe Offers::CsvExport do
       expect(original).to be_review_checked
     end
 
+    it "writes a group created in the administration as a column of its own and reads it back" do
+      rooms = create(:offer_category_group, name: "Raumart", required: true)
+      hall = create(:offer_category, group: rooms, name: "Saal")
+      seminar = create(:offer_category, group: rooms, name: "Seminarraum")
+      original = create(:offer, provider: provider, categories: [offer_type, north, hall])
+      original.update_columns(updated_at: 2.days.ago)
+
+      expect(parse(described_class.call(Offer.all)).first["Raumart"]).to eq "Saal"
+
+      content = edited_export(Offer.all) { |row| row["Raumart"] = "Seminarraum" }
+      result = Offers::CsvImport.call(content, author: admin)
+
+      expect(result.rows.map(&:status)).to eq [:updated]
+      expect(original.reload.categories).to match_array [offer_type, north, seminar]
+    end
+
+    it "names the column after the renamed group and still reads a file with its former name" do
+      original = create(:offer, provider: provider, categories: [offer_type, north])
+      original.update_columns(updated_at: 2.days.ago)
+      old_file = edited_export(Offer.all) { |row| row[column(:social_area)] = "Süd" }
+
+      north.group.update!(name: "Stadtteil")
+
+      expect(parse(described_class.call(Offer.all)).headers).to include("Stadtteil")
+      expect(parse(described_class.call(Offer.all)).headers).not_to include(column(:social_area))
+
+      result = Offers::CsvImport.call(old_file, author: admin)
+
+      expect(result.rows.map(&:status)).to eq [:updated]
+      expect(original.reload.categories).to match_array [offer_type, south]
+    end
+
+    it "keeps the values of a group whose column the file leaves out" do
+      children = create(:offer_category, :target_group, name: "Kinder")
+      original = create(:offer, provider: provider, categories: [offer_type, north, children])
+      table = parse(edited_export(Offer.all) { |row| row[column(:title)] = "Neuer Titel" })
+      without_group = CSV.generate(col_sep: ";") do |csv|
+        kept = table.headers - [column(:target_group)]
+        csv << kept
+        table.each { |row| csv << kept.map { |header| row[header] } }
+      end
+
+      result = Offers::CsvImport.call(without_group, author: admin)
+
+      expect(result.rows.map(&:status)).to eq [:updated]
+      expect(original.reload.categories).to match_array [offer_type, north, children]
+    end
+
     it "refuses a row whose ID belongs to no offer" do
       create_full_offer
 

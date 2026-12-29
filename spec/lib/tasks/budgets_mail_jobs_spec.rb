@@ -107,4 +107,39 @@ describe "Nightly budget jobs and their emails" do
       expect(budget.reload.phase).to eq "publishing_prices"
     end
   end
+
+  # Both jobs in the order of config/schedule.rb.
+  describe "the nights of a budget that counted as finished" do
+    let!(:leader) { investment(30) }
+    let!(:runner_up) { investment(20) }
+
+    before { budget.update_columns(phase: "finished", max_preselected: 1) }
+
+    def night
+      run("budgets:process_preselected_investments")
+      run("budgets:update_cached_current_phase")
+    end
+
+    it "preselects and mails once when its support phase ends" do
+      make_current("selecting")
+      expect { night }.not_to have_enqueued_mail
+
+      make_current("valuating")
+      expect { 2.times { night } }
+        .to have_enqueued_mail(Mailer, :budget_investment_preselected).with(leader).once
+        .and have_enqueued_mail(Mailer, :budget_investment_not_preselected).with(runner_up).once
+
+      expect(leader.reload).to be_preselected
+      expect(runner_up.reload).not_to be_preselected
+    end
+
+    it "sends no late mail when its support phase is already over" do
+      make_current("valuating")
+
+      expect { 2.times { night } }.not_to have_enqueued_mail
+
+      expect(budget.reload.phase).to eq "valuating"
+      expect(leader.reload).not_to be_preselected
+    end
+  end
 end

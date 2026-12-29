@@ -7,6 +7,7 @@ class DeficiencyReportsController < ApplicationController
   include DeficiencyReportsHelper
   include DeficiencyReportAiCategorization
   include Search
+  include OnBehalfOfAccountLinking
 
   before_action :ensure_submissions_open, only: [:new, :create]
   before_action :authenticate_user!, except: [:index, :show, :json_data, :blocked]
@@ -53,7 +54,9 @@ class DeficiencyReportsController < ApplicationController
       return
     end
 
-    @deficiency_reports = @deficiency_reports.send("sort_by_#{@current_order}").page(params[:page])
+    @deficiency_reports = @deficiency_reports.send("sort_by_#{@current_order}")
+                                             .preload(map_location: { card_image_attachment: :blob })
+                                             .page(params[:page])
 
     @deficiency_reports_map_pin_count = deficiency_report_map_locations_count(@deficiency_reports)
 
@@ -124,10 +127,16 @@ class DeficiencyReportsController < ApplicationController
       )
     )
 
+    @deficiency_report.recorded_by = current_user if @deficiency_report.on_behalf_of.present?
+
     categorize_with_ai(@deficiency_report)
 
-    if @deficiency_report.valid? && @deficiency_report.save
-      @deficiency_report.assign_default_responsible
+    if @deficiency_report.valid? && link_on_behalf_of_account(@deficiency_report) && @deficiency_report.save
+      if @deficiency_report.on_behalf_of.present?
+        @deficiency_report.assign_responsible_on_filing(current_user)
+      else
+        @deficiency_report.assign_default_responsible
+      end
       DeficiencyReports::SubmissionNotificationService.call(@deficiency_report)
       redirect_to deficiency_report_path(@deficiency_report), notice: t("custom.deficiency_reports.create.flash_success")
     else
@@ -183,7 +192,8 @@ class DeficiencyReportsController < ApplicationController
       image_url: image_url,
       image_ai_label_html: helpers.ai_image_label_html(@deficiency_report.image),
       image_credit_html: helpers.image_credit_html(@deficiency_report.image),
-      title: @deficiency_report.title
+      title: @deficiency_report.title,
+      card: helpers.map_popup_card(@deficiency_report)
     }.to_json
 
     respond_to do |format|
@@ -216,6 +226,8 @@ class DeficiencyReportsController < ApplicationController
                   :deficiency_report_category_id,
                   :deficiency_report_subcategory_id,
                   :notify_officer_about_new_comments,
+                  :on_behalf_of, :on_behalf_of_company_name, :on_behalf_of_email,
+                  :deficiency_report_intake_channel_id,
                   map_location_attributes: map_location_attributes,
                   documents_attributes: document_attributes,
                   image_attributes: image_attributes]
@@ -243,11 +255,16 @@ class DeficiencyReportsController < ApplicationController
   end
 
   def filter_by_selected_officer
-    if @selected_officer == 'current_user'
-      @deficiency_reports = @deficiency_reports.assigned_to_officer(current_user.deficiency_report_officer)
-    else
-      @deficiency_reports
-    end
+    return if @selected_officer != "current_user"
+    return if !officer_filter_available?
+
+    @deficiency_reports = @deficiency_reports.assigned_to_officer(current_user.deficiency_report_officer)
+  end
+
+  def officer_filter_available?
+    return false if current_user.blank?
+
+    current_user.deficiency_report_officer? || current_user.administrator?
   end
 
   def set_view

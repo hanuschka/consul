@@ -10,6 +10,20 @@ module SimilarContributionsCheck
       SimilarContributions::Scopes.enabled_for?(projekt_phase) && Ai::Settings.ai_available?
     end
 
+    # A draft an AI flow wrote carries the citizen's idea text. That flow
+    # publishes it itself, after the phase's criteria evaluation, which the
+    # check's own publish would skip; the draft is sent back to its form.
+    def ai_drafted?(resource)
+      resource.ai_idea_text.present?
+    end
+
+    def redirect_to_ai_flow(url)
+      respond_to do |format|
+        format.html { redirect_to url }
+        format.json { render json: { status: "failed", redirect_url: url } }
+      end
+    end
+
     # The contribution is parked as an unpublished draft so the job has a record
     # to write its status onto, and so the citizen's input -- uploads included --
     # survives until they publish or walk away.
@@ -53,11 +67,15 @@ module SimilarContributionsCheck
     # The AJAX submission consumed the invisible_captcha timestamp, so without
     # a fresh one the corrected resubmission from the same page would be
     # flagged as spam and redirected away.
+    #
+    # field_errors feeds the sheet form, which shows every error at its own
+    # field; errors_html stays for the forms that still show a summary.
     def similar_contributions_invalid_payload(resource)
       session[:invisible_captcha_timestamp] = Time.zone.now.iso8601
 
       {
         status: "invalid",
+        field_errors: UserResourceFormErrors.new(resource).to_h,
         errors_html: render_to_string(
           partial: "shared/form_errors_summary",
           locals: { resource: resource },
@@ -94,16 +112,16 @@ module SimilarContributionsCheck
 
       payload.merge(
         matches_count: matches.size,
-        html: similar_contributions_notice_html(matches, resource),
+        html: similar_contributions_notice_html(matches),
         decision_html: similar_contributions_decision_html(matches, resource)
       )
     end
 
-    def similar_contributions_notice_html(matches, resource)
+    def similar_contributions_notice_html(matches)
       return "" if matches.empty?
 
       render_to_string(
-        SimilarContributions::NoticeComponent.new(matches, resource: resource),
+        SimilarContributions::NoticeComponent.new(matches),
         layout: false
       )
     end

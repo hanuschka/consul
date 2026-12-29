@@ -3,6 +3,9 @@
 
   const REQUEST_TIMEOUT_MS = 15000;
   const PREFETCH_TIMEOUT_MS = 2000;
+  // Width a template preview is laid out at before it is scaled to its tile.
+  const PREVIEW_WIDTH = 900;
+  const RAIL_KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"];
 
   App.ContentBlockTemplatesSelector = {
     requests: {},
@@ -10,16 +13,105 @@
     lastRequestedSection: null,
     loadedPreviewIframes: new Set(),
     boundDialogClose: null,
+    resizeObserver: null,
+    savedListsObserver: null,
+    documentBound: false,
 
     initialize() {
-      $(document).on("click", ".js-content-block-templates-retry", this.handleRetry.bind(this));
+      if (!this.documentBound) {
+        $(document).on("click", ".js-content-block-templates-retry", this.handleRetry.bind(this));
+        $(document).on("keydown", ".js-content-block-templates-rail .js-tab", this.handleRailKeydown.bind(this));
+        this.documentBound = true;
+      }
 
       // "close" does not bubble, so the dialog's close is caught while it
       // captures; the stored handler keeps re-initialization from stacking.
       this.boundDialogClose = this.boundDialogClose || this.handleDialogClose.bind(this);
       document.addEventListener("close", this.boundDialogClose, true);
 
+      this.observeSize();
       this.schedulePrefetch();
+    },
+
+    // The tiles change width with the dialog, so the scale of the previews
+    // follows the container rather than the window.
+    observeSize() {
+      const container = this.getContainer()[0];
+
+      if (!container || !window.ResizeObserver) return
+
+      if (this.resizeObserver) this.resizeObserver.disconnect();
+
+      this.resizeObserver = new ResizeObserver(() => this.fitPreviews());
+      this.resizeObserver.observe(container);
+    },
+
+    // One zoom for the whole dialog: every tile of a panel has the same width.
+    fitPreviews() {
+      const container = this.getContainer()[0];
+
+      if (!container) return
+
+      const frame = container.querySelector(".shared-tabs-panel.is-active .custom-content-template--frame");
+
+      if (!frame || frame.clientWidth === 0) return
+
+      const dialog = container.closest("dialog") || container;
+      dialog.style.setProperty("--tpl-zoom", String(frame.clientWidth / PREVIEW_WIDTH));
+    },
+
+    // Arrow keys move through the rail and switch the panel with the focus,
+    // as a vertical tab list does; only the active tab is in the tab order.
+    handleRailKeydown(event) {
+      if (!RAIL_KEYS.includes(event.key)) return
+
+      const tabs = Array.from(event.currentTarget.closest(".js-tabs").querySelectorAll(".js-tab"));
+      const index = tabs.indexOf(event.currentTarget);
+      let next = index;
+
+      if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = tabs.length - 1;
+      else if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+      else next = (index + 1) % tabs.length;
+
+      event.preventDefault();
+      tabs[next].focus();
+      tabs[next].click();
+    },
+
+    syncRailTabindex($container) {
+      $container.find(".js-content-block-templates-rail .js-tab").each(function() {
+        this.setAttribute("tabindex", this.getAttribute("aria-selected") === "true" ? "0" : "-1");
+      });
+    },
+
+    // Creating or deleting a saved block changes its list in place; the
+    // count beside the rail entry follows the list.
+    observeSavedLists($container) {
+      if (this.savedListsObserver) this.savedListsObserver.disconnect();
+
+      if (!window.MutationObserver) return
+
+      this.savedListsObserver = new MutationObserver((records) => {
+        records.forEach((record) => this.updateSavedCount(record.target));
+      });
+
+      $container.find(".js-saved-content-blocks-list").each((_index, list) => {
+        this.savedListsObserver.observe(list, { childList: true });
+      });
+    },
+
+    updateSavedCount(list) {
+      const panel = list.closest(".shared-tabs-panel");
+
+      if (!panel) return
+
+      const tab = document.querySelector(`.js-tab[href="#${panel.id}"]`);
+      const countElement = tab && tab.querySelector(".custom-content-block-templates-selector--tab-count");
+
+      if (!countElement) return
+
+      countElement.textContent = list.querySelectorAll(".js-saved-content-block-item").length;
     },
 
     handleDialogClose(event) {
@@ -141,9 +233,11 @@
       this.restoreOrbitHeights($container);
 
       $container.find('.js-tabs').on('tabs:changed', () => this.handleTabsChanged($container));
+      this.observeSavedLists($container);
     },
 
     handleTabsChanged($container) {
+      this.syncRailTabindex($container);
       this.restoreOrbitHeights($container);
       this.hydrateActivePanel($container);
     },
@@ -159,6 +253,7 @@
 
       if (!activePanel) return
 
+      this.fitPreviews();
       App.Studio.ContentBlocks.MapEmbed.hydrateIn(activePanel);
       this.unloadPreviewIframes(activePanel);
       this.loadPreviewIframes(activePanel);

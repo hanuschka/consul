@@ -49,6 +49,7 @@ include MachineTranslatable
     preload(
       :translations,
       :image,
+      { map_location: { card_image_attachment: :blob }},
       { cover_video: { attachment_attachment: :blob } },
       :sentiment,
       :tags,
@@ -220,6 +221,36 @@ include MachineTranslatable
     return true if author_id == user.id
 
     author.official_level > 0 && (author.official_level == user.official_level)
+  end
+
+  # Until an admin accepts it, a proposal of a moderated phase stays with its
+  # author and staff: admins, moderators and the managers of its project.
+  # Lists leave pending proposals out for everybody instead (see base_selection);
+  # this answers for the pages and actions of one proposal.
+  def pending_acceptance_hidden_from?(user)
+    return false if admin_accepted?
+    return true if user.nil?
+    return false if author_id == user.id
+    return false if user.moderator?
+
+    projekt = projekt_phase&.projekt
+    !user.administrator? && !(projekt.present? && user.has_pm_permission_to?(:manage, projekt))
+  end
+
+  # The proposals a visitor finds on the profile of their author.
+  def self.listed_on_profile_of(author)
+    base_selection
+      .where(author_id: author.id)
+      .joins(:projekt_phase)
+      .merge(ProjektPhase.with_feature("form.anonimize_authors", "off"))
+  end
+
+  def self.for_summary
+    groups = Tag.category_names.sort + Geozone.names.sort
+
+    groups.index_with do |group|
+      search(group).published.admin_accepted.last_week.sort_by_confidence_score.limit(3)
+    end
   end
 
   def likes

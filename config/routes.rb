@@ -116,6 +116,7 @@ Rails.application.routes.draw do
   # poll stats and results scoped to question_answer
   get    "/polls/:poll_id/question_answers/:id/stats",     to: "polls/questions/answers#stats",      as: :stats_poll_question_answer
   get    "/polls/:poll_id/question_answers/:id/results",   to: "polls/questions/answers#results",    as: :results_poll_question_answer
+  get    "/polls/:poll_id/question_answers/:id/details",   to: "polls/questions/answers#details",    as: :details_poll_question_answer
 
   # csv details for poll questions
   get    "/polls/questions/:id/csv_answers_streets",       to: "polls/questions#csv_answers_streets", as: :polls_question_csv_answers_streets

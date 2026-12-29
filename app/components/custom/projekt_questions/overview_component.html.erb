@@ -1,0 +1,26 @@
+<ol class="dt-quiz-list" aria-label="<%= t("custom.projekts.projekt_questions.all_questions") %>">
+  <% questions.each_with_index do |question, index| %>
+    <li>
+      <%= link_to question_path(question), remote: true,
+                  class: "dt-quiz-list--row js-projekt-question-next#{" -done" if answered?(question)}" do %>
+        <span class="dt-quiz-list--number" aria-hidden="true"><%= index + 1 %></span>
+        <span class="dt-quiz-list--text">
+          <strong><%= question.title %></strong>
+          <% if facts(question).present? %>
+            <span><%= facts(question) %></span>
+          <% end %>
+        </span>
+        <% if current_user.present? %>
+          <span class="dt-quiz-list--state">
+            <% if answered?(question) %>
+              <i class="fas fa-check" aria-hidden="true"></i> <%= t("custom.projekts.projekt_questions.answered") %>
+            <% else %>
+              <%= t("custom.projekts.projekt_questions.state_open") %>
+            <% end %>
+          </span>
+        <% end %>
+        <i class="fas fa-chevron-right dt-quiz-list--arrow" aria-hidden="true"></i>
+      <% end %>
+    </li>
+  <% end %>
+</ol>

@@ -9,6 +9,7 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
     removedItemsStack: []
   },
   activeDialog: null,
+  dialogSession: 0,
   onSelectCallback: null,
   onCancelCallback: null,
   selectionConfirmed: false,
@@ -19,6 +20,7 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
     picture: 'image/*',
     document: ''
   },
+  emailUnsafeContentTypes: ['image/svg+xml'],
   uploadEndpoints: {
     picture: '/file_manager/images',
     document: '/file_manager/documents'
@@ -103,8 +105,9 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
     const $document = $(document);
 
     $document.on("click", ".js-file-upload-manager-dialog-close", this.closeDialog.bind(this));
-    $document.on("close", ".js-file-upload-manager-dialog", this.handleDialogClosed.bind(this));
-    $document.on("cancel", ".js-file-upload-manager-dialog", this.handleDialogCancel.bind(this));
+    // close and cancel do not bubble, so delegation needs the capture phase
+    document.addEventListener("close", this.handleDialogCloseEvent.bind(this), true);
+    document.addEventListener("cancel", this.handleDialogCancel.bind(this), true);
 
     $document.on("input", ".js-fm-filter-search", this.handleSearchChanged.bind(this));
     $document.on("change", ".js-fm-filter-extension, .js-fm-filter-size-min, .js-fm-filter-size-max, .js-fm-filter-created-from, .js-fm-filter-created-to, .js-fm-filter-updated-from, .js-fm-filter-updated-to", this.handleFilterChanged.bind(this));
@@ -128,7 +131,10 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
 
     $document.on("click", ".js-file-upload-manager-select", this.handleImageSelected.bind(this));
     $document.on("click", ".file-upload-manager-dialog--item", this.handleItemClick.bind(this));
+    $document.on("keydown", ".file-upload-manager-dialog--item", this.handleItemKeydown.bind(this));
     $document.on("click", ".js-file-upload-manager-pagination .pagination a", this.handleKaminariPaginationClick.bind(this));
+
+    document.addEventListener("error", this.handleThumbnailError.bind(this), true);
   },
 
   getDialogElement(type) {
@@ -155,6 +161,7 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
     this.onSelectCallback = onSelectCallback;
     this.onCancelCallback = onCancelCallback;
     this.selectionConfirmed = false;
+    this.dialogSession += 1;
 
     this.contentBlockId = contentBlockId;
     this.contentBlockWrapper = contentBlockWrapper;
@@ -248,8 +255,22 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
   },
 
   handleDialogCancel(e) {
+    if (e.target !== this.activeDialog) return;
+
     e.preventDefault();
     this.requestDialogClose();
+  },
+
+  handleDialogCloseEvent(e) {
+    if (e.target !== this.activeDialog) return;
+
+    this.handleDialogClosed();
+  },
+
+  // Requests started in an earlier opening must not touch the dialog's
+  // markup or counters once it has closed or been opened again.
+  isCurrentSession(session) {
+    return this.activeDialog !== null && session === this.dialogSession;
   },
 
   handleDialogClosed() {
@@ -521,16 +542,69 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
       this.state.selectedImage = item;
     }
 
+    const isSelected = this.state.selectedImage === item;
+
     this.resetSelectedImageItems()
-    item.classList.toggle("-selected", this.state.selectedImage === item)
+    item.classList.toggle("-selected", isSelected)
+    item.setAttribute("aria-pressed", String(isSelected));
 
     this.updateEditButtonVisibility();
     this.updateSelectButtonState();
   },
 
+  handleItemKeydown(e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+
+    e.preventDefault();
+    this.handleItemClick(e);
+  },
+
+  handleThumbnailError(event) {
+    const image = event.target;
+
+    if (!(image instanceof HTMLImageElement)) return;
+    if (!image.getAttribute("src")) return;
+
+    const item = image.closest(".file-upload-manager-dialog--item");
+    const dialog = image.closest(".js-file-upload-manager-dialog");
+
+    if (!item || !dialog) return;
+    if (item.classList.contains("-uploading")) return;
+
+    const template = dialog.querySelector(".js-file-upload-manager-placeholder-template");
+
+    if (!template) return;
+
+    image.replaceWith(template.content.cloneNode(true));
+    this.markItemWithoutPreview(item);
+  },
+
+  markItemWithoutPreview(item) {
+    item.dataset.previewable = "false";
+    item.classList.add("-no-preview");
+
+    if (this.state.selectedImage === item) {
+      this.updateEditButtonVisibility();
+      this.updateSelectButtonState();
+    }
+  },
+
+  isPreviewable(item) {
+    return item.dataset.previewable !== "false";
+  },
+
+  isSelectable(item) {
+    if (!this.isPreviewable(item)) return false;
+    if (!this.emailOrigin()) return true;
+
+    return !this.emailUnsafeContentTypes.includes(item.dataset.contentType);
+  },
+
   resetSelectedImageItems() {
     if (this.activeDialog) {
-      this.$q(".file-upload-manager-dialog--item.-selected").removeClass("-selected");
+      this.$q(".file-upload-manager-dialog--item.-selected")
+        .removeClass("-selected")
+        .attr("aria-pressed", "false");
     }
   },
 
@@ -559,25 +633,44 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
   },
 
   async fetchImageItems() {
+    const session = this.dialogSession;
+
     this.state.isLoading = true;
     this.showLoadingOverlay();
+    this.toggleListError(false);
 
     this._fetchPromise = (async () => {
       try {
         const response = await this.fetchImageData();
+
+        if (!response.ok) throw new Error(`File list request failed with ${response.status}`);
+
         const html = await response.text();
+
+        if (!this.isCurrentSession(session)) return;
+
         const dialogBody = this.q('.js-file-upload-manager-dialog--body');
         dialogBody.innerHTML = html;
       } catch (error) {
         console.error('Error fetching files:', error);
-        alert('Fehler beim Laden der Dateien');
+
+        if (!this.isCurrentSession(session)) return;
+
+        this.$q(".js-file-upload-manager-grid, .js-file-upload-manager-pagination").empty();
+        this.toggleListError(true);
       } finally {
-        this.state.isLoading = false;
-        this.hideLoadingOverlay();
+        if (this.isCurrentSession(session)) {
+          this.state.isLoading = false;
+          this.hideLoadingOverlay();
+        }
       }
     })();
 
     await this._fetchPromise;
+  },
+
+  toggleListError(isVisible) {
+    this.q(".js-file-upload-manager-list-error").hidden = !isVisible;
   },
 
   showLoadingOverlay() {
@@ -622,8 +715,10 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
     });
   },
 
-  handleUploadError(uploadItemId, errorMessage) {
+  handleUploadError(uploadItemId, errorMessage, session) {
     alert(errorMessage);
+
+    if (!this.isCurrentSession(session)) return;
 
     const uploadingItem = this.q(`[data-id="${uploadItemId}"]`);
     uploadingItem.remove();
@@ -641,12 +736,14 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
     }
 
     const csrfToken = $('meta[name="csrf-token"]').attr('content');
+    const session = this.dialogSession;
+    const { contentBlockId, contentBlockWrapper } = this;
 
     this.incrementUploadingCount();
 
-    if (this.contentBlockId && this.contentBlockWrapper) {
-      App.Studio.ContentBlocks.SimpleEditMode.ImageEdit.incrementImageLoadingCount(this.contentBlockId);
-      App.Studio.ContentBlocks.SimpleEditMode.toggleLockSaveCancel(this.contentBlockWrapper, true);
+    if (contentBlockId && contentBlockWrapper) {
+      App.Studio.ContentBlocks.SimpleEditMode.ImageEdit.incrementImageLoadingCount(contentBlockId);
+      App.Studio.ContentBlocks.SimpleEditMode.toggleLockSaveCancel(contentBlockWrapper, true);
     }
 
     fetch(this.uploadEndpoints[this.state.type], {
@@ -659,33 +756,39 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
       .then(response => response.json())
       .then(resp => {
         if (resp.error) {
-          this.handleUploadError(uploadItemId, resp.error.message);
-        } else {
+          this.handleUploadError(uploadItemId, resp.error.message, session);
+        } else if (this.isCurrentSession(session)) {
           this.updateUploadItemWithData(uploadItemId, resp);
           this.fetchAndUpdatePagination()
         }
       })
       .catch(error => {
         console.error('Error uploading file:', error);
-        this.handleUploadError(uploadItemId, 'Fehler beim Hochladen der Datei');
+        this.handleUploadError(uploadItemId, 'Fehler beim Hochladen der Datei', session);
       })
       .finally(() => {
-        this.decrementUploadingCount();
+        if (this.isCurrentSession(session)) {
+          this.decrementUploadingCount();
+        }
 
-        if (this.contentBlockId && this.contentBlockWrapper) {
-          App.Studio.ContentBlocks.SimpleEditMode.ImageEdit.decrementImageLoadingCount(this.contentBlockId);
-
-          const loadingState = App.Studio.ContentBlocks.SimpleEditMode.ImageEdit.contentBlockImageLoadingState;
-          if (loadingState[this.contentBlockId] <= 0) {
-            App.Studio.ContentBlocks.SimpleEditMode.toggleLockSaveCancel(this.contentBlockWrapper, false);
-          }
+        // The block was locked for this upload, so it is released even when
+        // the dialog has closed in the meantime.
+        if (contentBlockId && contentBlockWrapper) {
+          App.Studio.ContentBlocks.SimpleEditMode.ImageEdit.releaseImageLoading(contentBlockWrapper, contentBlockId);
         }
       });
   },
 
   async fetchAndUpdatePagination() {
+    const session = this.dialogSession;
     const response = await this.fetchImageData({ pagination_only: "true"});
+
+    if (!response.ok) return;
+
     const html = await response.text();
+
+    if (!this.isCurrentSession(session)) return;
+
     this.$q(".js-file-upload-manager-pagination").replaceWith(html);
   },
 
@@ -711,7 +814,9 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
 
     const fullsizeBtn = this.q(".js-file-upload-manager-fullsize");
     if (fullsizeBtn) {
-      const hasFullsizeUrl = hasSelection && !!this.state.selectedImage.dataset.url;
+      const hasFullsizeUrl = hasSelection &&
+        !!this.state.selectedImage.dataset.url &&
+        this.isPreviewable(this.state.selectedImage);
       fullsizeBtn.style.display = hasFullsizeUrl ? 'block' : 'none';
     }
   },
@@ -721,8 +826,9 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
     if (selectBtn) {
       const hasSelection = this.state.selectedImage !== null;
       const isChosenUploading = this.state.selectedImage && this.state.selectedImage.classList.contains('-uploading');
+      const isChosenUnselectable = hasSelection && !this.isSelectable(this.state.selectedImage);
 
-      selectBtn.disabled = !hasSelection || isChosenUploading;
+      selectBtn.disabled = !hasSelection || isChosenUploading || isChosenUnselectable;
     }
   },
 
@@ -773,6 +879,8 @@ App.Studio.ContentBlocks.SimpleEditMode.FileManagerDialog = {
           'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         }
       });
+
+      if (!response.ok) throw new Error(`File info request failed with ${response.status}`);
 
       contentContainer.innerHTML = await response.text();
     } catch (error) {

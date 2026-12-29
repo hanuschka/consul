@@ -45,8 +45,9 @@ class IdeaManagement::IdeasController < IdeaManagement::BaseController
 
   def update
     @idea = Idea.find(params[:id])
+    saved = Ideas::OfficialAnswerNotifier.call(@idea) { @idea.update(idea_params) }
 
-    if @idea.update(idea_params)
+    if saved
       notify_new_officer(@idea)
 
       redirect_to idea_management_ideas_path, notice: t("custom.admin.ideas.update.success_notice")

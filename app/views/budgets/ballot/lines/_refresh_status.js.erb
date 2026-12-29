@@ -1,0 +1,39 @@
+<%# The status of the ballot above the list and the own votes in the sheet (new design of the
+    projekt page). The status is handed to its script, which lets the vote arrive before it
+    shows the new state (custom/ballot_status.js). The button that opens the sheet stays where
+    it is, so the focus finds its way back; only its count and the figures beside it are redrawn. %>
+<% if @ballot.present? && @heading.present? %>
+  <% done = action_name == "create" ? "given" : "taken" %>
+  (function() {
+    if (!$("#ballot_status").length) { return; }
+
+    var status = $("<%= j render(Budgets::Ballot::StatusComponent.new(@ballot, @heading)) %>");
+
+    App.BallotStatus.refresh({
+      figures: status.find("#ballot_status_figures")[0],
+      count: status.find("#ballot_status_count")[0],
+      note: "<%= raw j(t("custom.budgets.ballot_status.note.#{done}", title: @investment.title)) %>",
+      noteShort: "<%= raw j(t("custom.budgets.ballot_status.note.#{done}_short")) %>",
+      live: "<%= raw j(t("custom.budgets.ballot_status.live.#{done}", title: @investment.title)) %>"
+    });
+
+    $("#ballot_sheet_list").html("<%= j render(Budgets::Ballot::MineComponent.new(@ballot, @heading, investment_ids: @investment_ids)) %>");
+
+    // A vote taken back in the own votes takes its button along: the focus stays where it was,
+    // in the sheet on its button to close, in the card of the side column on its first line.
+    var sheet = document.getElementById("ballot_sheet");
+    if (sheet && sheet.open) {
+      if (!sheet.contains(document.activeElement)) {
+        $(sheet).find(".js-shared-modal-close").trigger("focus");
+      }
+    }
+    <% if params[:mine].present? %>
+      else {
+        var line = $(".ballot-mine-card .ballot-mine--count, .ballot-mine-card .ballot-mine--empty").first();
+        if (line.is(":visible")) {
+          line.attr("tabindex", "-1").trigger("focus");
+        }
+      }
+    <% end %>
+  })();
+<% end %>

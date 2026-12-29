@@ -62,7 +62,7 @@ module PdfServices
         pdf.move_down 12
         pdf.indent(15) do
           pdf.formatted_text [
-            { text: "#{@report.categories.size} ", size: 16, styles: [:bold], color: "1a5490" },
+            { text: "#{@report.topics_count} ", size: 16, styles: [:bold], color: "1a5490" },
             { text: "#{I18n.t("custom.ai_stats.topic_clustering.category_groups")}    ", size: 11, color: "4a5568" },
             { text: "#{@report.resources_count} ", size: 16, styles: [:bold], color: "1a5490" },
             { text: I18n.t("custom.ai_stats.topic_clustering.resources"), size: 11, color: "4a5568" }

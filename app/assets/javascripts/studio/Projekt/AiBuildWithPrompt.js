@@ -2,12 +2,19 @@
   "use strict";
 
   App.Studio.Projekt.AiBuildWithPrompt = {
+    initialized: false,
+
     initialize() {
+      if (this.initialized) return;
+
       const $document = $(document);
 
       $document.on("click", ".js-projekt-prompt-trigger", this.handlePromptTrigger.bind(this));
       $document.on("click", ".js-projekt-prompt-submit", this.handleSubmit.bind(this));
       $document.on("click", ".js-projekt-prompt-cancel", this.handleCancel.bind(this));
+      $document.on("input", ".js-projekt-prompt-input", this.clearError.bind(this));
+
+      this.initialized = true;
     },
 
     handlePromptTrigger(e) {
@@ -26,7 +33,8 @@
       const prompt = $(".js-projekt-prompt-input").val().trim();
 
       if (!prompt) {
-        alert("Bitte geben Sie einen Prompt ein.");
+        $(".js-projekt-prompt-error").prop("hidden", false);
+        $(".js-projekt-prompt-input").addClass("-error").trigger("focus");
         return;
       }
 
@@ -36,6 +44,11 @@
     handleCancel(e) {
       e.preventDefault();
       this.resetForm();
+    },
+
+    clearError() {
+      $(".js-projekt-prompt-error").prop("hidden", true);
+      $(".js-projekt-prompt-input").removeClass("-error");
     },
 
     generateContentFromPrompt(prompt) {
@@ -134,6 +147,7 @@
 
     resetForm() {
       $(".js-projekt-prompt-input").val('');
+      this.clearError();
       $(".js-projekt-start-with-prompt-form").hide();
       $(".js-projekt-content-start-buttons").show();
       $(".js-content-start-section--title").show();

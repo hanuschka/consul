@@ -1,50 +1,36 @@
 <% if Setting.new_design_enabled? %>
-  <main>
+  <main class="dt-detail proposal-dashboard">
     <div class="flex-layout">
       <div class="main-column">
-        <div class="margin-bottom">
-          <%= back_link_to(proposal_dashboard_path(@proposal)) %>
+        <%= render Proposals::DashboardHeadComponent.new(
+              proposal: @proposal, title: t("custom.proposals.dashboard.polls.title")
+            ) do %>
+          <%= render_custom_block("proposals_dashboard_polls_welcome_text", default_content: t("custom.proposals.dashboard.default_welcome_text_html")) %>
+        <% end %>
+
+        <div class="dt-dashboard-listhead">
+          <h2 class="dt-dashboard-listhead--title">
+            <%= t("custom.proposals.dashboard.polls.list_title", count: @polls.size) %>
+          </h2>
+          <%= link_to t("dashboard.polls.index.create"),
+                new_proposal_dashboard_poll_path(proposal), class: "button" %>
         </div>
 
-        <h1>
-          <%= t("polls.index.title") %>
-        </h1>
-
-        <p class="margin-bottom">
-        <%= render_custom_block("proposals_dashboard_polls_welcome_text", default_content: t("custom.proposals.dashboard.default_welcome_text_html")) %>
-        </p>
-      </div>
-    </div>
-    <div class="flex-layout">
-      <div class="main-column">
-        <div class="margin-bottom-50">
-          <%= render ResourcePage::BannerComponent.new(resource: @proposal, heading_level: :h2) %>
-        </div>
-
-        <%= render Resources::List::BaseComponent.new(
-          title: "#{t("polls.index.title")} (#{@polls.size})",
-          empty_text: t("custom.polls.index.empty_list_text")
-        ) do |c| %>
-          <% c.with_toolbar %>
-
-          <% if @polls.present? %>
-            <% c.with_items do %>
-              <% @polls.each do |poll| %>
-                <%= render Polls::ListItemComponent.new(poll: poll) %>
-              <% end %>
+        <% if @polls.present? %>
+          <ul class="no-ul-style dt-dashboard-polls">
+            <% @polls.each do |poll| %>
+              <%= render Proposals::DashboardPollComponent.new(poll: poll, proposal: proposal) %>
             <% end %>
-          <% end %>
+          </ul>
+        <% else %>
+          <%= render Resources::List::EmptyComponent.new(
+                text: t("custom.proposals.dashboard.polls.empty_title"),
+                sentence: t("custom.proposals.dashboard.polls.empty_text"),
+                icon: "vote-yea"
+              ) %>
         <% end %>
       </div>
-
-      <aside class="sidebar">
-        <%= render Shared::SidebarCardComponent.new(title: "Autor", icon_name: "user") do |c| %>
-          <%= link_to t("dashboard.polls.index.create"),
-            new_proposal_dashboard_poll_path(proposal),
-            class: "button expanded"
-          %>
-      <% end %>
-      </aside>
+      <div class="sidebar-placeholder"></div>
     </div>
   </main>
 <% else %>

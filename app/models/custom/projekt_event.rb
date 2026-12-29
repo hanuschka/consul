@@ -43,6 +43,29 @@ class ProjektEvent < ApplicationRecord
     joins(projekt_phase: :projekt).merge(Projekt.activated).merge(ProjektPhase.active)
   }
 
+  # The events whose title, description or place holds every word of the terms, in any
+  # language they are written in.
+  def self.search(terms)
+    terms.to_s.split.uniq.first(10).inject(all) do |events, word|
+      pattern = "%#{sanitize_sql_like(word)}%"
+      events.where(id: ProjektEvent::Translation.where(
+        "title ILIKE :pattern OR description ILIKE :pattern OR location ILIKE :pattern", pattern: pattern
+      ).select(:projekt_event_id))
+    end
+  end
+
+  FILTERS = %w[incoming all past].freeze
+
+  # The filter a list of events opens on (the overview and the project page): what is
+  # coming; with nothing coming all events instead of an empty list (Tobias, 06.12.2026).
+  # Who chooses a filter on purpose gets it, also "Kommende" without anything coming.
+  def self.list_filter(events, chosen)
+    return chosen if FILTERS.include?(chosen)
+    return "all" if events.sort_by_incoming.none? && events.exists?
+
+    FILTERS.first
+  end
+
   def started?
     datetime.present? && datetime <= Time.zone.now
   end

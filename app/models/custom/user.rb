@@ -8,6 +8,8 @@ User.class_eval do
   include Imageable
   has_one_attached :background_image
 
+  BACKGROUND_IMAGE_CONTENT_TYPES = %w[image/jpeg image/png image/gif image/webp].freeze
+
   SORTING_OPTIONS = { id: "id", name: "username", email: "email", city_name: "city_name",
     created_at: "created_at", verified_at: "verified_at" }.freeze
 
@@ -46,13 +48,14 @@ User.class_eval do
   before_validation :strip_whitespace
 
   before_create :set_default_privacy_settings_to_false, if: :gdpr_conformity?
-  after_create :attempt_verification, if: -> { Setting["feature.melderegister"].present? }
+  after_create :attempt_verification_after_registration, if: -> { Setting["feature.melderegister"].present? }
   after_create :take_votes_from_erased_user
   after_create -> { update_column(:geozone_id, geozone_with_plz&.id) }
   after_create :assign_individual_group_values_based_on_email_pattern
   after_create :assign_individual_group_values_based_on_auto_join_emails
   after_create :assign_offer_providers_based_on_auto_join_emails
   after_create :fulfill_pending_role_assignments
+  after_save :move_unregistered_newsletter_subscription, if: :saved_change_to_confirmed_email?
 
   has_many :projekts, -> { with_hidden }, foreign_key: :author_id, inverse_of: :author
   has_many :projekt_imports, dependent: :destroy
@@ -113,6 +116,7 @@ User.class_eval do
   validates :terms_general, acceptance: { allow_nil: false }, on: :create
 
   validate :only_one_system_user, if: :system_user?
+  validate :background_image_content_type, if: -> { attachment_changes["background_image"].present? }
 
   class << self
     def order_filter(params)
@@ -190,6 +194,13 @@ User.class_eval do
     return if User.where(system_user: true).where.not(id: id).none?
 
     errors.add(:system_user, :taken)
+  end
+
+  def background_image_content_type
+    return unless background_image.attached?
+    return if BACKGROUND_IMAGE_CONTENT_TYPES.include?(background_image.content_type)
+
+    errors.add(:background_image, :invalid_content_type)
   end
 
   def validate_registered_address?
@@ -389,8 +400,10 @@ User.class_eval do
     return if organization?
 
     initially_verified = verified?
-    unverify!
-    verification_attempt_successful = attempt_verification
+    verification_attempt_successful = transaction do
+      unverify!
+      attempt_verification
+    end
 
     if initially_verified && !verification_attempt_successful
       NotificationServices::UserReverificationFailedNotifier.call(id)
@@ -534,6 +547,12 @@ User.class_eval do
       verify!
     end
 
+    def attempt_verification_after_registration
+      attempt_verification
+    rescue RemoteCensusApi::Unavailable
+      false
+    end
+
     def census_data
       RemoteCensusApi.new.call(first_name: first_name,
                                last_name: last_name,
@@ -644,5 +663,14 @@ User.class_eval do
       PendingRoleAssignment.for_email(email).find_each do |pending|
         pending.fulfill!(self)
       end
+    end
+
+    def saved_change_to_confirmed_email?
+      confirmed? && email.present? && !guest? &&
+        (saved_change_to_confirmed_at? || saved_change_to_email?)
+    end
+
+    def move_unregistered_newsletter_subscription
+      UnregisteredNewsletterSubscribers::MoveToAccount.call(self)
     end
 end

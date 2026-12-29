@@ -17,6 +17,16 @@ FactoryBot.define do
     trait :map_points do
       votation_type { VotationType.new(vote_type: :map_points, max_votes: 3) }
     end
+
+    trait :matrix do
+      votation_type { VotationType.new(vote_type: :matrix, max_votes: 1) }
+    end
+  end
+
+  factory :poll_question_row, class: "Poll::Question::Row" do
+    question { create(:poll_question, :matrix) }
+    sequence(:title) { |n| "Row #{n}" }
+    sequence(:given_order) { |n| n }
   end
 
   factory :poll_question_answer, class: "Poll::Question::Answer" do

@@ -1,8 +1,35 @@
-<iframe
-  src="<%= Setting["extended_feature.gdpr.two_click_iframe_solution"].present? ? "" : VideoUtils.embed_url(@url) %>"
-  data-src="<%= Setting["extended_feature.gdpr.two_click_iframe_solution"].present? ? VideoUtils.embed_url(@url) : "" %>"
-  frameborder="0"
-  allow="<%= allow_attribute %>"
-  class="external-video-player"
-  allowfullscreen>
-</iframe>
+<% if preview? %>
+  <div class="<%= field_classes %>">
+    <% if two_click? %>
+      <div class="dt-video-consent iframe-explainer js-iframe-consent-explainer">
+        <svg class="dt-video-play" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <circle cx="24" cy="24" r="24" />
+          <path d="M19.5 15l15 9-15 9z" />
+        </svg>
+        <p class="dt-video-name"><%= name %></p>
+        <p class="dt-video-text"><%= t("shared.two_click_iframes.explainer_text") %></p>
+        <button type="button" class="dt-video-button js-iframe-consent-button">
+          <%= t("custom.shared.external_video.load") %>
+        </button>
+      </div>
+    <% end %>
+    <iframe
+      src="<%= two_click? ? "" : VideoUtils.embed_url(@url) %>"
+      data-src="<%= two_click? ? VideoUtils.embed_url(@url) : "" %>"
+      title="<%= name %>"
+      frameborder="0"
+      allow="<%= allow_attribute %>"
+      class="external-video-player"
+      allowfullscreen>
+    </iframe>
+  </div>
+<% else %>
+  <iframe
+    src="<%= two_click? ? "" : VideoUtils.embed_url(@url) %>"
+    data-src="<%= two_click? ? VideoUtils.embed_url(@url) : "" %>"
+    frameborder="0"
+    allow="<%= allow_attribute %>"
+    class="external-video-player"
+    allowfullscreen>
+  </iframe>
+<% end %>

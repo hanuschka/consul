@@ -1,6 +1,9 @@
 <% scope = "custom.deficiency_reports.mailers.management_report" %>
 <% period = "#{l(@management_report.period_start, format: "%d.%m.%Y")} – #{l(@management_report.period_end, format: "%d.%m.%Y")}" %>
-<% figure_blocks = @management_report.building_blocks.map { |block| [block, @management_report.figure_rows(block)] }.reject { |_block, rows| rows.empty? } %>
+<% font = "font-family: 'Open Sans','Helvetica Neue',arial,sans-serif;" %>
+<% key_figures = @management_report.key_figures %>
+<% distribution_blocks = @management_report.building_blocks & DeficiencyReport::ManagementReport::DISTRIBUTION_BLOCKS %>
+<% notable_items = @management_report.building_blocks.include?("notable_items") ? @management_report.figure_rows("notable_items") : [] %>
 <td style="padding-bottom: 20px; padding-left: 10px;">
 
   <p style="font-family: 'Open Sans','Helvetica Neue',arial,sans-serif;font-size: 14px;font-weight: normal;line-height: 24px;">
@@ -15,21 +18,72 @@
     <%= t("#{scope}.intro", name: @management_report.profile_name, period: period) %>
   </p>
 
-  <% if figure_blocks.any? %>
-    <h2 style="font-family: 'Open Sans','Helvetica Neue',arial,sans-serif;font-size: 16px;font-weight: bold;line-height: 24px;margin: 24px 0 8px;">
+  <% if key_figures.any? %>
+    <h2 style="<%= font %>font-size: 16px;font-weight: bold;line-height: 24px;margin: 24px 0 8px;">
       <%= t("#{scope}.figures_title") %>
     </h2>
 
-    <% figure_blocks.each do |building_block, rows| %>
-      <h3 style="font-family: 'Open Sans','Helvetica Neue',arial,sans-serif;font-size: 14px;font-weight: bold;line-height: 24px;margin: 16px 0 4px;">
-        <%= t("adm.deficiency_reports.management_reports.sections.#{building_block}") %>
-      </h3>
-      <ul style="font-family: 'Open Sans','Helvetica Neue',arial,sans-serif;font-size: 14px;font-weight: normal;line-height: 24px;margin: 0 0 16px;padding-left: 20px;">
-        <% rows.each do |row| %>
-          <li><%= "#{row[:label]}: #{row[:value]}" %></li>
-        <% end %>
-      </ul>
-    <% end %>
+    <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
+      <% key_figures.each_slice(2) do |figures| %>
+        <tr>
+          <% figures.each do |figure| %>
+            <td width="50%" valign="top" style="padding: 0 8px 8px 0;">
+              <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td bgcolor="#f6f7fa" style="<%= font %>background-color: #f6f7fa;border-left: 3px solid <%= figure[:warning] ? "#b91c1c" : "#2c3e6b" %>;padding: 10px 14px;">
+                    <span style="font-size: 24px;font-weight: bold;line-height: 30px;color: <%= figure[:warning] ? "#b91c1c" : "#2c3e6b" %>;"><%= figure[:value] %></span><br>
+                    <span style="font-size: 13px;line-height: 18px;color: #595959;"><%= figure[:label] %></span>
+                    <% if figure[:change] %>
+                      <br><span style="font-size: 12px;line-height: 18px;color: #595959;"><%= figure[:change] %></span>
+                    <% end %>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </table>
+  <% end %>
+
+  <% distribution_blocks.each do |building_block| %>
+    <% rows = @management_report.bar_rows(building_block) %>
+    <% next if rows.empty? %>
+
+    <h3 style="<%= font %>font-size: 14px;font-weight: bold;line-height: 24px;margin: 20px 0 4px;">
+      <%= t("adm.deficiency_reports.management_reports.sections.#{building_block}") %>
+    </h3>
+    <table width="100%" border="0" cellpadding="0" cellspacing="0" style="<%= font %>font-size: 14px;line-height: 20px;">
+      <% rows.each do |row| %>
+        <tr>
+          <td width="45%" style="padding: 4px 12px 4px 0;"><%= row[:label] %></td>
+          <td style="padding: 4px 0;">
+            <% if row[:percent].positive? %>
+              <table role="presentation" width="<%= row[:percent] %>%" border="0" cellpadding="0" cellspacing="0">
+                <tr><td bgcolor="#2c3e6b" height="8" style="background-color: #2c3e6b;height: 8px;font-size: 0;line-height: 0;">&nbsp;</td></tr>
+              </table>
+            <% end %>
+          </td>
+          <td width="48" align="right" style="padding: 4px 8px 4px 12px;font-weight: bold;"><%= row[:value] %></td>
+        </tr>
+      <% end %>
+    </table>
+  <% end %>
+
+  <% if notable_items.any? %>
+    <h3 style="<%= font %>font-size: 14px;font-weight: bold;line-height: 24px;margin: 20px 0 4px;">
+      <%= t("adm.deficiency_reports.management_reports.sections.notable_items") %>
+    </h3>
+    <table width="100%" border="0" cellpadding="0" cellspacing="0" style="<%= font %>font-size: 14px;line-height: 20px;">
+      <% notable_items.each do |row| %>
+        <tr>
+          <td style="padding: 6px 8px 6px 0;border-bottom: 1px solid #e2e5ec;">
+            <%= row[:label] %><br>
+            <span style="font-size: 13px;color: #595959;"><%= row[:value] %></span>
+          </td>
+        </tr>
+      <% end %>
+    </table>
   <% end %>
 
   <p style="font-family: 'Open Sans','Helvetica Neue',arial,sans-serif;font-size: 14px;font-weight: normal;line-height: 24px;">
@@ -37,13 +91,18 @@
   </p>
 
   <% if @user.present? %>
-    <p style="font-family: 'Open Sans','Helvetica Neue',arial,sans-serif;font-size: 14px;font-weight: normal;line-height: 24px;">
-      <%= link_to t("#{scope}.adm_link_text"),
-                  adm_deficiency_reports_management_report_url(@management_report), target: "_blank" %>
-    </p>
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin: 16px 0 20px;">
+      <tr>
+        <td bgcolor="#2c3e6b" style="background-color: #2c3e6b;border-radius: 4px;">
+          <%= link_to t("#{scope}.adm_link_text"),
+                      adm_deficiency_reports_management_report_url(@management_report), target: "_blank",
+                      style: "#{font}display: inline-block;padding: 11px 20px;font-size: 14px;font-weight: bold;color: #ffffff;text-decoration: none;" %>
+        </td>
+      </tr>
+    </table>
   <% end %>
 
-  <p style="font-family: 'Open Sans','Helvetica Neue',arial,sans-serif;font-size: 12px;font-weight: normal;line-height: 18px;color: #595959;">
+  <p style="font-family: 'Open Sans','Helvetica Neue',arial,sans-serif;font-size: 14px;font-weight: normal;line-height: 21px;color: #595959;">
     <%= t("#{scope}.ai_notice") %><br>
     <%= t("#{scope}.internal_notice") %>
   </p>

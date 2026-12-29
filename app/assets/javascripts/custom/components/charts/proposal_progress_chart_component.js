@@ -44,20 +44,35 @@
       });
     },
 
+    // The colours of the lines: the ones the page names (--dt-chart-progress,
+    // --dt-chart-success, --dt-chart-goal on the card of the chart), else the fixed ones.
+    colors(container) {
+      const style = window.getComputedStyle(container);
+      const named = (name) => style.getPropertyValue(name).trim();
+
+      return {
+        progress: named("--dt-chart-progress") || this.PROGRESS_COLOR,
+        success: named("--dt-chart-success") || this.SUCCESS_COLOR,
+        goal: named("--dt-chart-goal") || this.GOAL_COLOR,
+        themed: named("--dt-chart-progress") !== ""
+      };
+    },
+
     draw(container, series) {
       const keys = this.sortedKeys(series);
+      const colors = this.colors(container);
       const goals = series.goals.map((goal) => ({ value: goal.required_supports, text: goal.title }));
       const chartConfig = {
         type: "line",
         data: {
           labels: keys.map((key) => this.formatLabel(container, key)),
           datasets: [
-            this.progressDataset(container, keys, series),
-            this.successDataset(container, keys, series)
+            this.progressDataset(container, keys, series, colors),
+            this.successDataset(container, keys, series, colors)
           ]
         },
         options: this.chartOptions(container, keys, series, goals),
-        plugins: [this.goalLinesPlugin(goals)]
+        plugins: [this.goalLinesPlugin(goals, colors)]
       };
 
       App.ChartLoadingPlaceholder.markWhenRendered(chartConfig, container);
@@ -87,16 +102,16 @@
       return 0;
     },
 
-    progressDataset(container, keys, series) {
+    progressDataset(container, keys, series, colors) {
       const pointColors = keys.map((key) => {
-        return this.hasKey(series.achievements, key) ? this.ACHIEVEMENT_COLOR : this.PROGRESS_COLOR;
+        return this.hasKey(series.achievements, key) ? this.ACHIEVEMENT_COLOR : colors.progress;
       });
 
       return {
         label: container.dataset.proposalGraphProgressLabel,
         data: this.valuesFor(keys, series.progress),
-        borderColor: this.PROGRESS_COLOR,
-        backgroundColor: this.PROGRESS_COLOR,
+        borderColor: colors.progress,
+        backgroundColor: colors.progress,
         pointBackgroundColor: pointColors,
         pointBorderColor: pointColors,
         pointRadius: keys.map((key) => (this.hasKey(series.achievements, key) ? 5 : 2.5)),
@@ -106,13 +121,15 @@
       };
     },
 
-    successDataset(container, keys, series) {
+    successDataset(container, keys, series, colors) {
       return {
         label: container.dataset.proposalGraphSuccessLabel,
         data: this.valuesFor(keys, series.success),
-        borderColor: this.SUCCESS_COLOR,
-        backgroundColor: this.SUCCESS_COLOR,
-        pointRadius: 2.5,
+        borderColor: colors.success,
+        backgroundColor: colors.success,
+        // Where the page names the colours the ideal line is dashed: not the colour alone tells the two apart.
+        borderDash: colors.themed ? [6, 4] : [],
+        pointRadius: colors.themed ? 0 : 2.5,
         borderWidth: 2,
         tension: 0,
         spanGaps: true
@@ -189,20 +206,20 @@
       return label;
     },
 
-    goalLinesPlugin(goals) {
+    goalLinesPlugin(goals, colors) {
       return {
         id: "proposalGoalLines",
-        afterDatasetsDraw: (chart) => this.drawGoalLines(chart, goals)
+        afterDatasetsDraw: (chart) => this.drawGoalLines(chart, goals, colors)
       };
     },
 
-    drawGoalLines(chart, goals) {
+    drawGoalLines(chart, goals, colors) {
       const context = chart.ctx;
       const area = chart.chartArea;
 
       context.save();
-      context.strokeStyle = this.GOAL_COLOR;
-      context.fillStyle = this.GOAL_COLOR;
+      context.strokeStyle = colors.goal;
+      context.fillStyle = colors.goal;
       context.font = this.FONT_SIZE + "px " + Chart.defaults.font.family;
       context.textAlign = "right";
       context.lineWidth = 1;

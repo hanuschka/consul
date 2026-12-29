@@ -9,18 +9,18 @@ class Adm::Projekts::Imports::ReviewsController < Adm::Projekts::BaseController
   before_action :find_projekt_import
   before_action :ensure_review_step!
   before_action :redirect_submitting_import, only: [:show, :execute]
+  before_action :reject_template_update, only: :update
 
   def show
-    @overlay = @projekt_import.overlay
-    @status_url = status_adm_projekts_import_path(@projekt_import)
-    @execute_url = execute_adm_projekts_import_review_path(@projekt_import)
-    @autosave_url = adm_projekts_import_review_path(@projekt_import)
+    if @projekt_import.from_template?
+      assign_breadcrumbs
 
-    @breadcrumbs = [
-      { name: t("adm.projekts.home.title"), url: adm_projekts_root_path },
-      { name: t("adm.projekts.imports.index.title"), url: adm_projekts_imports_path },
-      { name: t("adm.projekts.imports.reviews.show.title") }
-    ]
+      render :template
+      return
+    end
+
+    @review_form = ProjektImport::ReviewForm.from_overlay(@projekt_import.overlay)
+    assign_form_context
   end
 
   def update
@@ -35,14 +35,64 @@ class Adm::Projekts::Imports::ReviewsController < Adm::Projekts::BaseController
     end
   end
 
+  # The overlay is saved before it is checked, as autosave would have done, so
+  # a refused build loses nothing the admin typed.
   def execute
-    @projekt_import.apply_overlay!(overlay_params)
-    ProjektImports::StartSubmitService.call(projekt_import: @projekt_import)
+    if @projekt_import.from_template?
+      start_submit
+      return
+    end
 
-    redirect_to adm_projekts_import_path(@projekt_import)
+    @projekt_import.apply_overlay!(overlay_params)
+    @review_form = ProjektImport::ReviewForm.from_overlay(@projekt_import.overlay)
+
+    if !@review_form.valid?
+      assign_form_context
+
+      render :show, status: :unprocessable_entity
+      return
+    end
+
+    start_submit
   end
 
   private
+
+    def start_submit
+      ProjektImports::StartSubmitService.call(projekt_import: @projekt_import)
+
+      redirect_to adm_projekts_import_path(@projekt_import)
+    end
+
+    # What a template asked for is changed on its own form.
+    def reject_template_update
+      return if !@projekt_import.from_template?
+
+      redirect_to edit_adm_projekts_import_template_details_path(@projekt_import)
+    end
+
+    def assign_form_context
+      @overlay = @projekt_import.overlay
+      @status_url = status_adm_projekts_import_path(@projekt_import)
+      @execute_url = execute_adm_projekts_import_review_path(@projekt_import)
+      @autosave_url = adm_projekts_import_review_path(@projekt_import)
+
+      assign_breadcrumbs
+    end
+
+    def review_title
+      return t("adm.projekts.templates.review.title") if @projekt_import.from_template?
+
+      t("adm.projekts.imports.reviews.show.title")
+    end
+
+    def assign_breadcrumbs
+      @breadcrumbs = [
+        { name: t("adm.projekts.home.title"), url: adm_projekts_root_path },
+        { name: t("adm.projekts.imports.index.title"), url: adm_projekts_imports_path },
+        { name: review_title }
+      ]
+    end
 
     def authorize_create
       authorize [:adm, :projekts, Projekt], :create?
@@ -63,7 +113,24 @@ class Adm::Projekts::Imports::ReviewsController < Adm::Projekts::BaseController
       return if !@projekt_import.completed?
       return if @projekt_import.projekt_id.blank?
 
+      hand_over_warnings
+
       redirect_to projekt_path(@projekt_import.projekt_id)
+    end
+
+    # The poller reloads onto show when the import finishes, so that visit is
+    # the one that carries the warnings on to the projekt. A background autosave
+    # from a form left open must not use up the flash on the way.
+    def hand_over_warnings
+      return if action_name != "show"
+
+      warnings_message = helpers.import_warnings_flash(
+        @projekt_import,
+        full_list_url: adm_projekts_import_warnings_path(@projekt_import)
+      )
+      return if warnings_message.blank?
+
+      flash[:warning] = warnings_message
     end
 
     # The copy is already running: its progress is on the import's own page.

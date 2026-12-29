@@ -1,6 +1,4 @@
 class Adm::ActivityFeedComponent < ApplicationComponent
-  include Pagy::Frontend
-
   delegate :time_ago_in_words, to: :helpers
 
   attr_reader :activities, :pagy

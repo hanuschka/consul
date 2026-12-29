@@ -47,6 +47,11 @@ export const loadLeaflet = () => {
   return loadScript(vendorUrls().leafletJs)
 }
 
+// The knobs of the redesigned pages are written in the markup of the controls of
+// Leaflet, on every map. A map of another library needs the styles for that, not the
+// library itself.
+export const loadLeafletStyles = () => loadStylesheet(vendorUrls().leafletCss)
+
 export const loadMapbox = () => {
   if (window.mapboxgl) return Promise.resolve()
 

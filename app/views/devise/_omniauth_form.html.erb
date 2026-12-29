@@ -1,8 +1,11 @@
 <% if oauth_logins.any? || feature?("bund_id_login") %>
-  <div class="oauth-logins">
+  <% divider = capture do %>
     <div class="hr-with-text oauth-logins--divider">
       <span><%= t("devise_views.omniauth.oder") %></span>
     </div>
+  <% end %>
+  <div class="oauth-logins">
+    <%= divider unless local_assigns[:divider_after] %>
 
     <strong class="oauth-logins--title"><%= t("omniauth.info.#{action}") %></strong>
 
@@ -22,7 +25,8 @@
                       class: "button button-kobil",
                       title: t("omniauth.kobil.#{action}"),
                       method: :post do %>
-            <%= image_tag "services/kobil_logo_white.svg", alt: t("omniauth.kobil.name"), class: "kobil-logo" %>
+            <%= image_tag (Setting.new_design_enabled? ? "services/kobil_logo.svg" : "services/kobil_logo_white.svg"),
+                          alt: t("omniauth.kobil.name"), class: "kobil-logo" %>
           <% end %>
         <% else %>
           <%= link_to t("omniauth.#{login}.name"),
@@ -33,5 +37,7 @@
         <% end %>
       <% end %>
     </div>
+
+    <%= divider if local_assigns[:divider_after] %>
   </div>
 <% end %>

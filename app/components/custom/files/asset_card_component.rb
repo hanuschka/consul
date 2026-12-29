@@ -48,7 +48,7 @@ class Files::AssetCardComponent < Files::ResourceAssetComponent
     end
 
     def image?
-      asset.data_content_type&.start_with?("image/")
+      asset.data_content_type&.start_with?("image/") && has_preview?
     end
 
     def picture?
@@ -57,6 +57,11 @@ class Files::AssetCardComponent < Files::ResourceAssetComponent
 
     def alt_text
       asset.alt_text
+    end
+
+    # Only admin images carry a credit; admin documents share this card.
+    def credits
+      asset.credits if asset.respond_to?(:credits)
     end
 
     def has_preview?

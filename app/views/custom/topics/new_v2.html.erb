@@ -1,22 +1,19 @@
-<main class="topic-new">
-      <%= back_link_to community_path(@community), t("community.show.back",
-                                                     community: community_text(@community),
-                                                     proposal: community_title(@community)) %>
-
+<%# The form of a new topic of a working group, in the form card: every field carries its
+    name, the list of what to check stands above. %>
+<main class="dt-detail dt-community">
   <div class="flex-layout">
     <div class="main-column">
-      <h1><%= t("community.topic.create") %></h1>
-      <div class="resource-page--intro-text">
-        <%= t("custom.topics.new.intro") %>
-      </div>
-      <div class="margin-bottom">
-        <%= render ResourcePage::BannerComponent.new(resource: @communitable_resource, compact: true) %>
-      </div>
+      <%= render Communities::HeadComponent.new(
+            community: @community, resource: @communitable_resource,
+            title: t("custom.topics.new.title"), back: :community
+          ) do %>
+        <p><%= t("custom.topics.new.intro") %></p>
+      <% end %>
+
       <div class="new-card main-content-card">
         <%= render "form_new" %>
       </div>
     </div>
-    <aside>
-    </aside>
+    <div class="sidebar-placeholder"></div>
   </div>
 </main>

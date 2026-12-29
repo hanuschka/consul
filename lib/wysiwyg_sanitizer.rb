@@ -7,6 +7,7 @@ class WYSIWYGSanitizer
   EMAIL_ADDRESS_PATTERN = "[^\\s@/:?#]+@[^\\s@/:?#]+\\.[a-z]{2,}".freeze
   EMAIL_ADDRESS = /\A#{EMAIL_ADDRESS_PATTERN}\z/i
   RESOLVED_EMAIL_LINK = %r{\Ahttps?://[^/\s?#]+/(#{EMAIL_ADDRESS_PATTERN})/?\z}i
+  STYLE_URL = /\b(url|expression)\s*\(/i
 
   def allowed_tags
     %w[ div p ul ol li blockquote br hr a h2 h3 h4 h5 h6 b strong em u s sub sup span img
@@ -39,8 +40,17 @@ class WYSIWYGSanitizer
     fragment.to_html
   end
 
-  def stripped?(original, sanitized)
-    normalize_for_comparison(repair_email_links(original)) != normalize_for_comparison(sanitized)
+  # True when sanitizing removed something unsafe: embedded scripts or styles,
+  # event handlers, links with a disallowed protocol or url() in a style. The
+  # studio shows a notice naming exactly these. Dropped attributes without risk
+  # and the reformatting of style values are not reported.
+  def stripped?(original, _sanitized)
+    return false if original.blank?
+
+    fragment = Nokogiri::HTML::DocumentFragment.parse(repair_email_links(original))
+
+    fragment.css("script, style").any? ||
+      fragment.xpath(".//@*").any? { |attribute| unsafe_attribute?(attribute) }
   end
 
   def repair_email_links(html)
@@ -72,7 +82,13 @@ class WYSIWYGSanitizer
     value[RESOLVED_EMAIL_LINK, 1]
   end
 
-  def normalize_for_comparison(html)
-    html.gsub(/<!--.*?-->/m, "").gsub(/\s+/, "")
+  def unsafe_attribute?(attribute)
+    name = attribute.name.downcase
+
+    return true if name.start_with?("on")
+    return attribute.value.match?(STYLE_URL) if name == "style"
+
+    Loofah::HTML5::SafeList::ATTR_VAL_IS_URI.include?(name) &&
+      !Loofah::HTML5::Scrub.allowed_uri?(attribute.value)
   end
 end

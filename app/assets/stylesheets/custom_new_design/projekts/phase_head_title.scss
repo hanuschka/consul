@@ -1,0 +1,99 @@
+// The name of the only phase of a project page, as the first line of its head: there is no
+// phase bar then (Tobias, 05.12.2026, galerie/eine-phase). Sign, name and number like on a tab
+// (_footer_tabs.scss), a step larger because it is the heading of the section.
+.custom-new-design {
+  $phase-title-ink: color-mix(in srgb, var(--brand-color) 78%, #000);
+
+  // The menu of the phase for the studio stands after the content of the phase
+  // (_phase_with_head); the script measures from this anchor and sets it below its button.
+  .phase-head-menu-anchor {
+    position: relative;
+    height: 0;
+  }
+
+  // Beside each other the parts of the head make room for the name in a line of its own; up to
+  // 970 px they stand below each other anyway (_phase_head.scss).
+  @media (min-width: 971px) {
+    .phase-head:has(> .phase-head-title) {
+      flex-wrap: wrap;
+    }
+
+    .phase-head-title {
+      flex: 1 0 100%;
+    }
+  }
+
+  .phase-head-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding-top: 14px;
+
+    .projekt-footer-phase-tab--add-new {
+      flex: none;
+    }
+  }
+
+  .phase-head-title--heading {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    font-family: $heading-font;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: $main-text-color;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      font-size: 18px;
+    }
+  }
+
+  .phase-head-title--icon {
+    flex: none;
+    width: 20px;
+    font-size: 17px;
+    text-align: center;
+    color: $phase-title-ink;
+  }
+
+  .phase-head-title.-finished .phase-head-title--icon,
+  .phase-head-title.-upcoming .phase-head-title--icon {
+    color: $muted-text;
+  }
+
+  .phase-head-title--name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .phase-head-title--count {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #fff;
+    font-family: $body-font;
+    font-size: 13px;
+    font-weight: 600;
+    color: $phase-title-ink;
+  }
+
+  .phase-head-title--menu-button {
+    margin: 0 -6px 0 auto;
+  }
+
+  // A hidden phase in the studio steps back, like its tab.
+  .phase-head-title.-deactivated .phase-head-title--heading {
+    filter: grayscale(1);
+    opacity: 0.45;
+  }
+}

@@ -1,0 +1,16 @@
+<dialog class="dt-poll-gate js-<%= @behaviour %> -<%= @kind.to_s.dasherize %>" id="<%= @id %>" aria-labelledby="<%= title_id %>">
+  <button type="button" class="dt-poll-gate--close js-<%= @behaviour %>-close" aria-label="<%= t("custom.polls.detail.gate.close") %>">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+
+  <div class="dt-poll-gate--head">
+    <span class="dt-poll-gate--badge" aria-hidden="true"><i class="<%= @icon %>"></i></span>
+    <h2 id="<%= title_id %>" class="dt-poll-gate--title"><%= @title %></h2>
+  </div>
+
+  <% if @text.present? %>
+    <p class="dt-poll-gate--text"><%= @text %></p>
+  <% end %>
+
+  <%= content %>
+</dialog>

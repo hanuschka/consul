@@ -1,0 +1,113 @@
+// Page numbers below the lists of the public pages (Kaminari theme "dt", DtPaginationHelper;
+// decided 06.12.2026, galerie/seitenzahlen). Desktop: "Zurück" at the left edge, "Weiter" at
+// the right edge, the numbers in the middle. Phone: one row "Zurück · Seite 5 von 12 · Weiter".
+// The regular look of cross_pack/components/shared_pagination.scss stays for the backend.
+
+body.custom-new-design .dt-pagination {
+  margin: 32px 0 8px;
+
+  .pagination.dt-pagination--list {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+
+    // The two steps at the outer edges, the numbers centred between them.
+    li.dt-pagination--step.-prev { margin-right: auto; }
+    li.dt-pagination--step.-next { margin-left: auto; }
+  }
+
+  .pagination li .dt-pagination--link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 1px solid $dt-card-line;
+    border-radius: 10px;
+    background: #fff;
+    color: $dt-ink;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none !important;
+    cursor: pointer;
+
+    i {
+      width: auto;
+      font-size: 13px;
+    }
+
+    &:hover {
+      border-color: var(--dt-brand-text);
+      color: var(--dt-brand-text);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--focus-outline-color);
+      outline-offset: 2px;
+    }
+
+    &.-disabled {
+      background: #f7f8f9;
+      border-color: #e8ebee;
+      color: #8a929b;
+      cursor: default;
+    }
+  }
+
+  .dt-pagination--step .dt-pagination--link { padding: 0 16px; }
+
+  .pagination li.-current .dt-pagination--link {
+    background: var(--dt-brand-text);
+    border-color: var(--dt-brand-text);
+    color: #fff;
+    font-weight: 700;
+    cursor: default;
+  }
+
+  .dt-pagination--gap {
+    align-items: center;
+    min-width: 20px;
+    justify-content: center;
+    color: $dt-muted;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .dt-pagination--position {
+    display: none !important;
+    align-items: center;
+    padding: 0 6px;
+    color: $dt-muted;
+    font-size: 15px;
+    white-space: nowrap;
+
+    strong { color: $dt-ink; }
+  }
+
+  @media (max-width: $small-tablet-viewport-start) {
+    .dt-pagination--page,
+    .dt-pagination--gap { display: none !important; }
+
+    .dt-pagination--position { display: flex !important; }
+
+    .pagination.dt-pagination--list { justify-content: space-between; }
+
+    .dt-pagination--step .dt-pagination--link { padding: 0 14px; }
+  }
+}

@@ -2,7 +2,38 @@
 
 module Schemas
   module Polls
-    VOTE_TYPES = %w[unique multiple multiple_with_weight rating_scale map_points].freeze
+    VOTE_TYPES = %w[unique multiple multiple_with_weight rating_scale map_points matrix].freeze
+
+    MATRIX_ROW_SCHEMA = {
+      type: :object,
+      properties: {
+        id: { type: :integer, description: "Row ID", example: 5 },
+        title: { type: :string, description: "Row text in the current locale", example: "Parking" },
+        given_order: { type: :integer, description: "Position of the row in the table", example: 1 },
+        translations: Schemas::Miscellaneous.translations_schema(%w[title])
+      },
+      required: %w[id title given_order],
+      additionalProperties: false
+    }.freeze
+
+    MATRIX_SETUP_SCHEMA = {
+      type: :object,
+      description: "Only for vote_type matrix: the rows and the answers they share, set in one go. " \
+                   "Required on create; on update it replaces rows and answers (records whose text " \
+                   "is unchanged are kept). Once the poll is live and has voters, rows and answers " \
+                   "can only be added.",
+      properties: {
+        rows: { oneOf: [{ type: :array, items: { type: :string } }, { type: :string }],
+                description: "Row texts in order (an array, or one text with one row per line)" },
+        answers: { oneOf: [{ type: :array, items: { type: :string } }, { type: :string }],
+                   description: "Answer texts in order, at least two (an array, or one text with one per line)" },
+        vote_type: { type: :string, enum: %w[unique multiple],
+                     description: "One answer per row (unique) or several up to max_votes (multiple)" },
+        max_votes: { type: :integer, nullable: true,
+                     description: "Only for multiple: maximum answers per row, between 2 and the number of answers" },
+        mandatory: { type: :boolean, nullable: true, description: "Every row must be answered" }
+      }
+    }.freeze
 
     RATING_LABEL_TRANSLATIONS = Schemas::Miscellaneous.translations_schema(
       %w[min_rating_scale_label max_rating_scale_label]
@@ -82,6 +113,8 @@ description: "Shuffle the answer options per participant (ignored for rating_sca
 description: "Show the answers in equal-width columns (single and multiple choice without images only)" },
         randomize_position: { type: :boolean, nullable: true,
 description: "Shuffle the question position (cleared for bundle, contextualized or branching questions)" },
+        rows: { type: :array, items: MATRIX_ROW_SCHEMA,
+                description: "Only for matrix questions: the rows, in order; the answers are the columns" },
         map_location: { "$ref" => "#/components/schemas/MapLocation" },
         created_at: { type: :string, format: :date_time,
 description: "Timestamp when the question was created", example: "2024-01-10T09:00:00Z" },
@@ -173,6 +206,35 @@ description: "Documents attached to the answer" },
         total_votes: { type: :integer, description: "Sum of the answers' votes", example: 120 },
         answers: { type: :array, items: { "$ref" => "#/components/schemas/PollResultsAnswer" } },
         nested_questions: { type: :array, items: { "$ref" => "#/components/schemas/PollResultsQuestion" } },
+        rows: {
+          type: :array,
+          description: "Only for matrix questions: the results row by row; answers and nested_questions stay empty",
+          items: {
+            type: :object,
+            properties: {
+              id: { type: :integer, example: 5 },
+              title: { type: :string, example: "Parking" },
+              total_votes: { type: :integer, description: "Votes in this row", example: 40 },
+              answers: {
+                type: :array,
+                items: {
+                  type: :object,
+                  properties: {
+                    id: { type: :integer, example: 11 },
+                    title: { type: :string, example: "satisfied" },
+                    total_votes: { type: :integer, example: 25 },
+                    percentage: { type: :number, description: "Share of the row's votes (0-100)", example: 62.5 },
+                    voters_count: { type: :integer, example: 25 }
+                  },
+                  required: %w[id total_votes percentage voters_count],
+                  additionalProperties: false
+                }
+              }
+            },
+            required: %w[id title total_votes answers],
+            additionalProperties: false
+          }
+        },
         map_points: {
           type: :object,
           description: "Only for map_points questions: every point set by participants as a GeoJSON FeatureCollection, anonymous (feature properties carry only the point id)"
@@ -286,6 +348,7 @@ description: "Display order (auto-assigned on create if omitted)" },
 description: "Shuffle the answer options per participant (ignored for rating_scale and map_points)" },
       answers_in_columns: { type: :boolean, nullable: true,
 description: "Show the answers in equal-width columns (single and multiple choice without images only)" },
+      matrix_setup: MATRIX_SETUP_SCHEMA,
       randomize_position: { type: :boolean, nullable: true,
 description: "Shuffle the question position (cleared for bundle, contextualized or branching questions)" },
       votation_type_attributes: VOTATION_TYPE_ATTRIBUTES_SCHEMA,

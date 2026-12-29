@@ -1,6 +1,6 @@
 class Adm::Projekts::ProjektTabsComponent < ApplicationComponent
   CONTRIBUTION_ACTIONS = %w[phases].freeze
-  ALL_ACTIONS = %w[details visibility projekt_managers map phases images documents evaluation].freeze
+  ALL_ACTIONS = %w[details visibility projekt_managers map phases images documents evaluation press].freeze
   WHATSAPP_ACTION = "whatsapp".freeze
 
   def initialize(projekt:, current_action: nil)

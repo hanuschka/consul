@@ -77,6 +77,13 @@ en:
             note: "The projekt created from it will be kept."
             confirm: "Delete"
             cancel: "Cancel"
+        warnings_flash:
+          lead: "The import finished, but with notes:"
+          truncated_html: "The import finished with %{count} notes. <a href=\"%{url}\">Open the import to read them.</a>"
+        warnings_page:
+          title: "Import notes"
+          empty: "This import finished without notes."
+          open_projekt: "Open the projekt"
         chats:
           show:
             title: "Refine projekt import"
@@ -92,8 +99,6 @@ en:
               cancel: "Cancel"
               summary_loading: "Loading the projekt summary…"
             confirm_start_over: "Discard this import and start over?"
-            warnings_flash_lead: "The import finished, but with notes:"
-            warnings_flash_truncated_html: "The import finished with %{count} notes. <a href=\"%{url}\">Open the import to read them.</a>"
             created_banner_title: "This import created the following projekts:"
             tooltips:
               start_over:

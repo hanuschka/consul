@@ -20,11 +20,7 @@
     </div>
   </fieldset>
 
-  <%= kern_button(icon: "save", autofocus: request.format.turbo_stream?, type: "submit", disabled: disabled?) %>
+  <%= kern_button(icon: "save", text: t("shared.submit"), autofocus: request.format.turbo_stream?, type: "submit", disabled: disabled?) %>
 <% end %>
 
-<% if flash[:success].present? %>
-  <div class="input-success-message mt-2" data-controller="auto-remove">
-    <%= flash[:success] %>
-  </div>
-<% end %>
+<%= success_message %>

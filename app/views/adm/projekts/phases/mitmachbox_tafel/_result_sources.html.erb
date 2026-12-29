@@ -1,0 +1,14 @@
+<%# The choice of surveys the result board draws on (see _result_tafel.html.erb for when it shows). %>
+<%= form_with url: mitmachbox_result_sources_adm_projekts_phase_path(@projekt_phase), method: :patch, class: "mb-5" do %>
+  <fieldset class="kern-fieldset">
+    <legend class="kern-label mb-2"><%= t("#{scope}.sources") %></legend>
+    <% sources.each do |source| %>
+      <div class="kern-form-check mb-2">
+        <%= check_box_tag "survey_ids[]", source["survey_id"], source["selected"].present?,
+              id: "result_source_#{source['survey_id']}", class: "kern-form-check__checkbox" %>
+        <%= label_tag "result_source_#{source['survey_id']}", source["title"].to_s, class: "kern-label" %>
+      </div>
+    <% end %>
+  </fieldset>
+  <%= kern_button type: :submit, text: t("#{scope}.save_sources"), style: :secondary %>
+<% end %>

@@ -245,6 +245,20 @@ App.Studio.ContentBlocks.SimpleEditMode = {
       .forEach((button) => {
         button.disabled = locked
       })
+
+    if (!locked) {
+      App.Studio.ContentBlocks.SimpleEditMode.LinkEdit.resetButtonStates(contentBlockWrapper)
+      App.Studio.ContentBlocks.SimpleEditMode.ImageInsert.resetButtonStates()
+    }
+  },
+
+  // Rendered by Projekts::ContentBlockEditPopupsComponent. Layouts that load
+  // the studio pack without it (devise, launch page) get unlabelled image
+  // controls instead of an error that stops every later studio module.
+  getImageControlLabels() {
+    const labelsElement = document.querySelector(".js-content-block-image-control-labels")
+
+    return labelsElement ? labelsElement.dataset : {}
   },
 
   disableLinkClick(e) {

@@ -18,10 +18,11 @@
       App.CkeEditorPlaceholder.initialize();
       App.QuestionWizard.initialize();
       App.AutosubmitFormElement.initialize();
-      App.AutosubmitFilterInput.initialize();
       App.NewSortable.initialize();
       App.DropdownMenuComponent.initialize();
       App.SidebarFilterComponent.initialize();
+      App.ListRefresh.initialize();
+      App.ListToolbar.initialize();
       App.SliderThumbsSync.initialize();
       App.SliderPeek.initialize();
       App.SliderFullwidth.initialize();
@@ -43,6 +44,7 @@
       App.CkeditorInlineStylesWorkarounds.initialize();
       App.ContentBlockTemplatesSelector.initialize();
       App.ProjektFooterTabs.initialize();
+      App.PhaseTabs.initialize();
       App.ProjektFooterPhaseRegenerate.initialize();
       App.HashScroll.initialize();
       App.AiProposalFlow.initialize();
@@ -54,10 +56,20 @@
       App.NotifyReviewers.initialize();
       App.LoaderSpinner.initialize();
       App.AccountUsernameEditComponent.initialize();
+      App.AccountPage.initialize();
+      App.UserResourcesSheetForm.initialize();
+      App.ResourceImageMap.initialize();
+      App.MapCredits.initialize();
+      App.SupportButton.initialize();
+      App.BallotStatus.initialize();
+      App.BudgetResults.initialize();
+      App.PhaseTabSidebar.initialize();
       App.SimilarContributionsCheck.initialize();
       App.MitmachboxSurvey.initialize();
       App.TagFilter.initialize();
       App.SmsSignInModal.initialize();
+      App.CommentSheetForm.initialize();
+      App.EventCalendar.initialize();
     }
   };
 }).call(this);

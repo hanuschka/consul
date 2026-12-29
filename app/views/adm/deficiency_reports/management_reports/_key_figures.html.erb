@@ -1,0 +1,21 @@
+<%# locals: key_figures (DeficiencyReport::ManagementReport#key_figures) %>
+<% icons = { "incoming" => "fa-inbox", "closed" => "fa-check", "open" => "fa-folder-open", "overdue" => "fa-clock" } %>
+<% if key_figures.any? %>
+  <ul class="phase-key-metrics-grid mb-0">
+    <% key_figures.each do |figure| %>
+      <li class="phase-key-metrics-card <%= "insight--negative" if figure[:warning] %>">
+        <div class="phase-key-metrics-card__icon" aria-hidden="true"
+             style="<%= figure[:warning] ? "color:white;background:var(--ic)" : "color:var(--er-primary);background:var(--er-primary-lighter)" %>">
+          <i class="phase-key-metrics-card__icon-fa fas <%= icons[figure[:key]] %>"></i>
+        </div>
+        <div class="phase-key-metrics-card__content">
+          <div class="phase-key-metrics-card__value"><%= number_with_delimiter(figure[:value]) %></div>
+          <div class="phase-key-metrics-card__label"><%= figure[:label] %></div>
+          <% if figure[:change] %>
+            <div class="hbar-label" style="font-weight:400"><%= figure[:change] %></div>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

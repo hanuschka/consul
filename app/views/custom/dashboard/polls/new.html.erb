@@ -1,22 +1,16 @@
 <% if Setting.new_design_enabled? %>
-  <main>
+  <main class="dt-detail proposal-dashboard">
     <div class="flex-layout">
       <div class="main-column">
-        <div class="margin-bottom">
-          <%= back_link_to(proposal_dashboard_polls_path(@proposal)) %>
-        </div>
-
-        <h1><%= t("custom.proposals.dashboard.polls.new.title") %></h1>
-        <p class="margin-bottom">
+        <%= render Proposals::DashboardHeadComponent.new(
+              proposal: proposal, title: t("custom.proposals.dashboard.polls.new.title"), back: :polls
+            ) do %>
           <%= render_custom_block("proposals_dashboard_polls_welcome_text", default_content: t("custom.proposals.dashboard.default_welcome_text_html")) %>
-        </p>
-        <div class="margin-bottom-twice">
-          <%= render ResourcePage::BannerComponent.new(resource: @proposal, heading_level: :h2) %>
-        </div>
+        <% end %>
+
         <%= render "form_new" %>
       </div>
-      <aside class="sidebar">
-      </aside>
+      <div class="sidebar-placeholder"></div>
     </div>
   </main>
 

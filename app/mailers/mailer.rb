@@ -492,9 +492,10 @@ class Mailer < ApplicationMailer
     end
   end
 
-  def new_valuator_assignment(valuator_assignment)
-    @investment = valuator_assignment.investment
-    @recipient = valuator_assignment.valuator.user
+  # The assignment is that of the valuator or that of their group.
+  def new_valuator_assignment(assignment, valuator = assignment.valuator)
+    @investment = assignment.investment
+    @recipient = valuator.user
     @email_to = @recipient.email
 
     with_user(@recipient) do

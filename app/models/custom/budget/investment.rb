@@ -16,6 +16,12 @@ class Budget
       random total_votes ballot_line_weight newest comments_count
     ].freeze
 
+    # Online and physical supports of a proposal, for queries grouped by budget_investments.id.
+    TOTAL_VOTES_SQL = <<~SQL.squish.freeze
+      COALESCE(SUM(CASE WHEN votes.conditional = false THEN votes.vote_weight ELSE 0 END), 0)
+      + budget_investments.physical_votes
+    SQL
+
     delegate :projekt, :projekt_phase, :find_or_create_stats_version, :show_percentage_values_only?,
 to: :budget
 
@@ -51,7 +57,7 @@ to: :budget
     def self.sort_by_total_votes
       left_joins(:votes_for)
         .group("budget_investments.id")
-        .order(Arel.sql("COALESCE(SUM(CASE WHEN votes.conditional = false THEN votes.vote_weight ELSE 0 END), 0) + budget_investments.physical_votes DESC"))
+        .order(Arel.sql("#{TOTAL_VOTES_SQL} DESC"))
     end
 
     def self.sort_by_ballot_line_weight
@@ -145,7 +151,7 @@ to: :budget
 
     def send_selection_email
       return unless selection_email_due?
-      return update_column(:selection_email_deferred, true) unless budget.selection_public?
+      return update_column(:selection_email_deferred, true) unless selection_announced?
 
       if selected?
         Mailer.budget_investment_selected(self).deliver_later
@@ -153,6 +159,11 @@ to: :budget
         Mailer.budget_investment_unselected(self).deliver_later
       end
       update_columns(email_on_selected_sent_at: Time.zone.now, selection_email_deferred: false)
+    end
+
+    # Whether the author may hear about the selection yet, see Budget#non_selection_public?.
+    def selection_announced?
+      selected? ? budget.selection_public? : budget.non_selection_public?
     end
 
     def publicly_selected?

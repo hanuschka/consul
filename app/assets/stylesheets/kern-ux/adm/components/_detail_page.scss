@@ -585,37 +585,80 @@ form:has(> .adm-detail-media-card__action) {
   }
 }
 
-// --- Facts (label above value, as many columns as fit) ---
+// --- Facts (cards side by side, label and value in rows) ---
 .adm-detail-facts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-  gap: var(--kern-metric-space-default, 16px) var(--kern-metric-space-large, 24px);
-  margin: 0;
-  padding: var(--kern-metric-space-default, 16px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--kern-metric-space-default, 16px);
+}
+
+.adm-detail-facts__card {
+  min-width: 0;
+  overflow: hidden;
   border: var(--kern-metric-border-width-light, 1px) solid var(--kern-color-layout-border, #e0e0e0);
-  border-radius: var(--kern-metric-border-radius-default, 4px);
+  border-radius: 8px;
   background: var(--kern-color-layout-background-default, #fff);
 }
 
-.adm-detail-facts__item {
-  min-width: 0;
-  overflow-wrap: anywhere;
+.adm-detail-facts__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px var(--kern-metric-space-default, 16px);
+  border-bottom: var(--kern-metric-border-width-light, 1px) solid var(--kern-color-layout-border, #e0e0e0);
+  font-size: var(--kern-font-size-16, 16px);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--kern-color-layout-text-default);
+
+  .material-symbols-outlined {
+    font-size: 20px;
+    color: var(--kern-color-action-default);
+  }
+}
+
+.adm-detail-facts__list {
+  margin: 0;
+  padding: 0 var(--kern-metric-space-default, 16px);
+
+  > div {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 4px var(--kern-metric-space-default, 16px);
+    padding: 10px 0;
+    font-size: var(--kern-font-size-16, 16px);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+
+    @media (max-width: 575px) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+
+    & + div {
+      border-top: var(--kern-metric-border-width-light, 1px) solid var(--kern-color-layout-border, #e0e0e0);
+    }
+  }
 
   dt {
-    margin-bottom: 2px;
-    font-size: var(--kern-font-size-14, 14px);
     font-weight: 400;
     color: var(--kern-color-layout-text-subtle, #666);
   }
 
   dd {
     margin: 0;
-    font-size: var(--kern-font-size-16, 16px);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--kern-color-layout-text-default);
 
-    & + dd {
-      margin-top: 8px;
+    a {
+      color: var(--kern-color-action-default);
+    }
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
     }
 
     &.-empty {

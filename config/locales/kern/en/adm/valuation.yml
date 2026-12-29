@@ -39,6 +39,7 @@ en:
           no_items_description: Proposals will be shown here as soon as they are assigned to you for assessment.
         details:
           details: More info
+          proposal: Proposal
           author: Author
           budget: Budget
           current_phase: Current phase

@@ -39,6 +39,7 @@ de:
           no_items_description: Sobald Ihnen Vorschläge zur Begutachtung zugewiesen werden, werden diese hier angezeigt.
         details:
           details: Weitere Infos
+          proposal: Vorschlag
           author: Autor
           budget: Budget
           current_phase: Aktuelle Phase

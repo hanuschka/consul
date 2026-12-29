@@ -11,71 +11,88 @@
     </span>
   </div>
 
-  <dl class="adm-detail-facts">
-    <div class="adm-detail-facts__item">
-      <dt><%= t("#{scope}.author") %></dt>
-      <dd>
-        <%= investment.author.username %>
-        <span class="adm-detail-facts__note"><%= investment.author.email %></span>
-      </dd>
-    </div>
-
-    <div class="adm-detail-facts__item">
-      <dt><%= t("#{scope}.created_at") %></dt>
-      <dd><%= l(investment.created_at.to_date, format: "%d.%m.%Y") %></dd>
-    </div>
-
-    <% if investment.edited_by_author_at.present? %>
-      <div class="adm-detail-facts__item">
-        <dt><%= t("#{scope}.edited_by_author_at") %></dt>
-        <dd><%= l(investment.edited_by_author_at, format: "%d.%m.%Y %H:%M") %></dd>
-      </div>
-    <% end %>
-
-    <div class="adm-detail-facts__item">
-      <dt><%= t("#{scope}.budget") %></dt>
-      <dd><%= budget.name %></dd>
-    </div>
-
-    <div class="adm-detail-facts__item">
-      <dt><%= t("#{scope}.assigned_valuators") %></dt>
-      <% if investment.valuators.any? %>
-        <% investment.valuators.each do |valuator| %>
+  <div class="adm-detail-facts">
+    <div class="adm-detail-facts__card">
+      <h3 class="adm-detail-facts__title">
+        <span class="material-symbols-outlined" aria-hidden="true">description</span>
+        <%= t("#{scope}.proposal") %>
+      </h3>
+      <dl class="adm-detail-facts__list">
+        <div>
+          <dt><%= t("#{scope}.author") %></dt>
           <dd>
-            <%= valuator.name %>
-            <span class="adm-detail-facts__note"><%= valuator.email %></span>
+            <%= investment.author.username %>
+            <%= mail_to investment.author.email, class: "adm-detail-facts__note" %>
           </dd>
+        </div>
+
+        <div>
+          <dt><%= t("#{scope}.created_at") %></dt>
+          <dd><%= l(investment.created_at.to_date, format: "%d.%m.%Y") %></dd>
+        </div>
+
+        <% if investment.edited_by_author_at.present? %>
+          <div>
+            <dt><%= t("#{scope}.edited_by_author_at") %></dt>
+            <dd><%= l(investment.edited_by_author_at, format: "%d.%m.%Y %H:%M") %></dd>
+          </div>
         <% end %>
-      <% else %>
-        <dd class="-empty"><%= t("#{scope}.undefined") %></dd>
-      <% end %>
+
+        <div>
+          <dt><%= t("#{scope}.budget") %></dt>
+          <dd><%= budget.name %></dd>
+        </div>
+
+        <% if projekt_phase_feature?(investment.projekt_phase, "form.show_implementation_option_fields") %>
+          <div>
+            <dt><%= t("#{scope}.implementation_performer_label") %></dt>
+            <dd>
+              <%= t("#{scope}.implementation_performer.#{investment.implementation_performer}") %>
+              <% if investment.implementation_contribution.present? %>
+                <span class="adm-detail-facts__note"><%= investment.implementation_contribution %></span>
+              <% end %>
+            </dd>
+          </div>
+        <% end %>
+
+        <% if projekt_phase_feature?(investment.projekt_phase, "form.show_user_cost_estimate") && investment.user_cost_estimate.present? %>
+          <div>
+            <dt><%= t("#{scope}.user_cost_estimate") %></dt>
+            <dd><%= investment.user_cost_estimate %></dd>
+          </div>
+        <% end %>
+
+        <div>
+          <dt><%= t("#{scope}.assigned_valuators") %></dt>
+          <% investment.valuators.each do |valuator| %>
+            <dd>
+              <%= valuator.name %>
+              <%= mail_to valuator.email, class: "adm-detail-facts__note" %>
+            </dd>
+          <% end %>
+          <% if investment.valuators.none? %>
+            <dd class="-empty"><%= t("#{scope}.undefined") %></dd>
+          <% end %>
+        </div>
+      </dl>
     </div>
 
-    <% if projekt_phase_feature?(investment.projekt_phase, "form.show_implementation_option_fields") %>
-      <div class="adm-detail-facts__item">
-        <dt><%= t("#{scope}.implementation_performer_label") %></dt>
-        <dd>
-          <%= t("#{scope}.implementation_performer.#{investment.implementation_performer}") %>
-          <% if investment.implementation_contribution.present? %>
-            <span class="adm-detail-facts__note"><%= investment.implementation_contribution %></span>
+    <% if fields.any? %>
+      <div class="adm-detail-facts__card">
+        <h3 class="adm-detail-facts__title">
+          <span class="material-symbols-outlined" aria-hidden="true">label</span>
+          <%= t("adm.projekts.budget_investments.field_assignments.title") %>
+        </h3>
+        <dl class="adm-detail-facts__list">
+          <% fields.each do |field| %>
+            <% value = investment.assigned_value(field) %>
+            <div>
+              <dt><%= field.name %></dt>
+              <dd class="<%= "-empty" if value.nil? %>"><%= value&.name || t("#{scope}.without_assignment") %></dd>
+            </div>
           <% end %>
-        </dd>
+        </dl>
       </div>
     <% end %>
-
-    <% if projekt_phase_feature?(investment.projekt_phase, "form.show_user_cost_estimate") && investment.user_cost_estimate.present? %>
-      <div class="adm-detail-facts__item">
-        <dt><%= t("#{scope}.user_cost_estimate") %></dt>
-        <dd><%= investment.user_cost_estimate %></dd>
-      </div>
-    <% end %>
-
-    <% fields.each do |field| %>
-      <% value = investment.assigned_value(field) %>
-      <div class="adm-detail-facts__item">
-        <dt><%= field.name %></dt>
-        <dd class="<%= "-empty" if value.nil? %>"><%= value&.name || t("#{scope}.without_assignment") %></dd>
-      </div>
-    <% end %>
-  </dl>
+  </div>
 </section>

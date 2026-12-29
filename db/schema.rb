@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_29_160000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_29_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -1158,6 +1158,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_160000) do
     t.datetime "dismissed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "assigned_at"
     t.index ["evaluation_source_id"], name: "index_evaluation_statements_on_evaluation_source_id"
     t.index ["evaluation_theme_id"], name: "index_evaluation_statements_on_evaluation_theme_id"
   end
@@ -1178,6 +1179,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_160000) do
     t.bigint "response_author_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "summarized_at"
     t.index ["approved_by_id"], name: "index_evaluation_themes_on_approved_by_id"
     t.index ["formular_field_id"], name: "index_evaluation_themes_on_formular_field_id"
     t.index ["poll_question_id"], name: "index_evaluation_themes_on_poll_question_id"
@@ -3081,6 +3083,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_160000) do
     t.string "evaluation_statements_run"
     t.datetime "evaluation_statements_active_at"
     t.datetime "evaluation_statements_finished_at"
+    t.boolean "evaluation_statements_restart", default: false, null: false
     t.index ["age_range_id"], name: "index_projekt_phases_on_age_range_id"
     t.index ["projekt_id"], name: "index_projekt_phases_on_projekt_id"
     t.index ["registered_address_grouping_restrictions"], name: "index_p_phases_on_ra_grouping_restrictions", using: :gin

@@ -70,7 +70,8 @@ describe EvaluationSource do
       "evaluation_statements_status",
       "evaluation_statements_run",
       "evaluation_statements_active_at",
-      "evaluation_statements_finished_at"
+      "evaluation_statements_finished_at",
+      "evaluation_statements_restart"
     )
   end
 end

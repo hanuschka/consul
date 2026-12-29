@@ -248,6 +248,18 @@ namespace :adm do
       end
       resource :evaluation_statements, only: %i[show create] do
         get :status, on: :member
+        get :download, on: :member
+      end
+      resources :evaluation_themes, only: %i[show create update destroy] do
+        post :approve_all, on: :collection
+        member do
+          post :approve
+          post :withdraw_approval
+          post :merge
+        end
+      end
+      resources :statements, only: %i[edit update] do
+        post :move, on: :collection
       end
       resources :stat_questions, only: [] do
         member do

@@ -1,22 +1,19 @@
-# The statements found in the contributions of a phase, marked in the original
-# text. The texts are read from the contributions on every request.
+# The statements found in the contributions of a phase: by theme, and marked in
+# the original text. The texts are read from the contributions on every request.
 class Adm::Projekts::EvaluationStatementsController < Adm::Projekts::BaseController
-  PER_PAGE = 20
+  include Adm::Projekts::EvaluationStatementsAccess
 
-  before_action :set_projekt_phase
-  before_action :no_store
+  before_action :refuse_during_run, only: :download
+
+  VIEWS = %w[themes unassigned dismissed contributions].freeze
+  CONTRIBUTIONS_PER_PAGE = 20
+  STATEMENTS_PER_PAGE = 50
 
   def show
     @run_status = ::EvaluationStatements::Run.status(@projekt_phase)
-    load_contributions unless @run_status == "processing"
+    load_view unless @run_status == "processing"
 
-    @breadcrumbs = [
-      { name: @projekt.page.title, url: phases_adm_projekts_projekt_path(@projekt) },
-      { name: @projekt_phase.title },
-      { name: t("adm.projekts.phases.evaluation.title"),
-        url: evaluation_adm_projekts_phase_path(@projekt_phase, tab: "ai") },
-      { name: t(".title") }
-    ]
+    @breadcrumbs = statement_breadcrumbs
   end
 
   # A second click while a run is going on just joins it.
@@ -31,25 +28,37 @@ class Adm::Projekts::EvaluationStatementsController < Adm::Projekts::BaseControl
     render json: { status: ::EvaluationStatements::Run.status(@projekt_phase) }
   end
 
+  def download
+    export = ::EvaluationStatements::Export.call(@projekt_phase, params[:format])
+    return head :not_found unless export
+
+    send_data export.data, filename: export.filename, type: export.content_type, disposition: "attachment"
+  end
+
   private
 
     # Left out during a run: it reads every text of the phase, and the page
     # shows only the progress until it reloads.
-    def load_contributions
-      @overview = ::EvaluationStatements::Overview.new(@projekt_phase)
-      @pagy, ids = pagy(@overview.ids, limit: PER_PAGE)
-      @entries = @overview.entries(ids)
+    def load_view
+      overview
+      @view = current_view
+
+      case @view
+      when "contributions"
+        @pagy, ids = pagy(overview.ids, limit: CONTRIBUTIONS_PER_PAGE)
+        @entries = overview.entries(ids)
+      when "unassigned", "dismissed"
+        statements = @view == "dismissed" ? overview.statements.dismissed : overview.unassigned
+        @pagy, page = pagy(statements.order(:id), limit: STATEMENTS_PER_PAGE)
+        @passages = overview.passages(page)
+      end
     end
 
-    def set_projekt_phase
-      @projekt_phase = ProjektPhase.find(params[:phase_id])
-      @projekt = @projekt_phase.projekt
-      authorize @projekt_phase, :update?, policy_class: Adm::Projekts::ProjektPhasePolicy
+    # Before the first run there is nothing but the contributions.
+    def current_view
+      return "contributions" if @run_status.nil?
+      return params[:view] if VIEWS.include?(params[:view])
 
-      raise ActiveRecord::RecordNotFound unless ::EvaluationStatements.enabled_for?(@projekt_phase)
-    end
-
-    def no_store
-      response.headers["Cache-Control"] = "no-store"
+      overview.themes.any? ? "themes" : "contributions"
     end
 end

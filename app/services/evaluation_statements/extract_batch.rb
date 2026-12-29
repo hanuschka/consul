@@ -6,8 +6,9 @@
 # the error class alone: a provider error can echo the prompt, which holds
 # citizens' texts.
 class EvaluationStatements::ExtractBatch < ApplicationService
+  include EvaluationStatements::ModelCall
+
   FEATURE = "evaluation_statements.extract".freeze
-  REQUEST_TIMEOUT = 120
   TITLE_MAX = 200
 
   INSTRUCTIONS = <<~TEXT.freeze
@@ -68,8 +69,6 @@ class EvaluationStatements::ExtractBatch < ApplicationService
     }
   }.freeze
 
-  class Unusable < StandardError; end
-
   Entry = Data.define(:number, :source, :title, :digest, :segments)
 
   def initialize(projekt_phase, sources)
@@ -109,21 +108,15 @@ class EvaluationStatements::ExtractBatch < ApplicationService
     # real contributions the light tier found as many statements as the medium
     # one, in less than half the time and at a third of the price.
     def ask
-      chat = ::Ai::RubyLlmFactory
-        .chat_for(::Ai::ModelProfile.light, feature: FEATURE, request_timeout: REQUEST_TIMEOUT)
-        .with_schema(SCHEMA)
-        .with_instructions(::Ai::EvaluationContext.prepend_to(INSTRUCTIONS, projekt_phase))
-      answer = ::Ai::StructuredOutput.content_of(chat.ask(prompt))
-      raise Unusable unless answer.is_a?(Hash) && answer["contributions"].is_a?(Array)
+      ask_model(prompt) do |answer|
+        raise EvaluationStatements::ModelCall::Unusable unless answer["contributions"].is_a?(Array)
 
-      answer["contributions"].grep(Hash).each_with_object({}) do |contribution, found|
-        next unless contribution["statements"].is_a?(Array)
+        answer["contributions"].grep(Hash).each_with_object({}) do |contribution, found|
+          next unless contribution["statements"].is_a?(Array)
 
-        (found[contribution["number"]] ||= []).concat(contribution["statements"])
+          (found[contribution["number"]] ||= []).concat(contribution["statements"])
+        end
       end
-    rescue StandardError => e
-      Rails.logger.warn("[EvaluationStatements] #{FEATURE} failed: #{e.class.name}")
-      nil
     end
 
     def prompt

@@ -86,12 +86,30 @@ describe EvaluationStatements::CollectSources do
   it "takes the source along when a contribution moves to another phase" do
     contribution = proposal("Mehr Bänke")
     EvaluationStatements::CollectSources.call(phase)
+    theme = phase.evaluation_themes.create!(title: "Bänke")
+    done!(contribution).evaluation_statements
+      .update_all(evaluation_theme_id: theme.id, assigned_at: Time.current)
     other = create(:proposal_phase, active: true)
     contribution.update_column(:projekt_phase_id, other.id)
 
     EvaluationStatements::CollectSources.call(other)
 
     expect(EvaluationSource.sole.projekt_phase).to eq(other)
+    expect(EvaluationStatement.ungrouped.count).to eq(1)
+  end
+
+  it "keeps a theme that was chosen in the new phase before its next run" do
+    contribution = proposal("Mehr Bänke")
+    EvaluationStatements::CollectSources.call(phase)
+    other = create(:proposal_phase, active: true)
+    theme = other.evaluation_themes.create!(title: "Bänke")
+    done!(contribution).evaluation_statements
+      .update_all(evaluation_theme_id: theme.id, assigned_at: Time.current)
+    contribution.update_column(:projekt_phase_id, other.id)
+
+    EvaluationStatements::CollectSources.call(other)
+
+    expect(EvaluationStatement.sole.evaluation_theme).to eq(theme)
   end
 
   it "collects investments and comments" do

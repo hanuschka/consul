@@ -1,5 +1,5 @@
-# Finds the single statements in the contributions of a phase and marks them in
-# the original text.
+# Finds the single statements in the contributions of a phase, marks them in the
+# original text and groups them into themes.
 module EvaluationStatements
   SETTING_KEY = "ai.evaluation_statements".freeze
 
@@ -21,6 +21,13 @@ module EvaluationStatements
 
   def self.enabled_for?(projekt_phase)
     PHASE_TYPES.include?(projekt_phase.type) && enabled?
+  end
+
+  # Whether reports may use the themes of the phase.
+  def self.approved_themes?(projekt_phase)
+    enabled_for?(projekt_phase) && EvaluationStatement.kept.exists?(
+      evaluation_theme: projekt_phase.evaluation_themes.approved, evaluation_source: current_sources(projekt_phase)
+    )
   end
 
   # The contributions that count: published, accepted and not hidden.
@@ -49,5 +56,15 @@ module EvaluationStatements
       source_id: contributions.map(&:id),
       field_key: ""
     )
+  end
+
+  # What was written in the contributions of the given statements.
+  def self.texts_of(projekt_phase, statements)
+    sources = EvaluationSource.where(id: statements.reorder(nil).select(:evaluation_source_id))
+
+    contributions(projekt_phase).where(id: sources.select(:source_id)).map do |contribution|
+      text = EvaluationStatements::ContributionText.new(contribution)
+      "#{text.title}\n#{text.text}"
+    end
   end
 end

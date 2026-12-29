@@ -51,8 +51,18 @@ module ProjektPhaseSettingsHelper
     return false if tab == "ai" && projekt_phase.is_a?(ProjektPhase::MitmachboxPhase)
     return false if !footer_evaluation_tab_has_content?(projekt_phase, tab)
 
+    if !footer_evaluation_analysis_readable?(projekt_phase)
+      return tab == "ai" && projekt_phase.public_evaluation_themes?
+    end
+
     footer_evaluation_tab_public_visible?(projekt_phase, tab) ||
       can?(:edit, projekt_phase.projekt)
+  end
+
+  # A participatory budget has a switch of its own for its statistics. It covers
+  # the evaluation, but not the themes, which have their own.
+  def footer_evaluation_analysis_readable?(projekt_phase)
+    !projekt_phase.is_a?(ProjektPhase::BudgetPhase) || can?(:read_stats, projekt_phase.budget)
   end
 
   def footer_evaluation_tab_public_visible?(projekt_phase, tab)
@@ -67,7 +77,9 @@ module ProjektPhaseSettingsHelper
   # who gets the tab only for its themes must not see that the rest is missing,
   # still running or failed.
   def footer_evaluation_analysis_shown?(projekt_phase, tab)
-    footer_admin_or_projekt_manager? || footer_evaluation_analysis_public?(projekt_phase, tab)
+    return false if !footer_evaluation_analysis_readable?(projekt_phase)
+
+    can?(:edit, projekt_phase.projekt) || footer_evaluation_analysis_public?(projekt_phase, tab)
   end
 
   def footer_evaluation_analysis_public?(projekt_phase, tab)

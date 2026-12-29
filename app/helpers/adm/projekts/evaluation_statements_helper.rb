@@ -78,6 +78,14 @@ module Adm::Projekts::EvaluationStatementsHelper
     projekt_phase.projekt_phase_evaluation_visibility&.show_themes || false
   end
 
+  # Whether visitors read the passage of the statement right now.
+  def evaluation_statement_public?(projekt_phase, statement)
+    approved_at = statement.evaluation_theme&.approved_at
+    return false if approved_at.nil? || statement.dismissed_at || !evaluation_themes_shown?(projekt_phase)
+
+    statement.assigned_at.present? && statement.assigned_at <= approved_at
+  end
+
   def evaluation_themes_approve_all_question(projekt_phase, count)
     scope = "adm.projekts.evaluation_statements.themes"
 

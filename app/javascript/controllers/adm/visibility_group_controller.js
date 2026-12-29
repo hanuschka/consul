@@ -34,6 +34,7 @@ export default class extends Controller {
   setChecked(checkboxes, turnAllOn) {
     checkboxes.forEach((checkbox) => {
       if (checkbox.checked === turnAllOn) return
+      if (turnAllOn && this.hasOwnSwitch(checkbox)) return
 
       checkbox.checked = turnAllOn
       checkbox.dispatchEvent(new Event("change", { bubbles: true }))
@@ -53,6 +54,13 @@ export default class extends Controller {
   }
 
   allChecked(checkboxes) {
-    return checkboxes.length > 0 && checkboxes.every((checkbox) => checkbox.checked)
+    const together = checkboxes.filter((checkbox) => !this.hasOwnSwitch(checkbox))
+
+    return together.length > 0 && together.every((checkbox) => checkbox.checked)
+  }
+
+  // Published only by its own switch, but switched off together with the others.
+  hasOwnSwitch(checkbox) {
+    return checkbox.hasAttribute("data-adm--visibility-group-own-switch")
   }
 }

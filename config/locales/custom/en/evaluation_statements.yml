@@ -255,6 +255,7 @@ en:
           saved: Saved.
         edit:
           title: Edit statement
+          public_at_once: This statement is visible on the project page. A changed passage is public as soon as you save it.
           comment: Comment
           theme: Theme
           no_theme: No theme

@@ -45,6 +45,27 @@ describe ProjektPhase, :evaluation_statements do
     expect(phase.evaluation_tab_publicly_visible?("ai")).to be(false)
   end
 
+  it "looks for themes once per phase that was loaded, but follows the switch" do
+    allow(EvaluationStatements::PublicThemes).to receive(:new).and_call_original
+
+    3.times { expect(phase).to be_public_evaluation_themes }
+    expect(EvaluationStatements::PublicThemes).to have_received(:new).once
+
+    phase.projekt_phase_evaluation_visibility.update!(show_themes: false)
+    expect(phase).not_to be_public_evaluation_themes
+
+    phase.projekt_phase_evaluation_visibility.update!(show_themes: true)
+    theme.withdraw_approval!
+    expect(phase.reload).not_to be_public_evaluation_themes
+  end
+
+  it "tells the analysis apart from the themes" do
+    expect(phase.analysis_tab_publicly_visible?("ai")).to be(false)
+
+    phase.settings.find_or_create_by!(key: "feature.general.public_ai_stats").update!(value: "active")
+    expect(ProjektPhase.find(phase.id).analysis_tab_publicly_visible?("ai")).to be(true)
+  end
+
   it "names the tab once when there is an analysis as well" do
     phase.projekt_phase_evaluation_visibility.update!(show_key_findings: true)
     complete_evaluation("key_findings" => ["Schatten"])
@@ -58,6 +79,6 @@ describe ProjektPhase, :evaluation_statements do
     expect(Whatsapp::PublishedResultsQuery.public_section_for(phase)).to eq("ai_evaluation")
 
     theme.withdraw_approval!
-    expect(Whatsapp::PublishedResultsQuery.public_section_for(phase)).to be_nil
+    expect(Whatsapp::PublishedResultsQuery.public_section_for(phase.reload)).to be_nil
   end
 end

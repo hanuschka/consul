@@ -150,6 +150,19 @@ describe "Themes of a phase on its public evaluation", :evaluation_statements, t
     expect(page).to have_css(".footer-evaluation-section-toggle[data-section-key='themes']")
   end
 
+  it "does not present the analysis as public because the themes are" do
+    read_proposal(phase, "Bäume pflanzen", theme: theme)
+    stored_evaluation("completed", "ai_generated_at" => Time.current.iso8601,
+                                    "ai_stats" => { "summary" => "Noch nicht für alle" })
+    login_as(project_manager(["manage"]))
+    switch = ".footer-evaluation-tab-toggle[data-tab='ai'] custom-switch"
+
+    expect(shown).to have_css("#{switch}:not([checked])")
+
+    visibility.update!(show_phase_summary: true)
+    expect(shown).to have_css("#{switch}[checked]")
+  end
+
   it "disappears when the statements are turned off for the instance" do
     read_proposal(phase, "Bäume pflanzen", theme: theme)
     Setting["ai.evaluation_statements"] = nil
@@ -172,6 +185,75 @@ describe "Themes of a phase on its public evaluation", :evaluation_statements, t
     login_as(create(:administrator).user)
     expect(shown).to have_css(".js-footer-evaluation-analysis.js-studio-hide-on-preview",
                               text: "Noch nicht für alle", visible: :all)
+  end
+
+  it "offers a project manager of another projekt no tools beside the themes" do
+    read_proposal(phase, "Bäume pflanzen", theme: theme)
+    login_as(create(:projekt_manager).user)
+
+    page = shown
+
+    expect(page).to have_css("h4", text: "Kühle Plätze")
+    expect(page).to have_no_css(".js-footer-evaluation-analysis", visible: :all)
+  end
+
+  it "does not quote proposals that still lack the support to be listed" do
+    supported = read_proposal(phase, "Bäume pflanzen", theme: theme, title: "Genug Unterstützung")
+    supported.update_column(:cached_votes_up, 3)
+    read_proposal(phase, "Bänke", theme: theme, title: "Zu wenig Unterstützung")
+    phase.settings.find_or_create_by!(key: "option.resource.minimum_supports_to_show").update!(value: "3")
+
+    page = shown
+
+    expect(page).to have_link("Genug Unterstützung")
+    expect(page).to have_css(".evaluation-themes__figures", text: /1\s+Beitrag\s+1\s+Aussage\s+1\s+Thema/)
+    expect(response.body).not_to include("Zu wenig Unterstützung")
+  end
+
+  describe "of a participatory budget" do
+    let(:phase) { create(:budget_phase, projekt: projekt, active: true).reload }
+    let(:budget) { phase.budget }
+
+    before do
+      budget.phases.where.not(kind: "accepting").update_all(starts_at: 2.years.ago, ends_at: 1.year.ago)
+      budget.phases.where(kind: "accepting").update_all(starts_at: 1.week.ago, ends_at: 1.week.from_now)
+      investment = create(:budget_investment, heading: budget.heading, description: "Mehr Schatten am See")
+      text = EvaluationStatements::ContributionText.new(investment)
+      source = phase.evaluation_sources.create!(source: investment, status: :done, text_digest: text.digest)
+      source.evaluation_statements.create!(start_pos: 0, end_pos: text.text.length, kind: :problem,
+                                           label: "Schatten", evaluation_theme: theme,
+                                           assigned_at: Time.current)
+      stored_evaluation("completed", "ai_generated_at" => Time.current.iso8601,
+                                      "ai_stats" => { "summary" => "Zusammenfassung der Auswertung" })
+      visibility.update!(show_phase_summary: true)
+    end
+
+    def show_statistics(shown)
+      budget.update!(stats_enabled: shown)
+    end
+
+    it "shows the themes, but not the analysis, while the statistics of the budget are off" do
+      show_statistics(false)
+
+      page = shown
+
+      expect(page).to have_css("h4", text: "Kühle Plätze")
+      expect(page).to have_css("custom-tab[for='ai_evaluation']")
+      expect(page).to have_no_css("custom-tab[for='evaluation']")
+      expect(response.body).not_to include("Zusammenfassung der Auswertung")
+    end
+
+    it "shows both with the statistics, and nothing without them and without the themes" do
+      show_statistics(true)
+      expect(load_tab).to include("Kühle Plätze").and include("Zusammenfassung der Auswertung")
+
+      show_statistics(false)
+      visibility.update!(show_themes: false)
+      page = shown
+      expect(page).to have_no_css("custom-tab[for='ai_evaluation']")
+      expect(response.body).not_to include("Kühle Plätze")
+      expect(response.body).not_to include("Zusammenfassung der Auswertung")
+    end
   end
 
   it "stands beside an analysis that is public" do

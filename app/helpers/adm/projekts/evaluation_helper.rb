@@ -87,7 +87,10 @@ module Adm::Projekts::EvaluationHelper
   end
 
   def evaluation_visibility_subgroups(available_sections)
-    ai_sections = Ai::Settings.ai_available? ? (available_sections & EVALUATION_AI_SECTIONS) : []
+    ai_sections = available_sections & EVALUATION_AI_SECTIONS
+    # Themes that were approved need no AI any more. Without their switch, saving
+    # the page would turn them off.
+    ai_sections &= [PdfServices::EvaluationPdfSelection::THEMES_SECTION] if !Ai::Settings.ai_available?
 
     [
       {

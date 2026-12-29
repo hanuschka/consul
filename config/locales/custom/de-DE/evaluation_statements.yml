@@ -257,6 +257,7 @@ de:
           saved: Gespeichert.
         edit:
           title: Aussage bearbeiten
+          public_at_once: Diese Aussage ist auf der Projektseite zu sehen. Eine geänderte Textstelle ist mit dem Speichern sofort öffentlich.
           comment: Kommentar
           theme: Thema
           no_theme: Kein Thema

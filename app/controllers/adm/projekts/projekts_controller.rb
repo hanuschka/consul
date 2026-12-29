@@ -317,7 +317,8 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
       visible: params[:visible]
     )
 
-    render json: { tabs: footer_evaluation_tab_visibility(projekt_phase) }
+    render json: { tabs: footer_evaluation_tabs_shown(projekt_phase),
+                   switches: footer_evaluation_tab_switches(projekt_phase) }
   end
 
   def toggle_evaluation_tab_visibility
@@ -331,7 +332,8 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
       visible: params[:visible]
     )
 
-    render json: { tabs: footer_evaluation_tab_visibility(projekt_phase) }
+    render json: { tabs: footer_evaluation_tab_visibility(projekt_phase),
+                   switches: footer_evaluation_tab_switches(projekt_phase) }
   end
 
   def generate_evaluation
@@ -707,6 +709,23 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
         stats: projekt_phase.evaluation_tab_publicly_visible?("stats"),
         ai: projekt_phase.evaluation_tab_publicly_visible?("ai")
       }
+    end
+
+    # As the projekt page decides it. Polls have pages of their own, which also
+    # go by the settings of the phase while there is no evaluation.
+    def footer_evaluation_tabs_shown(projekt_phase)
+      if projekt_phase.is_a?(::ProjektPhase::VotingPhase)
+        return footer_evaluation_tab_visibility(projekt_phase)
+      end
+
+      %w[poll_stats stats ai].index_with do |tab|
+        helpers.footer_evaluation_tab_public_visible?(projekt_phase, tab)
+      end
+    end
+
+    # Where the switches of the tabs stand: the themes have their own.
+    def footer_evaluation_tab_switches(projekt_phase)
+      %w[poll_stats stats ai].index_with { projekt_phase.analysis_tab_publicly_visible?(it) }
     end
 
     # Without AI, a Mitmachbox phase's AI regeneration is refused before the

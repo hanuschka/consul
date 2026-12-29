@@ -88,6 +88,43 @@ describe "Publishing themes and their answers", :evaluation_statements, type: :r
       .and have_css("form[data-turbo-confirm*='neu veröffentlichen']", visible: :all)
   end
 
+  describe "the page of all switches" do
+    let(:page_path) { evaluation_visibility_adm_projekts_projekt_path(phase.projekt, phase_id: phase.id) }
+    let(:switch) { "input[type=checkbox][name$='[show_themes]']" }
+    let(:own_switch) { "[data-adm--visibility-group-own-switch]" }
+
+    it "leaves the themes out of what is switched on together" do
+      expect(page(page_path)).to have_css("#{switch}#{own_switch}", visible: :all)
+        .and have_css(own_switch, count: 1, visible: :all)
+    end
+
+    it "keeps the switch without AI, with no button to switch it on together" do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(false)
+
+      group = page(page_path).find(".evaluation-visibility-subgroup", text: "Themen", visible: :all)
+
+      expect(group).to have_css(switch, visible: :all)
+        .and have_no_css("[data-adm--visibility-group-target='groupBulk']", visible: :all)
+    end
+  end
+
+  it "answers what the tab shows apart from where the switch of the analysis stands" do
+    patch toggle_evaluation_section_visibility_adm_projekts_projekt_path(phase.projekt, format: :json),
+          params: { phase_id: phase.id, section_key: "themes", visible: true }
+
+    expect(response.parsed_body).to include("tabs" => include("ai" => true),
+                                            "switches" => include("ai" => false))
+  end
+
+  it "promises no tab to visitors for an analysis that is not there yet" do
+    phase.settings.find_or_create_by!(key: "feature.general.public_ai_stats").update!(value: "active")
+
+    patch toggle_evaluation_section_visibility_adm_projekts_projekt_path(phase.projekt, format: :json),
+          params: { phase_id: phase.id, section_key: "themes", visible: false }
+
+    expect(response.parsed_body["tabs"]).to include("ai" => false)
+  end
+
   it "refuses a project manager without rights for the projekt" do
     login_as(create(:projekt_manager).user)
     post publish_path

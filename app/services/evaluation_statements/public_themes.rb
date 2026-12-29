@@ -63,10 +63,18 @@ class EvaluationStatements::PublicThemes
 
   # All contributions of the phase that count, also those without a statement.
   def contributions_count
-    AiAnalytics::ClusteringCore.resources_scope(@projekt_phase).reorder(nil).count
+    contributions.count
   end
 
   private
+
+    # A proposal that still lacks the support to be listed is not quoted either.
+    def contributions
+      scope = AiAnalytics::ClusteringCore.resources_scope(@projekt_phase).reorder(nil)
+      return scope unless @projekt_phase.is_a?(ProjektPhase::ProposalPhase)
+
+      scope.with_min_supports(@projekt_phase.option("resource.minimum_supports_to_show"))
+    end
 
     def figures
       @figures ||= Rails.cache.fetch(["evaluation_themes_figures", @projekt_phase.id, version],
@@ -77,12 +85,11 @@ class EvaluationStatements::PublicThemes
 
     # The author counts towards the people of a theme.
     def contribution_stamps
-      contributions = AiAnalytics::ClusteringCore.resources_scope(@projekt_phase)
       klass = contributions.klass
       author = klass == ::Comment ? %w[user_id] : %w[author_id on_behalf_of]
       columns = author.map { klass.arel_table[it] }
 
-      klass.where(id: contributions.reorder(nil).select(:id))
+      klass.where(id: contributions.select(:id))
            .where(id: EvaluationSource.where(id: statements.select(:evaluation_source_id)).select(:source_id))
            .joins(:translations).order(klass.translation_class.arel_table[:id])
            .pluck(klass.arel_table[:id], *columns, klass.translation_class.arel_table[:id],
@@ -98,7 +105,7 @@ class EvaluationStatements::PublicThemes
         .joins(:evaluation_theme)
         .merge(@projekt_phase.evaluation_themes.approved)
         .where("evaluation_statements.assigned_at <= evaluation_themes.approved_at")
-        .where(evaluation_source_id: EvaluationStatements.current_sources(@projekt_phase).select(:id))
+        .where(evaluation_source_id: EvaluationStatements.sources_in(contributions).select(:id))
     end
 
     def theme(record, passages)

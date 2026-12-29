@@ -38,8 +38,11 @@ module EvaluationStatements
   # The sources of what counts in the phase right now. A contribution that was
   # withdrawn after it had been read keeps its source, but is not in here.
   def self.current_sources(projekt_phase)
-    contributions = AiAnalytics::ClusteringCore.resources_scope(projekt_phase)
+    sources_in(AiAnalytics::ClusteringCore.resources_scope(projekt_phase))
+  end
 
+  # The same for a part of the contributions, given as a relation.
+  def self.sources_in(contributions)
     EvaluationSource.where(
       source_type: contributions.klass.polymorphic_name,
       source_id: contributions.reorder(nil).select(:id),

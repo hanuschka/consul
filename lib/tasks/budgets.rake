@@ -12,5 +12,6 @@ namespace :budgets do
   task send_deferred_selection_emails: :environment do
     ApplicationLogger.new.info "Sending deferred selection emails"
     Budget.send_deferred_selection_emails
+    Budget.send_unselected_emails
   end
 end

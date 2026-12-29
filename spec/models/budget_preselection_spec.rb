@@ -5,8 +5,16 @@ describe Budget, "preselection" do
 
   let(:budget) { create(:budget, :with_heading) }
 
-  def investment(votes, feasibility: "feasible")
-    create(:budget_investment, heading: budget.heading, feasibility: feasibility, physical_votes: votes)
+  def investment(votes, feasibility: "feasible", valuation_finished: feasibility == "feasible")
+    create(:budget_investment, heading: budget.heading, feasibility: feasibility, physical_votes: votes,
+                               valuation_finished: valuation_finished)
+  end
+
+  # The proposals whose authors were sent this mail.
+  def mailed(name)
+    enqueued_jobs.map { |job| ActiveJob::Arguments.deserialize(job["arguments"]) }
+                 .select { |arguments| arguments[1] == name.to_s }
+                 .flat_map { |arguments| arguments.last[:args] }
   end
 
   def make_current(budget, kind)
@@ -76,6 +84,49 @@ describe Budget, "preselection" do
         .not_to have_enqueued_mail(Mailer, :budget_investment_not_preselected)
 
       expect(budget.investments.preselected).to contain_exactly(leader, runner_up, third)
+    end
+
+    it "takes every proposal that is tied with the last place, even above the limit" do
+      budget.update_column(:max_preselected, 10)
+      7.times { |n| investment(100 + n) }
+      tenth = third
+      eleventh = investment(10)
+      below = investment(9)
+
+      expect { budget.update_preselected_investments }
+        .to have_enqueued_mail(Mailer, :budget_investment_preselected).with(tenth).once
+        .and have_enqueued_mail(Mailer, :budget_investment_preselected).with(eleventh).once
+        .and have_enqueued_mail(Mailer, :budget_investment_not_preselected).with(below).once
+
+      expect(mailed(:budget_investment_not_preselected)).to contain_exactly(below)
+      expect(budget.investments.preselected.count).to eq 11
+      expect(below.reload).not_to be_preselected
+    end
+
+    it "counts online and physical supports alike when it looks for ties" do
+      supported_online = investment(19)
+      supported_online.vote_by(voter: create(:user), vote: "yes")
+
+      budget.update_preselected_investments
+
+      expect(budget.investments.preselected).to contain_exactly(leader, runner_up, supported_online)
+    end
+
+    context "with a proposal that meets the criteria but whose check is still open" do
+      before { investment(60, valuation_finished: false) }
+
+      it "leaves it out and gives its place to the next proposal" do
+        budget.update_preselected_investments
+
+        expect(budget.investments.preselected).to contain_exactly(leader, runner_up)
+      end
+
+      it "sends its author neither of the two mails" do
+        budget.update_preselected_investments
+
+        expect(mailed(:budget_investment_preselected)).to contain_exactly(leader, runner_up)
+        expect(mailed(:budget_investment_not_preselected)).to contain_exactly(third)
+      end
     end
 
     it "does nothing when no limit is set" do

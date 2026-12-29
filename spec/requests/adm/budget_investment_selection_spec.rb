@@ -231,6 +231,34 @@ describe "Selection in the /adm investment form", type: :request do
     end
   end
 
+  context "without a price phase, before the voting starts" do
+    before do
+      phases = investment.budget.phases
+      phases.update_all(enabled: false)
+      phases.where(kind: "valuating")
+            .update_all(enabled: true, starts_at: 1.week.ago, ends_at: 1.day.from_now)
+      phases.where(kind: "balloting")
+            .update_all(enabled: true, starts_at: 1.day.from_now, ends_at: 1.week.from_now)
+    end
+
+    it "keeps the mail about a proposal that is not selected back until the voting starts" do
+      expect { save_selection(false) }.not_to have_enqueued_mail
+      expect { Budget.send_deferred_selection_emails }.not_to have_enqueued_mail
+      expect(investment.reload).to be_selection_email_deferred
+
+      phases = investment.budget.phases
+      phases.where(kind: "valuating").update_all(ends_at: 1.day.ago)
+      phases.where(kind: "balloting").update_all(starts_at: 1.day.ago)
+
+      expect { 2.times { Budget.send_deferred_selection_emails } }
+        .to have_enqueued_mail(Mailer, :budget_investment_unselected).with(investment).once
+    end
+
+    it "still tells the author of a selected proposal right away" do
+      expect { save_selection(true) }.to have_enqueued_mail(Mailer, :budget_investment_selected)
+    end
+  end
+
   it "sends nothing when another editor is saved" do
     patch adm_projekts_phase_budget_investment_path(projekt_phase, investment),
           params: { editor: "pricing", budget_investment: { price: 1000 } },

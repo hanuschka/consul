@@ -295,12 +295,11 @@ class Budget < ApplicationRecord
 
     investments.update_all(preselected: false)
 
-    preselected_investments_ids = investments.feasible.sort_by_total_votes.limit(max_preselected).ids
-    preselected_investments = investments.where(id: preselected_investments_ids)
+    # Only proposals whose criteria check is finished: the others' authors have no result yet.
+    candidates = investments.valuation_finished_feasible
+    investments.where(id: top_voted_ids(candidates, max_preselected)).update_all(preselected: true)
 
-    preselected_investments.update_all(preselected: true)
-
-    investments.feasible.each do |investment|
+    candidates.each do |investment|
       if investment.preselected?
         Mailer.budget_investment_preselected(investment).deliver_later
       else
@@ -317,6 +316,14 @@ class Budget < ApplicationRecord
   end
 
   private
+
+    # The proposals with the most votes. All that are tied with the last place are in, even above the limit.
+    def top_voted_ids(candidates, limit)
+      votes = candidates.sort_by_total_votes.pluck(:id, Arel.sql(Budget::Investment::TOTAL_VOTES_SQL))
+      last_place = votes.first(limit).last
+
+      votes.select { |_id, total| total >= last_place.last }.map(&:first)
+    end
 
     def running?(kind)
       !not_started? && current_phase&.kind == kind

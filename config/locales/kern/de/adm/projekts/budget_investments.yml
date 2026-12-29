@@ -15,7 +15,7 @@ de:
           administrator: Administrator
           administrator_hint: Wählen Sie den Administrator aus, der für diesen Vorschlag zuständig ist.
           valuator_groups: Gutachtergruppen
-          valuator_groups_hint: Wählen Sie die Gutachtergruppen aus, die für die Bewertung dieses Vorschlags zuständig sind.
+          valuator_groups_hint: Wählen Sie die Gutachtergruppen aus, die für die Bewertung dieses Vorschlags zuständig sind. Alle Mitglieder erhalten einmalig eine E-Mail und können den Vorschlag begutachten.
           no_administrators: Keine Administratoren für dieses Budget vorhanden.
           no_valuator_groups: Keine Gutachtergruppen vorhanden.
           no_valuators: Keine Gutachter für dieses Budget vorhanden.
@@ -90,7 +90,7 @@ de:
           phase_5_hint: "Definieren Sie den Preis, der ab der Phase 6 öffentlich im Frontend angezeigt wird. Ergänzend dazu können die fortlaufenden Kosten und der Zeitrahmen festgelegt werden, welche ausschließlich für interne Informationen bestimmt sind. Hinweis: Die Preisgestaltung kann auch vor Phase 5 vorgenommen werden, sofern der Vorschlag die Kriterienprüfung bestanden hat."
           phase_5_early_access: Vorzeitig möglich (Entspricht den Kriterien)
           phase_6_title: "Phase 6: Zulassung zur Abstimmung"
-          phase_6_hint: "Legen Sie fest, ob dieser Vorschlag für die Phase 7 (Abstimmungsphase) berücksichtigt werden soll."
+          phase_6_hint: "Legen Sie fest, ob dieser Vorschlag für die Phase 7 (Abstimmungsphase) berücksichtigt werden soll. Treffen Sie die Auswahl vor Beginn der Phase 6, ohne Phase 6 vor Beginn der Abstimmung: Dann erhalten die Einreichenden aller nicht ausgewählten Vorschläge, die den Kriterien entsprechen, automatisch einmalig eine Absage per E-Mail, auch wenn hier nichts gespeichert wurde. Solange noch kein Vorschlag ausgewählt ist, wird keine automatische Absage verschickt."
           phase_8_title: "Phase 8: Gewinnerliste"
           phase_8_hint: "Definieren Sie, ob dieser Vorschlag bei der Berechnung der Gewinnervorschläge (Phase 9) unberücksichtigt bleiben soll. In diesem Fall wird der Vorschlag möglicherweise von der Gewinnerliste ausgeschlossen."
           selected_true: Vorschlag soll für die Abstimmung berücksichtigt werden

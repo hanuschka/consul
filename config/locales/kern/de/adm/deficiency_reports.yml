@@ -466,6 +466,9 @@ de:
           download_pdf: PDF herunterladen
           ai_notice: Die Texte dieses Berichts wurden mit KI erstellt. Die Kennzahlen stammen direkt aus der Datenbank.
           report_link: "Anliegen %{id}"
+          sources:
+            one: "%{count} Anliegen"
+            other: "%{count} Anliegen"
           no_statements: Für diesen Abschnitt liegt keine Zusammenfassung vor.
           pending: Der Bericht wird gerade erstellt. Laden Sie die Seite in einigen Minuten neu.
           failed: Der Bericht konnte nicht erstellt werden.
@@ -474,6 +477,8 @@ de:
           closed: Abgeschlossene Anliegen
           open: Offene Anliegen insgesamt
           overdue: Davon überfällig
+          changed: "%{difference} zum vorigen Zeitraum"
+          unchanged: Unverändert zum vorigen Zeitraum
           comments:
             one: "%{count} Kommentar"
             other: "%{count} Kommentare"

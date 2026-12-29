@@ -15,7 +15,7 @@
 
 <%= t("adm.deficiency_reports.management_reports.sections.#{building_block}") %>
 <% rows.each do |row| %>
-- <%= "#{row[:label]}: #{row[:value]}" %>
+- <%= "#{row[:label]}: #{row[:value]}#{" (#{row[:change]})" if row[:change]}" %>
 <% end %>
 <% end %>
 <% end %>

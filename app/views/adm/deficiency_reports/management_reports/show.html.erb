@@ -10,76 +10,40 @@
   <% end %>
 <% end %>
 
-<div class="kern-container my-5">
-  <dl class="kern-description-list mb-5">
-    <div class="kern-description-list-item">
-      <dt class="kern-description-list-item__key"><%= t(".period") %></dt>
-      <dd class="kern-description-list-item__value">
-        <%= l(@management_report.period_start, format: :long) %> – <%= l(@management_report.period_end, format: :long) %>
-      </dd>
-    </div>
-    <div class="kern-description-list-item">
-      <dt class="kern-description-list-item__key"><%= t(".profile") %></dt>
-      <dd class="kern-description-list-item__value"><%= @management_report.profile_name %></dd>
+<div class="kern-container mb-5">
+  <div class="adm-detail-meta-bar mb-3">
+    <div class="adm-detail-meta-bar__item mr-3">
+      <span class="adm-detail-meta-bar__label"><%= t(".period") %></span>
+      <span class="adm-detail-meta-bar__value"><%= @management_report.period_text %></span>
     </div>
     <% if @management_report.generated_at %>
-      <div class="kern-description-list-item">
-        <dt class="kern-description-list-item__key"><%= t(".generated_at") %></dt>
-        <dd class="kern-description-list-item__value"><%= l(@management_report.generated_at, format: :long) %></dd>
+      <div class="adm-detail-meta-bar__item">
+        <span class="adm-detail-meta-bar__label"><%= t(".generated_at") %></span>
+        <span class="adm-detail-meta-bar__value"><%= l(@management_report.generated_at, format: :short) %></span>
       </div>
     <% end %>
-  </dl>
+  </div>
 
   <% if @management_report.completed? %>
-    <div class="kern-alert kern-alert--info mb-5">
-      <div class="kern-alert__header">
-        <span class="kern-icon kern-icon--info" aria-hidden="true"></span>
-        <span class="kern-title"><%= t(".ai_notice") %></span>
+    <p class="kern-body kern-body--muted d-flex align-items-center gap-2 mb-0">
+      <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+      <span><%= t(".ai_notice") %></span>
+    </p>
+
+    <%= render "key_figures", key_figures: @management_report.key_figures %>
+
+    <% [DeficiencyReport::ManagementReport::KEY_FIGURE_BLOCKS,
+        DeficiencyReport::ManagementReport::DISTRIBUTION_BLOCKS,
+        %w[frequent_topics], %w[notable_items]].each do |group| %>
+      <% building_blocks = group & @management_report.building_blocks %>
+      <% next if building_blocks.empty? %>
+
+      <div class="adm-detail-media-grid <%= "adm-detail-media-grid--two" if building_blocks.many? %> mt-3">
+        <% building_blocks.each do |building_block| %>
+          <%= render "section", management_report: @management_report, building_block: building_block,
+                                source_titles: @source_titles %>
+        <% end %>
       </div>
-    </div>
-
-    <% @management_report.building_blocks.each do |building_block| %>
-      <% heading_id = "management-report-#{building_block.dasherize}" %>
-      <% figure_rows = @management_report.figure_rows(building_block) %>
-      <% statements = @management_report.statements_for(building_block) %>
-
-      <section class="adm-detail-section" aria-labelledby="<%= heading_id %>">
-        <h2 id="<%= heading_id %>" class="adm-detail-section-title mb-3">
-          <%= t("adm.deficiency_reports.management_reports.sections.#{building_block}") %>
-        </h2>
-
-        <% if figure_rows.any? %>
-          <dl class="kern-description-list mb-4">
-            <% figure_rows.each do |row| %>
-              <div class="kern-description-list-item">
-                <dt class="kern-description-list-item__key">
-                  <% if row[:report_id] %>
-                    <%= link_to "##{row[:report_id]} #{row[:label]}",
-                                adm_deficiency_reports_deficiency_report_path(row[:report_id]),
-                                class: "kern-link" %>
-                  <% else %>
-                    <%= row[:label] %>
-                  <% end %>
-                </dt>
-                <dd class="kern-description-list-item__value"><%= row[:value] %></dd>
-              </div>
-            <% end %>
-          </dl>
-        <% end %>
-
-        <% if statements.any? %>
-          <ul class="kern-list kern-list--bullet">
-            <% statements.each do |statement| %>
-              <% report_links = Array(statement["report_ids"]).map do |report_id|
-                   link_to t(".report_link", id: report_id), adm_deficiency_reports_deficiency_report_path(report_id), class: "kern-link"
-                 end %>
-              <li><%= statement["text"] %><% if report_links.any? %> (<%= safe_join(report_links, ", ") %>)<% end %></li>
-            <% end %>
-          </ul>
-        <% else %>
-          <p class="kern-body kern-body--muted"><%= t(".no_statements") %></p>
-        <% end %>
-      </section>
     <% end %>
   <% elsif @management_report.failed? %>
     <div class="kern-alert kern-alert--danger">

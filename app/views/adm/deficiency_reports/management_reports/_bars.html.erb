@@ -1,0 +1,16 @@
+<%# locals: rows (DeficiencyReport::ManagementReport#bar_rows) %>
+<% if rows.any? %>
+  <ul class="mb-4">
+    <% rows.each do |row| %>
+      <li class="hbar">
+        <div class="hbar-top">
+          <span class="hbar-label"><%= row[:label] %></span>
+          <span class="hbar-value" style="color:var(--er-text)"><%= number_with_delimiter(row[:value]) %></span>
+        </div>
+        <div class="hbar-track" aria-hidden="true">
+          <div class="hbar-fill" style="width:<%= row[:percent] %>%;background:var(--er-primary)"></div>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

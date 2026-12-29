@@ -37,7 +37,7 @@ module DocxServices
       end
 
       def summary
-        "#{@report.categories.size} #{I18n.t("custom.ai_stats.topic_clustering.category_groups")}    " \
+        "#{@report.topics_count} #{I18n.t("custom.ai_stats.topic_clustering.category_groups")}    " \
           "#{@report.resources_count} #{I18n.t("custom.ai_stats.topic_clustering.resources")}"
       end
 

@@ -77,4 +77,58 @@ describe "The band of the review on the page of an investment", type: :request d
 
     expect(html).to have_css(".dt-detail-answer.-error", text: "Not our land.")
   end
+
+  describe "the review result" do
+    let(:title) { I18n.t("custom.budgets.investments.show.review_result") }
+
+    before { open_step("valuating") }
+
+    it "stands below the note of the criteria check, each with its own text and heading" do
+      investment.update!(valuator_explanation: "<p>Fits into the plans of the park.</p>",
+                         review_result: "<p>Can be built <a href='https://example.org'>in spring</a>.</p>" \
+                                        "<ul><li>Oak</li></ul>")
+
+      page = html
+      note, result = page.all(".dt-detail-answer").to_a
+
+      expect(page).to have_css(".dt-detail-hero + .dt-detail-answer.-success + .dt-detail-answer.-neutral")
+      expect(note).to have_css(".dt-detail-answer--text", text: "Fits into the plans of the park.",
+                                                          visible: :all)
+      expect(note).to have_no_css(".dt-detail-answer--text", text: "Can be built", visible: :all)
+      expect(result).to have_css(".dt-detail-answer--title", text: title)
+      expect(result).to have_css(".dt-detail-answer--text a[href='https://example.org']", visible: :all)
+      expect(result).to have_css(".dt-detail-answer--text li", text: "Oak", visible: :all)
+      expect(note[:"aria-labelledby"]).not_to eq result[:"aria-labelledby"]
+      expect(page).to have_css("##{result[:"aria-labelledby"]}", text: title, count: 1)
+    end
+
+    it "is left away without a text, the note of the criteria check stays as it was" do
+      investment.update!(valuator_explanation: "<p>Fits into the plans of the park.</p>",
+                         review_result: "<p>&nbsp;</p>")
+
+      page = html
+
+      expect(page).to have_css(".dt-detail-answer", count: 1)
+      expect(page).to have_css(".dt-detail-answer--text", text: "Fits into the plans of the park.",
+                                                          visible: :all)
+      expect(page).to have_no_content(title)
+    end
+
+    it "stands alone where the pill says the outcome of the criteria check, and keeps the pill" do
+      investment.update!(review_result: "<p>Can be built in spring.</p>")
+
+      page = html
+
+      expect(page).to have_css(".dt-detail-answer", count: 1)
+      expect(page).to have_css(".dt-detail-answer.-neutral", text: title)
+      pill = I18n.t("custom.budgets.investments.statuses.card.feasible")
+      expect(page).to have_css(".resource-item--pill", text: pill)
+    end
+
+    it "never lets a script through" do
+      investment.update_columns(review_result: "<p>Fine</p><script>alert(1)</script>")
+
+      expect(html.find(".dt-detail-answer")).to have_no_css("script", visible: :all)
+    end
+  end
 end

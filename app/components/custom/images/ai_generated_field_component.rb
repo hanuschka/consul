@@ -1,12 +1,15 @@
 # frozen_string_literal: true
 
 class Images::AiGeneratedFieldComponent < ApplicationComponent
-  def initialize(form, switch_label: nil)
+  def initialize(form, switch_label: nil, hint: nil)
     @form = form
     @switch_label = switch_label
+    @hint = hint
   end
 
   private
+
+    attr_reader :hint
 
     def switch_label
       @switch_label.presence || t("components.images.ai_generated_field_component.switch_label")

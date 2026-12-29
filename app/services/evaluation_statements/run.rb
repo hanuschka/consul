@@ -1,0 +1,160 @@
+# The run over all pending contributions of a phase. What has been read is
+# stored batch by batch, so a run that is cut short goes on where it stopped
+# and never pays for a contribution twice.
+class EvaluationStatements::Run < ApplicationService
+  BATCH_SIZE = 15
+  BATCH_CHARACTERS = 12_000
+  # Three failed calls in a row mean the provider is down or refuses.
+  MAX_FAILURES = 3
+  # The rest goes into a new job. Leaves room for one last call with all of its
+  # retries before Ai::Settings::JOB_MAX_RUN_TIME.
+  TIME_BUDGET = 8.minutes
+  # A run that has not moved for this long is dead, its worker was killed.
+  STALE_AFTER = 30.minutes
+
+  class << self
+    # False when the evaluation is off or a run is already going on. With
+    # restart everything is read again, otherwise only what is new, edited or
+    # failed before.
+    def start(projekt_phase, restart: false)
+      return false unless EvaluationStatements.available? && EvaluationStatements.enabled_for?(projekt_phase)
+
+      run = SecureRandom.hex(8)
+      return false unless claim(projekt_phase, run)
+
+      sources = EvaluationStatements.current_sources(projekt_phase)
+      sources = sources.failed unless restart
+      sources.update_all(status: "pending")
+
+      EvaluationStatements::ExtractJob.perform_later(projekt_phase.id, run)
+      true
+    end
+
+    def running?(projekt_phase)
+      projekt_phase.evaluation_statements_processing? &&
+        projekt_phase.evaluation_statements_active_at.to_i > STALE_AFTER.ago.to_i
+    end
+
+    # What the page shows: nil before the first run, "failed" also for a run
+    # that died.
+    def status(projekt_phase)
+      return projekt_phase.evaluation_statements_status unless projekt_phase.evaluation_statements_processing?
+
+      running?(projekt_phase) ? "processing" : "failed"
+    end
+
+    private
+
+      # One statement, so of two clicks at the same moment only one wins.
+      def claim(projekt_phase, run)
+        ProjektPhase.where(id: projekt_phase.id)
+          .where(
+            "evaluation_statements_status IS DISTINCT FROM 'processing' OR " \
+            "evaluation_statements_active_at IS NULL OR evaluation_statements_active_at <= ?", STALE_AFTER.ago
+          )
+          .update_all(
+            evaluation_statements_status: "processing", evaluation_statements_active_at: Time.current,
+            evaluation_statements_run: run
+          ) == 1
+      end
+  end
+
+  # Failures in a row and whether anything was read at all go from one job of a
+  # run to the next: one call to a hanging provider can use up a whole job.
+  def initialize(projekt_phase, run, failures: 0, any_read: false)
+    @projekt_phase = projekt_phase
+    @run = run
+    @failures = failures
+    @any_read = any_read
+  end
+
+  def call
+    return unless alive
+    return finish(:failed) unless EvaluationStatements.available?
+
+    @deadline = TIME_BUDGET.from_now
+    EvaluationStatements::CollectSources.call(projekt_phase)
+    read_pending
+  rescue StandardError
+    finish(:failed)
+    raise
+  end
+
+  private
+
+    attr_reader :projekt_phase
+
+    def read_pending
+      each_batch do |sources|
+        return hand_over if @deadline.past?
+        return unless alive
+
+        read(sources)
+        return finish(:failed) if @failures == MAX_FAILURES
+      end
+
+      finish(@failures.positive? && !@any_read ? :failed : :completed)
+    end
+
+    def read(sources)
+      if EvaluationStatements::ExtractBatch.call(projekt_phase, sources)
+        @failures = 0
+        @any_read = true
+      else
+        @failures += 1
+      end
+    end
+
+    def hand_over
+      EvaluationStatements::ExtractJob.perform_later(projekt_phase.id, @run, @failures, @any_read)
+    end
+
+    # At most BATCH_SIZE contributions and, unless one alone is longer,
+    # BATCH_CHARACTERS characters at a time. Every batch is loaded right before
+    # its call: what was hidden or withdrawn since the run started stays pending
+    # and is not sent, and an edited text goes out in its new version.
+    def each_batch
+      ids = open_sources.ids
+
+      while ids.any?
+        candidates = ids.first(BATCH_SIZE)
+        sources = open_sources.where(id: candidates)
+          .includes(source: :translations).select(&:source)
+        batch = within_limit(sources)
+        last_id = batch.size < sources.size ? batch.last.id : candidates.last
+        ids = ids.drop_while { it <= last_id }
+
+        yield batch if batch.any?
+      end
+    end
+
+    def within_limit(sources)
+      length = 0
+
+      sources.take_while.with_index do |source, index|
+        length += characters(source)
+        index.zero? || length <= BATCH_CHARACTERS
+      end
+    end
+
+    def open_sources
+      EvaluationStatements.current_sources(projekt_phase).pending.order(:id)
+    end
+
+    def characters(source)
+      EvaluationStatements::ContributionText.new(source.source).text.length
+    end
+
+    # False when a newer run has taken over.
+    def alive
+      update_run(evaluation_statements_status: "processing", evaluation_statements_active_at: Time.current)
+    end
+
+    def finish(status)
+      update_run(evaluation_statements_status: status.to_s, evaluation_statements_finished_at: Time.current)
+    end
+
+    def update_run(attributes)
+      ProjektPhase.where(id: projekt_phase.id, evaluation_statements_run: @run).update_all(attributes) == 1
+    end
+end

@@ -67,6 +67,10 @@ module Setting::ConfigurableKeys
       def branding_keys
         [
           entry("brand_color", group: "branding", type: :color, allow_blank: true),
+          entry(
+            Setting::PROJEKT_HEAD_STYLE_KEY,
+            group: "branding", type: :select, options: Setting::PROJEKT_HEAD_STYLES
+          ),
           entry("newsletter_brand_color", group: "branding", type: :color, allow_blank: true)
         ]
       end

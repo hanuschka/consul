@@ -1,0 +1,75 @@
+// The statements found in the contributions of a phase: the bar with figures
+// and buttons, the marked passages and the numbered list below the text.
+.adm-statements-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kern-metric-space-default, 16px);
+  margin-bottom: var(--kern-metric-space-large, 24px);
+}
+
+.adm-statements-bar__figures {
+  margin: 0;
+  font-weight: 600;
+  color: var(--kern-color-layout-text-default);
+}
+
+.adm-statements-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kern-metric-space-small, 8px);
+}
+
+.adm-statement-entry .adm-content-card__header {
+  .kern-link {
+    font: inherit;
+  }
+
+  .kern-badge {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+.adm-statement-text {
+  max-width: 80ch;
+  margin: var(--kern-metric-space-small, 8px) 0 var(--kern-metric-space-default, 16px);
+  line-height: 1.7;
+  color: var(--kern-color-layout-text-default);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.adm-statement-mark {
+  padding: 2px 0;
+  color: inherit;
+  background: var(--kern-color-feedback-info-background);
+  border-bottom: 2px solid var(--kern-color-feedback-info);
+  box-decoration-break: clone;
+}
+
+.adm-statement-mark__number {
+  margin-left: 2px;
+  font-size: 0.75em;
+  font-weight: 700;
+  line-height: 0;
+}
+
+.adm-statement-list {
+  display: grid;
+  gap: var(--kern-metric-space-small, 8px);
+  margin: 0;
+  padding-left: 1.75em;
+  list-style: decimal;
+  color: var(--kern-color-layout-text-default);
+
+  li::marker {
+    font-weight: 700;
+  }
+
+  .kern-badge {
+    margin-right: var(--kern-metric-space-x-small, 4px);
+    vertical-align: middle;
+  }
+}

@@ -1,6 +1,8 @@
 load Rails.root.join("app", "models", "budget.rb")
 
 class Budget < ApplicationRecord
+  SELECTION_ANNOUNCING_PHASES = %w[publishing_prices balloting].freeze
+
   belongs_to :projekt_phase, optional: true
   delegate :projekt, to: :projekt_phase, allow_nil: true
 
@@ -12,15 +14,28 @@ class Budget < ApplicationRecord
   def investments_filters
     [
       ("all" if selecting? || valuating? || publishing_prices? || balloting? || reviewing_ballots? || finished?),
-      ("undecided" if (selecting? || valuating?) && investments.undecided.any?),
-      ("feasible" if (selecting? || valuating_or_later?) && investments.feasible.any?),
-      ("unfeasible" if (selecting? || valuating_or_later?) && investments.unfeasible.any?),
+      ("undecided" if (selecting? || valuating?) && any_investment_for?("undecided")),
+      ("feasible" if (selecting? || valuating_or_later?) && any_investment_for?("feasible")),
+      ("unfeasible" if (selecting? || valuating_or_later?) && any_investment_for?("unfeasible")),
       ("preselected" if valuating_or_later? && investments.preselected.any? && max_preselected.to_i > 0),
       ("not_preselected" if valuating_or_later? && investments.not_preselected.any? && max_preselected.to_i > 0),
       ("selected" if publishing_prices_or_later? && investments.selected.any?),
       ("unselected" if finished? && investments.unselected.any?),
       ("winners" if finished?)
     ].compact
+  end
+
+  # Narrows a public list by one of the filters above. A result counts only once its valuation is
+  # finished. The support step is the exception: there "feasible" lists what can be supported,
+  # and that does not wait for the end of the valuation.
+  def filter_investments(list, filter)
+    case filter
+    when "undecided" then list.without_public_feasibility
+    when "unfeasible" then list.with_public_feasibility("unfeasible")
+    when "feasible"
+      selecting? ? list.feasible : list.with_public_feasibility(Budget::Investment::FEASIBLE_VALUES)
+    else list.public_send(filter)
+    end
   end
 
   # The filter a list of investments opens with in the current phase, as long as the address
@@ -36,10 +51,27 @@ class Budget < ApplicationRecord
 
   def self.send_deferred_selection_emails
     Budget::Investment.where(selection_email_deferred: true).includes(:budget).find_each do |investment|
-      next unless investment.budget&.selection_public?
+      next unless investment.budget && investment.selection_announced?
 
       investment.send_selection_email
-      investment.update_column(:selection_email_deferred, false) if investment.selection_email_deferred?
+      investment.update_column(:selection_email_deferred, false) unless investment.selection_email_due?
+    end
+  end
+
+  # Tells the authors of proposals that nobody selected, also when nobody touched them. A week from the
+  # start of the phase catches up on missed nights without mailing about phases long under way. While no
+  # proposal is selected at all, the selection has not been made yet. An author who was already told that
+  # the proposal is not preselected gets no second rejection.
+  def self.send_unselected_emails
+    just_started = Budget::Phase.enabled.where(kind: SELECTION_ANNOUNCING_PHASES,
+                                               starts_at: 7.days.ago.beginning_of_day..Time.zone.now)
+
+    where(id: just_started.select(:budget_id)).find_each do |budget|
+      next unless budget.non_selection_public? && budget.investments.selected.exists?
+
+      budget.investments.valuation_finished_feasible
+            .where(selected: false, email_on_selected_sent_at: nil, rejection_email_sent_at: nil)
+            .find_each(&:send_selection_email)
     end
   end
 
@@ -58,6 +90,17 @@ class Budget < ApplicationRecord
     return true unless price_phase_enabled?
 
     publishing_prices_or_later? && !price_phase.starts_at&.future?
+  end
+
+  # A proposal counts as not selected once the selection is settled: with the price phase or, without
+  # one, with the voting. Until then it may still be selected, so its author hears nothing.
+  def non_selection_public?
+    return selection_public? if price_phase_enabled?
+
+    voting_phase = phases.balloting
+    return true unless voting_phase&.enabled?
+
+    balloting_or_later? && !voting_phase.starts_at&.future?
   end
 
   def price_phase_enabled?
@@ -96,6 +139,10 @@ class Budget < ApplicationRecord
   end
 
   private
+
+    def any_investment_for?(filter)
+      filter_investments(investments, filter).any?
+    end
 
     def price_phase
       return @price_phase if defined?(@price_phase)

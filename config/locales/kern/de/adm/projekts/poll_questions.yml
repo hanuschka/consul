@@ -97,6 +97,9 @@ de:
             Die kontextbezogenen Kopien wurden nicht automatisch aktualisiert, da für diese Umfrage
             bereits Stimmen abgegeben wurden. Solange echte Stimmen vorliegen, können die
             kontextbezogenen Fragen nicht mehr automatisch angepasst werden.
+          test_votes_discarded: >
+            Die kontextbezogenen Fragen wurden neu aufgebaut. Die Teststimmen, die dazu bereits
+            abgegeben waren, wurden dabei verworfen.
         form:
           bundle_title: Themenkomplex
           title_placeholder: "z. B. Welche Maßnahme befürworten Sie?"

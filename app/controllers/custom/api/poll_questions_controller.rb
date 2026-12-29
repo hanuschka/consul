@@ -43,7 +43,7 @@ class Api::PollQuestionsController < Api::BaseController
     setup = matrix_setup(question)
 
     if save_question(question, translations, setup)
-      question.regenerate_contexted_clones_if_safe
+      question.contexted_template&.regenerate_contexted_clones_if_safe
 
       render json: { data: { question: serialize_question(question) }}, status: :created
     else
@@ -63,6 +63,7 @@ class Api::PollQuestionsController < Api::BaseController
 
     inject_votation_type_id
     was_matrix = @question.matrix_question?
+    previous_bundle = @question.parent_question
     @question.assign_attributes(question_params)
 
     if was_matrix != @question.matrix_question?
@@ -74,7 +75,8 @@ class Api::PollQuestionsController < Api::BaseController
     setup = matrix_setup(@question)
 
     if save_question(@question, translations, setup)
-      @question.regenerate_contexted_clones_if_safe
+      [@question, previous_bundle].compact.filter_map(&:contexted_template).uniq
+        .each(&:regenerate_contexted_clones_if_safe)
 
       render json: { data: { question: serialize_question(@question) }}
     else
@@ -86,6 +88,8 @@ class Api::PollQuestionsController < Api::BaseController
     check_admin_access!
 
     if @question.destroy
+      @question.parent_question&.contexted_template&.regenerate_contexted_clones_if_safe
+
       render json: { message: "Poll question destroyed" }
     else
       render json: { error: { messages: @question.errors.messages }}, status: :unprocessable_entity

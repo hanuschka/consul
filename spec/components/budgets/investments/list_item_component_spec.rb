@@ -59,7 +59,7 @@ describe Budgets::Investments::ListItemComponent, type: :component do
 
   it "says that an investment does not meet the criteria, without a foot" do
     move_to("valuating")
-    investment.update_columns(feasibility: "unfeasible")
+    investment.update_columns(feasibility: "unfeasible", valuation_finished: true)
 
     render_card
 
@@ -98,7 +98,7 @@ describe Budgets::Investments::ListItemComponent, type: :component do
 
   it "offers the support of the cards while the budget collects supports" do
     move_to("selecting")
-    investment.update_columns(feasibility: "feasible")
+    investment.update_columns(feasibility: "feasible", valuation_finished: true)
 
     render_card
 

@@ -110,9 +110,7 @@ module Abilities
 
       # can :create, Budget::Investment,               budget: { phase: "accepting" }
       can [:edit, :update], Budget::Investment do |investment|
-        investment.author_id == user.id &&
-          investment.feasibility == "undecided" &&
-          investment.budget.accepting?
+        investment.author_id == user.id && investment.editable_by_author?
       end
 
       can :suggest, Budget::Investment do |investment|

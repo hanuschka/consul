@@ -73,7 +73,8 @@ class Adm::Projekts::FormularFollowUpLettersController < Adm::Projekts::BaseCont
 
     def load_recipient_choice
       @formular_fields = @formular.formular_fields
-      @pagy, @formular_answers = pagy(@formular.formular_answers.order(:id), limit: RECIPIENTS_PER_PAGE)
+      @pagy, @formular_answers = pagy(@formular.formular_answers.order(:id),
+                                      limit: RECIPIENTS_PER_PAGE, raise_range_error: request.get?)
       @selected_answer_ids =
         @letter.recipients
           .where(formular_answer_id: @formular_answers.map(&:id))

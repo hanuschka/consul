@@ -49,6 +49,13 @@
       </div>
     <% end %>
 
+    <% if credits.present? %>
+      <div class="file-upload-manager-info-modal--detail-row">
+        <dt><%= t("files.info_modal.credits") %></dt>
+        <dd><%= credits %></dd>
+      </div>
+    <% end %>
+
     <div class="file-upload-manager-info-modal--detail-row">
       <dt><%= t("files.info_modal.uploaded") %></dt>
       <dd><%= created_at_formatted %></dd>

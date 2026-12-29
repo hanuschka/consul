@@ -1,5 +1,5 @@
 require "rails_helper"
-require Rails.root.join("db/migrate/20261229170000_move_budget_phases_from_utc_to_local_midnight")
+require Rails.root.join("db/migrate/20261229190000_move_budget_phases_from_utc_to_local_midnight")
 
 describe MoveBudgetPhasesFromUtcToLocalMidnight do
   it "moves a midnight in UTC to the midnight of the same day here and leaves the rest alone" do

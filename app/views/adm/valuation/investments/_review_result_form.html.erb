@@ -3,6 +3,7 @@
 <%= render Kern::FormFieldComponent.new(
   label: t("adm.valuation.investments.form.review_result_title"),
   hint: t("adm.valuation.investments.form.review_result_hint"),
+  stacked: true,
   divider: false) do %>
   <%= form_with(model: investment, url: adm_valuation_investment_path(investment), method: :patch) do |f| %>
     <div class="mb-3">

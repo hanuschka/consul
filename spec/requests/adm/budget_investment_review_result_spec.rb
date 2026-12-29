@@ -33,7 +33,7 @@ describe "The review result in the /adm forms of a budget investment", type: :re
       get url
       expect(response).to have_http_status(:ok)
       Capybara.string(response.body)
-              .find("[name='budget_investment[review_result]']", visible: :all)
+              .find("input[name='editor'][value='review_result']", visible: :all)
               .find(:xpath, "ancestor::form", visible: :all)
     end
 
@@ -105,6 +105,22 @@ describe "The review result in the /adm forms of a budget investment", type: :re
       expect(response).to redirect_to(edit_adm_valuation_investment_path(investment))
       expect(investment.reload).to have_attributes(review_result: result,
                                                    valuator_explanation: "<p>Meets the criteria</p>")
+    end
+
+    it "shows the locked criteria note as text and not as markup" do
+      open_step("valuating")
+
+      note = form_page.find("[role=group][aria-labelledby=budget_investment_valuator_explanation_label]")
+
+      expect(note).to have_css("p", exact_text: "Meets the criteria")
+      expect(form_page).to have_no_css("[name='budget_investment[valuator_explanation]']", visible: :all)
+    end
+
+    it "offers the editor for the criteria note while the criteria are checked" do
+      open_step("reviewing")
+
+      expect(form_page).to have_css("textarea[name='budget_investment[valuator_explanation]']" \
+                                    "[data-controller='ckeditor']", visible: :all)
     end
 
     it "is neither shown nor saved while the criteria are checked" do

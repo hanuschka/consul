@@ -445,7 +445,7 @@ class PagesController < ApplicationController
         take_by_projekt_labels
         take_by_sentiment
 
-        @investments = @resources.send(@current_filter)
+        @investments = @budget.filter_investments(@resources, @current_filter)
         @investment_ids = @investments.ids
         @investment_coordinates = MapLocation.with_investment_associations
   .where(mappable_id: @investment_ids).map(&:features_json_data)

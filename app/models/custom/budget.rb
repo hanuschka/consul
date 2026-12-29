@@ -14,15 +14,28 @@ class Budget < ApplicationRecord
   def investments_filters
     [
       ("all" if selecting? || valuating? || publishing_prices? || balloting? || reviewing_ballots? || finished?),
-      ("undecided" if (selecting? || valuating?) && investments.undecided.any?),
-      ("feasible" if (selecting? || valuating_or_later?) && investments.feasible.any?),
-      ("unfeasible" if (selecting? || valuating_or_later?) && investments.unfeasible.any?),
+      ("undecided" if (selecting? || valuating?) && any_investment_for?("undecided")),
+      ("feasible" if (selecting? || valuating_or_later?) && any_investment_for?("feasible")),
+      ("unfeasible" if (selecting? || valuating_or_later?) && any_investment_for?("unfeasible")),
       ("preselected" if valuating_or_later? && investments.preselected.any? && max_preselected.to_i > 0),
       ("not_preselected" if valuating_or_later? && investments.not_preselected.any? && max_preselected.to_i > 0),
       ("selected" if publishing_prices_or_later? && investments.selected.any?),
       ("unselected" if finished? && investments.unselected.any?),
       ("winners" if finished?)
     ].compact
+  end
+
+  # Narrows a public list by one of the filters above. A result counts only once its valuation is
+  # finished. The support step is the exception: there "feasible" lists what can be supported,
+  # and that does not wait for the end of the valuation.
+  def filter_investments(list, filter)
+    case filter
+    when "undecided" then list.without_public_feasibility
+    when "unfeasible" then list.with_public_feasibility("unfeasible")
+    when "feasible"
+      selecting? ? list.feasible : list.with_public_feasibility(Budget::Investment::FEASIBLE_VALUES)
+    else list.public_send(filter)
+    end
   end
 
   # The filter a list of investments opens with in the current phase, as long as the address
@@ -124,6 +137,10 @@ class Budget < ApplicationRecord
   end
 
   private
+
+    def any_investment_for?(filter)
+      filter_investments(investments, filter).any?
+    end
 
     def price_phase
       return @price_phase if defined?(@price_phase)

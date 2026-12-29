@@ -118,10 +118,7 @@ class BudgetInvestmentSerializer < BaseSerializer
       investment_data[:tags] = budget_investment.tags.map(&:name)
     end
 
-    investment_data[:feasible] = budget_investment.feasible?
-    investment_data[:feasible_with_changes] = budget_investment.feasible_with_changes?
-    investment_data[:unfeasible] = budget_investment.unfeasible?
-    investment_data[:undecided] = budget_investment.undecided?
+    merge_feasibility(investment_data)
 
     investment_data
   end
@@ -264,6 +261,19 @@ class BudgetInvestmentSerializer < BaseSerializer
       if budget_data[:projekt].present?
         investment_data[:projekt] = budget_data[:projekt]
       end
+    end
+
+    # Everybody else reads the result of the review once the valuation is finished.
+    def merge_feasibility(investment_data)
+      result = admin_client? ? budget_investment.feasibility : budget_investment.public_feasibility
+
+      investment_data.merge!(
+        "feasibility" => result,
+        feasible: result.in?(Budget::Investment::FEASIBLE_VALUES),
+        feasible_with_changes: result == "feasible_with_changes",
+        unfeasible: result == "unfeasible",
+        undecided: result == "undecided"
+      )
     end
 
     def valuator_explanation_visible?

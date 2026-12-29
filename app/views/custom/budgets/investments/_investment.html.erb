@@ -68,7 +68,7 @@
                 </div>
               </div>
             <% end %>
-          <% elsif investment.unfeasible? %>
+          <% elsif investment.public_feasibility == "unfeasible" %>
             <div class='callout warning' style="margin-top:1rem;">
               <%= t("custom.budgets.investments.investment.unfeasible_html") %>
             </div>

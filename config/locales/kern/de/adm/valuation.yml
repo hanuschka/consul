@@ -39,12 +39,12 @@ de:
           no_items_description: Sobald Ihnen Vorschläge zur Begutachtung zugewiesen werden, werden diese hier angezeigt.
         details:
           details: Weitere Infos
+          proposal: Vorschlag
           author: Autor
           budget: Budget
           current_phase: Aktuelle Phase
           created_at: Erstellungsdatum
           edited_by_author_at: Zuletzt vom Autor bearbeitet
-          frontend: Frontend
           implementation_performer_label: Umsetzung
           implementation_performer:
             city: Autor unterstützt bei der Umsetzung nicht
@@ -53,6 +53,7 @@ de:
           valuation_finished: Begutachtung abgeschlossen
           assigned_valuators: Zugewiesene Gutachter
           undefined: Noch nicht begutachtet
+          without_assignment: Nicht zugeordnet
         form:
           feasibility_title: Prüfung auf Kriterienerfüllung
           feasibility_hint: "Prüfen Sie, ob der Vorschlag den Kriterien entspricht. %{author_editing}"

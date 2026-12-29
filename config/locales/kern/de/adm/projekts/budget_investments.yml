@@ -21,6 +21,11 @@ de:
           no_valuators: Keine Gutachter für dieses Budget vorhanden.
           valuators: Gutachter
           valuators_hint: Wählen Sie die Gutachter aus, die für die Bewertung dieses Vorschlags zuständig sind.
+        field_assignments:
+          title: Zuordnungsfelder
+          hint: "Diese Angaben sehen nur die Verwaltung und die zuständigen Gutachter, sie erscheinen nicht auf der Vorschlagsseite."
+          without_value: Nicht zugeordnet
+          value_missing: "Ein gewählter Wert wurde inzwischen gelöscht, es wurde nichts gespeichert. Bitte wählen Sie neu."
         milestones:
           title: Meilensteine
         progress_bars:

@@ -19,4 +19,15 @@ describe CsvServices::BudgetInvestmentsExporter do
 
     expect(rows.first.fields.last).to be_blank
   end
+
+  it "adds one column per assignment field at the end, empty where nothing is assigned" do
+    assigned = create(:budget_investment)
+    create(:budget_investment, heading: assigned.heading)
+    field = create(:budget_assignment_field, budget: assigned.budget, name: "Department",
+                                             value_names: ["=Parks"])
+    assigned.update_field_assignments({ field.id.to_s => field.values.first.id.to_s })
+
+    expect(rows.headers.last(2)).to eq [Budget::Investment.human_attribute_name(:review_result), "Department"]
+    expect(rows.map { |row| row["Department"].to_s }).to contain_exactly("", "^Parks")
+  end
 end

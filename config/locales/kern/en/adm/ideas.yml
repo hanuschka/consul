@@ -93,7 +93,11 @@ en:
           status_active: Active
           status_archived: Archived
           status_pending: Pending
-          votes_needed_for_success: Votes required
+          section_submission: Details of the idea
+          section_progress: Approval and support
+          votes: Votes
+          votes_of_needed: "%{given} of %{needed} required"
+          comments: Comments
           timeframe: Timeframe
           timeframe_days:
             one: "%{count} day"
@@ -105,8 +109,6 @@ en:
           hidden_at: Hidden on
           created_at: Created on
           updated_at: Last updated
-          title_label: Title
-          description_label: Description
           image_label: Image
           documents_label: Documents
           category: Category

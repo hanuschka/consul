@@ -30,6 +30,8 @@ to: :budget
 
     has_many :budget_ballot_lines, class_name: "Budget::Ballot::Line"
     belongs_to :masterportal_pin, optional: true
+    has_many :field_assignments, class_name: "Budget::FieldAssignment", inverse_of: :investment,
+                                 dependent: :delete_all
 
     scope :seen, -> { where.not(ignored_flag_at: nil) }
     scope :unseen, -> { where(ignored_flag_at: nil) }
@@ -88,6 +90,26 @@ to: :budget
 
     def offered_support_weights
       budget.distributed_voting? ? [1, 2, 3] : [1]
+    end
+
+    def assigned_value(field)
+      field_assignments.find { |assignment| assignment.field_id == field.id }&.value
+    end
+
+    # Takes the chosen value per field, both as ids, and an empty value to clear the field.
+    # False, with nothing saved, when a value has been deleted in the meantime.
+    def update_field_assignments(value_ids)
+      saved = false
+
+      transaction do
+        saved = budget.assignment_fields.all? do |field|
+          !value_ids.key?(field.id.to_s) || assign_field_value(field, value_ids[field.id.to_s])
+        end
+        raise ActiveRecord::Rollback unless saved
+      end
+
+      field_assignments.reset
+      saved
     end
 
     def sentiment_required?
@@ -210,5 +232,15 @@ to: :budget
         valuation_finished? &&
         valuator_explanation.present?
     end
+
+    private
+
+      def assign_field_value(field, value_id)
+        assignment = field_assignments.find_or_initialize_by(field: field)
+        return assignment.new_record? || assignment.destroy if value_id.blank?
+
+        value = field.values.find_by(id: value_id)
+        value.present? && assignment.update(value: value)
+      end
   end
 end

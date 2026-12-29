@@ -26,6 +26,54 @@ describe "Adm ideas", type: :request do
     patch toggle_accepted_adm_ideas_idea_path(idea), params: { idea: { accepted: value }}, as: :turbo_stream
   end
 
+  describe "show" do
+    def facts
+      Nokogiri::HTML(response.body).css(".adm-detail-facts__list > div").to_h do |row|
+        [row.at_css("dt").text.squish, row.at_css("dd").text.squish]
+      end
+    end
+
+    def label(key)
+      I18n.t("adm.ideas.ideas.show.#{key}")
+    end
+
+    it "lists the details of the idea and how far it has come" do
+      idea.update_columns(on_behalf_of: "Neighbourhood club", cached_votes_up: 3)
+      login_as(manager)
+
+      get adm_ideas_idea_path(idea)
+
+      expect(response).to have_http_status(:ok)
+      expect(facts).to include(
+        label(:author) => idea.author.username,
+        label(:on_behalf_of_label) => "Neighbourhood club",
+        label(:admin_accepted_status) => label(:not_accepted),
+        label(:votes) => label(:votes_of_needed) % { given: 3, needed: idea.votes_needed_for_success }
+      )
+    end
+
+    it "leaves out rows and media without content" do
+      login_as(manager)
+
+      get adm_ideas_idea_path(idea)
+
+      expect(facts.keys).not_to include(label(:category), label(:documents_label), label(:video_url),
+                                        label(:address), label(:hidden_at))
+      expect(response.body).not_to include("adm-detail-media-card")
+    end
+
+    it "shows the image and the category of the idea" do
+      idea.update!(category: Idea::Category.create!(name: "Environment", color: "#2e7d32", icon: "leaf"))
+      attach_image(idea)
+      login_as(manager)
+
+      get adm_ideas_idea_path(idea)
+
+      expect(facts[label(:category)]).to eq("Environment")
+      expect(response.body).to include("adm-detail-media-card--bounded-image")
+    end
+  end
+
   describe "update" do
     let(:update_path) { adm_ideas_idea_path(idea) }
 

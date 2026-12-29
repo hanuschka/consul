@@ -533,6 +533,18 @@ en:
           administrators_hint: "Defines which administrators have access to managing this participatory budget. Assigned administrators can review submitted proposals, change their status, and publish results. Remove the selection if an administrator should no longer have access to this budget and its proposals."
           valuators: Valuators
           valuators_hint: "Defines which valuators are responsible for the content and technical evaluation of submitted proposals. Assigned valuators can assess the feasibility, costs, and criteria of proposals. They get access to the assigned proposals and can record their assessment directly. Remove the selection as needed."
+          assignment_fields:
+            title: Assignment fields
+            hint: "Defines fields of your own for sorting submitted proposals internally, for example by responsible department or by how they were submitted. The fields do not appear in the public view, only in the proposal overview of the administration and its CSV export. Create assignment fields if you have been keeping such information about proposals in a separate list outside the platform."
+            name: Name
+            values: Values
+            actions: Actions
+            add: Add field
+            limit_reached: "No more than %{count} assignment fields are possible."
+            confirm_unused: 'Delete the assignment field "%{name}"?'
+            confirm_used:
+              one: 'The assignment field "%{name}" is filled in for %{count} proposal. This assignment will be lost, the proposal stays. Delete the field?'
+              other: 'The assignment field "%{name}" is filled in for %{count} proposals. These assignments will be lost, the proposals stay. Delete the field?'
         budget_investments:
           title: Proposals
           calculate_winners: Determine winners
@@ -577,6 +589,7 @@ en:
             admin: Administrator
             author: Author
             valuator: Valuator
+            without_assignment: Not assigned
             moderation: Moderation
             pdf_link: PDF
             view: View

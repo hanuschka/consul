@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_29_190000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_29_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -369,6 +369,22 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_190000) do
     t.index ["budget_id"], name: "index_budget_administrators_on_budget_id"
   end
 
+  create_table "budget_assignment_fields", force: :cascade do |t|
+    t.integer "budget_id", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["budget_id"], name: "index_budget_assignment_fields_on_budget_id"
+  end
+
+  create_table "budget_assignment_values", force: :cascade do |t|
+    t.bigint "field_id", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["field_id"], name: "index_budget_assignment_values_on_field_id"
+  end
+
   create_table "budget_ballot_lines", id: :serial, force: :cascade do |t|
     t.integer "ballot_id"
     t.integer "investment_id"
@@ -405,6 +421,17 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_190000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["heading_id"], name: "index_budget_content_blocks_on_heading_id"
+  end
+
+  create_table "budget_field_assignments", force: :cascade do |t|
+    t.integer "investment_id", null: false
+    t.bigint "field_id", null: false
+    t.bigint "value_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["field_id"], name: "index_budget_field_assignments_on_field_id"
+    t.index ["investment_id", "field_id"], name: "index_budget_field_assignments_on_investment_id_and_field_id", unique: true
+    t.index ["value_id"], name: "index_budget_field_assignments_on_value_id"
   end
 
   create_table "budget_group_translations", id: :serial, force: :cascade do |t|
@@ -4381,6 +4408,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_190000) do
   add_foreign_key "brevo_sync_logs", "users", column: "triggered_by_id"
   add_foreign_key "budget_administrators", "administrators"
   add_foreign_key "budget_administrators", "budgets"
+  add_foreign_key "budget_assignment_fields", "budgets", on_delete: :cascade
+  add_foreign_key "budget_assignment_values", "budget_assignment_fields", column: "field_id", on_delete: :cascade
+  add_foreign_key "budget_field_assignments", "budget_assignment_fields", column: "field_id", on_delete: :cascade
+  add_foreign_key "budget_field_assignments", "budget_assignment_values", column: "value_id", on_delete: :cascade
+  add_foreign_key "budget_field_assignments", "budget_investments", column: "investment_id", on_delete: :cascade
   add_foreign_key "budget_investments", "communities"
   add_foreign_key "budget_investments", "sentiments"
   add_foreign_key "budget_valuators", "budgets"

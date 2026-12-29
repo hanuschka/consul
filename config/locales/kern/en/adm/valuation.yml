@@ -39,12 +39,12 @@ en:
           no_items_description: Proposals will be shown here as soon as they are assigned to you for assessment.
         details:
           details: More info
+          proposal: Proposal
           author: Author
           budget: Budget
           current_phase: Current phase
           created_at: Created on
           edited_by_author_at: Last edited by the author
-          frontend: Frontend
           implementation_performer_label: Implementation
           implementation_performer:
             city: Author does not contribute to implementation
@@ -53,6 +53,7 @@ en:
           valuation_finished: Assessment finished
           assigned_valuators: Assigned valuators
           undefined: Not yet assessed
+          without_assignment: Not assigned
         form:
           feasibility_title: Criteria review
           feasibility_hint: "Check whether the proposal meets the criteria. %{author_editing}"

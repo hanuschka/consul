@@ -25,8 +25,18 @@ class Projekts::Copying::Serializing::BudgetSerializer < ApplicationService
         .merge(
           "group" => group_node(budget),
           "heading" => heading_node(budget),
-          "phases" => budget.phases.map { |budget_phase| budget_phase_node(budget_phase) }
+          "phases" => budget.phases.map { |budget_phase| budget_phase_node(budget_phase) },
+          "assignment_fields" => budget.assignment_fields.map { |field| assignment_field_node(field) }
         )
+    end
+
+    # Only the fields and their values travel, the assignments belong to the investments.
+    def assignment_field_node(field)
+      Projekts::Copying::Serializing::RecordSerializer.call(field, except: %w[budget_id]).merge(
+        "values" => field.values.map do |value|
+          Projekts::Copying::Serializing::RecordSerializer.call(value, except: %w[field_id])
+        end
+      )
     end
 
     def group_node(budget)

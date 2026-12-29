@@ -5,6 +5,12 @@
 <%= render Adm::TabsComponent.new(tabs: idea_tabs(@idea)) %>
 
 <article class="kern-container mb-5">
+  <%= render "adm/memos/memoable_title", memoable: @idea %>
+
+  <section class="adm-detail-section">
+    <%= render "adm/memos/memos", memoable: @idea %>
+  </section>
+
   <p class="kern-body kern-body--small mb-1">
     <strong><%= t(".admin_accepted_status") %>:</strong>
     <%= @idea.accepted? ? t(".accepted") : t(".not_accepted") %>
@@ -182,8 +188,4 @@
     label: t(".official_answer"),
     description: t(".official_answer_hint")
   ) %>
-
-  <%= render "adm/memos/memoable_title", memoable: @idea %>
-
-  <%= render "adm/memos/memos", memoable: @idea %>
 </article>

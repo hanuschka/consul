@@ -160,9 +160,11 @@
   </section>
 
   <%# === Section 3: Ähnliche Beiträge === %>
-  <div class="adm-detail-section">
-    <%= render ::SimilarContributions::ListComponent.new(@similar_contributions, resource: @proposal) %>
-  </div>
+  <% if ::SimilarContributions::Scopes.enabled_for_resource?(@proposal) %>
+    <div class="adm-detail-section">
+      <%= render ::SimilarContributions::ListComponent.new(@similar_contributions, resource: @proposal) %>
+    </div>
+  <% end %>
 
   <%# === Section 4: Verwaltung === %>
   <%# The toggle only appears where the phase actually requires acceptance — elsewhere the flag has

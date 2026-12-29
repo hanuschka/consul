@@ -4,26 +4,24 @@
 
 <%= render Adm::TabsComponent.new(tabs: @tabs) %>
 
-<div class="kern-container">
-  <div class="d-flex align-items-center justify-content-end gap-3 mt-1 mb-4">
-    <span class="adm-detail-meta__item">
-      <%= link_to budget_investment_path(@investment.budget, @investment), target: "_blank", rel: "noopener" do %>
-        <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: text-bottom;" aria-hidden="true">open_in_new</span>
-        <%= t(".view_on_website") %>
-      <% end %>
-    </span>
-    <span class="adm-detail-meta__item">
-      <%= link_to adm_projekts_phase_budget_investment_path(@projekt_phase, @investment, format: :pdf), data: { turbo: false } do %>
-        <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: text-bottom;" aria-hidden="true">download</span>
-        <%= t(".download_pdf") %>
-      <% end %>
-    </span>
-  </div>
-</div>
-
 <div class="kern-container mb-5">
 
-  <%# === Section 1: Bewertung === %>
+  <div class="adm-detail-action-row d-flex align-items-center flex-wrap gap-2 mb-4">
+    <%= kern_link_button(budget_investment_path(@investment.budget, @investment),
+          text: t(".view_on_website"), icon: "open_in_new", style: :secondary,
+          target: "_blank", rel: "noopener", data: { turbo: false }) %>
+    <%= kern_link_button(adm_projekts_phase_budget_investment_path(@projekt_phase, @investment, format: :pdf),
+          text: t(".download_pdf"), icon: "download", style: :secondary, data: { turbo: false }) %>
+  </div>
+
+  <%# === Section 1: Interne Notizen === %>
+  <%= render "adm/memos/memoable_title", memoable: @investment %>
+
+  <section class="adm-detail-section">
+    <%= render "adm/memos/memos", memoable: @investment %>
+  </section>
+
+  <%# === Section 2: Bewertung === %>
   <section class="adm-detail-section">
     <%= render "adm/projekts/budget_investments/admin_forms",
           investment: @investment,
@@ -33,23 +31,18 @@
   <%= render "adm/projekts/budget_investments/field_assignments",
         investment: @investment, projekt_phase: @projekt_phase %>
 
-  <%# === Section 2: Ähnliche Beiträge === %>
-  <section class="adm-detail-section">
-    <%= render ::SimilarContributions::ListComponent.new(@similar_contributions, resource: @investment) %>
-  </section>
+  <%# === Section 3: Ähnliche Beiträge === %>
+  <% if ::SimilarContributions::Scopes.enabled_for_resource?(@investment) %>
+    <section class="adm-detail-section">
+      <%= render ::SimilarContributions::ListComponent.new(@similar_contributions, resource: @investment) %>
+    </section>
+  <% end %>
 
-  <%# === Section 3: Bürgervorschlag === %>
+  <%# === Section 4: Bürgervorschlag === %>
   <section class="adm-detail-section">
     <%= turbo_frame_tag "investment_content" do %>
       <%= render "show_content", investment: @investment, projekt_phase: @projekt_phase %>
     <% end %>
-  </section>
-
-  <%# === Section 4: Interne Notizen === %>
-  <%= render "adm/memos/memoable_title", memoable: @investment %>
-
-  <section class="adm-detail-section">
-    <%= render "adm/memos/memos", memoable: @investment %>
   </section>
 
 </div>

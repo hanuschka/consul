@@ -1,7 +1,15 @@
 <div class="ai-stats-card ai-clustering <%= cluster_modifier_class %> margin-bottom">
-  <h3 class="ai-stats-card--title">
-    <%= t(title_key + ".title") %>
-  </h3>
+  <div class="ai-clustering--header">
+    <h3 class="ai-stats-card--title">
+      <%= t(title_key + ".title") %>
+    </h3>
+
+    <% if header_actions? %>
+      <div class="ai-clustering--header-actions">
+        <%= header_actions %>
+      </div>
+    <% end %>
+  </div>
 
   <p class="ai-clustering--description">
     <%= total_resources_count %> <%= t(title_key + ".resources") %>

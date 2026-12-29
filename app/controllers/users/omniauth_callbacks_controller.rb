@@ -134,6 +134,20 @@ class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
       }
     end
 
+    # Tokens and secrets are only needed during the login, so the stored copy
+    # leaves them out: X puts its access token object (with the app's consumer
+    # secret) and Google its ID token into extra.
+    def auth_data_without_tokens(auth)
+      auth_hash = auth.to_hash.except("credentials")
+      extra = auth_hash["extra"]
+
+      if extra.is_a?(Hash)
+        auth_hash["extra"] = extra.except("access_token", "id_token")
+      end
+
+      auth_hash
+    end
+
     def assign_bund_id_attributes(user, auth)
       attributes = user_attributes_from(auth)
       return user.assign_attributes(attributes) unless user.verified?
@@ -176,7 +190,7 @@ class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
                            alert: t("custom.users.omniauth.login_refused", provider: provider_label(provider))
       end
 
-      identity.update!(auth_data: provider == :bund_id ? bund_id_auth_summary(auth) : auth)
+      identity.update!(auth_data: provider == :bund_id ? bund_id_auth_summary(auth) : auth_data_without_tokens(auth))
 
       @user = identity.user || User.first_or_initialize_for_oauth(auth)
 
@@ -190,6 +204,11 @@ class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
       if save_user
         identity.update!(user: @user)
+
+        if new_user
+          Users::ImportOauthAvatarService.call(@user, auth)
+        end
+
         @user.send_welcome_email if new_user && @user.confirmed?
         preexisting_flash = flash[:notice]
         set_flash_message(:notice, :success, kind: provider_label(provider)) if is_navigational_format?

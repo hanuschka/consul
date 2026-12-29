@@ -1,3 +1,5 @@
+require "open-uri"
+
 class Image < ApplicationRecord
   include Attachable
 
@@ -14,9 +16,10 @@ class Image < ApplicationRecord
       banner: { coalesce: true, gravity: "center", resize: "1920x250^", crop: "1920x250+0+0", loader: { page: nil }},
       popup: { coalesce: true, gravity: "center", resize: "140x140^", crop: "140x140+0+0", loader: { page: nil }},
       thumb2: { coalesce: true, gravity: "center", resize: "100x100^", crop: "100x100+0+0", loader: { page: nil }},
+      logo: { coalesce: true, resize: "240x240>", loader: { page: nil }},
       projekt_event_thumb: { coalesce: true, gravity: "center", saver: { quality: 100 }, resize: "350x250^", crop: "350x250+0+0", loader: { page: nil }},
       card_thumb: { coalesce: true, gravity: "center", resize: "300x300^", saver: { quality: 85 }, format: "jpeg", loader: { page: nil }},
-      pdf: { coalesce: true, resize: "700x700>", saver: { quality: 85 }, format: "jpeg", loader: { page: nil }}
+      pdf: { coalesce: true, resize: "700x700>", background: "white", alpha: "remove", saver: { quality: 85 }, format: "jpeg", loader: { page: nil }}
     }
   end
 
@@ -45,7 +48,7 @@ class Image < ApplicationRecord
     Setting.accepted_content_types_for("images").join(", ")
   end
 
-  def self.save_image_from_url(url)
+  def self.download_from_url(url)
     whitelisted_urls = [
       "http://graph.facebook.com/",
       "https://graph.facebook.com/",
@@ -53,19 +56,11 @@ class Image < ApplicationRecord
     ]
     return unless whitelisted_urls.any? { |whitelisted_url| url.start_with?(whitelisted_url) }
 
-    require "open-uri"
-
-    tmp_folder = Rails.root.join("tmp")
-    filename = "#{SecureRandom.hex(16)}.jpg"
-    destination_path = File.join(tmp_folder, filename)
-
-    open(destination_path, "wb") do |file|
-      URI.open(url, "rb") do |img|
-        file.write(img.read)
-      end
-    end
-
-    destination_path
+    URI.open(url, "rb", open_timeout: 5, read_timeout: 10, &:read)
+  rescue OpenURI::HTTPError, SocketError, Timeout::Error, SystemCallError, OpenSSL::SSL::SSLError => error
+    # The URL can carry an access token, so it stays out of the log.
+    Rails.logger.warn("Image download failed: #{error.class}")
+    nil
   end
 
   attr_writer :max_file_size_override
@@ -113,6 +108,7 @@ class Image < ApplicationRecord
         return true if imageable_class == Widget::Card
         return true if imageable_class == SiteCustomization::Page
         return true if imageable_class == User
+        return true if imageable_class == Offer::Provider
 
         unless attachment.analyzed?
           attachment_changes["attachment"].upload

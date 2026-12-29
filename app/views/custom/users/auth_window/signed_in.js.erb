@@ -1,0 +1,4 @@
+<%# After a sign-in inside the window: on to the place the visitor wanted, or the same page
+    drawn again. A target is followed only when it is a path of this site. %>
+<% local_path = @redirect_path if @redirect_path.to_s.match?(%r{\A/(?![/\\])}) %>
+App.AuthWindow.proceed(<%= raw local_path.to_json %>);

@@ -1,0 +1,42 @@
+<%# One block of the Mitmachbox section as a layout: the tab panel, the section tag with the PDF chunk
+    and the visibility switch around the block. Locals: phase, key, tabbed, hidden (not shown to the
+    public), visibility_toggle, toggle_url, plain (the admin views of the phase: divider, heading and one
+    muted sentence above the block; the key figures and the AI blocks bring their own heading, the themes
+    of the free texts get the AI blocks' heading here, so their hints have it too), accent and
+    accent_light (its icon). %>
+<% phase_id = phase["phase_id"] %>
+<% if tabbed %><custom-tab-panel for="<%= evaluation_section_tabs(key) %>"><% end %>
+<section
+  <% if key == "crosstabs" %>id="mitmachbox-crosstabs-<%= phase_id %>"<% end %>
+  class="phase-evaluation-section<%= " -hidden-from-public js-studio-hide-on-preview" if hidden %>"
+  data-pdf-chunk="phase:<%= phase_id %>:<%= key %>"
+  data-phase-id="<%= phase_id %>"
+  data-section="<%= key %>"
+>
+  <% if visibility_toggle %>
+    <%= render "adm/projekts/projekts/evaluation/section_visibility_toggle",
+               section_key: key, phase_id: phase_id, checked: !hidden, toggle_url: toggle_url,
+               phase_type: "ProjektPhase::MitmachboxPhase" %>
+  <% end %>
+  <% scope = "adm.projekts.projekts.evaluation.mitmachbox" %>
+  <% headed = %w[timeline channels hours languages questions rounds crosstabs open_responses] %>
+  <% if local_assigns[:plain] && key == "open_answer_themes" %>
+    <hr class="kern-divider mb-5" aria-hidden="true" />
+    <div class="er-section-header">
+      <div class="er-section-icon"
+           style="background:<%= local_assigns[:accent_light] %>;color:<%= local_assigns[:accent] %>">
+        <span class="material-symbols-outlined projekt-evaluation-icon-material"
+              aria-hidden="true">category</span>
+        <i class="fas fa-tags projekt-evaluation-icon-fa" aria-hidden="true"></i>
+      </div>
+      <span class="er-section-title"><%= t("#{scope}.titles.#{key}") %></span>
+    </div>
+    <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.hints.#{key}") %></p>
+  <% elsif local_assigns[:plain] && headed.include?(key) %>
+    <hr class="kern-divider mb-5" aria-hidden="true" />
+    <h2 class="kern-title kern-title--small fs-4 mb-2"><%= t("adm.projekts.projekts.evaluation.mitmachbox.titles.#{key}") %></h2>
+    <p class="kern-body kern-body--muted mb-4"><%= t("adm.projekts.projekts.evaluation.mitmachbox.hints.#{key}") %></p>
+  <% end %>
+  <%= yield %>
+</section>
+<% if tabbed %></custom-tab-panel><% end %>

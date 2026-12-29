@@ -38,6 +38,26 @@ module ImageMagickCommand
     parse_dimensions(result.stdout)
   end
 
+  # Scans the pixels rather than reading the channel list: plenty of opaque
+  # screenshots are saved with an alpha channel they never use. Returns nil
+  # when the image could not be read.
+  def self.opaque?(path)
+    command = identify_command
+    return nil if command.blank?
+
+    result = GuardedCommand.run(
+      *command, "-format", "%[opaque]", "#{path}#{FIRST_FRAME}",
+      timeout: DIMENSIONS_TIMEOUT
+    )
+
+    if !result.success?
+      Rails.logger.warn("[ImageMagickCommand] identify #{result.failure_reason}: #{result.stderr.to_s.strip.truncate(200)}")
+      return nil
+    end
+
+    result.stdout.to_s.strip.casecmp?("true")
+  end
+
   def self.convert_to_png(source_path, destination_path, timeout: CONVERT_TIMEOUT,
                          memory_limit: GuardedCommand::DEFAULT_MEMORY_LIMIT)
     command = convert_command

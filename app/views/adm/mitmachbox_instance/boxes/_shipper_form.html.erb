@@ -1,0 +1,63 @@
+<%# Creates the DHL return label of one loan. The platform buys it from DHL
+    before it answers, which can take a while, and a second request would buy
+    a second label: the Stimulus guard disables the button on submit (the page
+    loads no jquery-ujs, so data-disable-with would do nothing). `shipper`
+    holds the prefilled name, organisation and email; the rest is typed in.
+    `refused` is the state of a refused attempt (typed values, alert,
+    messages per field) or nil. Only the limits the platform states are set as
+    maxlength (name2) or pattern (PLZ). %>
+<% scope = "adm.mitmachbox_instance.boxes.return_label" %>
+<% prefix = "mmb-instance-shipper-#{assignment_id}" %>
+<% values = refused ? refused[:values] : shipper %>
+<% field_errors = refused ? refused[:field_errors] : {} %>
+<% input_limits = { "name2" => { maxlength: 50 }, "postal_code" => { pattern: "\\d{5}", inputmode: "numeric", maxlength: 5 } } %>
+<div class="mmb-instance-shipper">
+  <%= form_with url: adm_mitmachbox_return_label_path(assignment_id), method: :post,
+        data: { turbo: false, controller: "adm--mitmachbox-submit-guard",
+                action: "submit->adm--mitmachbox-submit-guard#disable",
+                "adm--mitmachbox-submit-guard-busy-text-value": t("#{scope}.creating") } do %>
+    <% if refused %>
+      <%= kern_alert(title: refused[:error], style: :danger) do %>
+        <% if refused[:messages].any? %>
+          <ul class="kern-list">
+            <% refused[:messages].each do |message| %>
+              <li class="kern-body"><%= message %></li>
+            <% end %>
+          </ul>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <fieldset class="mmb-instance-shipper__fields">
+      <legend class="kern-body kern-body--bold"><%= t("#{scope}.shipper") %></legend>
+
+      <% %w[name1 name2 street house_number postal_code city email].each do |field| %>
+        <% messages = field_errors[field].to_a %>
+        <% error_id = "#{prefix}-#{field}-error" %>
+        <% input_options = { id: "#{prefix}-#{field}", required: field != "name2", class: "kern-form-input__input" }
+                           .merge(input_limits.fetch(field, {})) %>
+        <% input_options[:"aria-invalid"] = "true" if messages.any? %>
+        <% input_options[:"aria-describedby"] = error_id if messages.any? %>
+        <div class="mb-2">
+          <%= label_tag "#{prefix}-#{field}", t("#{scope}.fields.#{field}"), class: "kern-label" %>
+          <% if field == "email" %>
+            <%= email_field_tag "shipper[#{field}]", values[field], **input_options %>
+          <% else %>
+            <%= text_field_tag "shipper[#{field}]", values[field], **input_options %>
+          <% end %>
+          <% if messages.any? %>
+            <p class="kern-error mt-1 mb-0" id="<%= error_id %>"><%= messages.join(" ") %></p>
+          <% end %>
+        </div>
+      <% end %>
+
+      <p class="kern-body kern-body--small kern-body--muted mb-2"><%= t("#{scope}.germany_only") %></p>
+    </fieldset>
+
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <%= kern_button(text: t("#{scope}.create"), type: :submit,
+            data: { "adm--mitmachbox-submit-guard-target": "submit" }) %>
+      <%= link_to t("adm.mitmachbox_instance.boxes.request.cancel"), adm_mitmachbox_boxes_path, class: "kern-link" %>
+    </div>
+  <% end %>
+</div>

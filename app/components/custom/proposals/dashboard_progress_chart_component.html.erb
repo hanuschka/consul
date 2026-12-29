@@ -1,16 +1,20 @@
-<div class="new-card proposals-dashboard-progress-chart">
+<section id="dt-dashboard-chart" class="new-card proposals-dashboard-progress-chart" aria-labelledby="dt-dashboard-chart-title">
   <% content_for :action_title, t("dashboard.progress.title") %>
 
-  <div class="d-flex proposals-dashboard-progress-chart--links">
-    <%= link_to t("dashboard.progress.group_by_date"),
-      progress_proposal_dashboard_path(proposal),
-      class: "button medium #{daily_selected_class}" %>
-    <%= link_to t("dashboard.progress.group_by_week"),
-      progress_proposal_dashboard_path(proposal, group_by: "week"),
-      class: "button medium #{weekly_selected_class}" %>
-    <%= link_to t("dashboard.progress.group_by_month"),
-      progress_proposal_dashboard_path(proposal, group_by: "month"),
-      class: "button medium #{monthly_selected_class}" %>
+  <div class="proposals-dashboard-progress-chart--head">
+    <h2 id="dt-dashboard-chart-title" class="proposals-dashboard-progress-chart--title">
+      <%= t("custom.proposals.dashboard.chart.title") %>
+    </h2>
+
+    <%# The switch of the views of a list, here with words: the span in use is dark. %>
+    <div class="resources-list--switch-view-button proposals-dashboard-progress-chart--links"
+         role="group" aria-label="<%= t("custom.proposals.dashboard.chart.group_by") %>">
+      <% spans.each do |span| %>
+        <%= link_to span[:text], span[:url],
+              class: ["resources-list--switch-view-option", ("-in-use" if span[:current])],
+              aria: { current: ("true" if span[:current]) } %>
+      <% end %>
+    </div>
   </div>
 
   <div id="proposal-graph"
@@ -33,6 +37,6 @@
     >
       <%= t("dashboard.progress.load_error") %>
     </p>
-    <canvas></canvas>
+    <canvas role="img" aria-label="<%= t("custom.proposals.dashboard.chart.title") %>"></canvas>
   </div>
-</div>
+</section>

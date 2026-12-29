@@ -40,7 +40,7 @@ module CsvServices
           when "document"
             attachment_links(formular_answer.formular_answer_documents, formular_field, "attachment")
           else
-            sanitize_for_csv(formular_answer.answers[formular_field.key])
+            sanitize_for_csv(formular_answer.answer_text(formular_field))
           end
         end + [formular_answer.submitter_id, sanitize_for_csv(formular_answer.original_submitter_email), formular_answer.created_at]
       end

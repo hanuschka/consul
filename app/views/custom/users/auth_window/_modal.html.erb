@@ -1,0 +1,14 @@
+<%# The window for signing in on the page the visitor is on (auth_window.js): the window of
+    Shared::GateWindowComponent, on a phone a sheet from below. The forms inside keep the
+    look of the sign-in pages (auth-page-template--form-card). data-failed is the message
+    for an answer the window cannot read. %>
+<dialog class="dt-poll-gate -auth js-dt-window"
+        id="auth-window"
+        aria-labelledby="auth-window-title"
+        data-failed="<%= t("custom.auth_window.failed") %>">
+  <button type="button" class="dt-poll-gate--close js-dt-window-close" aria-label="<%= t("application.close") %>">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+
+  <div class="auth-page-template--form-card js-auth-window-content"></div>
+</dialog>

@@ -1,5 +1,5 @@
 class Adm::MunicipalPlans::OfficersController < Adm::MunicipalPlans::BaseController
-  include Pagy::Backend
+  include Pagy::Method
 
   def index
     authorize MunicipalPlan::Officer, policy_class: Adm::MunicipalPlans::OfficerPolicy

@@ -1,0 +1,81 @@
+<%# The bar above the text participation (galerie/textbeteiligung): at the left the version with
+    its date and „Was ist neu?“, at the right the way to all comments, back to the text and the
+    help. A choice of version reloads the page (App.Legislation submits the form). %>
+<% final = @draft_version.final_version? %>
+<% text_path = projekt_phase_footer_tab_page_path(@projekt.page, @legislation_phase, text_draft_version_id: @draft_version.id) %>
+<div class="dt-text--bar">
+  <div class="dt-text--version">
+    <% if @draft_versions_list.size > 1 %>
+      <%= form_tag @projekt.page.url + "#footer-content", method: :get, id: "draft_version_go_to_version", class: "dt-text--version-form" do %>
+        <label for="text_draft_version_id" class="dt-text--version-label"><%= t("custom.legislation_text.version_label") %></label>
+        <%= select_tag "text_draft_version_id",
+                       options_from_collection_for_select(@draft_versions_list, "id", "display_title", @draft_version.id),
+                       class: "dt-text--version-select" %>
+        <%= hidden_field_tag :projekt_phase_id, @legislation_phase.id %>
+        <% if section.in?(%w[all_drafts_annotations changelog]) %>
+          <%= hidden_field_tag :section, section %>
+        <% end %>
+        <%= submit_tag t("legislation.draft_versions.show.select_version_submit"), class: "button dt-text--version-submit" %>
+      <% end %>
+    <% else %>
+      <p class="dt-text--version-name">
+        <span class="dt-text--version-label"><%= t("custom.legislation_text.version_label") %></span>
+        <%= @draft_version.title %>
+      </p>
+    <% end %>
+
+    <span class="dt-text--version-date">
+      <%= t("custom.legislation_text.version_date", date: l(@draft_version.updated_at.to_date, format: :date_only)) %>
+    </span>
+
+    <% if @draft_version.changelog.present? && section != "changelog" %>
+      <%= link_to t("custom.legislation_text.whats_new"),
+                  projekt_phase_footer_tab_page_path(@projekt.page, @legislation_phase, section: "changelog",
+                                                     text_draft_version_id: @draft_version.id),
+                  remote: true, class: "dt-text--whats-new" %>
+    <% end %>
+  </div>
+
+  <div class="dt-text--actions">
+    <% if section != "text" %>
+      <%= link_to text_path, remote: true, class: "dt-text--action" do %>
+        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+        <%= t("custom.legislation_text.back_to_text") %>
+      <% end %>
+    <% end %>
+
+    <% if !final && section != "all_drafts_annotations" %>
+      <%= link_to projekt_phase_footer_tab_page_path(@projekt.page, @legislation_phase, section: "all_drafts_annotations",
+                                                     text_draft_version_id: @draft_version.id),
+                  remote: true, class: "dt-text--action" do %>
+        <i class="far fa-comments" aria-hidden="true"></i>
+        <%= t("custom.legislation_text.all_comments", count: passages_count) %>
+      <% end %>
+    <% end %>
+
+    <% if !final && section == "text" %>
+      <button type="button" class="dt-text--action js-dt-text-help-toggle" aria-expanded="false" aria-controls="dt-text-help">
+        <i class="far fa-question-circle" aria-hidden="true"></i>
+        <%= t("custom.legislation_text.how_to") %>
+      </button>
+    <% end %>
+  </div>
+</div>
+
+<% if !final && section == "text" %>
+  <div class="dt-text--help" id="dt-text-help" hidden>
+    <div class="dt-text--help-text">
+      <p><%= t("custom.legislation_text.how_to_text") %></p>
+      <% unless user_signed_in? %>
+        <p><%= sanitize(t("annotator.help.text", sign_in: link_to_signin, sign_up: link_to_signup)) %></p>
+      <% end %>
+    </div>
+    <%= video_tag "annotator_help.mp4", class: "dt-text--help-video js-dt-text-help-video",
+                  muted: true, loop: true, playsinline: true, controls: true, preload: "none",
+                  "aria-label": t("annotator.help.alt") %>
+    <button type="button" class="dt-text--help-close js-dt-text-help-toggle" aria-expanded="true" aria-controls="dt-text-help">
+      <i class="fas fa-times" aria-hidden="true"></i>
+      <span class="show-for-sr"><%= t("custom.legislation_text.how_to_close") %></span>
+    </button>
+  </div>
+<% end %>

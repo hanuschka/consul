@@ -552,6 +552,7 @@ module Schemas
         summary: { type: :string, nullable: true, description: 'Short summary or teaser shown in listings', example: 'Quarterly city planning meeting' },
         location: { type: :string, nullable: true, description: 'Physical location or venue where the event takes place. Null for virtual-only events.', example: 'City Hall' },
         weblink: { type: :string, nullable: true, description: 'URL for event registration, livestream, or further information. Null if no link is provided.', example: 'https://example.com/register' },
+        url: { type: :string, description: "The event's own page on the participation platform: time, place, registration and the weblink. Use it to link to the event.", example: 'https://beteiligung.example.de/events/1' },
         open_ended: { type: :boolean, nullable: true, description: 'Whether the event has no fixed end time', example: false },
         language: { type: :string, nullable: true, description: 'Primary language of the event (e.g., "de", "en")', example: 'de' },
         projekt_phase_id: { type: :integer, description: 'ID of the projekt phase this event is associated with', example: 10 },
@@ -592,7 +593,7 @@ module Schemas
         created_at: { type: :string, format: :date_time, description: 'Timestamp when the event was created', example: '2025-01-01T00:00:00Z' },
         updated_at: { type: :string, format: :date_time, description: 'Timestamp when the event was last modified', example: '2025-01-01T00:00:00Z' }
       },
-      required: %w[id title created_at updated_at translations registration_enabled registrations],
+      required: %w[id title url created_at updated_at translations registration_enabled registrations],
       additionalProperties: false
     }.freeze
 

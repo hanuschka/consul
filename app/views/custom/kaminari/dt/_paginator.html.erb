@@ -1,0 +1,44 @@
+<%# Page numbers below the lists of the public pages (DtPaginationHelper). Desktop: "Zurück", the
+    numbers, "Weiter"; the first and the last page always, around the current one two to each
+    side. Phone: "Zurück · Seite 5 von 12 · Weiter". The list keeps ul.pagination > li > a,
+    which the scripts that load pages in place look for. %>
+<%= paginator.render do -%>
+  <% current = current_page.number %>
+  <nav class="dt-pagination" aria-label="<%= t("custom.pagination.label") %>">
+    <ul class="pagination dt-pagination--list">
+      <% if current_page.first? -%>
+        <li class="dt-pagination--step -prev">
+          <span class="dt-pagination--link -disabled" aria-disabled="true">
+            <i class="fas fa-chevron-left" aria-hidden="true"></i><%= t("custom.pagination.previous") %>
+          </span>
+        </li>
+      <% else -%>
+        <%= prev_page_tag %>
+      <% end -%>
+
+      <% each_page do |page| -%>
+        <% n = page.number %>
+        <% if n == 1 || n == total_pages || (n - current).abs <= 2 ||
+              (n == 2 && current <= 5) || (n == total_pages - 1 && current >= total_pages - 4) -%>
+          <%= page_tag page %>
+        <% elsif !page.was_truncated? -%>
+          <%= gap_tag %>
+        <% end -%>
+      <% end -%>
+
+      <li class="dt-pagination--position">
+        <span><%= t("custom.pagination.position_html", page: tag.strong(current), total: total_pages) %></span>
+      </li>
+
+      <% if current_page.last? -%>
+        <li class="dt-pagination--step -next">
+          <span class="dt-pagination--link -disabled" aria-disabled="true">
+            <%= t("custom.pagination.next") %><i class="fas fa-chevron-right" aria-hidden="true"></i>
+          </span>
+        </li>
+      <% else -%>
+        <%= next_page_tag %>
+      <% end -%>
+    </ul>
+  </nav>
+<% end -%>

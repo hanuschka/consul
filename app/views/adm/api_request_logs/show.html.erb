@@ -10,7 +10,7 @@
   <div class="kern-card p-4 mb-4">
     <p class="mb-3">
       <strong><%= t(".http_method") %></strong><br>
-      <span class="kern-badge kern-badge--<%= @api_request_log.http_method_badge_variant %>"><%= @api_request_log.http_method %></span>
+      <%= kern_badge(@api_request_log.http_method, style: @api_request_log.http_method_badge_variant) %>
     </p>
 
     <p class="mb-3">

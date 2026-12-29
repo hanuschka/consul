@@ -18,9 +18,28 @@
   visibility_toggle = local_assigns.fetch(:visibility_toggle, false)
   section_visibility = local_assigns.fetch(:visibility, nil)
   visibility_toggle_url = local_assigns.fetch(:visibility_toggle_url, nil)
+  clustering_downloads = local_assigns.fetch(:exportable, false) || local_assigns.fetch(:clustering_downloads, false)
   section_hidden = ->(key) { visibility_toggle && !section_visibility&.include_section?(key) }
   section_klass = ->(key) {
     section_hidden.call(key) ? "phase-evaluation-section -hidden-from-public js-studio-hide-on-preview" : "phase-evaluation-section"
+  }
+  section_toggle_locals = ->(key) {
+    {
+      section_key: key,
+      phase_id: phase["phase_id"],
+      checked: !section_hidden.call(key),
+      toggle_url: visibility_toggle_url
+    }
+  }
+  section_toggle = ->(key) {
+    next if !visibility_toggle
+
+    render "adm/projekts/projekts/evaluation/section_visibility_toggle", section_toggle_locals.call(key)
+  }
+  section_toggle_row = ->(key) {
+    next if !visibility_toggle
+
+    render "adm/projekts/projekts/evaluation/section_visibility_toggle_row", section_toggle_locals.call(key)
   }
 %>
 
@@ -33,7 +52,6 @@
     data-phase-id="<%= phase["phase_id"] %>"
     data-section="kpis"
   >
-  <%= render "adm/projekts/projekts/evaluation/section_visibility_toggle", section_key: "kpis", phase_id: phase["phase_id"], checked: !section_hidden.call("kpis"), toggle_url: visibility_toggle_url if visibility_toggle %>
   <div class="phase-header">
     <div class="phase-icon-title">
       <div class="phase-icon" style="background:<%= accent_light %>;color:<%= accent %>">
@@ -80,6 +98,8 @@
           <% end %>
         <% end %>
       <% end %>
+
+      <%= section_toggle.call("kpis") %>
     </div>
   </div>
   </section>
@@ -96,9 +116,13 @@
       data-phase-id="<%= phase["phase_id"] %>"
       data-section="phase_summary"
     >
-    <%= render "adm/projekts/projekts/evaluation/section_visibility_toggle", section_key: "phase_summary", phase_id: phase["phase_id"], checked: !section_hidden.call("phase_summary"), toggle_url: visibility_toggle_url if visibility_toggle %>
       <%= render partial: "adm/projekts/projekts/evaluation/phase_summary",
-        locals: { phase: phase, accent: accent, accent_light: accent_light } %>
+        locals: {
+          phase: phase,
+          accent: accent,
+          accent_light: accent_light,
+          header_actions: section_toggle.call("phase_summary")
+        } %>
     </section>
     <% if tabbed %></custom-tab-panel><% end %>
   <% end %>
@@ -112,7 +136,7 @@
       data-phase-id="<%= phase["phase_id"] %>"
       data-section="tone"
     >
-    <%= render "adm/projekts/projekts/evaluation/section_visibility_toggle", section_key: "tone", phase_id: phase["phase_id"], checked: !section_hidden.call("tone"), toggle_url: visibility_toggle_url if visibility_toggle %>
+    <%= section_toggle_row.call("tone") %>
       <%= render partial: "adm/projekts/projekts/evaluation/phase_tone",
         locals: { phase: phase, accent: accent, accent_light: accent_light } %>
     </section>
@@ -127,9 +151,13 @@
       data-phase-id="<%= phase["phase_id"] %>"
       data-section="timeline"
     >
-    <%= render "adm/projekts/projekts/evaluation/section_visibility_toggle", section_key: "timeline", phase_id: phase["phase_id"], checked: !section_hidden.call("timeline"), toggle_url: visibility_toggle_url if visibility_toggle %>
       <%= render partial: "adm/projekts/projekts/evaluation/phase_timeline",
-        locals: { phase: phase, accent: accent, accent_light: accent_light } %>
+        locals: {
+          phase: phase,
+          accent: accent,
+          accent_light: accent_light,
+          header_actions: section_toggle.call("timeline")
+        } %>
     </section>
     <% if tabbed %></custom-tab-panel><% end %>
   <% end %>
@@ -142,9 +170,13 @@
       data-phase-id="<%= phase["phase_id"] %>"
       data-section="label_sentiment"
     >
-    <%= render "adm/projekts/projekts/evaluation/section_visibility_toggle", section_key: "label_sentiment", phase_id: phase["phase_id"], checked: !section_hidden.call("label_sentiment"), toggle_url: visibility_toggle_url if visibility_toggle %>
       <%= render partial: "adm/projekts/projekts/evaluation/phase_label_sentiment",
-        locals: { phase: phase, accent: accent, accent_light: accent_light } %>
+        locals: {
+          phase: phase,
+          accent: accent,
+          accent_light: accent_light,
+          header_actions: section_toggle.call("label_sentiment")
+        } %>
     </section>
     <% if tabbed %></custom-tab-panel><% end %>
   <% end %>
@@ -157,9 +189,13 @@
       data-phase-id="<%= phase["phase_id"] %>"
       data-section="user_segments"
     >
-    <%= render "adm/projekts/projekts/evaluation/section_visibility_toggle", section_key: "user_segments", phase_id: phase["phase_id"], checked: !section_hidden.call("user_segments"), toggle_url: visibility_toggle_url if visibility_toggle %>
       <%= render partial: "adm/projekts/projekts/evaluation/phase_user_segments",
-        locals: { phase: phase, accent: accent, accent_light: accent_light } %>
+        locals: {
+          phase: phase,
+          accent: accent,
+          accent_light: accent_light,
+          header_actions: section_toggle.call("user_segments")
+        } %>
     </section>
     <% if tabbed %></custom-tab-panel><% end %>
   <% end %>
@@ -172,7 +208,7 @@
       data-phase-id="<%= phase["phase_id"] %>"
       data-section="budget_segments"
     >
-    <%= render "adm/projekts/projekts/evaluation/section_visibility_toggle", section_key: "budget_segments", phase_id: phase["phase_id"], checked: !section_hidden.call("budget_segments"), toggle_url: visibility_toggle_url if visibility_toggle %>
+    <%= section_toggle_row.call("budget_segments") %>
       <%= render partial: "adm/projekts/projekts/evaluation/budget_segments",
         locals: {
           phase: phase,
@@ -184,7 +220,7 @@
     <% if tabbed %></custom-tab-panel><% end %>
   <% end %>
 
-  <% if show_section.call("key_findings") %>
+  <% if show_section.call("key_findings") && evaluation_section_has_data?(phase, "key_findings") %>
     <% if tabbed %><custom-tab-panel for="<%= evaluation_section_tabs("key_findings") %>"><% end %>
     <section
       class="<%= section_klass.call("key_findings") %>"
@@ -192,13 +228,13 @@
       data-phase-id="<%= phase["phase_id"] %>"
       data-section="key_findings"
     >
-    <%= render "adm/projekts/projekts/evaluation/section_visibility_toggle", section_key: "key_findings", phase_id: phase["phase_id"], checked: !section_hidden.call("key_findings"), toggle_url: visibility_toggle_url if visibility_toggle %>
     <%= render partial: "adm/projekts/projekts/evaluation/phase_key_findings",
       locals: {
         phase: phase,
         accent: accent,
         accent_light: accent_light,
-        pdf_mode: local_assigns.fetch(:pdf_mode, false)
+        pdf_mode: local_assigns.fetch(:pdf_mode, false),
+        header_actions: section_toggle.call("key_findings")
       } %>
     </section>
     <% if tabbed %></custom-tab-panel><% end %>
@@ -213,13 +249,26 @@
       data-section="topic_clustering"
       style="--cluster-accent:<%= accent %>;--cluster-accent-light:<%= accent_light %>"
     >
-    <%= render "adm/projekts/projekts/evaluation/section_visibility_toggle", section_key: "topic_clustering", phase_id: phase["phase_id"], checked: !section_hidden.call("topic_clustering"), toggle_url: visibility_toggle_url if visibility_toggle %>
       <div data-controller="shared--collapse">
         <%= render AiStats::CategoriesClusteringComponent.new(
           clustering_data: phase_ai_stats["topic_clustering"] || {},
           title_key: "custom.ai_stats.topic_clustering",
-          resource_class: Budget::Investment
-        ) %>
+          projekt_phase_id: phase["phase_id"]
+        ) do |component| %>
+          <% if clustering_downloads || visibility_toggle %>
+            <% component.with_header_actions do %>
+              <% if clustering_downloads %>
+                <%= render(
+                  "adm/projekts/projekts/evaluation/clustering_downloads",
+                  phase_id: phase["phase_id"],
+                  clustering_type: "topic"
+                ) %>
+              <% end %>
+
+              <%= section_toggle.call("topic_clustering") %>
+            <% end %>
+          <% end %>
+        <% end %>
       </div>
     </section>
     <% if tabbed %></custom-tab-panel><% end %>
@@ -234,13 +283,26 @@
       data-section="semantic_clustering"
       style="--cluster-accent:<%= accent %>;--cluster-accent-light:<%= accent_light %>"
     >
-    <%= render "adm/projekts/projekts/evaluation/section_visibility_toggle", section_key: "semantic_clustering", phase_id: phase["phase_id"], checked: !section_hidden.call("semantic_clustering"), toggle_url: visibility_toggle_url if visibility_toggle %>
       <div data-controller="shared--collapse">
         <%= render AiStats::CategoriesClusteringComponent.new(
           clustering_data: phase_ai_stats["semantic_clustering"] || {},
           title_key: "custom.ai_stats.semantic_clustering",
-          resource_class: Budget::Investment
-        ) %>
+          projekt_phase_id: phase["phase_id"]
+        ) do |component| %>
+          <% if clustering_downloads || visibility_toggle %>
+            <% component.with_header_actions do %>
+              <% if clustering_downloads %>
+                <%= render(
+                  "adm/projekts/projekts/evaluation/clustering_downloads",
+                  phase_id: phase["phase_id"],
+                  clustering_type: "semantic"
+                ) %>
+              <% end %>
+
+              <%= section_toggle.call("semantic_clustering") %>
+            <% end %>
+          <% end %>
+        <% end %>
       </div>
     </section>
     <% if tabbed %></custom-tab-panel><% end %>
@@ -255,13 +317,13 @@
       data-phase-id="<%= phase["phase_id"] %>"
       data-section="ai_questions"
     >
-    <%= render "adm/projekts/projekts/evaluation/section_visibility_toggle", section_key: "ai_questions", phase_id: phase["phase_id"], checked: !section_hidden.call("ai_questions"), toggle_url: visibility_toggle_url if visibility_toggle %>
     <%= render partial: "adm/projekts/projekts/evaluation/phase_ai_questions",
       locals: {
         phase: phase,
         accent: accent,
         accent_light: accent_light,
-        pdf_mode: pdf_mode_local
+        pdf_mode: pdf_mode_local,
+        header_actions: section_toggle.call("ai_questions")
       } %>
     </section>
     <% if tabbed %></custom-tab-panel><% end %>
@@ -275,9 +337,13 @@
       data-phase-id="<%= phase["phase_id"] %>"
       data-section="heatmap"
     >
-    <%= render "adm/projekts/projekts/evaluation/section_visibility_toggle", section_key: "heatmap", phase_id: phase["phase_id"], checked: !section_hidden.call("heatmap"), toggle_url: visibility_toggle_url if visibility_toggle %>
       <%= render partial: "adm/projekts/projekts/evaluation/phase_heatmap",
-        locals: { phase: phase, accent: accent, accent_light: accent_light } %>
+        locals: {
+          phase: phase,
+          accent: accent,
+          accent_light: accent_light,
+          header_actions: section_toggle.call("heatmap")
+        } %>
     </section>
     <% if tabbed %></custom-tab-panel><% end %>
   <% end %>

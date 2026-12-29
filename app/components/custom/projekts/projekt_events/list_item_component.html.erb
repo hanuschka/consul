@@ -2,8 +2,8 @@
   <% c.with_image(image: projekt_event.image, image_placeholder_icon_class: "fa-comments", resource: projekt_event) %>
 
   <% c.with_header do %>
-    <div>
-      <%= ProjektEvent.model_name.human %>
+    <div class="resource-item--pill">
+      <span class="resource-item--pill-text"><%= ProjektEvent.model_name.human %></span>
     </div>
   <% end %>
 

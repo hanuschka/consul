@@ -11,7 +11,7 @@ class Adm::Valuation::HomeController < Adm::Valuation::BaseController
                   I18n.t("adm.section_settings.intro_text_defaults.valuation", default: nil)
     @notice = Setting["adm.valuation.notice_active"].present? ? Setting["adm.valuation.notice_message"] : nil
     @contact_persons = SectionContactPerson.for_section("valuation")
-    @pagy_activities, @activities = pagy(SectionActivity.for_section("valuation"), limit: 10, page_param: :activity_page)
+    @pagy_activities, @activities = pagy(SectionActivity.for_section("valuation"), limit: 10, page_key: "activity_page")
 
     @stats = [
       { value: Budget::Investment.count, label: t("adm.valuation.home.stats.total"), icon: "account_balance" },

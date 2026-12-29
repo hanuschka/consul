@@ -2,7 +2,8 @@
 <% has_message = flash[:alert].present? || flash[:notice].present? %>
 <% message_id = "sms-sign-in-modal-message" if remote && has_message %>
 
-<h2 id="sms-sign-in-title"><%= t("sms_sign_in.edit.title") %></h2>
+<%# The page has the heading as its h1, the window over another page as h2. %>
+<%= content_tag(remote ? :h2 : :h1, t("sms_sign_in.edit.title"), id: "sms-sign-in-title") %>
 <p><%= t("sms_sign_in.edit.intro", minutes: PhoneSignInCode::VALIDITY.in_minutes.to_i) %></p>
 
 <div class="auth-page-template--divider"></div>

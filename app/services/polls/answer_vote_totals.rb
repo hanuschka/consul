@@ -3,10 +3,16 @@
 # booth results with their amount; open answers count each non-empty text.
 class Polls::AnswerVoteTotals < ApplicationService
   Totals = Struct.new(
-    :weighted, :open_counts, :partial_amounts, :partial_counts,
+    :weighted, :open_counts, :partial_amounts, :partial_counts, :row_weighted, :row_partial_amounts,
     keyword_init: true
   ) do
-    def votes_for(answer)
+    def votes_for(answer, row: nil)
+      if row
+        key = [answer.question_id, row.id, answer.id]
+
+        return row_weighted.fetch(key, 0) + row_partial_amounts.fetch(key, 0)
+      end
+
       key = [answer.question_id, answer.id]
 
       if answer.open_answer?
@@ -34,7 +40,8 @@ class Polls::AnswerVoteTotals < ApplicationService
 
   def call
     if question_ids.empty?
-      return Totals.new(weighted: {}, open_counts: {}, partial_amounts: {}, partial_counts: {})
+      return Totals.new(weighted: {}, open_counts: {}, partial_amounts: {}, partial_counts: {},
+                        row_weighted: {}, row_partial_amounts: {})
     end
 
     Totals.new(
@@ -49,7 +56,15 @@ class Polls::AnswerVoteTotals < ApplicationService
           .group(:question_id, :question_answer_id)
           .count,
       partial_amounts: partial_results.group(:question_id, :question_answer_id).sum(:amount),
-      partial_counts: partial_results.group(:question_id, :question_answer_id).count
+      partial_counts: partial_results.group(:question_id, :question_answer_id).count,
+      row_weighted:
+        answers
+          .where.not(question_answer_id: nil)
+          .where.not(row_id: nil)
+          .group(:question_id, :row_id, :question_answer_id)
+          .sum(:answer_weight),
+      row_partial_amounts:
+        partial_results.where.not(row_id: nil).group(:question_id, :row_id, :question_answer_id).sum(:amount)
     )
   end
 

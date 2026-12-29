@@ -11,7 +11,6 @@ describe "WhatsApp queries and projekts restricted to a group" do
     group = create(:individual_group, kind: "hard")
     group_value = create(:individual_group_value, individual_group: group)
     restricted_projekt.individual_group_values << group_value
-    Projekt.reset_visible_projekt_ids
   end
 
   def listed_proposal_in(projekt)

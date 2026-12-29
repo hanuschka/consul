@@ -14,7 +14,40 @@ de:
           minimum: Mindestens %{minimum} Buchstaben
           maximum: Nicht mehr als %{maximum} Buchstaben
         format: Das Format ist falsch
+      sheet:
+        required_note: "Angaben ohne „optional“ sind Pflichtangaben."
+        errors_title:
+          one: Bitte prüfen Sie eine Angabe
+          other: "Bitte prüfen Sie %{count} Angaben"
+        checklist:
+          title: Vor dem Absenden
+          note_open: "Absenden geht, sobald alle Pflichtangaben ausgefüllt sind."
+          note_complete: Alles da. Sie können absenden.
+      upload:
+        image_button: Bild auswählen
+        document_button: Dokument auswählen
+        remove_image: Bild entfernen
+        remove_document: Dokument entfernen
+        limits: "%{formats}, höchstens %{size} MB."
+      done:
+        answers: Ihre Angaben ansehen
+      gate:
+        login:
+          title: Bitte melden Sie sich an
+          text: "Dieses Formular können Sie ausfüllen, sobald Sie angemeldet sind."
+          sign_in: Anmelden
+          sign_up: Registrieren
+          guest: Als Gast teilnehmen
+        done:
+          title: Sie haben bereits teilgenommen
+        other:
+          title: Teilnahme gerade nicht möglich
   formular_answer_documents:
+    errors:
+      messages:
+        in_between: Die Dateigröße muss zwischen %{min} und %{max} liegen
+        wrong_content_type: "Der Dateityp %{content_type} ist nicht erlaubt. Erlaubte Typen sind: %{accepted_content_types}"
+  formular_answer_images:
     errors:
       messages:
         in_between: Die Dateigröße muss zwischen %{min} und %{max} liegen

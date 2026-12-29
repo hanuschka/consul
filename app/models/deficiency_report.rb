@@ -109,7 +109,7 @@ class DeficiencyReport < ApplicationRecord
   scope :not_closed, -> { joins(:status).where(deficiency_report_statuses: { archive_reports: false }) }
   scope :archived, -> { where.not(archived_at: nil) }
   scope :not_archived, -> { where(archived_at: nil) }
-  scope :closed_to_archive, -> { closed.not_archived.where("status_changed_at < ?", 7.days.ago) }
+  scope :closed_to_archive, -> { closed.not_archived.where(status_changed_at: ...7.days.ago) }
 
   # Whichever of the two timestamps sits closer to now is the one the reminder delay counts from.
   OVERDUE_EFFECTIVE_DATE_SQL = <<~SQL.squish.freeze
@@ -131,20 +131,6 @@ class DeficiencyReport < ApplicationRecord
       .where(official_answer: [nil, ""], reporter_answer: [nil, ""])
   }
   scope :overdue, -> { overdue_candidates.where(Arel.sql("#{OVERDUE_EFFECTIVE_DATE_SQL} <= #{OVERDUE_THRESHOLD_SQL}")) }
-
-  pg_search_scope :pg_search,
-    against: [:id, :on_behalf_of],
-    associated_against: {
-      translations: [:title, :description, :official_answer],
-      author: :username
-    },
-    using: {
-      trigram: {
-        threshold: 0.03
-      }
-    },
-    ignoring: :accents,
-    ranked_by: ":trigram"
 
   pg_search_scope :address_search,
     associated_against: {
@@ -205,13 +191,15 @@ class DeficiencyReport < ApplicationRecord
     {
       id.to_s               => "A",
       author&.username      => "B",
+      on_behalf_of => "B",
       tag_list.join(" ")    => "B"
     }.merge!(searchable_globalized_values)
   end
 
   def searchable_translations_definitions
     { title       => "A",
-      description => "D" }
+      description => "D",
+      official_answer => "D" }
   end
 
   def to_param
@@ -340,6 +328,17 @@ class DeficiencyReport < ApplicationRecord
     author
   end
 
+  def assign_responsible_on_filing(filed_by)
+    officer = filed_by&.deficiency_report_officer
+    return assign_default_responsible if officer.blank? || officer.manage_all?
+
+    update_columns(
+      responsible_type: officer.class.name,
+      responsible_id: officer.id,
+      assigned_at: Time.zone.now
+    )
+  end
+
   def assign_default_responsible
     default_responsible = district&.default_deficiency_report_responsible ||
                           subcategory&.default_responsible ||
@@ -354,9 +353,11 @@ class DeficiencyReport < ApplicationRecord
     end
   end
 
+  # Switched off, the setting keeps its row with an empty value; a setting that was never stored
+  # means required. Setting[] reads both as nil, so the stored value is asked for directly.
   def map_location_required?
-    setting = Setting["deficiency_reports.map_location_required"]
-    setting.nil? || setting.present?
+    value = Setting.where(key: "deficiency_reports.map_location_required").pick(:value)
+    value.nil? || value.present?
   end
 
   # Staff filing for somebody else have to say how the report reached them; a citizen filing for

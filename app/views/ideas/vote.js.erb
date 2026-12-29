@@ -1,1 +1,5 @@
-$("#<%= dom_id(@idea, :support) %>").replaceWith('<%= j render(Ideas::VotesComponent.new(@idea)) %>');
+$("#<%= dom_id(@idea, :support) %>").replaceWith('<%= j render(Ideas::VotesComponent.new(@idea, detail: params[:detail].present?)) %>');
+<%# The count in the table follows the support; the detail page has no table. %>
+<% unless params[:detail].present? %>
+$("#<%= Ideas::TableComponent.cell_id(@idea, :support) %>").html('<%= j render(Ideas::TableComponent.new(resources: [@idea], only: :support)) %>');
+<% end %>

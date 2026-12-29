@@ -1,11 +1,13 @@
 <div class="sidebar-users-list">
-  <div class="sidebar-users-list--images" role="list">
+  <%# Plain links in a row: a list role on the links would hide that they are links. %>
+  <div class="sidebar-users-list--images">
     <% visible_users.each do |user| %>
-      <%= link_to user, class: "sidebar-users-list--image", role: "listitem", title: t("custom.accessibility.sidebar.user_avatar_title", name: user.name) do %>
+      <% profile_label = t("custom.accessibility.sidebar.user_avatar_title", name: user.name) %>
+      <%= link_to user, class: "sidebar-users-list--image", title: profile_label, aria: { label: profile_label } do %>
         <% if user.image.present? %>
-          <%= image_tag(user.image&.variant(:thumb)) %>
+          <%= image_tag(user.image&.variant(:thumb), alt: "") %>
         <% else %>
-          <%= user&.first_letter_of_name %>
+          <span aria-hidden="true"><%= user&.first_letter_of_name %></span>
         <% end %>
       <% end %>
     <% end %>

@@ -1,0 +1,33 @@
+<%# Step "Bewertung" of the AI flow: what the evaluation found and how to go on. A draft
+    that misses a mandatory criterion can only be revised. %>
+<% provide :title, t("custom.ai_flow.evaluation.title") %>
+
+<main class="dt-detail dt-ai-flow">
+  <%= render AiProposalFlow::HeadComponent.new(projekt_phase: @draft_resource.projekt_phase, step: :evaluation) do %>
+    <p><%= t("custom.ai_flow.evaluation.intro") %></p>
+  <% end %>
+
+  <div class="flex-layout">
+    <div class="main-column">
+      <div class="dt-ai-card js-ai-flow-body">
+        <%= render AiProposalFlow::EvaluationComponent.new(evaluation: @evaluation) %>
+
+        <div class="dt-ai-actions">
+          <%= link_to t("custom.ai_flow.evaluation.revise"), @back_to_edit_url, class: "button hollow" %>
+
+          <% if @evaluation.completed? %>
+            <%= button_to t("custom.ai_flow.evaluation.submit"), @publish_url, method: :patch, class: "button" %>
+          <% elsif !@evaluation.hard_failed? %>
+            <%= button_to t("custom.ai_flow.evaluation.retry"), @retry_url,
+                  method: :patch, class: "button", form_class: "button_to js-ai-flow-wait-form" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%= render AiProposalFlow::AiLoaderComponent.new(
+        message_key: "custom.ai_flow.loader.evaluating_title",
+        submessage_key: "custom.ai_flow.loader.evaluating_text"
+      ) %>
+</main>

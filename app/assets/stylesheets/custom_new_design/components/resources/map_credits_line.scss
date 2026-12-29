@@ -1,0 +1,19 @@
+// The credit of the map crops on the cards of a list: one quiet line below the
+// list instead of a label on every card (custom/map_credits.js).
+body.custom-new-design .map-credits-line {
+  margin: 14px 2px 0;
+  color: var(--dt-muted);
+  font-size: 13px;
+  line-height: 1.5;
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--dt-ink);
+    }
+  }
+}

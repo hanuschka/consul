@@ -1,11 +1,11 @@
 module Adm::Moderation::SharedHelper
   def moderation_status_badge(record)
     if record.hidden?
-      [:hide, "kern-badge--danger"]
+      [:hide, :danger]
     elsif record.ignored_flag?
-      [:ignored, "kern-badge--info"]
+      [:ignored, :info]
     else
-      [:pending, "kern-badge--warning"]
+      [:pending, :warning]
     end
   end
 

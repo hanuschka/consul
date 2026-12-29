@@ -1,0 +1,29 @@
+<%# One graphic on the tab: its name, the preview (always shown; the browser loads it only when it scrolls into view, because every preview is rendered on request), the download (outside Turbo), or the reason it is not available. Locals: entry, name, column. %>
+<% scope = "adm.projekts.projekts.press.graphics" %>
+<% variant = entry["variant"] %>
+<% width, height, = Press::Graphics::VARIANTS.fetch(variant) %>
+
+<div class="<%= column %> mb-4" data-press-graphic="<%= variant %>">
+  <div class="evaluation-stat-card h-100">
+    <h3 class="kern-title kern-title--small mb-2"><%= name %></h3>
+
+    <% if entry["available"] %>
+      <%# The note sits behind the image: the drawn PNG covers it, a failed one hides it. %>
+      <div class="press-graphic-preview border mb-3" style="position: relative; background: var(--er-bg);">
+        <span class="kern-body kern-body--small" aria-hidden="true"
+              style="position: absolute; inset: 0; display: flex;
+                     align-items: center; justify-content: center;">
+          <%= t("#{scope}.preview_loading") %>
+        </span>
+        <%= image_tag press_graphic_adm_projekts_projekt_path(@projekt, variant: variant, preview: 1),
+              alt: t("#{scope}.preview_alt", name: name), loading: "lazy", width: width, height: height,
+              class: "d-block w-100", style: "position: relative; height: auto;",
+              onerror: "this.previousElementSibling.hidden = true" %>
+      </div>
+      <%= kern_link_button press_graphic_adm_projekts_projekt_path(@projekt, variant: variant),
+            text: t("#{scope}.download"), icon: "download", style: :secondary, data: { turbo: false } %>
+    <% else %>
+      <p class="kern-body mb-0"><%= t("#{scope}.reasons.#{entry["reason"]}") %></p>
+    <% end %>
+  </div>
+</div>

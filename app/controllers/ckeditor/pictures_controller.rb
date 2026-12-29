@@ -1,22 +1,13 @@
 # frozen_string_literal: true
 
 class Ckeditor::PicturesController < ApplicationController
+  include UnreadableImageUpload
+
   def create
     picture = AdminImage.new(user: current_user)
     authorize! :create, picture
 
-    image = params[:upload]
-    width =  params[:width].to_i
-    height = params[:height].to_i
-
-    image_max_width = 3000 if width.zero?
-    image_max_height = 2000 if height.zero?
-
-    picture.attach_processed_upload(
-      image,
-      max_width: image_max_width,
-      max_height: image_max_height
-    )
+    picture.attach_processed_upload(params[:upload])
 
     if picture.save
       render json:
@@ -76,10 +67,13 @@ class Ckeditor::PicturesController < ApplicationController
   private
 
     def picture_params
-      params.require(:picture).permit(:title, :description, :alt_text)
+      params.require(:picture).permit(:title, :description, :alt_text, :credits)
     end
 
     def allowed_attributes
-      %i[id data_file_name data_content_type data_file_size width height title description alt_text url thumb_url]
+      %i[
+        id data_file_name data_content_type data_file_size width height title description alt_text credits
+        url thumb_url
+      ]
     end
 end

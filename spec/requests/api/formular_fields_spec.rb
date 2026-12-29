@@ -52,7 +52,8 @@ RSpec.describe 'Formular Fields API', type: :request, openapi_spec: 'v1/swagger.
 
           expect(field_data['kind']).to eq('dropdown')
           expect(field_data['translations']['de']['name']).to eq('Ihr Stadtteil')
-          expect(field_data['options']).to include('drop_down_options' => 'Nord, Süd', 'email_for_confirmation_subject' => 'Danke')
+          expect(field_data['options']).to include('drop_down_options' => 'Nord, Süd', 'choices' => %w[Nord Süd],
+                                                   'email_for_confirmation_subject' => 'Danke')
         end
       end
 
@@ -64,7 +65,21 @@ RSpec.describe 'Formular Fields API', type: :request, openapi_spec: 'v1/swagger.
         run_test! do |response|
           field_data = JSON.parse(response.body)['data']['formular_fields'].first
 
-          expect(field_data['options']).to eq('drop_down_options' => 'Nord, Süd')
+          expect(field_data['options']).to eq('drop_down_options' => 'Nord, Süd', 'choices' => %w[Nord Süd])
+        end
+      end
+
+      response '200', 'formular fields found with choices that contain commas' do
+        let(:formular_id) { formular.id }
+
+        before do
+          formular.formular_fields.first.update!(choices_text: "Nord, Mitte\nSüd")
+        end
+
+        run_test! do |response|
+          field_data = JSON.parse(response.body)['data']['formular_fields'].first
+
+          expect(field_data['options']).to include('choices' => ['Nord, Mitte', 'Süd'])
         end
       end
 

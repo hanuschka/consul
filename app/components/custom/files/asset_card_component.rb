@@ -59,6 +59,11 @@ class Files::AssetCardComponent < Files::ResourceAssetComponent
       asset.alt_text
     end
 
+    # Only admin images carry a credit; admin documents share this card.
+    def credits
+      asset.credits if asset.respond_to?(:credits)
+    end
+
     def has_preview?
       asset.gallery_thumb_url.present?
     end

@@ -76,10 +76,6 @@
                     ) %>
                     <% actions.with_action(label: t("shared.delete"), url: adm_projekts_phase_formular_follow_up_letter_path(@projekt_phase, letter), style: :delete, divider: true, data: { turbo_method: :delete, turbo_confirm: t(".letters_table.delete_confirm") }) %>
                   <% end %>
-                <% else %>
-                  <%= link_to adm_projekts_phase_formular_follow_up_letter_path(@projekt_phase, letter), class: "text-decoration-none px-2", style: "color: var(--bs-danger)", data: { turbo_method: :delete, turbo_confirm: t(".letters_table.delete_confirm") } do %>
-                    <span class="material-symbols-outlined">delete</span>
-                  <% end %>
                 <% end %>
               </td>
             </tr>

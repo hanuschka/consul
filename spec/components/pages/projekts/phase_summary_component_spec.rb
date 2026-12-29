@@ -22,6 +22,16 @@ describe Pages::Projekts::PhaseSummaryComponent, type: :component do
     expect(page).to have_css("span.time-icon")
   end
 
+  it "marks a date that brings its own sign, so the mark makes no room for a second one" do
+    milestone_phase = create(:notification_milestone_phase)
+    create(:notification_milestone, milestoneable: milestone_phase, publication_date: Date.new(2026, 11, 26))
+
+    render_inline(Pages::Projekts::PhaseSummaryComponent.new(milestone_phase, restrictions: false))
+
+    expect(page).to have_css("span.-own-icon i.fa-calendar")
+    expect(page).not_to have_css("span.time-icon")
+  end
+
   it "says that a phase without dates runs without an end" do
     phase.update!(start_date: nil, end_date: nil)
 

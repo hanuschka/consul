@@ -1,0 +1,198 @@
+// The statements found in the contributions of a phase: the bar with figures
+// and buttons, the marked passages and the numbered list below the text.
+.adm-statements-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kern-metric-space-default, 16px);
+  margin-bottom: var(--kern-metric-space-large, 24px);
+}
+
+.adm-statements-bar__figures {
+  margin: 0;
+  font-weight: 600;
+  color: var(--kern-color-layout-text-default);
+}
+
+.adm-statements-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kern-metric-space-small, 8px);
+}
+
+.adm-statement-entry .adm-content-card__header {
+  .kern-link {
+    font: inherit;
+  }
+
+  .kern-badge {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+.adm-statement-text {
+  max-width: 80ch;
+  margin: var(--kern-metric-space-small, 8px) 0 var(--kern-metric-space-default, 16px);
+  line-height: 1.7;
+  color: var(--kern-color-layout-text-default);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.adm-statement-mark {
+  padding: 2px 0;
+  color: inherit;
+  background: var(--kern-color-feedback-info-background);
+  border-bottom: 2px solid var(--kern-color-feedback-info);
+  box-decoration-break: clone;
+}
+
+.adm-statement-mark__number {
+  margin-left: 2px;
+  font-size: 0.75em;
+  font-weight: 700;
+  line-height: 0;
+}
+
+.adm-statement-list {
+  display: grid;
+  gap: var(--kern-metric-space-small, 8px);
+  margin: 0;
+  padding-left: 1.75em;
+  list-style: decimal;
+  color: var(--kern-color-layout-text-default);
+
+  li::marker {
+    font-weight: 700;
+  }
+
+  .kern-badge {
+    margin-right: var(--kern-metric-space-x-small, 4px);
+    vertical-align: middle;
+  }
+}
+
+.adm-statement-list__theme {
+  color: var(--kern-color-layout-text-muted);
+}
+
+// The themes: figures, approval, and the forms to correct them.
+.adm-theme-figures {
+  margin: 0;
+  font-weight: 600;
+  color: var(--kern-color-layout-text-default);
+}
+
+.adm-theme-text {
+  max-width: 80ch;
+  margin: var(--kern-metric-space-small, 8px) 0 0;
+  line-height: 1.6;
+  color: var(--kern-color-layout-text-default);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.adm-theme-actions,
+.adm-theme-approval {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kern-metric-space-default, 16px);
+
+  p {
+    margin: 0;
+  }
+}
+
+.adm-theme-approval:not(:empty) {
+  margin-top: var(--kern-metric-space-default, 16px);
+}
+
+.adm-theme-actions > .button_to {
+  margin-top: var(--kern-metric-space-default, 16px);
+}
+
+.adm-theme-edit {
+  margin-top: var(--kern-metric-space-default, 16px);
+}
+
+.adm-theme-form {
+  display: grid;
+  gap: var(--kern-metric-space-default, 16px);
+  justify-items: start;
+  max-width: 80ch;
+
+  .kern-form-input {
+    width: 100%;
+  }
+}
+
+.adm-statements-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-bottom: var(--kern-metric-space-default, 16px);
+}
+
+// The tabs bring their own container, here they already sit in one.
+.adm-statements-tabs > .kern-container {
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
+.adm-statements-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--kern-metric-space-small, 8px);
+
+  .kern-form-input {
+    flex: 1 1 260px;
+    max-width: 480px;
+  }
+}
+
+// A list of statements with a box in front of each.
+.adm-statements-select {
+  display: grid;
+  gap: var(--kern-metric-space-default, 16px);
+  margin-bottom: var(--kern-metric-space-default, 16px);
+}
+
+.adm-statement-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-statement-row {
+  padding: var(--kern-metric-space-default, 16px) 0;
+  border-top: var(--kern-metric-border-width-light, 1px) solid var(--kern-color-layout-border, #e0e0e0);
+
+  .kern-form-check .kern-label {
+    font-weight: 600;
+  }
+}
+
+.adm-statement-row__body {
+  padding-left: 48px;
+}
+
+.adm-statement-excerpt {
+  max-width: 80ch;
+  margin: var(--kern-metric-space-x-small, 4px) 0 var(--kern-metric-space-small, 8px);
+  line-height: 1.7;
+  color: var(--kern-color-layout-text-default);
+  overflow-wrap: anywhere;
+}
+
+.adm-statement-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kern-metric-space-small, 8px) var(--kern-metric-space-default, 16px);
+  margin: 0;
+}

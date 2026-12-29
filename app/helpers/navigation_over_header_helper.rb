@@ -11,7 +11,8 @@ module NavigationOverHeaderHelper
     style.presence_in(SiteCustomization::Page::NAVIGATION_OVER_HEADER_STYLES) || "veil"
   end
 
-  # Without the veil the logo for transparent backgrounds takes the place of the regular one, but
+  # Without the veil or on the dark veil the logo for transparent backgrounds takes the place of
+  # the regular one, but
   # only if someone uploaded it: the file Consul ships under that name is not the client's logo.
   def navigation_over_header_class
     classes = ["top-bar-wrapper--nav-#{navigation_over_header_style.dasherize}"]

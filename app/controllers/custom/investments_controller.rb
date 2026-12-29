@@ -47,7 +47,7 @@ class InvestmentsController < ApplicationController
 
     def filter_by_status
       @investments = publicly_selected(@investments) if params[:status] == "selected"
-      @investments = @investments.unfeasible if params[:status] == "unfeasible"
+      @investments = @investments.with_public_feasibility("unfeasible") if params[:status] == "unfeasible"
     end
 
     def publicly_selected(investments)
@@ -68,7 +68,10 @@ class InvestmentsController < ApplicationController
       if publicly_selected(@investments).any?
         @status_filter_options << [t("budgets.investments.index.filters.selected"), "selected"]
       end
-      @status_filter_options << [t("budgets.investments.index.filters.unfeasible"), "unfeasible"] if @investments.unfeasible.any?
+
+      if @investments.with_public_feasibility("unfeasible").any?
+        @status_filter_options << [t("budgets.investments.index.filters.unfeasible"), "unfeasible"]
+      end
     end
 
     def check_investments_overview_enabled

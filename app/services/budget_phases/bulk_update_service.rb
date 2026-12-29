@@ -42,7 +42,13 @@ class BudgetPhases::BulkUpdateService < ApplicationService
       columns = phase_entry.to_h.slice(*EDITABLE_ATTRIBUTES)
       return if columns.empty?
 
-      phase.update_columns(columns)
+      phase.update_columns(typed(columns))
+    end
+
+    # update_columns takes a string for UTC, while a time without an offset is meant
+    # in the time zone of the instance: only the model reads it that way.
+    def typed(columns)
+      Budget::Phase.new(columns).attributes.slice(*columns.keys)
     end
 
     def validation_errors(phases)

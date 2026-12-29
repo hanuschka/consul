@@ -447,6 +447,31 @@ RSpec.describe 'Poll Question Answers API', type: :request, openapi_spec: 'v1/sw
         run_test!
       end
 
+      response '200', 'answer deleted in a test-mode poll with a test vote on a contextualised question' do
+        let(:projekt) { Projekt.create!(name: 'Projekt') }
+        let(:voting_phase) { projekt.projekt_phases.create!(type: 'ProjektPhase::VotingPhase', active: true) }
+        let(:poll) { voting_phase.polls.create!(name: 'Test Poll', live: false) }
+        let(:poll_question) { create_poll_question(poll, title: 'Context Question') }
+        let!(:poll_answer) { poll_question.question_answers.create!(title: 'Ja', given_order: 1) }
+        let!(:remaining_answer) { poll_question.question_answers.create!(title: 'Nein', given_order: 2) }
+        let(:dependent_question) { create_poll_question(poll, title: 'Dependent Question') }
+        let(:id) { poll_answer.id }
+
+        before do
+          dependent_question.update!(contextualize_by_poll_question_id: poll_question.id)
+          dependent_question.question_answers.create!(title: 'Gut', given_order: 1)
+          dependent_question.regenerate_contexted_clones
+          dependent_question.contexted_clones.reload.each do |clone|
+            Poll::Answer.create!(question: clone, author: create(:user), answer: 'Gut')
+          end
+          Poll::Voter.create!(poll: poll, user: create(:user), origin: 'web')
+        end
+
+        run_test! do
+          expect(dependent_question.reload.contexted_clones.map(&:context_id)).to eq([remaining_answer.id])
+        end
+      end
+
       response '200', 'answer deleted while questions are contextualised by its question' do
         let(:projekt) { Projekt.create!(name: 'Projekt') }
         let(:voting_phase) { projekt.projekt_phases.create!(type: 'ProjektPhase::VotingPhase', active: true) }

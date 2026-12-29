@@ -6,6 +6,7 @@ class Adm::DeficiencyReports::ManagementReportsController < Adm::DeficiencyRepor
     respond_to do |format|
       format.html do
         @breadcrumbs = breadcrumbs
+        @source_titles = source_titles
       end
       format.pdf do
         pdf = PdfServices::DeficiencyReportManagementReportExporter.call(@management_report, request.host)
@@ -24,8 +25,15 @@ class Adm::DeficiencyReports::ManagementReportsController < Adm::DeficiencyRepor
 
   private
 
+    # Only the titles of reports the user may open. The others keep their plain number.
+    def source_titles
+      DeficiencyReport.where(id: @management_report.source_report_ids)
+                      .select { |report| Adm::DeficiencyReports::DeficiencyReportPolicy.new(current_user, report).show? }
+                      .to_h { |report| [report.id, report.title] }
+    end
+
     def breadcrumbs
-      title = { name: I18n.l(@management_report.period_end.to_date) }
+      title = { name: I18n.l(@management_report.period_end.to_date, format: :long) }
       return [title] unless Adm::DeficiencyReports::ReportProfilePolicy.new(current_user, @management_report.report_profile).show?
 
       [

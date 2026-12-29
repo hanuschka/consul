@@ -17,8 +17,15 @@
 
 <div class="mb-3">
   <strong><%= t("adm.valuation.investments.details.created_at") %>:</strong>
-  <%= l investment.created_at.to_date %>
+  <%= l(investment.created_at.to_date, format: "%d.%m.%Y") %>
 </div>
+
+<% if investment.edited_by_author_at.present? %>
+  <div class="mb-3">
+    <strong><%= t("adm.valuation.investments.details.edited_by_author_at") %>:</strong>
+    <%= l(investment.edited_by_author_at, format: "%d.%m.%Y %H:%M") %>
+  </div>
+<% end %>
 
 <div class="mb-3">
   <strong><%= t("adm.valuation.investments.details.frontend") %>:</strong>

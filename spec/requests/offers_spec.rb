@@ -14,6 +14,14 @@ describe "Angebote provider form", type: :request do
     }.merge(overrides)
   end
 
+  def give_logo(provider)
+    provider.build_image(user: create(:user)).tap do |logo|
+      logo.attachment.attach(io: file_fixture("logo_header.png").open, filename: "logo_header.png",
+                             content_type: "image/png")
+      logo.save!
+    end
+  end
+
   before do
     allow(Setting).to receive(:[]).and_call_original
     allow(Setting).to receive(:[]).with("process.offers").and_return(false)
@@ -34,6 +42,16 @@ describe "Angebote provider form", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Sportkurs", "Nord")
+    end
+
+    it "shows only the character count below the short description" do
+      offer_type
+      social_area
+
+      get new_offer_path
+
+      counter = Nokogiri::HTML(response.body).at_css(".offer-form--short-description .offer-form--counter")
+      expect(counter.css("span").map { |span| span[:class] }).to eq ["js-offer-form-count"]
     end
 
     it "opens the form of an existing offer" do
@@ -133,6 +151,15 @@ describe "Angebote provider form", type: :request do
         .to eq I18n.t("custom.offers.form.hints.image_credits")
     end
 
+    it "explains the AI switch in a short visible line below it" do
+      get new_offer_path
+
+      image_field = Nokogiri::HTML(response.body).at_css("form.offer-form .banner-editor-image-attachment")
+      expect(image_field.at_css("custom-switch[name='offer[image_attributes][ai_generated]']")).to be_present
+      expect(image_field.at_css(".ai-generated-image-switch--hint").text.squish)
+        .to eq I18n.t("custom.offers.form.hints.ai_generated_image")
+    end
+
     it "splits the form into numbered sections with a title and a short line below" do
       get new_offer_path
 
@@ -169,9 +196,10 @@ describe "Angebote provider form", type: :request do
       get new_offer_path
 
       form = Nokogiri::HTML(response.body).at_css("form.offer-form")
-      fieldset_of = ->(kind) { form.at_css("fieldset[aria-describedby='offer-form-hint-#{kind}']") }
+      fieldset_of = ->(kind) { form.at_css("fieldset[data-offer-kind='#{kind}']") }
 
       offer_type_set = fieldset_of.call("offer_type")
+      expect(offer_type_set["aria-describedby"]).to eq "offer-form-hint-offer_type"
       expect(offer_type_set.at_css("legend .offer-form--required")).to be_present
       expect(offer_type_set["data-offer-required"]).to eq "categories"
       expect(offer_type_set.at_css("#offer-form-hint-offer_type").text.squish)
@@ -181,6 +209,8 @@ describe "Angebote provider form", type: :request do
       target_group_set = fieldset_of.call("target_group")
       expect(target_group_set.at_css("legend .offer-form--required")).to be_nil
       expect(target_group_set["data-offer-required"]).to be_nil
+      expect(target_group_set["aria-describedby"]).to be_nil
+      expect(target_group_set.at_css(".offer-form--hint")).to be_nil
     end
 
     it "lists the sections above the form and beside it what is still required and the button" do
@@ -465,6 +495,37 @@ describe "Angebote provider form", type: :request do
       expect(provider_select.call.css("option").map(&:text)).to include("Anbieter X", "Anbieter Y")
       expect(Nokogiri::HTML(response.body).at_css("#offer-form-offer select[name='offer[provider_id]']")).to be_present
       expect(Nokogiri::HTML(response.body).at_css("#offer-form-offer .offer-form--provider")).to be_nil
+    end
+
+    it "shows the logo of the provider in the form and lets the preview follow the selection" do
+      give_logo(provider_x)
+      user = member_of(provider_x)
+      login_as(user)
+
+      get new_offer_path
+
+      page = Nokogiri::HTML(response.body)
+      preview = page.at_css(".js-offer-preview-provider")
+      expect(page.at_css(".offer-form--provider-logo img[alt='']")["src"])
+        .to start_with("/rails/active_storage/")
+      expect(preview.at_css("img.js-offer-preview-provider-logo:not([hidden])")["src"])
+        .to start_with("/rails/active_storage/")
+      expect(preview.at_css("i.js-offer-preview-provider-icon[hidden]")).to be_present
+
+      provider_y.add_email(user.email)
+      get new_offer_path
+
+      page = Nokogiri::HTML(response.body)
+      logo_of = lambda do |name|
+        options = page.css("select[name='offer[provider_id]'] option")
+
+        options.find { |option| option.text == name }["data-logo"]
+      end
+      expect(logo_of.call("Anbieter X")).to start_with("/rails/active_storage/")
+      expect(logo_of.call("Anbieter Y")).to be_nil
+      # Nothing is selected yet: the preview keeps the icon until a provider with a logo is chosen.
+      expect(page.at_css("img.js-offer-preview-provider-logo[hidden]")).to be_present
+      expect(page.at_css("i.js-offer-preview-provider-icon:not([hidden])")).to be_present
     end
 
     it "names the provider of an offer that is edited instead of offering a choice" do
@@ -1049,6 +1110,80 @@ describe "Angebote provider form", type: :request do
         expect(reset_link.call["href"]).to eq offers_path
       end
 
+      describe "Meine Angebote" do
+        let(:provider) { create(:offer_provider, name: "Jugendzentrum Nord") }
+        let(:member) { create(:user).tap { |user| provider.add_email(user.email) } }
+        let(:titles) do
+          lambda do
+            Nokogiri::HTML(response.body).css(".resources-list--inner .resource-item--title")
+                    .map { |title| title.text.squish }.sort
+          end
+        end
+        let(:group) do
+          lambda do
+            Nokogiri::HTML(response.body).css(".filter-box details").find do |details|
+              details.at_css("fieldset[data-identifier='my_posts_filter']")
+            end
+          end
+        end
+
+        before do
+          create(:offer, title: "Lesecafé", provider: provider, categories: [offer_type])
+          create(:offer, title: "Ruhendes Angebot", provider: provider).deactivate!
+          create(:offer, title: "Malkurs", provider: create(:offer_provider), categories: [offer_type])
+        end
+
+        it "offers the group to an account with offers of its own, under the name of the module" do
+          login_as(member)
+
+          get offers_path
+
+          expect(group.call.at_css("summary").text).to include(I18n.t("custom.offers.index.own_offers"))
+          expect(group.call.at_css("legend").text.squish).to eq I18n.t("custom.offers.index.own_offers")
+          expect(group.call.css("input[type='radio'][name='my_posts_filter']").map { |radio| radio["value"] })
+            .to eq %w[false true]
+          expect(titles.call).to eq ["Lesecafé", "Malkurs", "Ruhendes Angebot"]
+        end
+
+        it "reduces list and map to the own offers, the unpublished ones included" do
+          login_as(member)
+
+          get offers_path, params: { my_posts_filter: "true" }
+
+          expect(titles.call).to eq ["Lesecafé", "Ruhendes Angebot"]
+          expect(group.call.at_css("input[name='my_posts_filter'][value='true'][checked]")).to be_present
+          expect(Nokogiri::HTML(response.body).at_css("a.filter-box--reset")["href"]).to eq offers_path
+
+          get offers_path, params: { my_posts_filter: "true", offer_type: [offer_type.id] }
+
+          expect(titles.call).to eq ["Lesecafé"]
+        end
+
+        it "counts an offer the account created itself as its own" do
+          author = create(:user)
+          create(:offer, title: "Selbst angelegt", author: author)
+          login_as(author)
+
+          get offers_path, params: { my_posts_filter: "true" }
+
+          expect(titles.call).to eq ["Selbst angelegt"]
+        end
+
+        it "hides the group from visitors and accounts without own offers and ignores the address" do
+          get offers_path, params: { my_posts_filter: "true" }
+
+          expect(group.call).to be_nil
+          expect(titles.call).to eq ["Lesecafé", "Malkurs"]
+          expect(Nokogiri::HTML(response.body).at_css("a.filter-box--reset")).to be_nil
+
+          login_as(create(:user))
+          get offers_path, params: { my_posts_filter: "true" }
+
+          expect(group.call).to be_nil
+          expect(titles.call).to eq ["Lesecafé", "Malkurs"]
+        end
+      end
+
       it "shows the provider on the card and on the detail page" do
         provider = create(:offer_provider, name: "Jugendzentrum Nord")
         offer = create(:offer, title: "Lesecafé", provider: provider)
@@ -1063,6 +1198,33 @@ describe "Angebote provider form", type: :request do
 
         expect(Nokogiri::HTML(response.body).at_css(".offer-provider").text.squish)
           .to eq "#{Offer.human_attribute_name(:provider)}: Jugendzentrum Nord"
+      end
+
+      it "shows the logo of the provider in place of the icon, on the card and in the contact card" do
+        provider = create(:offer_provider, name: "Jugendzentrum Nord")
+        give_logo(provider)
+        offer = create(:offer, title: "Lesecafé", provider: provider, contact_name: "Anna Muster")
+        create(:offer, title: "Malkurs", provider: create(:offer_provider, name: "Volkshochschule"))
+
+        get offers_path
+
+        lines = Nokogiri::HTML(response.body).css(".resource-item .offer-provider").to_h do |line|
+          [line.text.squish.split(": ").last, line]
+        end
+        with_logo = lines.fetch("Jugendzentrum Nord")
+        expect(with_logo.at_css("img.offer-provider--logo[alt='']")["src"])
+          .to start_with("/rails/active_storage/")
+        expect(with_logo.at_css("i.fa-building")).to be_nil
+        expect(lines.fetch("Volkshochschule").at_css("img")).to be_nil
+        expect(lines.fetch("Volkshochschule").at_css("i.fa-building[aria-hidden='true']")).to be_present
+
+        get offer_path(offer)
+
+        who = Nokogiri::HTML(response.body).at_css("aside .sidebar-contact-person--who")
+        expect(who.at_css(".sidebar-contact-person--logo[aria-hidden='true'] img[alt='']")["src"])
+          .to start_with("/rails/active_storage/")
+        expect(who.at_css(".sidebar-contact-person--name").text.squish).to eq "Anna Muster"
+        expect(who.at_css(".sidebar-contact-person--role").text.squish).to eq "Jugendzentrum Nord"
       end
 
       it "names the list in the way back from the page of an offer" do
@@ -1143,6 +1305,24 @@ describe "Angebote provider form", type: :request do
           expect(image).not_to have_key("ai_label_html")
           expect(marker_properties["Malkurs"]["card"]).not_to have_key("image")
           expect(marker_properties["Malkurs"]["card"]).not_to have_key("image_area")
+        end
+
+        it "carries the logo of the provider into the map popup in place of the icon" do
+          provider = create(:offer_provider, name: "Jugendzentrum Nord")
+          give_logo(provider)
+          offer.update!(provider: provider)
+          pin(offer)
+          pin(create(:offer, title: "Malkurs", provider: create(:offer_provider, name: "Volkshochschule")))
+
+          get offers_path
+
+          provider_row = lambda do |title|
+            marker_properties[title]["card"]["rows"].find { |row| row["icon"] == "building" }
+          end
+
+          expect(provider_row.call("Lesecafé")["image"]).to start_with("/rails/active_storage/")
+          expect(provider_row.call("Lesecafé")["text"]).to eq "Jugendzentrum Nord"
+          expect(provider_row.call("Malkurs")).not_to have_key("image")
         end
 
         it "keeps the image out of the map popup while images are switched off" do
@@ -1271,11 +1451,11 @@ describe "Angebote provider form", type: :request do
         # The heading of the text is there for who does not see that it is the summary.
         expect(text.at_css("h2.dt-sr").text.strip).to eq I18n.t("custom.offers.show.intro.title")
         expect(page.at_css(".dt-detail-chips .dt-sr").text.squish)
-          .to eq "#{I18n.t("activerecord.attributes.offer/category.kinds.offer_type")}:"
+          .to eq "#{Offer::CategoryGroup.find_by!(key: "offer_type").name}:"
         expect(page.css(".dt-detail-chips .dt-detail-chip").map { |chip| chip.text.squish })
           .to eq [offer_type.name]
         expect(page.at_css(".dt-detail-meta .offer-hero--fact.-target-group").text.squish)
-          .to eq "#{I18n.t("activerecord.attributes.offer/category.kinds.target_group")}: Kinder"
+          .to eq "#{Offer::CategoryGroup.find_by!(key: "target_group").name}: Kinder"
         expect(page.css("aside .offer-details dt").map { |label| label.text.squish }).to eq [
           "#{Offer.human_attribute_name(:times)}:",
           "#{Offer.human_attribute_name(:registration)}:"

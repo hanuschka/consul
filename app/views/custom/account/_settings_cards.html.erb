@@ -104,7 +104,8 @@
   <%= render Shared::SidebarCardComponent.new(title: t("custom.account.show.admin_notifications"), icon_name: "user-cog", opened_on_mobile: true) do |c| %>
     <% admin_attributes = %i[adm_email_on_new_comment adm_email_on_new_proposal adm_email_on_new_budget_investment
                              adm_email_on_new_debate adm_email_on_new_deficiency_report
-                             adm_email_on_new_manual_verification adm_email_on_new_topic] %>
+                             adm_email_on_new_manual_verification adm_email_on_new_topic
+                             adm_email_on_new_formular_answer] %>
     <% admin_attributes << :official_position_badge if @account.official_level == 1 %>
     <%= render "account/switches", account: @account, attributes: admin_attributes %>
   <% end %>

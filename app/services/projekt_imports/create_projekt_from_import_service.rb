@@ -141,7 +141,7 @@ class ProjektImports::CreateProjektFromImportService < ApplicationService
     return if !projekt.respond_to?(:related_sdg_list=)
     return if !sdg_goals_available?
 
-    known = SDG::Goal.where(code: codes).pluck(:code).map(&:to_s)
+    known = SDG::Goal.active_with_display_codes(codes).map(&:display_code)
     unknown = codes - known
 
     if unknown.any?
@@ -162,7 +162,7 @@ class ProjektImports::CreateProjektFromImportService < ApplicationService
   end
 
   def sdg_goals_available?
-    SDG::Goal.exists?
+    SDG::Goal.active.exists?
   rescue NameError
     false
   end

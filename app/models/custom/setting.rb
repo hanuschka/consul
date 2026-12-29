@@ -38,6 +38,11 @@ class Setting < ApplicationRecord
     INTRO_TEXT_MAX_LENGTH if intro_text?
   end
 
+  # How the head of every projekt page looks: the surface plain or with the pattern on it, the
+  # picture with a clear edge or fading softly into the surface.
+  PROJEKT_HEAD_STYLE_KEY = "extended_option.general.projekt_head_style".freeze
+  PROJEKT_HEAD_STYLES = %w[plain_clear plain_soft pattern_clear pattern_soft].freeze
+
   WHATSAPP_TEMPLATE_NAME_KEYS = %w[
     whatsapp.broadcast_template
     whatsapp.broadcast_card_template
@@ -158,6 +163,8 @@ class Setting < ApplicationRecord
       key.rpartition(".").first
     elsif %w[ai].include? prefix
       "ai"
+    elsif %w[sdg_own_goals].include? prefix
+      prefix
     else
       "configuration"
     end
@@ -339,6 +346,7 @@ class Setting < ApplicationRecord
         "ai.whatsapp_transport": nil,
         "ai.whatsapp_model_tier": ::Ai::Settings::WHATSAPP_TIER_FAST,
         "ai.evaluation_context": nil,
+        "ai.evaluation_statements": nil,
         "projekt_imports.guidelines": nil,
         "projekt_imports.include_evaluation_context": nil,
         "postal_codes": "",
@@ -362,6 +370,9 @@ class Setting < ApplicationRecord
         "sdg.process.budgets": false,
         "sdg.process.legislation": false,
         "sdg.process.projekts": true,
+
+        "sdg_own_goals.active": false,
+        "sdg_own_goals.heading": nil,
 
         "welcomepage.share_buttons": "",
 
@@ -441,6 +452,7 @@ class Setting < ApplicationRecord
         "extended_option.general.homepage_button_link": "",
         "extended_option.general.homepage_navigation_over_header": "veil",
         "extended_option.general.homepage_navigation_link_color": "#1b1f24",
+        "extended_option.general.projekt_head_style": "pattern_soft",
 
         "extended_feature.modulewide.enable_categories": true,
         "extended_feature.modulewide.show_number_of_entries_in_modules": true,

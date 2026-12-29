@@ -45,6 +45,45 @@ describe "Angebote providers in /adm", type: :request do
       expect(provider.auto_join_emails).to eq ["ben@traeger.example"]
     end
 
+    it "offers the logo as an upload without credit and AI marker" do
+      get new_adm_offers_provider_path
+
+      form = Nokogiri::HTML(response.body).at_css("form[enctype='multipart/form-data']")
+      field = ->(name) { form.at_css("[name='offer_provider[image_attributes][#{name}]']") }
+
+      expect(field.call("attachment")["type"]).to eq "file"
+      expect(field.call("credits")).to be_nil
+      expect(field.call("ai_generated")).to be_nil
+    end
+
+    it "stores the logo of a provider, shows it in the list and removes it again" do
+      provider = create(:offer_provider, name: "Jugendzentrum Nord")
+
+      logo = fixture_file_upload("logo_header.png", "image/png")
+
+      patch adm_offers_provider_path(provider), params: { offer_provider: {
+        name: provider.name, image_attributes: { attachment: logo, user_id: admin.id }
+      }}
+
+      expect(response).to redirect_to(adm_offers_providers_path)
+      expect(provider.reload.logo).to be_present
+
+      get adm_offers_providers_path
+
+      row = Nokogiri::HTML(response.body).at_css("#offer_provider_#{provider.id}")
+      expect(row.at_css("th img[alt='']")["src"]).to start_with("/rails/active_storage/")
+
+      patch adm_offers_provider_path(provider), params: { offer_provider: {
+        image_attributes: { id: provider.image.id, _destroy: "1" }
+      }}
+
+      expect(provider.reload.logo).to be_nil
+
+      get adm_offers_providers_path
+
+      expect(Nokogiri::HTML(response.body).at_css("#offer_provider_#{provider.id} img")).to be_nil
+    end
+
     it "removes addresses that are no longer listed" do
       provider = create(:offer_provider)
       user = create(:user, email: "anna@traeger.example")

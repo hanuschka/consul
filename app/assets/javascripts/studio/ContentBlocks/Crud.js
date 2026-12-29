@@ -372,6 +372,7 @@ App.Studio.ContentBlocks.Crud = {
     })
       .then((response) => {
         this.syncDomFromServer(contentBlock, response);
+        App.Studio.utils.restoreImageCreditsLater(contentBlock);
 
         if (removedUnsafeContent || (response && response.stripped)) {
           this.showSanitizationNotice();
@@ -382,6 +383,7 @@ App.Studio.ContentBlocks.Crud = {
         }
       })
       .catch(() => {
+        App.Studio.utils.restoreImageCreditsLater(contentBlock);
         App.Studio.ContentBlocks.DomHelpers.showBlockStatus(contentBlockWrapper, "error");
       })
 
@@ -436,6 +438,8 @@ App.Studio.ContentBlocks.Crud = {
     const stripped = html
       .replace(/<br\s*\/?>/gi, "")
       .replace(/<\/?(p|div|span)(\s[^>]*)?>/gi, "")
+      // innerHTML writes a non-breaking space as the entity, a stored body may too.
+      .replace(/&(nbsp|#160|#xa0);/gi, "")
       .replace(/[\s\u00A0]/g, "");
 
     return stripped.length === 0;

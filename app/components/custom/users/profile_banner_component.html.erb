@@ -13,7 +13,7 @@
             </button>
           <% end %>
           <% c.with_placeholder do %>
-            <% if @user.background_image.attached? %>
+            <% if @user.background_image.variable? %>
               <%= image_tag(@user.background_image.variant(resize_to_fit: [1750, 500]), alt: "") %>
             <% end %>
           <% end %>

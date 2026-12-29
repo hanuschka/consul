@@ -1,0 +1,53 @@
+en:
+  adm:
+    sdg_goals:
+      index:
+        title: Sustainability goals
+        intro_text: >
+          Projects can be labelled with sustainability goals. The 17 goals of the United Nations are the default.
+          If your municipality works with its own goals or guidelines, create them here and then switch over. Only
+          one of the two lists is shown at a time. The assignments of the other list stay saved and are back
+          after switching back.
+        list_title: Own goals
+        list_intro: >
+          The order also applies to the public site. Change it by drag and drop or with the field “Position” when
+          editing a goal.
+        new_goal: Create new goal
+        empty_title: No own goals yet
+        empty_description: Create the first goal with a short code, a title and an icon.
+        table:
+          move: Move
+          icon: Icon
+          short_code: Short code
+          title: Title
+          projekts: Projects
+          actions: Actions
+          delete_confirm:
+            zero: "Delete the goal “%{goal}”? It is not assigned to any project."
+            one: "Delete the goal “%{goal}”? It will be removed from 1 project."
+            other: "Delete the goal “%{goal}”? It will be removed from %{count} projects."
+      new:
+        title: Create new goal
+      edit:
+        title: Edit goal
+      create:
+        success: Goal created.
+      update:
+        success: Goal saved.
+      destroy:
+        success: Goal deleted.
+      form:
+        submit: Save
+        current_icon: Current icon
+        hints:
+          short_code: >
+            Short identifier made of letters and digits, for example “K1” (10 characters at most). Each short
+            code can only be used once.
+          own_title: >
+            Name of the goal. On the public site it appears together with the short code when someone points at
+            the icon, and screen readers read it out.
+          icon: >
+            PNG or JPEG, 1 MB at most. A square image of at least 200 × 200 pixels works best.
+          position: >
+            Place in the list, starting with 1. The other goals move up accordingly. If the field of a new goal
+            is empty, it goes to the end.

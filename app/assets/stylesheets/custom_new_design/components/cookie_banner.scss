@@ -144,8 +144,8 @@ $cookie-phone: 39.9375em; // < 640px
 // "Mangel melden"), the notice stands above the bar: the button stays in reach. The body
 // carries the class while the bar is shown (App.MobileFixedBottomActionComponentCustom).
 body.custom-new-design.has-mobile-sticky-cta #klaro .cookie-notice:not(.cookie-modal-notice) {
-  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
-  max-height: calc(100% - 98px);
+  bottom: calc(var(--dt-bottom-bar-height, 66px) + 8px);
+  max-height: calc(100% - var(--dt-bottom-bar-height, 66px) - 32px);
 }
 
 body.custom-new-design #klaro {
@@ -187,6 +187,16 @@ body.custom-new-design #klaro {
       width: auto;
       max-width: none;
       max-height: calc(100% - 24px);
+    }
+
+    // A low window: the notice stands at the start of the page (#klaro follows the skip
+    // links in the layout) and scrolls away with it, instead of covering what is left.
+    @media (max-height: $short-viewport-max-height) {
+      position: static;
+      width: auto;
+      max-width: none;
+      max-height: none;
+      margin: 12px;
     }
 
     @media (prefers-reduced-motion: reduce) {

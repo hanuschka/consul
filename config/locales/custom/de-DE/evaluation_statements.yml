@@ -118,6 +118,11 @@ de:
           failed_text: >
             Was schon ausgewertet ist, bleibt erhalten. „Aktualisieren“ macht
             dort weiter.
+          regrouping_title: Die Themen wurden nicht neu gebildet
+          regrouping_text: >
+            Die Beiträge sind neu gelesen, die bisherigen Themen sind noch da.
+            „Aktualisieren“ ordnet ihnen die Aussagen wieder zu. Danach geben
+            Sie die Themen bitte erneut frei.
           failed_contributions_title:
             one: "1 von %{total} Beiträgen konnte nicht ausgewertet werden"
             other: "%{count} von %{total} Beiträgen konnten nicht ausgewertet werden"

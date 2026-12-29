@@ -9,6 +9,7 @@ class Projekts::Copying::PhaseCopier < ApplicationService
     similar_search_recheck_status similar_search_recheck_finished_at
     evaluation_statements_status evaluation_statements_run
     evaluation_statements_active_at evaluation_statements_finished_at
+    evaluation_statements_restart
     masterportal_import_status masterportal_last_imported_at
     masterportal_last_imported_count masterportal_import_error
     masterportal_last_endpoint_url masterportal_last_collection_ids

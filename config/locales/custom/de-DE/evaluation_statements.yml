@@ -241,4 +241,4 @@ de:
           dismiss: Aussage verwerfen
           restore: Aussage wiederherstellen
           dismissed_title: Diese Aussage ist verworfen
-          dismissed_text: Sie zählt nicht mit und steht in keinem Export.
+          dismissed_text: Sie zählt bei keinem Thema mit und steht in keinem Export.

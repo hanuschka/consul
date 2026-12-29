@@ -22,17 +22,17 @@ class EvaluationStatements::Run < ApplicationService
       return false unless EvaluationStatements.available? && EvaluationStatements.enabled_for?(projekt_phase)
 
       run = SecureRandom.hex(8)
-      return false unless claim(projekt_phase, run)
+      return false unless claim(projekt_phase, run, restart)
 
-      sources = EvaluationStatements.current_sources(projekt_phase)
-      sources = sources.failed unless restart
-      sources.update_all(status: "pending")
-      # The figures of an approved theme are wrong as soon as its contributions
-      # are read again. The themes themselves stay until there are new ones.
-      projekt_phase.evaluation_themes.approved.find_each(&:withdraw_approval!) if restart
-
-      EvaluationStatements::ExtractJob.perform_later(projekt_phase.id, run, restart: restart)
+      restart ? queue_all(projekt_phase) : queue_failed(projekt_phase)
+      EvaluationStatements::ExtractJob.perform_later(projekt_phase.id, run)
       true
+    end
+
+    # What was read before counts again instead of being read once more, with all
+    # its corrections. CollectSources queues those whose text has changed.
+    def keep_readings(sources)
+      sources.where.not(text_digest: nil).update_all(status: "done")
     end
 
     def running?(projekt_phase)
@@ -51,7 +51,7 @@ class EvaluationStatements::Run < ApplicationService
     private
 
       # One statement, so of two clicks at the same moment only one wins.
-      def claim(projekt_phase, run)
+      def claim(projekt_phase, run, restart)
         ProjektPhase.where(id: projekt_phase.id)
           .where(
             "evaluation_statements_status IS DISTINCT FROM 'processing' OR " \
@@ -59,19 +59,35 @@ class EvaluationStatements::Run < ApplicationService
           )
           .update_all(
             evaluation_statements_status: "processing", evaluation_statements_active_at: Time.current,
-            evaluation_statements_run: run
+            evaluation_statements_run: run, evaluation_statements_restart: restart
           ) == 1
+      end
+
+      # The figures of an approved theme are wrong as soon as its contributions
+      # are read again. The themes themselves stay until there are new ones.
+      def queue_all(projekt_phase)
+        EvaluationStatements.current_sources(projekt_phase).update_all(status: "pending")
+        projekt_phase.evaluation_themes.approved.find_each(&:withdraw_approval!)
+      end
+
+      # Still pending are the contributions of a restart whose worker was killed.
+      def queue_failed(projekt_phase)
+        sources = EvaluationStatements.current_sources(projekt_phase)
+        corrected = EvaluationStatement.corrected.select(:evaluation_source_id)
+
+        keep_readings(sources.pending)
+        keep_readings(sources.failed.where(id: corrected))
+        sources.failed.update_all(status: "pending")
       end
   end
 
   # The state goes from one job of a run to the next: one call to a hanging
   # provider can use up a whole job.
-  def initialize(projekt_phase, run, failures: 0, any_success: false, restart: false, themes_built: false)
+  def initialize(projekt_phase, run, failures: 0, any_success: false, themes_built: false)
     @projekt_phase = projekt_phase
     @run = run
     @failures = failures
     @any_success = any_success
-    @restart = restart
     @themes_built = themes_built
   end
 
@@ -107,16 +123,24 @@ class EvaluationStatements::Run < ApplicationService
       build_themes unless @themes_built
       assign_statements
       summarize_themes
-      projekt_phase.evaluation_themes.untouched.where.missing(:evaluation_statements).destroy_all if complete?
+      remove_empty_themes if complete?
+    end
+
+    # Never one somebody has written an answer for.
+    def remove_empty_themes
+      projekt_phase.evaluation_themes.untouched.where(response: nil)
+        .where.missing(:evaluation_statements).destroy_all
     end
 
     # Without themes there is nothing to go on with, so one failure ends the run.
+    # So does a restart that could not read anything: the old themes stay.
     def build_themes
-      open_statements = @restart ? statements : ungrouped
-      return if open_statements.none? && !@restart
+      open_statements = restart? ? statements : ungrouped
+      return if open_statements.none? && !restart?
 
+      throw :ended, finish(:failed) if open_statements.none? && sources.failed.any?
       checkpoint
-      known = @restart ? [] : themes
+      known = restart? ? [] : themes
       new_themes = EvaluationStatements::BuildThemes.call(projekt_phase, open_statements, known: known)
       throw :ended, finish(:failed) if new_themes.nil?
 
@@ -127,14 +151,22 @@ class EvaluationStatements::Run < ApplicationService
     # On a restart the old themes go in the moment their successors are there.
     def store(new_themes)
       EvaluationTheme.transaction do
-        if @restart
-          EvaluationStatement.where(evaluation_source: projekt_phase.evaluation_sources)
-            .update_all(evaluation_theme_id: nil, assigned_at: nil)
-          projekt_phase.evaluation_themes.destroy_all
-        end
-
+        remove_old_themes if restart?
         new_themes.each { projekt_phase.evaluation_themes.create!(it) }
       end
+    end
+
+    def remove_old_themes
+      EvaluationStatement.where(evaluation_source: projekt_phase.evaluation_sources)
+        .update_all(evaluation_theme_id: nil, assigned_at: nil)
+      projekt_phase.evaluation_themes.destroy_all
+      projekt_phase.update_columns(evaluation_statements_restart: false)
+    end
+
+    # Kept on the phase and not in the job: a job whose worker was stopped comes
+    # back with its old arguments, and must not replace the themes a second time.
+    def restart?
+      projekt_phase.evaluation_statements_restart?
     end
 
     # Twice, because now and then the model skips a statement of a batch.
@@ -167,7 +199,7 @@ class EvaluationStatements::Run < ApplicationService
 
     # Of the contributions that count and have been read.
     def statements
-      EvaluationStatement.kept.where(evaluation_source: EvaluationStatements.current_sources(projekt_phase).done)
+      EvaluationStatement.kept.where(evaluation_source: sources.done)
     end
 
     def ungrouped
@@ -202,7 +234,7 @@ class EvaluationStatements::Run < ApplicationService
 
     def hand_over
       EvaluationStatements::ExtractJob.perform_later(projekt_phase.id, @run, @failures, @any_success,
-                                                     restart: @restart, themes_built: @themes_built)
+                                                     themes_built: @themes_built)
     end
 
     # At most BATCH_SIZE contributions and, unless one alone is longer,
@@ -234,23 +266,35 @@ class EvaluationStatements::Run < ApplicationService
     end
 
     def open_sources
-      EvaluationStatements.current_sources(projekt_phase).pending.order(:id)
+      sources.pending.order(:id)
+    end
+
+    def sources
+      EvaluationStatements.current_sources(projekt_phase)
     end
 
     def characters(source)
       EvaluationStatements::ContributionText.new(source.source).text.length
     end
 
-    # False when a newer run has taken over.
+    # False when the run is over: finished, taken over by a newer one, or given
+    # up as dead. Its themes may have been corrected since.
     def alive
       update_run(evaluation_statements_status: "processing", evaluation_statements_active_at: Time.current)
     end
 
+    # A restart that fails before there are new themes leaves the old ones, and
+    # with them what was read before.
     def finish(status)
+      self.class.keep_readings(sources.where(status: %w[pending failed])) if status == :failed && restart? && alive
+
       update_run(evaluation_statements_status: status.to_s, evaluation_statements_finished_at: Time.current)
     end
 
     def update_run(attributes)
-      ProjektPhase.where(id: projekt_phase.id, evaluation_statements_run: @run).update_all(attributes) == 1
+      ProjektPhase.evaluation_statements_processing
+        .where(id: projekt_phase.id, evaluation_statements_run: @run)
+        .where("evaluation_statements_active_at > ?", STALE_AFTER.ago)
+        .update_all(attributes) == 1
     end
 end

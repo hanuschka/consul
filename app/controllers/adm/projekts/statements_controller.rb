@@ -24,7 +24,7 @@ class Adm::Projekts::StatementsController < Adm::Projekts::BaseController
 
   # target: the id of a theme, or what to do with the chosen statements.
   def move
-    statements = overview.statements.where(id: Array(params[:statement_ids]))
+    statements = current_statements(Array(params[:statement_ids]))
     theme_id = params[:target].to_s[/\A\d+\z/]
     theme = @projekt_phase.evaluation_themes.find_by(id: theme_id) if theme_id
     count = statements.count
@@ -46,9 +46,14 @@ class Adm::Projekts::StatementsController < Adm::Projekts::BaseController
   private
 
     def set_statement
-      @statement = overview.statements.find_by(id: params[:id])
+      @statement = current_statements(params[:id]).first
 
       redirect_gone unless @statement
+    end
+
+    # Those of this phase that still fit their text.
+    def current_statements(ids)
+      ::EvaluationStatements::Overview.new(@projekt_phase, only: ids).statements.where(id: ids)
     end
 
     def correction(attributes = {})

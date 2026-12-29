@@ -18,8 +18,11 @@ class EvaluationStatements::Overview
 
   BATCH_SIZE = 500
 
-  def initialize(projekt_phase)
+  # only: ids of statements. Reads just their contributions, for a change to a
+  # few of them; the figures are those of the whole phase only without it.
+  def initialize(projekt_phase, only: nil)
     @projekt_phase = projekt_phase
+    @only = only
   end
 
   # The ids of all contributions, the newest first.
@@ -135,7 +138,7 @@ class EvaluationStatements::Overview
       @states = {}
       @people_by_source = {}
 
-      EvaluationStatements.contributions(@projekt_phase).find_in_batches(batch_size: BATCH_SIZE) do |contributions|
+      contributions_in_scope.find_in_batches(batch_size: BATCH_SIZE) do |contributions|
         sources = EvaluationStatements.sources_of(contributions).index_by(&:source_id)
 
         contributions.each do |contribution|
@@ -145,6 +148,14 @@ class EvaluationStatements::Overview
           @states[contribution.id] = state(source, current)
         end
       end
+    end
+
+    def contributions_in_scope
+      contributions = EvaluationStatements.contributions(@projekt_phase)
+      return contributions unless @only
+
+      sources = EvaluationSource.where(id: EvaluationStatement.where(id: @only).select(:evaluation_source_id))
+      contributions.where(id: sources.select(:source_id))
     end
 
     # Staff enter contributions for several people under one account.

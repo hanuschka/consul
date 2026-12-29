@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_29_170000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_29_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -3082,6 +3082,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_170000) do
     t.string "evaluation_statements_run"
     t.datetime "evaluation_statements_active_at"
     t.datetime "evaluation_statements_finished_at"
+    t.boolean "evaluation_statements_restart", default: false, null: false
     t.index ["age_range_id"], name: "index_projekt_phases_on_age_range_id"
     t.index ["projekt_id"], name: "index_projekt_phases_on_projekt_id"
     t.index ["registered_address_grouping_restrictions"], name: "index_p_phases_on_ra_grouping_restrictions", using: :gin

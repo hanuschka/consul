@@ -41,10 +41,29 @@ describe EvaluationStatements::Run, :evaluation_statements do
     descriptions.map { create(:proposal, projekt_phase: phase, admin_accepted: true, description: it) }
   end
 
-  def run!(**)
-    phase.update_columns(evaluation_statements_run: "run")
-    EvaluationStatements::Run.call(phase, "run", **)
+  def run!(restart: false)
+    phase.update_columns(evaluation_statements_run: "run", evaluation_statements_status: "processing",
+                         evaluation_statements_active_at: Time.current, evaluation_statements_restart: restart)
+    EvaluationStatements::Run.call(phase, "run")
     phase.reload
+  end
+
+  # What a click does, up to the end of the run.
+  def click!(restart: false)
+    EvaluationStatements::Run.start(phase, restart: restart)
+    phase.reload
+  end
+
+  def fail_reading
+    allow(EvaluationStatements::ExtractBatch).to receive(:call) do |_phase, sources|
+      calls << :read
+      sources.each { it.update_columns(status: "failed") }
+      false
+    end
+  end
+
+  def stored
+    [EvaluationTheme, EvaluationStatement].map { it.order(:id).map(&:attributes) }
   end
 
   it "groups what it has read, and sends nothing on a second run" do
@@ -100,12 +119,71 @@ describe EvaluationStatements::Run, :evaluation_statements do
   it "stays unfinished and keeps everything when no themes can be built" do
     proposals("Eins")
     run!
-    stored = -> { [EvaluationTheme, EvaluationStatement].map { it.order(:id).map(&:attributes) } }
-    before = stored.call
+    before = stored
     allow(EvaluationStatements::BuildThemes).to receive(:call).and_return(nil)
 
     expect(run!(restart: true)).to be_evaluation_statements_failed
-    expect(stored.call).to eq(before)
+    expect(stored).to eq(before)
+  end
+
+  [1, 16].each do |count|
+    it "keeps everything when a restart can read none of #{count} contributions" do
+      proposals(*Array.new(count) { "Beitrag #{it}" })
+      run!
+      EvaluationTheme.sole.update!(response: "Wir pflanzen im Herbst.", edited_at: Time.current)
+      before = stored
+      fail_reading
+
+      expect(click!(restart: true)).to be_evaluation_statements_failed
+      expect(stored).to eq(before)
+      expect(phase.evaluation_sources).to all(be_done)
+    end
+  end
+
+  it "keeps what was corrected after a restart that failed or died" do
+    proposals("Eins", "Zwei")
+    run!
+    fail_reading
+    click!(restart: true)
+    statement("Eins").update!(dismissed_at: Time.current)
+    before = stored
+
+    expect(click!).to be_evaluation_statements_completed
+    expect(stored).to eq(before)
+
+    phase.evaluation_sources.update_all(status: "pending")
+    phase.update_columns(evaluation_statements_status: "processing", evaluation_statements_restart: true,
+                         evaluation_statements_active_at: 31.minutes.ago)
+
+    expect(click!).to be_evaluation_statements_completed
+    expect(stored).to eq(before)
+  end
+
+  it "does not read a failed contribution again once somebody has corrected its statements" do
+    proposals("Eins", "Zwei")
+    run!
+    phase.evaluation_sources.update_all(status: "failed")
+    kept = statement("Eins").tap { it.update!(edited_at: Time.current) }
+    replaced = statement("Zwei")
+
+    click!
+
+    expect(EvaluationStatement.where(id: [kept, replaced])).to eq([kept])
+    expect(phase.evaluation_sources).to all(be_done)
+  end
+
+  it "replaces the themes only once when its job is stopped afterwards and comes back" do
+    proposals("Eins")
+    run!
+    allow(EvaluationStatements::AssignThemes).to receive(:call).and_raise(SignalException, "TERM")
+    expect { run!(restart: true) }.to raise_error(SignalException)
+    theme = EvaluationTheme.sole
+    allow(EvaluationStatements::AssignThemes).to receive(:call) { |_phase, themes, all| place(all, themes.first) }
+
+    EvaluationStatements::ExtractJob.perform_now(phase.id, "run")
+
+    expect(phase.reload).to be_evaluation_statements_completed
+    expect(EvaluationTheme.sole).to eq(theme)
   end
 
   it "replaces the themes on a restart" do
@@ -131,7 +209,7 @@ describe EvaluationStatements::Run, :evaluation_statements do
     EvaluationStatements::Run.start(phase, restart: true)
     expect(theme.reload).not_to be_approved
     expect(EvaluationStatements::ExtractJob).to have_received(:perform_later)
-      .with(phase.id, kind_of(String), restart: true)
+      .with(phase.id, kind_of(String)).twice
   end
 
   it "asks once more for a statement the model has skipped, then leaves it to the next run" do
@@ -174,24 +252,25 @@ describe EvaluationStatements::Run, :evaluation_statements do
     allow(EvaluationStatements::ExtractJob).to receive(:perform_later) { |*args, **state| jobs << [args, state] }
 
     expect(run!(restart: true)).to be_evaluation_statements_processing
-    expect(jobs).to eq([[[phase.id, "run", 0, true], { restart: true, themes_built: true }]])
+    expect(jobs).to eq([[[phase.id, "run", 0, true], { themes_built: true }]])
 
     EvaluationStatements::ExtractJob.perform_now(*jobs.first.first, **jobs.first.last)
     expect(calls).to eq(%i[read build assign summarize])
     expect(phase.reload).to be_evaluation_statements_completed
   end
 
-  it "removes an empty theme nobody has touched" do
+  it "removes an empty theme nobody has touched or answered" do
     proposals("Eins")
-    empty, kept = %w[Leer Eigenes].map { phase.evaluation_themes.create!(title: it) }
-    kept.origin_manual!
+    empty, manual, answered = %w[Leer Eigenes Beantwortet].map { phase.evaluation_themes.create!(title: it) }
+    manual.origin_manual!
+    answered.update!(response: "Wir kümmern uns.")
     allow(EvaluationStatements::AssignThemes).to receive(:call) do |_phase, themes, statements|
       place(statements, themes.last)
     end
 
     run!
 
-    expect(EvaluationTheme.where(id: [empty, kept])).to eq([kept])
+    expect(EvaluationTheme.where(id: [empty, manual, answered])).to contain_exactly(manual, answered)
   end
 
   it "groups nothing from a contribution that was withdrawn" do

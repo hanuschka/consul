@@ -238,4 +238,4 @@ en:
           dismiss: Discard statement
           restore: Restore statement
           dismissed_title: This statement is discarded
-          dismissed_text: It is not counted and not part of any export.
+          dismissed_text: It does not count towards any theme and is not part of any export.

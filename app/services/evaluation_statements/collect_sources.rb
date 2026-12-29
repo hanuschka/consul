@@ -29,8 +29,11 @@ class EvaluationStatements::CollectSources < ApplicationService
     def collect(contribution, source)
       source ||= projekt_phase.evaluation_sources.build(source: contribution)
       if source.persisted? && source.projekt_phase_id != projekt_phase.id
-        # The themes stay behind in the phase the contribution came from.
-        source.evaluation_statements.update_all(evaluation_theme_id: nil, assigned_at: nil)
+        # The themes stay behind in the phase the contribution came from. A
+        # theme of this phase was chosen by hand since the move.
+        source.evaluation_statements
+          .excluding(EvaluationStatement.where(evaluation_theme: projekt_phase.evaluation_themes))
+          .update_all(evaluation_theme_id: nil, assigned_at: nil)
       end
       source.projekt_phase = projekt_phase
       text = EvaluationStatements::ContributionText.new(contribution)

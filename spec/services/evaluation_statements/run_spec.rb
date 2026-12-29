@@ -17,15 +17,20 @@ describe EvaluationStatements::Run do
     descriptions.map { create(:proposal, projekt_phase: phase, admin_accepted: true, description: it) }
   end
 
-  def run!(**)
-    phase.update_columns(evaluation_statements_run: "run")
-    EvaluationStatements::Run.call(phase, "run", **)
+  def run!
+    claim!
+    EvaluationStatements::Run.call(phase, "run")
+  end
+
+  def claim!(run = "run", **)
+    phase.update_columns(evaluation_statements_run: run, evaluation_statements_status: "processing",
+                         evaluation_statements_active_at: Time.current, **)
   end
 
   # Runs every job that a run hands over to, and returns how many there were.
   def run_to_the_end!(limit: 10)
     jobs = [["run", {}]]
-    phase.update_columns(evaluation_statements_run: "run")
+    claim!
     allow(EvaluationStatements::ExtractJob).to receive(:perform_later) do |_id, run, failures, success, **state|
       jobs << [run, { failures: failures, any_success: success, **state }]
     end
@@ -53,7 +58,7 @@ describe EvaluationStatements::Run do
       expect(EvaluationStatements::Run.start(phase)).to be(true)
       expect(EvaluationStatements::Run.start(ProjektPhase.find(phase.id))).to be(false)
       expect(EvaluationStatements::ExtractJob).to have_received(:perform_later).once
-        .with(phase.id, kind_of(String), restart: false)
+        .with(phase.id, kind_of(String))
       expect(EvaluationStatements::Run).to be_running(phase.reload)
     end
 
@@ -139,7 +144,7 @@ describe EvaluationStatements::Run do
 
     expect(calls).to be_empty
     expect(EvaluationStatements::ExtractJob).to have_received(:perform_later)
-      .with(phase.id, "run", 0, false, restart: false, themes_built: false)
+      .with(phase.id, "run", 0, false, themes_built: false)
     expect(phase.reload).to be_evaluation_statements_processing
   end
 
@@ -222,12 +227,25 @@ describe EvaluationStatements::Run do
 
   it "stops when a newer run has taken over" do
     proposals("Eins")
-    phase.update_columns(evaluation_statements_status: "processing", evaluation_statements_run: "newer")
+    claim!("newer")
 
     EvaluationStatements::Run.call(phase, "older")
 
     expect(calls).to be_empty
     expect(phase.reload).to be_evaluation_statements_processing
+  end
+
+  it "does not come back to life after it was finished or given up as dead" do
+    proposals("Eins")
+
+    claim!(evaluation_statements_active_at: 31.minutes.ago)
+    EvaluationStatements::Run.call(phase, "run")
+    expect(phase.reload.evaluation_statements_active_at).to be < 30.minutes.ago
+
+    claim!(evaluation_statements_status: "failed")
+    EvaluationStatements::Run.call(phase, "run")
+    expect(phase.reload).to be_evaluation_statements_failed
+    expect(calls).to be_empty
   end
 
   it "is completed when only a part failed" do
@@ -252,7 +270,7 @@ describe EvaluationStatements::Run do
 
   it "makes no call when the evaluation was switched off in the meantime" do
     proposals("Eins")
-    phase.update_columns(evaluation_statements_run: "run")
+    claim!
     allow(EvaluationStatements).to receive(:available?).and_return(false)
 
     EvaluationStatements::ExtractJob.perform_now(phase.id, "run")

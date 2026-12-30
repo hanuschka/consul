@@ -1,0 +1,45 @@
+<% saved = local_assigns.fetch(:saved, nil) %>
+<% fields = investment.budget.assignment_fields.includes(:values) %>
+
+<%= turbo_frame_tag dom_id(investment, :field_assignments) do %>
+  <% if fields.any? %>
+    <section class="adm-detail-section">
+      <div class="d-flex align-items-center flex-wrap gap-3 mb-4">
+        <h2 class="adm-detail-section-title m-0"><%= t("adm.projekts.budget_investments.field_assignments.title") %></h2>
+        <%= render Adm::HintComponent.new do %>
+          <p class="adm-hint__text"><%= t("adm.projekts.budget_investments.field_assignments.hint") %></p>
+        <% end %>
+      </div>
+
+      <%= form_with url: adm_projekts_phase_budget_investment_field_assignments_path(projekt_phase, investment),
+            method: :patch do %>
+        <div class="kern-row mb-3">
+          <% fields.each do |field| %>
+            <% input_id = dom_id(field, :select) %>
+            <div class="kern-col-12 kern-col-md-4 mb-3">
+              <div class="kern-form-input">
+                <%= label_tag input_id, field.name, class: "kern-label" %>
+                <div class="kern-form-input__select-wrapper">
+                  <%= select_tag "field_assignments[#{field.id}]",
+                        options_from_collection_for_select(field.values, :id, :name, investment.assigned_value(field)&.id),
+                        id: input_id,
+                        class: "kern-form-input__select",
+                        include_blank: t("adm.projekts.budget_investments.field_assignments.without_value") %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <%= form_submit_button %>
+      <% end %>
+
+      <%= render "adm/projekts/budget_investments/form_success_message", show_success: saved %>
+      <% if saved == false %>
+        <p class="kern-body mt-2 mb-0" role="alert" style="color: var(--kern-color-feedback-danger);">
+          <%= t("adm.projekts.budget_investments.field_assignments.value_missing") %>
+        </p>
+      <% end %>
+    </section>
+  <% end %>
+<% end %>

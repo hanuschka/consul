@@ -1,5 +1,13 @@
 $(".projekt-livestream-section").removeClass("show-loader");
-$(".projekt-livestream-section > .loader-spinner-wrapper > .loader-spinner-wrapper--content").html("<%= j render(ProjektLivestreams::ShowSection.new(current_projekt_livestream: @current_projekt_livestream, other_livestreams: @other_livestreams)) %>");
+<% if Setting.new_design_enabled? %>
+  <% section = render(ProjektLivestreams::StageComponent.new(livestream: @current_projekt_livestream)) %>
+<% else %>
+  <% section = render(ProjektLivestreams::ShowSection.new(current_projekt_livestream: @current_projekt_livestream, other_livestreams: @other_livestreams)) %>
+<% end %>
+$(".projekt-livestream-section > .loader-spinner-wrapper > .loader-spinner-wrapper--content").html("<%= j section %>");
 App.CollapseTextComponent.enableHoverButtons();
 App.LivesteamLivequestion.initialize();
 App.IframeFilter.blurIframes();
+<% if Setting.new_design_enabled? %>
+  App.DtLivestream.shown();
+<% end %>

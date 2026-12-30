@@ -33,7 +33,8 @@ class ProjektPhase::VotingPhase < ProjektPhase
        poll_questions
        officing_managers officing_manager_audits
        email_templates
-       age_ranges_for_stats]
+       age_ranges_for_stats
+       evaluation]
   end
 
   def safe_to_destroy?
@@ -69,17 +70,6 @@ class ProjektPhase::VotingPhase < ProjektPhase
         live: false
       )
 
-      copy_projekt_image_to(new_poll)
-    end
-
-    def copy_projekt_image_to(new_poll)
-      source = projekt.image
-      return unless source&.attachment&.attached?
-
-      image = new_poll.build_image(
-        user: source.user, title: source.title, ai_generated: source.ai_generated
-      )
-      image.attachment.attach(source.attachment.blob)
-      image.save!(validate: false)
+      new_poll.copy_image_from(projekt.image)
     end
 end

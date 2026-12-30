@@ -17,10 +17,13 @@ class IdeasController < ApplicationController
   has_orders ->(c) { Idea.idea_orders }, only: :index
   has_orders %w[newest most_voted oldest], only: :show
 
+  helper_method :resource_model, :resource_name
+
   def index
     authorize! :index, Idea
 
     @ideas = Idea.accepted
+    @ideas = @ideas.search(params[:search]) if params[:search].present?
 
     filter_by_category
     filter_by_status
@@ -29,6 +32,7 @@ class IdeasController < ApplicationController
     @ideas_coordinates = all_idea_map_locations(@ideas)
 
     @ideas = @ideas.send("sort_by_#{@current_order}")
+                   .preload(map_location: { card_image_attachment: :blob })
                    .page(params[:page])
   end
 
@@ -36,7 +40,10 @@ class IdeasController < ApplicationController
     @idea = Idea.find(params[:id])
     authorize! :show, @idea
 
+    # The comment partials ask @commentable who may reply and who may remove a comment.
+    @commentable = @idea
     @comment_tree = CommentTree.new(@idea, params[:page], @current_order)
+    set_comment_flags(@comment_tree.comments)
   end
 
   def new
@@ -64,8 +71,11 @@ class IdeasController < ApplicationController
   end
 
   def suggest
+    authorize! :suggest, Idea
+
     @limit = 5
-    @resources = @search_terms.present? ? Idea.accepted.search(@search_terms) : nil
+    @search_terms = params[:search].presence
+    @resources = Idea.accepted.search(@search_terms) if @search_terms
   end
 
   def vote
@@ -97,7 +107,8 @@ class IdeasController < ApplicationController
       image_url: image_url,
       image_ai_label_html: helpers.ai_image_label_html(@idea.image),
       image_credit_html: helpers.image_credit_html(@idea.image),
-      title: @idea.title
+      title: @idea.title,
+      card: helpers.map_popup_card(@idea)
     }.to_json
 
     respond_to do |format|
@@ -106,6 +117,14 @@ class IdeasController < ApplicationController
   end
 
   private
+
+    def resource_model
+      Idea
+    end
+
+    def resource_name
+      "idea"
+    end
 
     def idea_params
       attributes = [:resource_terms,

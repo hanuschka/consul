@@ -15,6 +15,40 @@
   justify-content: flex-start;
 }
 
+// On a phone the cards share the width of the page, two in a row where they fit.
+@media (max-width: 599px) {
+  .users-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  .user-list-item {
+    width: auto;
+  }
+
+  // A slim card breaks name, date and the long words of the counts: they keep the middle
+  // and their edge.
+  .user-list-item--info {
+    padding: 0 10px;
+    text-align: center;
+  }
+
+  .user-list-item--resources {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .user-list-item .sidebar-card--count-line {
+    gap: 8px;
+
+    > :first-child {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      hyphens: auto;
+    }
+  }
+}
+
 .user-list-item--background-image {
   height: 85px;
   background-color: var(--brand-color);
@@ -80,6 +114,9 @@
 
 .sidebar-card--count-line {
   display: flex;
+  align-items: center;
+  // Each line is a link: no target below 24 px.
+  min-height: 24px;
   font-weight: 500;
   justify-content: space-between;
   color: inherit;

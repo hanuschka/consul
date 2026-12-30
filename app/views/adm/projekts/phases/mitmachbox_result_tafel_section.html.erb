@@ -1,0 +1,15 @@
+<%# The result board in its frame on the press page (rendered without layout, so the flash of a save is shown here). %>
+<%= turbo_frame_tag Adm::Projekts::MitmachboxResultTafelActions::RESULT_TAFEL_FRAME do %>
+  <% if flash[:notice].present? || flash[:alert].present? %>
+    <div class="mb-4">
+      <%= kern_alert(title: flash[:notice], style: :success) if flash[:notice].present? %>
+      <%= kern_alert(title: flash[:alert], style: :danger) if flash[:alert].present? %>
+    </div>
+  <% end %>
+
+  <% if @result_tafel_error.present? %>
+    <%= kern_alert(title: @result_tafel_error, style: :danger) %>
+  <% else %>
+    <%= render "adm/projekts/phases/mitmachbox_tafel/result_tafel" %>
+  <% end %>
+<% end %>

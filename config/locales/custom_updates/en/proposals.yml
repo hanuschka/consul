@@ -43,7 +43,6 @@ en:
         welcome_default_text_html: In participation projects, citizens can create suggestions and collect them on this page.
           Suggestions can be filtered by level of participation, publication date or approval. Individual suggestions can be supported, commented on or created yourself.
           In the right sidebar, the platform allows targeted filtering for suggestions for projects, in specific urban areas or by keywords.
-        sidebar_information_default_text: Do you have your own suggestion for a specific project? You can submit it by clicking on the button.
         search_form:
           button: search
           placeholder: search proposals...
@@ -78,11 +77,80 @@ en:
         support_card_title: Support
         objection_card_title: Objection
       dashboard:
+        default_welcome_text_html: Would you like to gather opinions on a specific question? Then use the poll feature. You can start one or several polls.
+        back_to_entry: Back to the contribution
+        back_to_dashboard: Back to the dashboard
+        back_to_notifications: Back to the notifications
+        back_to_polls: Back to the polls
+        entry:
+          submitted: "Submitted on %{date}"
+          draft: Draft, not published yet
+          view: View contribution
         show:
-          description: "Here you can get an overview of the support for your proposal. The notification feature and the option to start a poll on your proposal give you further tools for getting in touch with other citizens. You can also download material for advertising campaigns."
+          title: Dashboard for your contribution
+          description: "Here you can see how much support your contribution receives and find tools for getting in touch with other citizens."
           campaign_link: Campaign material
+          tools: Tools
+          draft_notice: Your contribution is still a draft. Figures and progress appear here once it is published.
+        figures:
+          title: Figures of your contribution
+          supports: Supports
+          votes: Votes cast
+          of: "of %{needed}"
+          goal_label: Supports towards the goal
+          comments:
+            one: Comment
+            other: Comments
+          days_online:
+            one: Day online
+            other: Days online
+        chart:
+          title: Support over time
+          group_by: Period
+        notifications:
+          title: Notifications
+          intro: Write to everyone who follows your contribution.
+          list_title: "Your notifications (%{count})"
+          empty_title: No notification sent yet
+          empty_text: A notification reaches everyone who follows your contribution.
+          empty_closed: Notifications cannot be sent in this phase.
+          delete: Delete
+          updated: Notification updated
+          deleted: Notification deleted
+          not_deleted: Notification not deleted
+          new:
+            link: New notification
+            title: New notification
+          edit:
+            title: Edit notification
+            submit: Save changes
         campaign:
-          title: Material for an advertising campaign for your proposal
+          title: Campaign material
+          intro: Poster and e-mail template to promote your contribution.
+          new_tab: ", opens in a new tab"
+          poster:
+            title: Poster
+            text: A poster for your contribution to print and put up.
+            button: Download poster (PDF)
+          mail:
+            title: E-mail template
+            text: "We send the template to %{address}. From there you can forward it to people you know."
+            button: Send me the e-mail template
+        polls:
+          title: Polls
+          list_title: "Your polls (%{count})"
+          empty_title: No poll yet
+          empty_text: With a poll you ask for opinions on a question.
+          period: "%{from} to %{to}"
+          results_public: Results visible to everyone
+          results: View results
+          delete: Delete
+          new:
+            title: Create poll
+          edit:
+            title: Edit poll
+          form:
+            choose_date: Please choose
       proposal:
         support: Support
         unsupport: Withdraw

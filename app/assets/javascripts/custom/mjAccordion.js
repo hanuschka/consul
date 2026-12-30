@@ -20,13 +20,15 @@
 
 
       // accessibility fix
-      $(this).find('.mj_accordion_item').on('keyup', function() {
-        if( event.which === 13 && !$(this).hasClass('active') ) { // enter
+      $(this).find('.mj_accordion_item').on('keyup', function(event) {
+        var activates = event.which === 13 || event.which === 32 // enter or space, as on a button
+
+        if( activates && !$(this).hasClass('active') ) {
           $(this).attr('aria-expanded', 'true')
           $(this).addClass('active').siblings('.mj_accordion_content').stop(true, true).slideDown(mjSettings.duration, function() {
             $(this).addClass('active').removeAttr('style');
           });
-        } else if ( event.which === 13 ) {
+        } else if ( activates ) {
           $(this).attr('aria-expanded', 'false')
           $(this).siblings('.mj_accordion_content').stop(true, true).slideUp(mjSettings.duration, function() {
             $(this).removeClass('active').removeAttr('style').siblings('.mj_accordion_item').removeClass('active');

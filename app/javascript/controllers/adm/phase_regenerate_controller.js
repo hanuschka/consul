@@ -26,9 +26,9 @@ export default class PhaseRegenerateController extends Controller {
     event.preventDefault()
     if (this.regenerating) return
 
-    if (this.hasConfirmValue && this.confirmValue.length > 0) {
-      if (!window.confirm(this.confirmValue)) return
-    }
+    // A button with a question of its own overrules the controller's.
+    const question = event.params.confirm || this.confirmValue
+    if (question && !window.confirm(question)) return
 
     const triggerEl = event.currentTarget
     const url = triggerEl.getAttribute("href") || triggerEl.dataset.url

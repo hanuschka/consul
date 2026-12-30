@@ -89,7 +89,7 @@ describe "Formular answers with images", type: :request do
       submit({ "0" => image_attributes }, xhr: true)
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("<em>Fassade Nordseite")
+      expect(response.body).to include("<figcaption>Fassade Nordseite")
       expect(response.body).to include('alt=\"Fassade Nordseite\"')
     end
   end

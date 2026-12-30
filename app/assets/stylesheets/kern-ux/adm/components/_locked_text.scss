@@ -1,0 +1,32 @@
+.adm-locked-text {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--kern-color-layout-border);
+  border-radius: 8px;
+  background-color: var(--kern-color-layout-background-hued);
+  align-self: stretch;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  ul,
+  ol {
+    margin: 0 0 1rem;
+    padding-left: 1.5rem;
+  }
+
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  img,
+  iframe {
+    max-width: 100%;
+  }
+}

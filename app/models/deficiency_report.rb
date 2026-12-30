@@ -109,7 +109,7 @@ class DeficiencyReport < ApplicationRecord
   scope :not_closed, -> { joins(:status).where(deficiency_report_statuses: { archive_reports: false }) }
   scope :archived, -> { where.not(archived_at: nil) }
   scope :not_archived, -> { where(archived_at: nil) }
-  scope :closed_to_archive, -> { closed.not_archived.where("status_changed_at < ?", 7.days.ago) }
+  scope :closed_to_archive, -> { closed.not_archived.where(status_changed_at: ...7.days.ago) }
 
   # Whichever of the two timestamps sits closer to now is the one the reminder delay counts from.
   OVERDUE_EFFECTIVE_DATE_SQL = <<~SQL.squish.freeze
@@ -328,6 +328,17 @@ class DeficiencyReport < ApplicationRecord
     author
   end
 
+  def assign_responsible_on_filing(filed_by)
+    officer = filed_by&.deficiency_report_officer
+    return assign_default_responsible if officer.blank? || officer.manage_all?
+
+    update_columns(
+      responsible_type: officer.class.name,
+      responsible_id: officer.id,
+      assigned_at: Time.zone.now
+    )
+  end
+
   def assign_default_responsible
     default_responsible = district&.default_deficiency_report_responsible ||
                           subcategory&.default_responsible ||
@@ -342,9 +353,11 @@ class DeficiencyReport < ApplicationRecord
     end
   end
 
+  # Switched off, the setting keeps its row with an empty value; a setting that was never stored
+  # means required. Setting[] reads both as nil, so the stored value is asked for directly.
   def map_location_required?
-    setting = Setting["deficiency_reports.map_location_required"]
-    setting.nil? || setting.present?
+    value = Setting.where(key: "deficiency_reports.map_location_required").pick(:value)
+    value.nil? || value.present?
   end
 
   # Staff filing for somebody else have to say how the report reached them; a citizen filing for

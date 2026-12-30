@@ -32,4 +32,13 @@ describe "Opening a notification", type: :request do
 
     expect(response).to redirect_to("/projekts")
   end
+
+  it "redirects to the page of a new event" do
+    projekt_event = create(:projekt_event, projekt_phase: create(:notification_event_phase))
+    notification = Notification.create!(user: user, notifiable: projekt_event)
+
+    get notification_path(notification)
+
+    expect(response).to redirect_to(projekt_event_path(projekt_event))
+  end
 end

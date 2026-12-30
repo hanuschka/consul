@@ -18,7 +18,9 @@ export default class extends Controller {
     "editTitle",
     "editDescription",
     "editAlt",
-    "editAltField"
+    "editAltField",
+    "editCredits",
+    "editCreditsField"
   ]
 
   connect() {
@@ -208,6 +210,7 @@ export default class extends Controller {
     this.editTitleTarget.value = card.dataset.title || ""
     this.editDescriptionTarget.value = card.dataset.description || ""
     this.editAltTarget.value = card.dataset.altText || ""
+    this.editCreditsTarget.value = card.dataset.credits || ""
 
     const onlyTitle = card.dataset.onlyTitle === "true"
     const descriptionField = this.editDescriptionTarget.closest(".files-edit-modal--field")
@@ -215,9 +218,11 @@ export default class extends Controller {
     if (onlyTitle) {
       if (descriptionField) descriptionField.style.display = "none"
       this.editAltFieldTarget.style.display = "none"
+      this.editCreditsFieldTarget.style.display = "none"
     } else {
       if (descriptionField) descriptionField.style.display = ""
       this.editAltFieldTarget.style.display = card.dataset.type === "picture" ? "" : "none"
+      this.editCreditsFieldTarget.style.display = this.hasCredits(card) ? "" : "none"
     }
 
     this.editModalTarget.showModal()
@@ -322,6 +327,10 @@ export default class extends Controller {
       formData.append(`${type}[alt_text]`, this.editAltTarget.value)
     }
 
+    if (this.hasCredits(card)) {
+      formData.append(`${type}[credits]`, this.editCreditsTarget.value)
+    }
+
     return formData
   }
 
@@ -329,8 +338,27 @@ export default class extends Controller {
     if (data.title !== undefined) card.dataset.title = data.title || ""
     if (data.description !== undefined) card.dataset.description = data.description || ""
     if (data.alt_text !== undefined) card.dataset.altText = data.alt_text || ""
+    if (data.credits !== undefined && this.hasCredits(card)) card.dataset.credits = data.credits || ""
 
     this.syncAltTextDisplay(card)
+    this.syncCreditsDisplay(card)
+  }
+
+  // Only admin images carry an image credit: their card has the data attribute,
+  // even while the credit is still empty.
+  hasCredits(card) {
+    return card.dataset.credits !== undefined
+  }
+
+  syncCreditsDisplay(card) {
+    const row = card.querySelector(".js-files-credits-row")
+
+    if (!row) return
+
+    const credits = (card.dataset.credits || "").trim()
+
+    row.hidden = credits === ""
+    row.querySelector(".js-files-credits-value").textContent = credits
   }
 
   syncAltTextDisplay(card) {

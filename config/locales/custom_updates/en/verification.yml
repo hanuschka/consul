@@ -20,3 +20,5 @@ en:
           flash:
             success_manual: Thank you, your data were saved.
             error: We could not verify your data. Please contact us.
+            register_unavailable: The residents' register cannot be reached right now. Your data were not checked. Please try again later.
+            saved_without_check: Your data were saved but could not be checked because the residents' register cannot be reached right now. Please verify your account again later.

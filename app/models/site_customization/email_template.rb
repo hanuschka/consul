@@ -8,27 +8,33 @@ class SiteCustomization::EmailTemplate < ApplicationRecord
       preview_aliases: { "budget" => "investment_url" }
     },
     "Mailer#budget_investment_feasible" => {
-      variables: %w[recipient_greeting investment_title projekt_title feasibility_explanation investment_url],
-      hidden_variables: %w[username]
+      variables: %w[recipient_greeting investment_title projekt_title feasibility_explanation review_result
+                    investment_url],
+      hidden_variables: %w[username],
+      preview_aliases: { "valuator_explanation" => "feasibility_explanation" }
     },
     "Mailer#budget_investment_feasible_with_changes" => {
-      variables: %w[recipient_greeting investment_title projekt_title changes_explanation investment_url],
-      hidden_variables: %w[username]
+      variables: %w[recipient_greeting investment_title projekt_title changes_explanation review_result
+                    investment_url],
+      hidden_variables: %w[username],
+      preview_aliases: { "valuator_explanation" => "changes_explanation" }
     },
     "Mailer#budget_investment_unfeasible" => {
       variables: %w[recipient_greeting investment_title projekt_title unfeasibility_explanation
-                    investment_url],
+                    review_result investment_url],
       hidden_variables: %w[username],
       preview_aliases: { "valuator_explanation" => "unfeasibility_explanation" }
     },
     "Mailer#budget_investment_selected" => {
-      variables: %w[recipient_greeting investment_title investment_url],
+      variables: %w[recipient_greeting investment_title feasibility_explanation review_result investment_url],
       hidden_variables: %w[username],
-      preview_aliases: { "budget" => "investment_url" }
+      preview_aliases: { "budget" => "investment_url", "valuator_explanation" => "feasibility_explanation" }
     },
     "Mailer#budget_investment_unselected" => {
-      variables: %w[recipient_greeting investment_title investment_url projekt_title],
-      hidden_variables: %w[username]
+      variables: %w[recipient_greeting investment_title feasibility_explanation review_result investment_url
+                    projekt_title],
+      hidden_variables: %w[username],
+      preview_aliases: { "valuator_explanation" => "feasibility_explanation" }
     },
     "Mailer#budget_investment_preselected" => {
       variables: %w[recipient_greeting investment_title investment_url projekt_title],
@@ -46,6 +52,11 @@ class SiteCustomization::EmailTemplate < ApplicationRecord
       variables: %w[recipient_greeting proposal_title official_answer proposal_url],
       hidden_variables: %w[username]
     },
+    "IdeaMailer#notify_author_about_official_answer" => {
+      variables: %w[recipient_greeting idea_title official_answer idea_url],
+      hidden_variables: %w[username],
+      preview_aliases: { "title" => "idea_title", "official_answer_in_any_language" => "official_answer" }
+    },
     "Mailer#formular_answer_created" => {
       variables: %w[recipient_greeting projekt_title phase_title],
       hidden_variables: %w[username]
@@ -54,6 +65,10 @@ class SiteCustomization::EmailTemplate < ApplicationRecord
       variables: %w[recipient_greeting proposal_title proposal_url],
       hidden_variables: %w[username],
       preview_aliases: { "title" => "proposal_title" }
+    },
+    "NotificationServiceMailer#new_formular_answer" => {
+      variables: %w[recipient_greeting projekt_title phase_title answer_time answers_url],
+      hidden_variables: %w[username]
     },
     "NotificationServiceMailer#new_poll" => {
       variables: %w[recipient_greeting poll_title poll_url],
@@ -86,9 +101,9 @@ class SiteCustomization::EmailTemplate < ApplicationRecord
       preview_aliases: { "@url" => "phase_url" }
     },
     "NotificationServiceMailer#new_projekt_event" => {
-      variables: %w[recipient_greeting phase_url],
+      variables: %w[recipient_greeting event_url phase_url],
       hidden_variables: %w[username],
-      preview_aliases: { "@url" => "phase_url" }
+      preview_aliases: { "@url" => "event_url" }
     },
     "NotificationServiceMailer#new_projekt_milestone" => {
       variables: %w[recipient_greeting phase_url],
@@ -266,6 +281,7 @@ class SiteCustomization::EmailTemplate < ApplicationRecord
     ["Mailer", "manual_verification_confirmation"],
     ["Mailer", "newsletter_subscription_for_existing_user"],
     ["Mailer", "proposal_official_answer"],
+    ["IdeaMailer", "notify_author_about_official_answer"],
     ["Mailer", "user_invite"],
     ["Mailer", "welcome"],
     ["Mailer", "pending_role_invite"],

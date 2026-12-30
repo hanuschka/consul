@@ -1,7 +1,7 @@
 class BudgetInvestments::GenerateController < AiProposalFlowBaseController
   def new_flow
     @generate_draft_url = generate_budget_investment_draft_path(projekt_phase_id: @projekt_phase.id)
-    render "ai_proposal_flow/new_flow"
+    render flow_template(:new_flow)
   end
 
   def generate_draft
@@ -24,13 +24,13 @@ class BudgetInvestments::GenerateController < AiProposalFlowBaseController
   def evaluation
     @back_to_edit_url = generate_budget_investment_edit_draft_path(@draft_resource)
     @publish_url      = generate_budget_investment_publish_path(@draft_resource)
-    render "ai_proposal_flow/evaluation"
+    render flow_template(:evaluation)
   end
 
   def success
     @new_idea_url = generate_budget_investment_new_path(projekt_phase_id: @draft_resource.projekt_phase.id)
     @resource_url = budget_investment_path(@draft_resource.budget, @draft_resource)
-    render "ai_proposal_flow/success"
+    render flow_template(:success)
   end
 
   private
@@ -75,13 +75,16 @@ class BudgetInvestments::GenerateController < AiProposalFlowBaseController
       investment
     end
 
+    # What the form of the draft sends: the fields of "create a budget proposal", so title
+    # and text arrive the way that form sends them, as a translation.
     def draft_resource_params
-      params.require(:budget_investment).permit(
-        :title, :description, :tag_list, :video_url, :on_behalf_of,
-        :sentiment_id,
-        projekt_label_ids: [],
-        image_attributes: [:attachment, :title, :credits, :cached_attachment, :_destroy, :user_id]
-      )
-    end
+      attributes = [:tag_list, :video_url, :on_behalf_of, :sentiment_id, :resource_terms,
+                    :implementation_performer, :implementation_contribution, :user_cost_estimate,
+                    projekt_label_ids: [],
+                    image_attributes: draft_image_attributes,
+                    documents_attributes: document_attributes,
+                    map_location_attributes: map_location_attributes]
 
+      params.require(:budget_investment).permit(attributes, translation_params(Budget::Investment))
+    end
 end

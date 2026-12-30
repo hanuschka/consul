@@ -5,6 +5,7 @@ module Budgets
     include GuestUsers
     include OnBehalfOfAccountLinking
     include ::SimilarContributionsCheck
+    include ::PhaseSubmissionGuard
 
     respond_to :js, only: [:stats]
 
@@ -30,6 +31,10 @@ module Budgets
     end
 
     def create
+      if submission_refused?(@budget.projekt_phase)
+        return respond_with_refused_submission(@budget.projekt_phase)
+      end
+
       @investment.author = current_user
       @investment.heading = @budget.heading
 
@@ -55,6 +60,14 @@ module Budgets
     end
 
     def publish_draft
+      if submission_refused?(@budget.projekt_phase)
+        return respond_with_refused_submission(@budget.projekt_phase)
+      end
+
+      if ai_drafted?(@investment)
+        return redirect_to_ai_flow(generate_budget_investment_edit_draft_path(@investment))
+      end
+
       publish_checked_investment
 
       respond_with_published_investment
@@ -62,6 +75,10 @@ module Budgets
 
     def update
       if @investment.update(investment_params)
+        if @investment.author_id == current_user.id
+          @investment.update_column(:edited_by_author_at, Time.current)
+        end
+
         redirect_to budget_investment_path(@budget, @investment),
                     notice: t("flash.actions.update.budget_investment")
       else

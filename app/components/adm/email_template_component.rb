@@ -91,7 +91,16 @@ class Adm::EmailTemplateComponent < ApplicationComponent
       base_path = Rails.root.join("app/views/#{view_dir}/#{action}.html.erb")
 
       path = custom_path.exist? ? custom_path : base_path
-      path.exist? ? path.read : nil
+      path.exist? ? inline_partials(path.read) : nil
+    end
+
+    # A partial rendered without locals shows its text in the preview like the view itself.
+    def inline_partials(source)
+      source.gsub(/<%=\s*render "([\w\/]+)"\s*%>/) do |tag|
+        name = Regexp.last_match(1)
+        path = Rails.root.join("app/views", File.dirname(name), "_#{File.basename(name)}.html.erb")
+        path.exist? ? inline_partials(path.read) : tag
+      end
     end
 
     def resolve_erb_tags(source)

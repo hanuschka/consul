@@ -62,7 +62,7 @@ class ProjektImports::Builders::PollBuilder < ProjektImports::Builders::Base
 
   def vote_type_for(payload_question)
     requested = payload_question["vote_type"].to_s
-    return requested if VotationType.vote_types.key?(requested)
+    return requested if VotationType.vote_types.key?(requested) && requested != "matrix"
 
     DEFAULT_VOTE_TYPE
   end

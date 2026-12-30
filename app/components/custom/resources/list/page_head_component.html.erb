@@ -1,0 +1,19 @@
+<h1 class="padding-on-mobile"><%= @title %></h1>
+
+<% if intro? %>
+  <div class="<%= intro_classes %>">
+    <div class="main-column">
+      <div class="resource-page--intro-text">
+        <% if own_text? %>
+          <%= render Shared::CollapseTextComponent.new(size: :phone) do |text| %>
+            <% text.with_inner_content do %>
+              <%= intro_text %>
+            <% end %>
+          <% end %>
+        <% else %>
+          <%= intro_text %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

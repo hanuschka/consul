@@ -1,12 +1,12 @@
-<div class="reveal auth-page-template--form-card"
-     id="sms-sign-in-modal"
-     role="dialog"
-     aria-modal="true"
-     aria-labelledby="sms-sign-in-title"
-     data-reveal>
-  <div class="js-sms-sign-in-modal-content"></div>
-
-  <button class="close-button" data-close aria-label="<%= t("application.close") %>" type="button">
-    <span aria-hidden="true">&times;</span>
+<%# The sign-in by SMS over another page (sms_sign_in_modal.js): the window of
+    Shared::GateWindowComponent, on a phone a sheet from below. The forms inside keep the
+    look of the sign-in pages (auth-page-template--form-card). %>
+<dialog class="dt-poll-gate -sms js-dt-window"
+        id="sms-sign-in-modal"
+        aria-labelledby="sms-sign-in-title">
+  <button type="button" class="dt-poll-gate--close js-dt-window-close" aria-label="<%= t("application.close") %>">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
   </button>
-</div>
+
+  <div class="auth-page-template--form-card js-sms-sign-in-modal-content"></div>
+</dialog>

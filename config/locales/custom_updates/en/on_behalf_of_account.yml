@@ -5,16 +5,19 @@ en:
     on_behalf_of_email: Email address
   custom:
     on_behalf_of_account:
+      badge: Only visible to the administration
+      intro: The contribution appears under this name instead of yours.
+      name:
+        label: Name
       company_name:
         label: Company
         placeholder: e.g. Doe Construction Ltd.
       email:
         label: Email address
-        placeholder: e.g. jane.doe@example.com
+        placeholder: e.g. jane@example.com
         description: >
-          Optional. The entry is assigned to the account with this email address. If no account
-          exists yet, one is created, activated right away and notified by email. An existing
-          account is only linked.
+          With an email address the contribution is assigned to this person's account. If there
+          is none yet, one is created and the person is informed by email.
       errors:
         blocked_account: There is a blocked account for this email address. Please contact the administration.
       mailers:

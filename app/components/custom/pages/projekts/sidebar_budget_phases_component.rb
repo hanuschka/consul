@@ -14,7 +14,12 @@ class Pages::Projekts::SidebarBudgetPhasesComponent < ApplicationComponent
     "-upcoming"
   end
 
+  # The step that runs now: the closed list names it, so nobody has to open it to know.
+  def current_phase
+    @current_phase ||= phases.find(&:current?)
+  end
+
   def budget_phase_expired?(phase)
-    phase.ends_at.present? && phase.ends_at < Time.zone.now
+    phase.ends_at.present? && phase.ends_at <= Time.zone.now
   end
 end

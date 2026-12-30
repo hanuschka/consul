@@ -15,6 +15,18 @@ module Deepl
       "zh-tw" => "ZH-HANT"
     }.freeze
 
+    # Languages a Mitmachbox box carries beyond the Consul ones. DeepL translates
+    # them for the box's survey texts only: the instance-wide machine translation
+    # sends every saved text to each supported language, so adding them to
+    # TARGETS would raise the DeepL bill of every instance that offers them.
+    MITMACHBOX_TARGETS = TARGETS.merge(
+      "tr" => "TR",
+      "uk" => "UK",
+      "ro" => "RO",
+      "bg" => "BG",
+      "cs" => "CS"
+    ).freeze
+
     SOURCES = {
       "de" => "DE",
       "en" => "EN",
@@ -44,6 +56,14 @@ module Deepl
 
     def supported?(locale)
       TARGETS.key?(key_for(locale))
+    end
+
+    def mitmachbox_target_for(locale)
+      MITMACHBOX_TARGETS[key_for(locale)]
+    end
+
+    def mitmachbox_supported?(locale)
+      MITMACHBOX_TARGETS.key?(key_for(locale))
     end
 
     def supports_formality?(target_lang)

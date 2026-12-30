@@ -27,10 +27,10 @@ class Polls::AnswerAllowanceQuery < ApplicationQuery
   # `recorded_answers` is the citizen's Poll::Answer rows for this question where
   # the caller already has them, which every view does: a page asking per option
   # without it would count the same rows once per button.
-  def self.call(question:, user:, title:, weight: 1, recorded_answers: nil)
+  def self.call(question:, user:, title:, weight: 1, recorded_answers: nil, row: nil)
     new(
       question: question, user: user, title: title,
-      weight: weight, recorded_answers: recorded_answers
+      weight: weight, recorded_answers: recorded_answers, row: row
     ).call
   end
 
@@ -44,18 +44,20 @@ class Polls::AnswerAllowanceQuery < ApplicationQuery
     ).remaining_weight
   end
 
-  def initialize(question:, user:, title:, weight: 1, recorded_answers: nil)
+  def initialize(question:, user:, title:, weight: 1, recorded_answers: nil, row: nil)
     @question = question
     @user = user
     @title = title
-    @weight = weight.to_i
+    @weight = Integer(weight.to_s, 10, exception: false)
     @recorded_answers = recorded_answers
+    @row = row
   end
 
   def call
     return false if @user.blank?
     return false if @question.map_points?
-    return remaining_weight >= @weight if weighted?
+    return weight_available? if weighted?
+    return matrix_row_allowed? if @question.matrix_question?
 
     return true if !@question.multiple?
     return true if chosen_titles.include?(@title)
@@ -80,8 +82,23 @@ class Polls::AnswerAllowanceQuery < ApplicationQuery
       @question.votation_type&.multiple_with_weight?
     end
 
+    # The weight comes from the request as it was sent. Anything but a whole number is
+    # refused rather than read as zero, which would take the points already given.
+    def weight_available?
+      @weight.present? && @weight.between?(0, remaining_weight)
+    end
+
     def recorded_answers
       @recorded_answers ||= @question.answers.where(author_id: @user.id).to_a
+    end
+
+    def matrix_row_allowed?
+      return false if @row.blank?
+      return true if @question.max_votes <= 1
+
+      chosen_in_row = recorded_answers.select { |answer| answer.row_id == @row.id }.map(&:answer)
+
+      chosen_in_row.include?(@title) || chosen_in_row.size < @question.max_votes
     end
 
     def chosen_titles

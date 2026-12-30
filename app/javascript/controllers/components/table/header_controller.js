@@ -1,5 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
+const WINDOW_MARGIN = 8;
+
 export default class extends Controller {
   static values = { column: String, keepEmpty: Boolean }
   static targets = [ "filterMenu", "searchInput", "dateFromInput", "dateToInput" ]
@@ -9,16 +11,44 @@ export default class extends Controller {
     this.url = new URL(this.frame?.src || window.location, window.location.origin);
   }
 
+  disconnect() {
+    this.stopFollowingHeader();
+  }
+
   toggleFilterMenu(event) {
     event.stopPropagation();
     event.preventDefault();
 
-    this.filterMenuTarget.classList.toggle("d-none");
+    const closed = this.filterMenuTarget.classList.toggle("d-none");
 
-    const wrapper = this.element.closest(".kern-table-responsive");
-    if (wrapper) {
-      wrapper.style.overflow = this.filterMenuTarget.classList.contains("d-none") ? "" : "visible";
+    if (closed) {
+      this.stopFollowingHeader();
+    } else {
+      this.placeFilterMenu();
+      window.addEventListener("scroll", this.placeFilterMenu, { capture: true, passive: true });
+      window.addEventListener("resize", this.placeFilterMenu);
     }
+  }
+
+  // The table scrolls sideways and would cut the menu off. Fixed to the window it lies above
+  // the table, follows its column and stays inside the window as long as the column is in view.
+  placeFilterMenu = () => {
+    const menu = this.filterMenuTarget;
+    const header = this.element.getBoundingClientRect();
+    menu.style.position = "fixed";
+    menu.style.maxHeight = `calc(100vh - ${2 * WINDOW_MARGIN}px)`;
+    menu.style.overflowY = "auto";
+
+    const { clientWidth, clientHeight } = document.documentElement;
+    const furthestLeft = Math.max(WINDOW_MARGIN, clientWidth - menu.offsetWidth - WINDOW_MARGIN);
+    const furthestDown = Math.max(WINDOW_MARGIN, clientHeight - menu.offsetHeight - WINDOW_MARGIN);
+    menu.style.left = `${Math.min(Math.max(WINDOW_MARGIN, header.left), furthestLeft)}px`;
+    menu.style.top = `${Math.min(header.bottom, furthestDown)}px`;
+  }
+
+  stopFollowingHeader() {
+    window.removeEventListener("scroll", this.placeFilterMenu, { capture: true });
+    window.removeEventListener("resize", this.placeFilterMenu);
   }
 
   selectFilterOption(event) {

@@ -3,20 +3,38 @@ class PdfServices::EvaluationPdfSelection
     "ProjektPhase::ProposalPhase" => %w[kpis key_metrics phase_summary tone ranking ai_summary timeline label_sentiment user_segments heatmap key_findings topic_clustering semantic_clustering ai_questions],
     "ProjektPhase::VotingPhase" => %w[kpis questions open_responses ai_summary key_findings ai_questions],
     "ProjektPhase::BudgetPhase" => %w[kpis phase_summary tone timeline label_sentiment user_segments budget_segments heatmap key_findings topic_clustering semantic_clustering ai_questions],
-    "ProjektPhase::CommentPhase" => %w[kpis phase_summary tone timeline user_segments key_findings ai_questions]
+    "ProjektPhase::CommentPhase" => %w[kpis phase_summary tone timeline user_segments key_findings ai_questions],
+    "ProjektPhase::MitmachboxPhase" => %w[kpis timeline channels hours languages questions rounds crosstabs open_responses]
   }.freeze
+
+  # Offered for a Mitmachbox phase only where AI is available (see .available_sections).
+  MITMACHBOX_AI_SECTIONS = %w[key_findings ai_questions open_answer_themes].freeze
+
+  # Of those, the ones that need the phase's switch for the AI analysis of free
+  # texts (ProjektPhase::MitmachboxPhase#ai_open_answers?) on top of AI.
+  MITMACHBOX_OPEN_ANSWER_SECTIONS = %w[open_answer_themes].freeze
 
   PDF_EXCLUDED_SECTIONS = %w[heatmap].freeze
 
-  ALL_SECTIONS = PHASE_SECTIONS.values.flatten.uniq.freeze
+  # Never shown publicly (the footer leaves them out), so without a switch on
+  # the visibility page; the PDF still offers them.
+  PUBLIC_EXCLUDED_SECTIONS = %w[open_answer_themes].freeze
+
+  # The approved themes of the statements (EvaluationStatements). Only the PDF
+  # offers them, so they are not among the available sections of a phase.
+  THEMES_SECTION = "themes".freeze
+
+  ALL_SECTIONS = [*PHASE_SECTIONS.values.flatten, *MITMACHBOX_AI_SECTIONS, THEMES_SECTION].uniq.freeze
 
   attr_reader :phase_ids, :sections_by_phase, :include_report
 
   def self.all(evaluation)
     phases = evaluation.phases_data
     phase_ids = phases.map { |p| p["phase_id"].to_i }
+    records = phase_records(phase_ids)
     sections_by_phase = phases.each_with_object({}) do |phase, hash|
-      hash[phase["phase_id"].to_i] = available_sections(phase["phase_type"])
+      id = phase["phase_id"].to_i
+      hash[id] = sections_with_themes(phase["phase_type"], records[id])
     end
 
     new(phase_ids: phase_ids, sections_by_phase: sections_by_phase, include_report: true)
@@ -26,8 +44,9 @@ class PdfServices::EvaluationPdfSelection
     phases = evaluation.phases_data
     phase_ids = phases.map { |p| p["phase_id"].to_i }
     visibilities = visibilities_by_phase_id(phase_ids)
+    records = phase_records(phase_ids)
     sections_by_phase = phases.each_with_object({}) do |phase, hash|
-      available = available_sections(phase["phase_type"])
+      available = available_sections(phase["phase_type"], phase: records[phase["phase_id"].to_i])
       hash[phase["phase_id"].to_i] = visible_section_keys_for(phase["phase_id"], available, visibilities)
     end
 
@@ -40,13 +59,21 @@ class PdfServices::EvaluationPdfSelection
       .index_by(&:projekt_phase_id)
   end
 
+  # The phases by id, to ask each Mitmachbox phase for its switches (see
+  # .available_sections). One query for the whole evaluation.
+  def self.phase_records(phase_ids)
+    records = ProjektPhase.where(id: phase_ids)
+    records = records.includes(:settings) if ::Ai::Settings.ai_available?
+    records.index_by(&:id)
+  end
+
   def self.defaults_for(evaluation:, phase_id:, section_group: nil)
     return all(evaluation) if phase_id.blank?
 
     phase = evaluation.phases_data.find { |p| p["phase_id"].to_i == phase_id.to_i }
     return all(evaluation) if phase.nil?
 
-    available = available_sections(phase["phase_type"])
+    available = sections_with_themes(phase["phase_type"], ProjektPhase.find_by(id: phase_id))
     visible = visible_section_keys_for(phase_id, available)
     scoped = filter_by_section_group(visible, section_group)
 
@@ -106,13 +133,37 @@ class PdfServices::EvaluationPdfSelection
     )
   end
 
-  def self.available_sections(phase_type)
-    PHASE_SECTIONS[phase_type] || []
+  # The sections a phase can show. The themes of the free texts of a Mitmachbox
+  # phase need its switch on, so they are offered only for a given phase
+  # (record) that has it on; asked by type alone they stay out.
+  def self.available_sections(phase_type, phase: nil)
+    sections = PHASE_SECTIONS[phase_type] || []
+    return sections if phase_type != "ProjektPhase::MitmachboxPhase" || !::Ai::Settings.ai_available?
+
+    ai_sections = MITMACHBOX_AI_SECTIONS
+    ai_sections -= MITMACHBOX_OPEN_ANSWER_SECTIONS if !phase.respond_to?(:ai_open_answers?) || !phase.ai_open_answers?
+
+    sections + ai_sections
   end
 
-  def self.pdf_available_sections(phase_type)
-    available_sections(phase_type) - PDF_EXCLUDED_SECTIONS
+  # The sections the visibility page offers a switch for. The AI sections of a
+  # Mitmachbox phase never show publicly (KI Part 1, decision 9): no switch.
+  def self.visibility_sections(phase_type, phase: nil)
+    sections = available_sections(phase_type, phase: phase) - PUBLIC_EXCLUDED_SECTIONS
+    phase_type == "ProjektPhase::MitmachboxPhase" ? sections - MITMACHBOX_AI_SECTIONS : sections
   end
+
+  def self.pdf_available_sections(phase_type, phase: nil)
+    sections_with_themes(phase_type, phase) - PDF_EXCLUDED_SECTIONS
+  end
+
+  def self.sections_with_themes(phase_type, phase)
+    sections = available_sections(phase_type, phase: phase)
+    return sections unless phase && ::EvaluationStatements.approved_themes?(phase)
+
+    sections.dup.insert(sections.index("key_findings") + 1, THEMES_SECTION)
+  end
+  private_class_method :sections_with_themes
 
   def initialize(phase_ids:, sections_by_phase:, include_report: true)
     @phase_ids = phase_ids

@@ -1,6 +1,11 @@
+<%# The radios stand in reading order, so the arrow keys run the way the stars do. The
+    stars up to the chosen one are filled by the stylesheet; each option says its value. %>
 <div class="star-rating">
-  <% @scale.downto(1) do |i| %>
-    <%= @f.radio_button @attribute.to_s, i, id: "star_#{@attribute}_#{i}", label: false %>
-    <label for="<%= "star_#{@attribute}_#{i}" %>"><span class="empty">&#9734;</span><span class="full">&#9733;</span></label>
+  <% 1.upto(@scale) do |i| %>
+    <label class="star-rating--option" for="<%= option_id(i) %>">
+      <%= @f.radio_button @attribute.to_s, i, id: option_id(i), label: false %>
+      <span class="empty" aria-hidden="true">&#9734;</span><span class="full" aria-hidden="true">&#9733;</span>
+      <span class="show-for-sr"><%= t("custom.forms.star_rating.option", number: i, scale: @scale) %></span>
+    </label>
   <% end %>
 </div>

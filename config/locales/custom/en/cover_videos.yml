@@ -10,8 +10,14 @@ en:
   cover_videos:
     form:
       title: Cover video
-      hint: "max. %{size} MB (about 1 minute)"
-      remove: Remove video
+      empty_title: No video chosen yet
+      limits: "%{formats}, %{size} MB at most (about 1 minute)."
+      button: Choose video
+      replace: Replace
+      remove: Remove
+      uploading: "Uploading … %{percent} %"
+      uploaded: "%{name} uploaded."
+      removed: Video removed.
       upload_failed: The video could not be uploaded.
     show:
       aria_label: "Cover video: %{title}"

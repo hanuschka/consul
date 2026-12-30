@@ -34,10 +34,4 @@ class MunicipalPlans::StatusTimelineComponent < ApplicationComponent
       ("-dashed-connector" if station[:dashed_connector])
     ].compact.join(" ")
   end
-
-  def updated_on_label
-    date = l(municipal_plan.display_updated_on, format: "%d.%m.%Y")
-
-    t("custom.municipal_plans.show.updated_on", date: date)
-  end
 end

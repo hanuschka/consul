@@ -30,7 +30,12 @@ module MunicipalPlans
       return municipal_plan if municipal_plan.working_copy?
       return municipal_plan.working_copy if municipal_plan.working_copy.present?
 
-      MunicipalPlan.transaction { build_copy.tap(&:save!) }
+      MunicipalPlan.transaction do
+        build_copy.tap do |copy|
+          copy.save!
+          copy.copy_image_from(municipal_plan.image)
+        end
+      end
     end
 
     private
@@ -72,9 +77,11 @@ module MunicipalPlans
       end
 
       def copy_links(copy)
-        municipal_plan.links.each do |link|
+        # The copy gets fresh ids, so the position is written out: the order the editors see
+        # survives, even for links that still share a position.
+        municipal_plan.links.each_with_index do |link, index|
           copy.links.build(link.attributes.except("id", "municipal_plan_id", "created_at",
-                                                  "updated_at"))
+                                                  "updated_at").merge("given_order" => index + 1))
         end
       end
 

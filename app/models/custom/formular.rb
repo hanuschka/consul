@@ -10,6 +10,10 @@ class Formular < ApplicationRecord
     projekt_phase.regular_formular_cutoff_date < Time.zone.now.to_date
   end
 
+  def confirmation_email_field
+    formular_fields.confirmation_email.first
+  end
+
   def submissions_limit_reached_for?(user)
     limit = projekt_phase.settings.find_by(key: "option.general.submissions_limit")&.value.to_i
     return false if limit < 1

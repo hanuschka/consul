@@ -50,15 +50,19 @@
 
     <aside class="adm-newsletter-summary--side">
       <% if @newsletter.draft? %>
-        <span class="kern-badge kern-badge--info adm-newsletter-summary--status">
-          <span class="kern-icon kern-icon--draft" aria-hidden="true"></span>
-          <span class="kern-label"><%= t("adm.newsletters.index.table.draft") %></span>
-        </span>
+        <%= kern_badge(
+          t("adm.newsletters.index.table.draft"),
+          style: :info,
+          class: "adm-newsletter-summary--status",
+          leading: tag.span(class: "kern-icon kern-icon--draft", aria: { hidden: true })
+        ) %>
       <% else %>
-        <span class="kern-badge kern-badge--success adm-newsletter-summary--status">
-          <span class="kern-icon kern-icon--check" aria-hidden="true"></span>
-          <span class="kern-label"><%= t("adm.newsletters.index.table.sent") %></span>
-        </span>
+        <%= kern_badge(
+          t("adm.newsletters.index.table.sent"),
+          style: :success,
+          class: "adm-newsletter-summary--status",
+          leading: tag.span(class: "kern-icon kern-icon--check", aria: { hidden: true })
+        ) %>
       <% end %>
 
       <div class="adm-newsletter-summary--stats">

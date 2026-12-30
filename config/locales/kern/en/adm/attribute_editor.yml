@@ -3,6 +3,8 @@ en:
     attribute_editor:
       default_description: No description
       projekt_phase:
+        scene_backdrop_image_label: Your own photo for the backdrop
+        scene_backdrop_image_description: "A photo of the location, at least 800 pixels wide. Before the upload it is scaled down and blurred heavily in your browser; the sharp original never leaves your computer, and faces and number plates can no longer be recognised. Without a photo of your own the picture chosen above is used."
         lock_on_label: Lock date
         lock_on_description: "From this date, no more offline votes can be recorded via voting helpers. Votes already submitted are preserved. The lock date limits offline voting in time, e.g. after an event or at the end of a participation phase. Leave the field empty if no time limit is desired."
         phase_tab_name_label: Tab label
@@ -54,8 +56,14 @@ en:
         show_in_sidebar_filter_label: Project in the sidebar filter
         show_in_sidebar_filter_description: Includes the project in the sidebar's project filter, which users use to narrow proposals, debates and polls by project. Disable it if the project should not appear in those filter lists.
       image:
-        attachment_label: Image
-        attachment_description: "The image is shown at the top of the newsletter as a visual lead, directly below the logo and above the title. Use a landscape image with a clear subject that fits thematically with the newsletter content. Recommended format: at least 600 pixels wide, JPG or PNG. The image is required and must be uploaded before sending."
+        newsletter:
+          attachment_label: Image
+          attachment_description: "The image is shown at the top of the newsletter as a visual lead, directly below the logo and above the title. Use a landscape image with a clear subject that fits thematically with the newsletter content. Recommended format: at least 600 pixels wide, JPG or PNG. The image is required and must be uploaded before sending."
+        poll:
+          attachment_label: Poll image
+          attachment_description: "Shown as a thumbnail next to the title in the polls overview to aid quick visual recognition. Use a landscape image with a clear subject that fits the topic of the poll. Recommended format: at least 600 pixels wide, JPG or PNG."
+        ai_generated_label: AI-generated image
+        ai_generated_description: 'Shows the public notice "AI-generated image" on the image. Enable it for images created or edited with AI – this labelling is required by law. Replacing the image removes the label.'
         credits_label: Image credit
         credits_description: 'Shown small at the bottom of the image, in the page banner and on the tile in overviews, e.g. "©Name_stock.adobe.com". Leave empty if no credit is needed. Replacing the image removes the credit.'
       newsletter:
@@ -149,12 +157,20 @@ This logo should be readable on both light and dark backgrounds, since it appear
           subtitle_description: "The subtitle is shown directly below the header title over the background image. If the field is empty, no subtitle is shown."
           landing_hide_title_and_subtitle_label: Hide title and subtitle on topic page
           landing_hide_title_and_subtitle_description: "Hides the topic page's title and subtitle on the frontend. These values are then used only for internal configuration and not shown over the background image."
+          landing_header_title_large_label: Large header title above the subtitle
+          landing_header_title_large_description: "Shows the header title large and in the colour of the platform, with the subtitle small beneath it. Without this setting the header title stands small above the large subtitle. Turn it on when the name of the topic page should be the headline and the subtitle explains it."
 
 
           landing_site_logo_follow_to_landing_page_label: Click on logo leads to this landing page
           landing_site_logo_follow_to_landing_page_description: "When enabled, clicking the logo in the top navigation leads not to the general homepage but to the currently configured topic or area page."
           landing_navigation_link_color_label: Color of links in the top navigation
-          landing_navigation_link_color_description: "Set the font color of the links in the top navigation bar. This matters because the background image on this topic page can differ from the one on the homepage, and readability must be ensured."
+          landing_navigation_link_color_description: "Text colour of the top navigation of this landing page while it sits over the header image: links, language, menu icon and account, with and without the veil. The dropdown menus stay dark on white, and once scrolled the text is always dark. Choose a colour that stands out well against the header image of this page, for example white on a dark image without the veil."
+          landing_navigation_over_header_label: Navigation over the header image
+          landing_navigation_over_header_description: "Sets whether a light veil, a dark veil or none sits behind the top navigation over the header image of this landing page. Without the veil the header image shows up to the top edge. With the dark veil and without a veil the logo for transparent backgrounds replaces the regular logo if one is uploaded. Choose “With dark veil” for a dark or busy header image and set the link colour to white; choose “No veil” if your header image is an illustration or graphic the veil would cover. The text colour of the navigation is a setting of its own, the link colour. Once scrolled, the bar is always white with dark text."
+          landing_navigation_over_header_label_options:
+            veil: With veil
+            veil_dark: With dark veil
+            clear: No veil
           landing_ai_context_label: AI context for this landing page
           landing_ai_context_description: "Store background information that applies only to this landing page, for example the name and form of address of the municipality it represents. The text is never shown publicly; it replaces the platform-wide AI context for all evaluations of this landing page. Fill it in when several municipalities with their own form of address are represented on this platform."
       budget/phase:
@@ -164,18 +180,18 @@ This logo should be readable on both light and dark backgrounds, since it appear
           Choose a clear label that uniquely describes the step — e.g. "Submit proposals",
           "Internal review", or "Vote". The name helps users understand the current state of
           the participatory budget.
-        starts_at_label: Start date
+        starts_at_label: Start
         starts_at_description: >
-          Defines when this budget phase becomes active. From this date, the phase is marked
-          as current on the frontend and the associated functions (e.g. submission, voting)
-          are unlocked. The start date should come chronologically after the end of the
-          previous phase, to ensure a seamless flow.
-        ends_at_label: End date
+          Defines the day and time from which this budget phase runs. From that minute it counts as current
+          on the frontend and its functions (e.g. submission, voting) are unlocked. With 00:00 it starts at
+          the beginning of the day, and the frontend shows the date only. The start is also the end of the
+          previous active phase and is copied there.
+        ends_at_label: End
         ends_at_description: >
-          Defines when this budget phase ends. After this date, the phase is marked as
-          completed on the frontend and the associated functions are disabled. The system
-          automatically switches to the next active phase. Make sure the end date is before
-          the start date of the following phase.
+          Defines the day and time at which this budget phase ends. From that minute the next active phase
+          runs, and its start is adjusted. If the phase ends at 00:00, the day before is its last day. For a
+          phase of a few hours, set start and end to the same day. Emails about the preselection and the
+          selection follow within an hour of the change.
       budget:
         voting_style_label: Voting style
         voting_style_description: "Defines how users cast their votes in the voting phase. 'Knapsack' allows multiple votes until the available budget is used up. 'Approval' limits to one vote per proposal. 'Multiple votes' allows a fixed number of votes, independent of the budget."
@@ -191,7 +207,7 @@ This logo should be readable on both light and dark backgrounds, since it appear
           "£": "£ (Pound)"
           "¥": "¥ (Yen)"
         max_preselected_label: Shortlist
-        max_preselected_description: "Limits the number of top-rated proposals carried over from the support phase to the review phase. The proposals with the most supports are carried over. Leave the field empty if all proposals should go to review without pre-selection.<br><br><strong>Important:</strong> As soon as you enter a number greater than 0 here, a system email is automatically sent to all submitters when the support phase ends – an acceptance to those whose proposal was carried over, and a rejection to everyone else."
+        max_preselected_description: "Limits the number of top-rated proposals carried over from the support phase to the review phase. The proposals with the most supports are carried over; if several are tied for the last place, all of them are, even if that exceeds the number. Only proposals that meet the criteria and whose valuation is finished are considered. Leave the field empty if all proposals should go to review without pre-selection.<br><br><strong>Important:</strong> As soon as you enter a number greater than 0 here, a system email is automatically sent to the submitters of all considered proposals when the support phase ends – an acceptance to those whose proposal was carried over, and a rejection to everyone else."
         hide_money_label: Hide money
         hide_money_description: "Hides all monetary amounts throughout the participatory budget — on individual proposals as well as overviews and results. This option is suitable if the budget is not measured in monetary values or if proposal costs are not relevant to participants."
         max_number_of_winners_label: Maximum number of winners

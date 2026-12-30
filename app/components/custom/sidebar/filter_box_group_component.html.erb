@@ -1,0 +1,11 @@
+<details class="filter-box--group" <%= "open" if open? %>>
+  <summary class="filter-box--row">
+    <span class="filter-box--label"><%= @title %></span>
+    <span class="filter-box--summary"><span class="show-for-sr">: </span><%= summary %></span>
+    <span class="filter-box--chevron fas fa-chevron-down" aria-hidden="true"></span>
+  </summary>
+
+  <div class="filter-box--body">
+    <%= content %>
+  </div>
+</details>

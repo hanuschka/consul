@@ -27,6 +27,11 @@
     background-color: var(--kern-grey-100);
     color: var(--kern-grey-800);
   }
+
+  &:focus-visible {
+    outline: 2px solid var(--kern-color-action-default);
+    outline-offset: 2px;
+  }
 }
 
 .adm-column-selector__menu {

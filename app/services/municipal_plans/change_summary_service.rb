@@ -26,7 +26,7 @@ module MunicipalPlans
     def call
       return [] unless copy.working_copy?
 
-      attribute_changes + responsible_change + list_changes + map_location_change
+      attribute_changes + responsible_change + list_changes + map_location_change + image_change
     end
 
     private
@@ -90,6 +90,17 @@ module MunicipalPlans
         return nil if plan.map_location.blank?
 
         plan.map_location.attributes.slice("latitude", "longitude", "zoom", "features")
+      end
+
+      def image_change
+        return [] if released.image_signature == copy.image_signature
+
+        [change("image", :image, picture_of(released), picture_of(copy))]
+      end
+
+      # A picture without a stored file counts as none.
+      def picture_of(plan)
+        plan.image if plan.image_signature.present?
       end
 
       def kind_for(field)

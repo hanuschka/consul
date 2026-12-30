@@ -4,6 +4,7 @@ class SearchableQuery < ApplicationQuery
   MIN_TYPO_LENGTH = 4
   EXACT_MATCH_RANK = 2
   EDGE_PUNCTUATION = /\A[[:punct:]]+|[[:punct:]]+\z/
+  TSQUERY_SPECIAL_CHARACTERS = "'?\\:".freeze
 
   SearchWord = Struct.new(:typed, :normalized, :stop_word)
 
@@ -132,9 +133,14 @@ class SearchableQuery < ApplicationQuery
     end
 
     def tsquery(word)
-      term = word.gsub(PgSearch::Features::TSearch::DISALLOWED_TSQUERY_CHARACTERS, " ")
+      "to_tsquery(#{dictionary}, ''' ' || #{tsquery_term(word)} || ' ''' || ':*')"
+    end
 
-      "to_tsquery(#{dictionary}, ''' ' || unaccent(#{quote(term)}) || ' ''' || ':*')"
+    def tsquery_term(word)
+      special_characters = quote(TSQUERY_SPECIAL_CHARACTERS)
+      spaces = quote(" " * TSQUERY_SPECIAL_CHARACTERS.length)
+
+      "translate(unaccent(#{quote(word)}), #{special_characters}, #{spaces})"
     end
 
     def order_within_rank

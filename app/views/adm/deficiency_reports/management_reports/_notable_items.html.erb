@@ -1,0 +1,15 @@
+<%# locals: rows (DeficiencyReport::ManagementReport#figure_rows of the notable items) %>
+<% if rows.any? %>
+  <ul class="mb-4">
+    <% rows.each do |row| %>
+      <li class="d-flex flex-wrap justify-content-between gap-2 py-2" style="border-bottom:1px solid var(--er-border)">
+        <%= link_to "##{row[:report_id]} #{row[:label]}",
+                    adm_deficiency_reports_deficiency_report_path(row[:report_id]), class: "kern-link" %>
+        <span class="d-flex flex-wrap gap-3 hbar-label">
+          <span><i class="fas fa-comment mr-1" aria-hidden="true"></i><%= row[:comments] %></span>
+          <span><i class="fas fa-thumbs-up mr-1" aria-hidden="true"></i><%= row[:supports] %></span>
+        </span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

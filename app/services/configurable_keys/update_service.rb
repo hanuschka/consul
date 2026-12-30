@@ -78,8 +78,6 @@ class ConfigurableKeys::UpdateService < ApplicationService
           row
         end
       end
-    ensure
-      Current.settings = nil
     end
 
     def stored_values(written_rows)

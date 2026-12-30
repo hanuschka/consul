@@ -4,6 +4,8 @@
 //= link application.js
 //= link elements.css
 //= link elements.js
+//= link adm_map_controls.css
+//= link adm_map_controls.js
 //
 //= link dashboard_poster.css
 //= link print.css

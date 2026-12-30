@@ -4,13 +4,14 @@
   <%= hidden_field_tag :field_token, field_token("select") %>
   <%= hidden_field_tag :select_options, @select_options.to_json %>
 
-  <%= form.select @attribute, translated_select_options, {}, { label: false, disabled: disabled? } %>
-
-  <%= kern_button(icon: "save", autofocus: request.format.turbo_stream?, type: "submit", disabled: disabled?) %>
+  <%= form.select @attribute, translated_select_options, {}, {
+        label: false,
+        disabled: disabled?,
+        autofocus: request.format.turbo_stream?,
+        "aria-labelledby": aria_attributes[:labelledby],
+        "aria-describedby": aria_attributes[:describedby],
+        data: { action: "change->components-adm-attribute-editor#submit" }
+      } %>
 <% end %>
 
-<% if flash[:success].present? %>
-  <div class="input-success-message mt-2" data-controller="auto-remove">
-    <%= flash[:success] %>
-  </div>
-<% end %>
+<%= success_message %>

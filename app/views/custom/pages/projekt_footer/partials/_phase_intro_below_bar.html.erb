@@ -1,0 +1,5 @@
+<%# The introduction of the phase below the bar of its list, above the map and the list
+    (Tobias, 06.12.2026): head and bar stay one card. _phase_with_head hands it over through
+    content_for(:phase_intro) and puts it right below the head where a view shows no such bar. %>
+<%= content_for(:phase_intro) %>
+<% content_for(:phase_intro, "", flush: true) %>

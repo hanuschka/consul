@@ -5,16 +5,19 @@ de:
     on_behalf_of_email: E-Mail-Adresse
   custom:
     on_behalf_of_account:
+      badge: Nur für die Verwaltung sichtbar
+      intro: Der Beitrag erscheint unter diesem Namen statt unter Ihrem.
+      name:
+        label: Name
       company_name:
         label: Firma
         placeholder: z. B. Musterbau GmbH
       email:
         label: E-Mail-Adresse
-        placeholder: z. B. maria.musterfrau@example.com
+        placeholder: z. B. maria@example.com
         description: >
-          Optional. Der Beitrag wird dem Benutzerkonto mit dieser E-Mail-Adresse zugeordnet.
-          Existiert noch kein Konto, wird eines angelegt, sofort freigeschaltet und per E-Mail
-          darüber informiert. Ein bereits vorhandenes Konto wird nur verknüpft.
+          Mit E-Mail-Adresse wird der Beitrag dem Konto dieser Person zugeordnet. Gibt es noch
+          keines, wird eines angelegt und die Person per E-Mail informiert.
       errors:
         blocked_account: Für diese E-Mail-Adresse existiert ein gesperrtes Benutzerkonto. Bitte wenden Sie sich an die Administration.
       mailers:

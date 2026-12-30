@@ -1,21 +1,41 @@
-<div class="projekt-labels">
-  <% @projekt_labels.each do |label| %>
-    <% if filter_link? %>
-      <%= link_to link_path(label),
-        remote: true,
-        class: "js-remote-link-push-state projekt-label-link",
-        "data-footer-tab-back-url": footer_tab_back_button_url(label),
-        onclick: "$('#footer-content').addClass('show-loader')" do %>
-        <span class="projekt-label <%= "selected" if label_selected?(label) %>">
+<% if compact? %>
+  <div class="resource-topics">
+    <span class="dt-sr"><%= labels_name %>:</span>
+    <% named_labels.each do |label| %>
+      <span class="resource-topic">
+        <% if label.icon.present? %>
+          <i class="fas fa-<%= label.icon %>" aria-hidden="true"></i>
+        <% end %>
+        <span class="resource-topic--name"><%= label.name %></span>
+      </span>
+    <% end %>
+    <% if more_labels.any? %>
+      <span class="resource-topic -more" title="<%= more_names %>">
+        <span aria-hidden="true">+<%= more_labels.size %></span>
+        <span class="dt-sr"><%= more_names %></span>
+      </span>
+    <% end %>
+  </div>
+<% else %>
+  <div class="projekt-labels">
+    <% @projekt_labels.each do |label| %>
+      <% if filter_link? %>
+        <%= link_to link_path(label),
+          remote: true,
+          class: "js-remote-link-push-state projekt-label-link",
+          "data-footer-tab-back-url": footer_tab_back_button_url(label),
+          onclick: "$('#footer-content').addClass('show-loader')" do %>
+          <span class="projekt-label <%= "selected" if label_selected?(label) %>">
+            <i class="fas fa-<%= label.icon %>"></i>
+            <%= label.name %>
+          </span>
+        <% end %>
+      <% else %>
+        <span class="projekt-label selected">
           <i class="fas fa-<%= label.icon %>"></i>
           <%= label.name %>
         </span>
       <% end %>
-    <% else %>
-      <span class="projekt-label selected">
-        <i class="fas fa-<%= label.icon %>"></i>
-        <%= label.name %>
-      </span>
     <% end %>
-  <% end %>
-</div>
+  </div>
+<% end %>

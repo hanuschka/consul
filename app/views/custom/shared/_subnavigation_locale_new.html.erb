@@ -1,15 +1,47 @@
-<div class="locale locale-custom" id="js-locale" data-current-locale="<%= I18n.locale %>">
-  <form class="locale-form">
-    <label class="<%= placement == 'mobile' ? 'inline-block' : 'show-for-sr' %>" for="locale-switcher">
-      <%= t("layouts.header.locale") %>
-    </label>
-    <select class="js-location-changer locale-switcher inline-block" name="locale-switcher" id="locale-switcher">
-      <% I18n.available_locales.map do |loc| %>
-        <option <%= "selected" if loc == I18n.locale %>
-                value="<%= current_path_with_query_params(locale: loc) %>">
-          <%= t("i18n.language.name", locale: loc) %>
-        </option>
-      <% end %>
-    </select>
-  </form>
-</div>
+<% if placement == "desktop" %>
+  <ul class="locale-menu-list">
+    <li class="nav-element top-level-item locale-menu" aria-expanded="false" data-current-locale="<%= I18n.locale %>">
+      <button type="button"
+              class="locale-menu--toggle"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="locale-menu-items"
+              data-navbar-toggle>
+        <svg class="locale-menu--globe" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/>
+        </svg>
+        <span class="locale-menu--code" aria-hidden="true"><%= I18n.locale.to_s.split("-").first.upcase %></span>
+        <span class="show-for-sr"><%= t("layouts.header.locale") %> <%= t("i18n.language.name") %></span>
+      </button>
+
+      <ul id="locale-menu-items" class="nav-flyout-block">
+        <% I18n.available_locales.each do |loc| %>
+          <li class="nav-element flyout-item">
+            <a href="<%= current_path_with_query_params(locale: loc) %>"
+               lang="<%= loc %>"
+               hreflang="<%= loc %>"<%= ' aria-current="true"'.html_safe if loc == I18n.locale %>>
+              <%= t("i18n.language.name", locale: loc) %>
+            </a>
+          </li>
+        <% end %>
+      </ul>
+    </li>
+  </ul>
+<% else %>
+  <div class="locale locale-custom" data-current-locale="<%= I18n.locale %>">
+    <form class="locale-form">
+      <label class="inline-block" for="locale-switcher-mobile">
+        <%= t("layouts.header.locale").delete_suffix(":") %>
+      </label>
+      <select class="js-location-changer locale-switcher inline-block" name="locale-switcher" id="locale-switcher-mobile">
+        <% I18n.available_locales.each do |loc| %>
+          <option <%= "selected" if loc == I18n.locale %>
+                  value="<%= current_path_with_query_params(locale: loc) %>">
+            <%= t("i18n.language.name", locale: loc) %>
+          </option>
+        <% end %>
+      </select>
+    </form>
+  </div>
+<% end %>

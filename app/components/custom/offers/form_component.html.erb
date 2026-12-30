@@ -361,7 +361,11 @@
               title_heading_level: 3
             ) do |item| %>
               <% item.with_header do %>
-                <%= t("custom.offers.index.updated_on", date: preview_date) %>
+                <div class="resource-item--pills">
+                  <div class="resource-item--pill">
+                    <span class="resource-item--pill-text"><%= t("custom.offers.index.updated_on", date: preview_date) %></span>
+                  </div>
+                </div>
               <% end %>
 
               <% if offers_images? %>
@@ -398,6 +402,16 @@
                   <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
                   <span class="js-offer-preview-areas-names"><%= preview_category_names(:social_area).to_sentence %></span>
                 </span>
+              <% end %>
+
+              <% category_groups.select { |group| group.key.blank? }.each do |group| %>
+                <% names = preview_category_names(group) %>
+                <% item.with_additional_body_section do %>
+                  <span class="js-offer-preview-group" data-offer-preview-group="<%= group.param_key %>" <%= "hidden" if names.none? %>>
+                    <i class="fas fa-<%= group.icon_name %>" aria-hidden="true"></i>
+                    <%= group.name %>: <span class="js-offer-preview-group-names"><%= names.to_sentence %></span>
+                  </span>
+                <% end %>
               <% end %>
 
               <% item.with_footer_section do %>

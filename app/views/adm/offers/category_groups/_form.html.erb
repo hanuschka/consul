@@ -5,7 +5,7 @@
     <%= f.text_field :name, label: false, placeholder: t(".name_label") %>
   <% end %>
 
-  <%= render Kern::FormFieldComponent.new(label: t(".required_label"), hint: t(".required_hint")) do %>
+  <%= render Kern::FormFieldComponent.new(label: t(".required_label"), hint: t(".required_hint"), form: f, attribute: :required) do %>
     <%= f.check_box :required, label: false %>
   <% end %>
 

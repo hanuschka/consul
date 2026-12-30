@@ -4,6 +4,7 @@ class BudgetInvestmentsQuery < ApplicationQuery
   FILTERABLE_FIELDS = %i[feasibility valuation_finished preselected selected winner].freeze
   MODERATION_STATUSES = %w[flagged ignored hidden].freeze
   ASSIGNMENT_FIELD_PARAM = /\Aassignment_field_(\d+)\z/
+  REVIEWER_PARAM = /\A(valuator|group)_(\d+)\z/
   WITHOUT_VALUE = "none".freeze
 
   def initialize(base_scope, params = {})
@@ -17,6 +18,7 @@ class BudgetInvestmentsQuery < ApplicationQuery
       .then { |scope| apply_filters(scope) }
       .then { |scope| apply_moderation_filter(scope) }
       .then { |scope| apply_assignment_filters(scope) }
+      .then { |scope| apply_reviewer_filter(scope) }
       .then { |scope| apply_sorting(scope) }
   end
 
@@ -84,6 +86,30 @@ class BudgetInvestmentsQuery < ApplicationQuery
 
         matching.or(filtered.where.not(id: assigned.select(:investment_id)))
       end
+    end
+
+    # A reviewer is found by the assignment to the person and by the one to their group.
+    def apply_reviewer_filter(scope)
+      values = Array(params[:valuator]).map(&:to_s).compact_blank
+      return scope if values.empty?
+
+      chosen = values.filter_map { |value| value.match(REVIEWER_PARAM)&.captures }.group_by(&:first)
+                     .transform_values { |pairs| pairs.map(&:last) }
+      valuator_ids = chosen.fetch("valuator", [])
+      group_ids = chosen.fetch("group", []) +
+                  Valuator.where(id: valuator_ids).where.not(valuator_group_id: nil).pluck(:valuator_group_id)
+
+      matching = scope.where(id: reviewed_ids(Budget::ValuatorAssignment, valuator_id: valuator_ids))
+                      .or(scope.where(id: reviewed_ids(Budget::ValuatorGroupAssignment,
+                                                       valuator_group_id: group_ids)))
+      return matching unless values.include?(WITHOUT_VALUE)
+
+      matching.or(scope.where.not(id: reviewed_ids(Budget::ValuatorAssignment))
+                       .where.not(id: reviewed_ids(Budget::ValuatorGroupAssignment)))
+    end
+
+    def reviewed_ids(assignments, conditions = {})
+      assignments.where(conditions).where.not(investment_id: nil).select(:investment_id)
     end
 
     # Investments without a value come last in both directions.

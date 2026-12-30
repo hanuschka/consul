@@ -1,6 +1,65 @@
 en:
   adm:
     projekts:
+      budget_reviewers:
+        assign: Assign reviewers
+        cancel: Cancel
+        clear: Clear selection
+        edit_link: Change reviewers and administrator
+        filter: Filter by name
+        filter_no_matches: No name matches the filter.
+        group_option: "%{name} (group)"
+        nobody: Not assigned
+        select_all: "Select all %{count} results"
+        select_page: Select all proposals on this page
+        select_row: "Select proposal: %{title}"
+        selected: "%{count} selected"
+        without_reviewer: Without reviewer
+        new:
+          title: Assign reviewers
+          description:
+            one: "For one proposal. Existing assignments are kept. Newly assigned reviewers receive an email."
+            other: "For %{count} proposals. Existing assignments are kept. Each newly assigned reviewer receives a single email listing all of their proposals."
+          submit: Assign
+        create:
+          no_proposals: The selected proposals no longer exist. Please select again.
+          no_reviewers: Please choose at least one reviewer or reviewer group.
+          success:
+            zero: The selected proposals were already assigned this way.
+            one: One proposal was newly assigned.
+            other: "%{count} proposals were newly assigned."
+      budget_field_values:
+        edit: Set assignment fields
+        new:
+          title: Set assignment fields
+          description:
+            one: "For one proposal. Fields set to “Do not change” keep their value."
+            other: "For %{count} proposals. Fields set to “Do not change” keep their value."
+          keep: Do not change
+          submit: Save
+        create:
+          no_proposals: The selected proposals no longer exist. Please select again.
+          no_values: Please choose at least one value.
+          success:
+            zero: The selected proposals already had these values.
+            one: One proposal was changed.
+            other: "%{count} proposals were changed."
+      budget_investment_values:
+        edit_link: "Change: %{name}"
+        edit:
+          title:
+            feasibility: Criteria and valuation
+            pricing: Price
+            selection: Admission to the final vote
+            field_assignments: Assignment fields
+          locked: This value cannot be changed in the current budget phase.
+          email_hint:
+            feasibility: "Once the valuation is finished, the result is published and the author receives one email about it."
+            feasibility_sent: The author has already received an email about the result. No further one is sent.
+            selection: "Saving can send an email to the author. It goes out as soon as the valuation is finished and the result of the selection may be announced."
+      budget_investment_reviewers:
+        edit:
+          email_hint: Newly assigned reviewers receive an email.
       budget_investments:
         tabs:
           show: Manage

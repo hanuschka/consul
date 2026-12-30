@@ -1,0 +1,37 @@
+<%# One approved theme for visitors. Locals: theme (EvaluationStatements::PublicThemes::Theme). %>
+<%
+  first = theme.passages.first(EvaluationThemesHelper::EVALUATION_THEME_PASSAGES_SHOWN)
+  others = theme.passages.drop(first.size)
+%>
+<li class="evaluation-theme">
+  <h4 class="evaluation-theme__title"><%= theme.title %></h4>
+  <p class="evaluation-theme__figures"><%= public_evaluation_theme_figures(theme) %></p>
+
+  <% if theme.summary.present? %>
+    <div class="evaluation-theme__summary"><%= simple_format(h(theme.summary)) %></div>
+  <% end %>
+
+  <% if theme.response.present? %>
+    <div class="evaluation-theme__response">
+      <h5 class="evaluation-theme__subtitle"><%= t("custom.evaluation_themes.response") %></h5>
+      <%= simple_format(h(theme.response)) %>
+    </div>
+  <% end %>
+
+  <h5 class="evaluation-theme__subtitle"><%= t("custom.evaluation_themes.passages") %></h5>
+  <ul class="evaluation-theme__passages">
+    <%= render partial: "custom/pages/projekt_footer_new/evaluation_theme_passage", collection: first, as: :passage %>
+  </ul>
+
+  <% if others.any? %>
+    <details class="evaluation-theme__more">
+      <summary>
+        <%= t("custom.evaluation_themes.more", count: others.size) %>
+        <span class="show-for-sr"><%= t("custom.evaluation_themes.more_of", title: theme.title) %></span>
+      </summary>
+      <ul class="evaluation-theme__passages">
+        <%= render partial: "custom/pages/projekt_footer_new/evaluation_theme_passage", collection: others, as: :passage %>
+      </ul>
+    </details>
+  <% end %>
+</li>

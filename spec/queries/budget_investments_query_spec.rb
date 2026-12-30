@@ -51,6 +51,38 @@ describe BudgetInvestmentsQuery do
     expect(result(sort_by: key, sort_direction: "desc").to_a).to eq [in_roads, in_parks, without]
   end
 
+  describe "the filter by reviewer" do
+    let(:group) { ValuatorGroup.create!(name: "Building office") }
+    let(:anna) { create(:valuator, valuator_group: group) }
+    let(:bert) { create(:valuator) }
+
+    before do
+      in_roads.valuators << bert
+      in_parks.valuator_groups << group
+    end
+
+    it "finds the proposals of a person, also those assigned through the group" do
+      expect(result(valuator: ["valuator_#{bert.id}"])).to contain_exactly(in_roads)
+      expect(result(valuator: ["valuator_#{anna.id}"])).to contain_exactly(in_parks)
+      expect(result(valuator: ["valuator_#{anna.id}", "valuator_#{bert.id}"]))
+        .to contain_exactly(in_parks, in_roads)
+    end
+
+    it "finds the proposals of a group" do
+      expect(result(valuator: ["group_#{group.id}"])).to contain_exactly(in_parks)
+    end
+
+    it "finds those with neither a reviewer nor a group, alone or together with a reviewer" do
+      expect(result(valuator: ["none"])).to contain_exactly(without)
+      expect(result(valuator: ["none", "valuator_#{bert.id}"])).to contain_exactly(without, in_roads)
+    end
+
+    it "works together with the search and finds nothing for an unknown value" do
+      expect(result(valuator: ["none"], "title__search" => without.title)).to contain_exactly(without)
+      expect(result(valuator: ["valuator_x"])).to be_empty
+    end
+  end
+
   it "ignores a sort key it does not know" do
     expect(result(sort_by: "assignment_field_1; DROP TABLE users").to_a).to eq [in_parks, without, in_roads]
   end

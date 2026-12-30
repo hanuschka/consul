@@ -152,6 +152,18 @@ to: :budget
       [:not_enough_available_votes, :not_enough_money]
     end
 
+    # The parts staff fill in one after the other while the budget moves on. The proposal page and the
+    # list of proposals lock them alike.
+    def part_editable?(part)
+      case part.to_s
+      when "feasibility" then budget.accepting_or_later?
+      when "pricing" then budget.valuating_or_later? || feasible_in_database?
+      when "selection" then budget.selection_open?
+      when "field_assignments" then budget.assignment_fields.to_a.any?
+      else false
+      end
+    end
+
     def final_winner?
       selected? && !incompatible? && winner?
     end

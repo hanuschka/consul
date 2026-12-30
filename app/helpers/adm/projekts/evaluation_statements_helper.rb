@@ -29,11 +29,7 @@ module Adm::Projekts::EvaluationStatementsHelper
 
   # The passage of one statement with a few words around it.
   def evaluation_statement_excerpt(passage)
-    before = passage.text[0...passage.statement.start_pos]
-    after = passage.text[passage.statement.end_pos..]
-    context = EVALUATION_STATEMENT_CONTEXT
-    before = "… #{before.last(context).sub(/\A\S*\s+/, "")}" if before.length > context
-    after = "#{after.first(context).sub(/\s+\S*\z/, "")} …" if after.length > context
+    before, after = passage.context(EVALUATION_STATEMENT_CONTEXT)
 
     safe_join([before, evaluation_statement_passage_mark(passage.quote), after])
   end
@@ -77,6 +73,37 @@ module Adm::Projekts::EvaluationStatementsHelper
     t("adm.projekts.evaluation_statements.approved_#{name ? "by" : "on"}", date: date, name: name)
   end
 
+  # Whether visitors see what is approved in the phase.
+  def evaluation_themes_shown?(projekt_phase)
+    projekt_phase.projekt_phase_evaluation_visibility&.show_themes || false
+  end
+
+  # Whether visitors read the passage of the statement right now.
+  def evaluation_statement_public?(projekt_phase, statement)
+    approved_at = statement.evaluation_theme&.approved_at
+    return false if approved_at.nil? || statement.dismissed_at || !evaluation_themes_shown?(projekt_phase)
+
+    statement.assigned_at.present? && statement.assigned_at <= approved_at
+  end
+
+  def evaluation_themes_approve_all_question(projekt_phase, count)
+    scope = "adm.projekts.evaluation_statements.themes"
+
+    [t("#{scope}.approve_all_confirm", count: count),
+     (t("#{scope}.approve_all_public") if evaluation_themes_shown?(projekt_phase))].compact.join(" ")
+  end
+
+  # Whether visitors can read the answer, and if not, what is missing.
+  def evaluation_theme_response_state(theme, projekt_phase)
+    key = if !theme.response_published_at then "unpublished"
+          elsif !theme.approved? then "not_approved"
+          elsif !evaluation_themes_shown?(projekt_phase) then "themes_hidden"
+          else "public"
+          end
+
+    t("adm.projekts.evaluation_themes.response.states.#{key}")
+  end
+
   def evaluation_statements_tabs(projekt_phase, overview, current)
     figures = overview.figures
     counts = { "themes" => overview.themes.size, "unassigned" => figures.unassigned,
@@ -90,13 +117,14 @@ module Adm::Projekts::EvaluationStatementsHelper
   end
 
   # Names what is lost, so nobody throws away their own work by accident.
-  def evaluation_statements_restart_question(overview)
+  def evaluation_statements_restart_question(overview, projekt_phase)
     scope = "adm.projekts.evaluation_statements"
     losses = overview.losses.reject { |_key, count| count.zero? }
                      .map { |key, count| t("#{scope}.losses.#{key}", count: count) }
 
     [t("#{scope}.show.restart_confirm", count: overview.total),
-     (t("#{scope}.losses.text", list: losses.join(", ")) if losses.any?)].compact.join(" ")
+     (t("#{scope}.losses.text", list: losses.join(", ")) if losses.any?),
+     (t("#{scope}.losses.public") if projekt_phase.public_evaluation_themes?)].compact.join(" ")
   end
 
   # What can be done with the chosen statements of a theme or of a list.

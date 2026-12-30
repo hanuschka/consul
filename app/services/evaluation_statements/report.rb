@@ -36,18 +36,18 @@ class EvaluationStatements::Report
     [
       figure(:contributions, overview.total),
       figure(:statements, figures.assigned + figures.unassigned),
-      figure(:themes, overview.themes.size),
+      figure(:themes, themes.size),
       figure(:unassigned, figures.unassigned)
     ]
   end
 
   def categories
-    @categories ||= [*overview.themes.map { theme_category(it) }, unassigned_category].compact
+    @categories ||= [*themes.map { theme_category(it) }, unassigned_category].compact
   end
 
   # Every statement with the title of its theme, in the order of the document.
   def rows
-    [*overview.themes.map { [it.theme.title, passages_of(it.theme.id)] },
+    [*themes.map { [it.theme.title, passages_of(it.theme.id)] },
      [unassigned_title, passages_of(nil)]].flat_map do |theme_title, passages|
       passages.map { [theme_title, it] }
     end
@@ -69,6 +69,12 @@ class EvaluationStatements::Report
 
     def overview
       @overview ||= EvaluationStatements::Overview.new(projekt_phase)
+    end
+
+    # Without the themes whose contributions no longer count: their texts may
+    # still tell what was hidden.
+    def themes
+      overview.themes.select { it.statements_count.positive? }
     end
 
     # "12 Aussagen" is one text because of its plural; the documents print the

@@ -2,6 +2,7 @@
   field_name = "projekt_phase_evaluation_visibilities[#{phase.id}][show_#{section_key}]"
   field_id = "projekt_phase_evaluation_visibilities_#{phase.id}_show_#{section_key}"
   checked = visibility["show_#{section_key}"]
+  own_switch = section_key == PdfServices::EvaluationPdfSelection::THEMES_SECTION
 %>
 <div class="evaluation-visibility-row">
   <%= render Kern::SwitchComponent.new(
@@ -13,6 +14,7 @@
     description: evaluation_section_description(section_key, phase.type),
     input_data: {
       "adm--visibility-group-target" => "checkbox",
+      "adm--visibility-group-own-switch" => (true if own_switch),
       "action" => "change->adm--visibility-autosave#save change->adm--visibility-group#updateLabels"
     }
   ) %>

@@ -23,6 +23,8 @@ class EvaluationTheme < ApplicationRecord
 
   validates :title, presence: true, length: { maximum: TITLE_MAX }
 
+  before_save :unpublish_empty_response
+
   def approved?
     approved_at.present?
   end
@@ -35,18 +37,40 @@ class EvaluationTheme < ApplicationRecord
     update!(approved_at: nil, approved_by: nil)
   end
 
+  # Visitors see the answer from now on, as long as they see the theme.
+  def publish_response!
+    return false if response.blank?
+
+    update!(response_published_at: Time.current)
+  end
+
+  def withdraw_response!
+    update!(response_published_at: nil)
+  end
+
+  def response_published?
+    response.present? && response_published_at.present?
+  end
+
   # Nothing that somebody wrote is lost: both texts go into the other theme,
-  # which has to be approved again.
+  # which has to be approved again, as its answer has to be published again.
   def merge_into!(other)
     transaction do
       evaluation_statements.update_all(evaluation_theme_id: other.id, updated_at: Time.current)
       other.update!(
         summary: [other.summary, summary].compact_blank.join("\n\n"),
         response: [other.response, response].compact_blank.join("\n\n"),
-        response_author: other.response_author || response_author,
+        response_author: other.response_author || response_author, response_published_at: nil,
         edited_at: Time.current, approved_at: nil, approved_by: nil
       )
       destroy!
     end
   end
+
+  private
+
+    # Or the next answer would be public before anybody decided so.
+    def unpublish_empty_response
+      self.response_published_at = nil if response.blank?
+    end
 end

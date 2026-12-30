@@ -1,0 +1,5 @@
+<% if investment.administrator %>
+  <%= investment.administrator.description_or_name %>
+<% else %>
+  <span class="adm-table-people__none"><%= t("adm.projekts.budget_reviewers.nobody") %></span>
+<% end %>

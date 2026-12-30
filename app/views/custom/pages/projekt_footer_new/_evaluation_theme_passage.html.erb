@@ -1,0 +1,6 @@
+<%# The marked words within a contribution and the way to it. Never names the author. %>
+<li class="evaluation-theme__passage">
+  <p class="evaluation-theme__excerpt"><%= public_evaluation_passage_excerpt(passage) %></p>
+  <%= link_to public_evaluation_passage_label(passage), public_evaluation_passage_path(passage),
+              class: "evaluation-theme__link" %>
+</li>

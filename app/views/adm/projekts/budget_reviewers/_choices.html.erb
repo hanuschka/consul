@@ -1,0 +1,29 @@
+<%# One group of checkboxes, with a filter above it as soon as the list is too long to scan. %>
+<fieldset class="kern-fieldset adm-list-form__choices" data-controller="adm--checkbox-filter">
+  <legend class="kern-label adm-list-form__legend"><%= legend %></legend>
+
+  <% if records.any? %>
+    <% if records.size > 8 %>
+      <%= label_tag "#{name}_filter", t("adm.projekts.budget_reviewers.filter"), class: "sr-only" %>
+      <%= search_field_tag "#{name}_filter", nil, name: nil, autocomplete: "off",
+            class: "kern-form-input__input adm-list-form__filter",
+            placeholder: t("adm.projekts.budget_reviewers.filter"),
+            data: { "adm--checkbox-filter-target": "input", action: "input->adm--checkbox-filter#filter" } %>
+    <% end %>
+
+    <div class="adm-list-form__list">
+      <% records.each do |record| %>
+        <div class="kern-form-check" data-adm--checkbox-filter-target="item">
+          <%= check_box_tag "#{name}[]", record.id, chosen.include?(record), id: "#{name}_#{record.id}",
+                class: "kern-form-check__checkbox" %>
+          <%= label_tag "#{name}_#{record.id}", record.public_send(label_method), class: "kern-label" %>
+        </div>
+      <% end %>
+    </div>
+    <p class="kern-body kern-body--small mb-0" data-adm--checkbox-filter-target="empty" role="status" hidden>
+      <%= t("adm.projekts.budget_reviewers.filter_no_matches") %>
+    </p>
+  <% else %>
+    <p class="kern-body kern-body--small mb-0"><%= empty_text %></p>
+  <% end %>
+</fieldset>

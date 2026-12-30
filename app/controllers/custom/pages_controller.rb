@@ -431,7 +431,7 @@ class PagesController < ApplicationController
 
       if params[:section] == "results" && can?(:read_results, @budget)
         @investments = Budget::Result.new(@budget, @budget.heading).investments
-      elsif params[:section].in?(["key_metrics", "analysis", "evaluation", "ai_evaluation"]) && can?(:read_stats, @budget) && can_view_stats_section?(params[:section], @projekt_phase)
+      elsif params[:section].in?(["key_metrics", "analysis", "evaluation", "ai_evaluation"]) && can_view_budget_stats_section?(params[:section])
         @stats = @projekt_phase
         @investments = @budget.investments
       else
@@ -652,12 +652,6 @@ class PagesController < ApplicationController
     end
 
     def footer_evaluation_section_available?(evaluation_tab)
-      budget_phase = @projekt_phase.is_a?(ProjektPhase::BudgetPhase)
-
-      if budget_phase && cannot?(:read_stats, @projekt_phase.budget)
-        return false
-      end
-
       if evaluation_tab == "poll_stats" && !footer_poll_stats_present?
         return false
       end
@@ -692,6 +686,13 @@ class PagesController < ApplicationController
       @projekt_phase.user_status == "verified" &&
         current_user.verified_at.nil? &&
         helpers.projekt_phase_feature?(@projekt_phase, "resource.conditional_balloting")
+    end
+
+    # The themes also show while the statistics of the budget are off.
+    def can_view_budget_stats_section?(section)
+      return true if section == "ai_evaluation" && @projekt_phase.public_evaluation_themes?
+
+      can?(:read_stats, @budget) && can_view_stats_section?(section, @projekt_phase)
     end
 
     def can_view_stats_section?(section, phase)

@@ -37,7 +37,7 @@
         data: {
           url: adm_projekts_phase_evaluation_statements_path(@projekt_phase, restart: true),
           action: "adm--phase-regenerate#start",
-          "adm--phase-regenerate-confirm-param": evaluation_statements_restart_question(@overview)
+          "adm--phase-regenerate-confirm-param": evaluation_statements_restart_question(@overview, @projekt_phase)
         }
       ) %>
       <%= render "downloads" if figures.total > figures.dismissed %>

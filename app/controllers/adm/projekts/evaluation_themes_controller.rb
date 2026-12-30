@@ -51,6 +51,16 @@ class Adm::Projekts::EvaluationThemesController < Adm::Projekts::BaseController
     redirect_to theme_page(@theme), notice: t(".withdrawn", title: @theme.title)
   end
 
+  def publish_response
+    message = @theme.publish_response! ? { notice: t(".published") } : { alert: t(".empty") }
+    redirect_to theme_page(@theme), **message
+  end
+
+  def withdraw_response
+    @theme.withdraw_response!
+    redirect_to theme_page(@theme), notice: t(".withdrawn")
+  end
+
   # A theme without statements has nothing to approve.
   def approve_all
     themes = overview.themes.reject { it.statements_count.zero? || it.theme.approved? }

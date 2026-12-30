@@ -503,6 +503,17 @@ class Mailer < ApplicationMailer
     end
   end
 
+  def new_valuator_assignments(valuator, investment_ids)
+    @recipient = valuator.user
+    @email_to = @recipient.email
+    @investments = Budget::Investment.where(id: investment_ids).order(:id).to_a
+    return if @investments.empty?
+
+    with_user(@recipient) do
+      mail(to: @email_to, subject: t("mailers.new_valuator_assignments.subject", count: @investments.size))
+    end
+  end
+
   def existing_stamp_notify_existing_user(user)
     @user = user
     @email_to = @user.email

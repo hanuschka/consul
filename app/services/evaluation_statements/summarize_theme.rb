@@ -32,6 +32,11 @@ class EvaluationStatements::SummarizeTheme < ApplicationService
     }
   }.freeze
 
+  # Tells from which short versions, in the order of their ids, a summary was written.
+  def self.digest(labels)
+    Digest::SHA256.hexdigest(labels.to_json)
+  end
+
   def initialize(projekt_phase, theme, statements)
     @projekt_phase = projekt_phase
     @theme = theme
@@ -50,7 +55,7 @@ class EvaluationStatements::SummarizeTheme < ApplicationService
 
     EvaluationTheme.untouched.where(id: theme.id)
                    .update_all(summary: written.presence,
-                               summarized_at: Time.current, updated_at: Time.current)
+                               summary_digest: self.class.digest(labels), updated_at: Time.current)
     true
   end
 

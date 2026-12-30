@@ -20,6 +20,19 @@ describe CsvServices::BudgetInvestmentsExporter do
     expect(rows.first.fields.last).to be_blank
   end
 
+  it "names the administrator, the reviewers and the reviewer groups" do
+    administrator = create(:administrator, description: "Office for parks")
+    investment = create(:budget_investment, administrator: administrator)
+    investment.valuators << create(:valuator, description: "=Anna")
+    investment.valuator_groups << ValuatorGroup.create!(name: "Building office")
+
+    row = rows.first
+
+    expect(row[I18n.t("adm.projekts.budget_investments.people.administrator")]).to eq "Office for parks"
+    expect(row[I18n.t("adm.projekts.budget_investments.people.valuators")]).to eq "^Anna"
+    expect(row[I18n.t("adm.projekts.budget_investments.people.valuator_groups")]).to eq "Building office"
+  end
+
   it "adds one column per assignment field at the end, empty where nothing is assigned" do
     assigned = create(:budget_investment)
     create(:budget_investment, heading: assigned.heading)

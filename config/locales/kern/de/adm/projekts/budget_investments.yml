@@ -1,6 +1,65 @@
 de:
   adm:
     projekts:
+      budget_reviewers:
+        assign: Gutachter zuweisen
+        cancel: Abbrechen
+        clear: Auswahl aufheben
+        edit_link: Gutachter und Administrator ändern
+        filter: Nach Namen filtern
+        filter_no_matches: Kein Name passt zum Filter.
+        group_option: "%{name} (Gruppe)"
+        nobody: Nicht zugewiesen
+        select_all: "Alle %{count} Treffer auswählen"
+        select_page: Alle Vorschläge auf dieser Seite auswählen
+        select_row: "Vorschlag auswählen: %{title}"
+        selected: "%{count} ausgewählt"
+        without_reviewer: Ohne Gutachter
+        new:
+          title: Gutachter zuweisen
+          description:
+            one: "Für einen Vorschlag. Bestehende Zuweisungen bleiben erhalten. Neu zugewiesene Gutachter erhalten eine E-Mail."
+            other: "Für %{count} Vorschläge. Bestehende Zuweisungen bleiben erhalten. Jeder neu zugewiesene Gutachter erhält eine einzige E-Mail mit allen seinen Vorschlägen."
+          submit: Zuweisen
+        create:
+          no_proposals: Die ausgewählten Vorschläge gibt es nicht mehr. Bitte wählen Sie neu.
+          no_reviewers: Bitte wählen Sie mindestens einen Gutachter oder eine Gutachtergruppe.
+          success:
+            zero: Die ausgewählten Vorschläge waren bereits so zugewiesen.
+            one: Ein Vorschlag wurde neu zugewiesen.
+            other: "%{count} Vorschläge wurden neu zugewiesen."
+      budget_field_values:
+        edit: Zuordnungsfelder setzen
+        new:
+          title: Zuordnungsfelder setzen
+          description:
+            one: "Für einen Vorschlag. Felder mit „Nicht ändern“ behalten ihren Wert."
+            other: "Für %{count} Vorschläge. Felder mit „Nicht ändern“ behalten ihren Wert."
+          keep: Nicht ändern
+          submit: Speichern
+        create:
+          no_proposals: Die ausgewählten Vorschläge gibt es nicht mehr. Bitte wählen Sie neu.
+          no_values: Bitte wählen Sie mindestens einen Wert.
+          success:
+            zero: Die ausgewählten Vorschläge hatten bereits diese Werte.
+            one: Ein Vorschlag wurde geändert.
+            other: "%{count} Vorschläge wurden geändert."
+      budget_investment_values:
+        edit_link: "%{name} ändern"
+        edit:
+          title:
+            feasibility: Kriterien und Bewertung
+            pricing: Preis
+            selection: Zulassung zur Abstimmung
+            field_assignments: Zuordnungsfelder
+          locked: Dieser Wert lässt sich in der aktuellen Budgetphase nicht ändern.
+          email_hint:
+            feasibility: "Ist die Begutachtung abgeschlossen, wird das Ergebnis veröffentlicht und die einreichende Person erhält einmalig eine E-Mail dazu."
+            feasibility_sent: Die einreichende Person hat bereits eine E-Mail zum Ergebnis erhalten. Es geht keine weitere raus.
+            selection: "Speichern kann eine E-Mail an die einreichende Person auslösen. Sie geht raus, sobald die Begutachtung abgeschlossen ist und das Ergebnis der Auswahl bekannt gegeben werden darf."
+      budget_investment_reviewers:
+        edit:
+          email_hint: Neu zugewiesene Gutachter erhalten eine E-Mail.
       budget_investments:
         tabs:
           show: Verwalten

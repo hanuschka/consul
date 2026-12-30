@@ -1,0 +1,9 @@
+<%# One value in the list of proposals, with a link to change it while the budget phase allows it. %>
+<div class="adm-table-people">
+  <span id="<%= budget_investment_value_id(investment, column) %>"><%= budget_investment_value(investment, column) %></span>
+  <% if can_edit && !investment.hidden? && investment.part_editable?(part) %>
+    <%= render "adm/projekts/budget_investment_values/edit_link",
+          url: edit_adm_projekts_phase_budget_investment_values_path(projekt_phase, investment, part: part, field: (column.id if part == :field_assignments)),
+          label: t("adm.projekts.budget_investment_values.edit_link", name: label), title: investment.title %>
+  <% end %>
+</div>

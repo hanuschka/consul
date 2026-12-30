@@ -421,6 +421,10 @@ class Budget
       valuators.map(&:description_or_name).compact.join(", ").presence
     end
 
+    def assigned_reviewers
+      [assigned_valuation_groups, assigned_valuators].compact.join(", ").presence
+    end
+
     def assigned_valuation_groups
       valuator_groups.map(&:name).compact.join(", ").presence
     end

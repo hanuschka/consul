@@ -1,0 +1,23 @@
+<td style="<%= css_for_mailer_content %>">
+  <p style="<%= css_for_mailer_text %>">
+    <%= @recipient.recipient_greeting %>,
+  </p>
+
+  <p style="<%= css_for_mailer_text %>">
+    <%= t("mailers.new_valuator_assignments.text1", count: @investments.size) %>
+  </p>
+
+  <ul style="<%= css_for_mailer_text %>">
+    <% @investments.each do |investment| %>
+      <li><%= link_to investment.title, edit_adm_valuation_investment_url(investment) %></li>
+    <% end %>
+  </ul>
+
+  <% unless custom_email_footer_present? %>
+    <p style="<%= css_for_mailer_text %>">
+      <%= t("mailers.shared.sincerely") %>
+      <br>
+      <%= t("mailers.shared.signature") %>
+    </p>
+  <% end %>
+</td>

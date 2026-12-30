@@ -1,0 +1,38 @@
+<%= turbo_frame_tag "budget_reviewers_dialog" do %>
+  <%= form_with url: adm_projekts_phase_budget_investment_reviewers_path(@projekt_phase, @investment), method: :patch,
+        class: "adm-reviewers" do %>
+    <h2 id="budget-reviewers-dialog-title" class="kern-title kern-title--small mb-2">
+      <%= t("adm.projekts.budget_investments.people.title") %>
+    </h2>
+    <p class="kern-body mb-4"><%= @investment.title %></p>
+
+    <% if @investment.errors.any? %>
+      <%= kern_alert(title: @investment.errors.full_messages.to_sentence, style: :danger) %>
+    <% end %>
+
+    <% if @administrators.any? %>
+      <div class="kern-form-input adm-reviewers__choices">
+        <%= label_tag :administrator_id, t("adm.projekts.budget_investments.people.administrator"), class: "kern-label adm-reviewers__legend" %>
+        <div class="kern-form-input__select-wrapper">
+          <%= select_tag :administrator_id,
+                options_from_collection_for_select(@administrators, :id, :description_or_name, @investment.administrator_id),
+                include_blank: t("adm.projekts.budget_reviewers.nobody"),
+                class: "kern-form-input__select" %>
+        </div>
+      </div>
+    <% end %>
+
+    <%= render "adm/projekts/budget_reviewers/choices", name: "valuator_ids", records: @valuators,
+          chosen: @investment.valuators, label_method: :description_or_email,
+          legend: t("adm.projekts.budget_investments.people.valuators"),
+          empty_text: t("adm.projekts.budget_investments.people.no_valuators") %>
+    <%= render "adm/projekts/budget_reviewers/choices", name: "valuator_group_ids", records: @valuator_groups,
+          chosen: @investment.valuator_groups, label_method: :name,
+          legend: t("adm.projekts.budget_investments.people.valuator_groups"),
+          empty_text: t("adm.projekts.budget_investments.people.no_valuator_groups") %>
+
+    <p class="kern-body kern-body--small mb-0"><%= t(".email_hint") %></p>
+
+    <%= render "adm/projekts/budget_reviewers/actions", submit_text: t("shared.submit"), submit_icon: "save" %>
+  <% end %>
+<% end %>

@@ -1,0 +1,20 @@
+<%# Appears as soon as a proposal is ticked. The dialog also hosts the form of a single row. %>
+<div class="adm-selection-bar" data-adm--budget-investments--reviewers-target="bar" hidden>
+  <p class="adm-selection-bar__count" role="status">
+    <span data-adm--budget-investments--reviewers-target="count"></span>
+  </p>
+  <button type="button" class="adm-text-link" hidden
+          data-adm--budget-investments--reviewers-target="all"
+          data-action="adm--budget-investments--reviewers#selectAll"></button>
+  <button type="button" class="adm-text-link" data-action="adm--budget-investments--reviewers#clear">
+    <%= t("adm.projekts.budget_reviewers.clear") %>
+  </button>
+  <%= kern_button text: t("adm.projekts.budget_reviewers.assign"), icon: "group_add",
+        aria: { haspopup: "dialog" }, data: { action: "adm--budget-investments--reviewers#assign" } %>
+</div>
+
+<dialog class="adm-reviewers-dialog" aria-labelledby="budget-reviewers-dialog-title"
+        data-adm--budget-investments--reviewers-target="dialog"
+        data-action="click->adm--budget-investments--reviewers#backdrop close->adm--budget-investments--reviewers#reset turbo:frame-load->adm--budget-investments--reviewers#show turbo:submit-end->adm--budget-investments--reviewers#submitted">
+  <%= turbo_frame_tag "budget_reviewers_dialog", data: { "adm--budget-investments--reviewers-target": "form" } %>
+</dialog>

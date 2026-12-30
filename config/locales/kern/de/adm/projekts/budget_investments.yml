@@ -1,6 +1,37 @@
 de:
   adm:
     projekts:
+      budget_reviewers:
+        assign: Gutachter zuweisen
+        cancel: Abbrechen
+        clear: Auswahl aufheben
+        edit_link: Gutachter und Administrator ändern
+        edit_link_for: "Gutachter und Administrator ändern: %{title}"
+        filter: Nach Namen filtern
+        filter_no_matches: Kein Name passt zum Filter.
+        group_option: "%{name} (Gruppe)"
+        nobody: Nicht zugewiesen
+        select_all: "Alle %{count} Treffer auswählen"
+        select_page: Alle Vorschläge auf dieser Seite auswählen
+        select_row: "Vorschlag auswählen: %{title}"
+        selected: "%{count} ausgewählt"
+        without_reviewer: Ohne Gutachter
+        new:
+          title: Gutachter zuweisen
+          description:
+            one: "Für einen Vorschlag. Bestehende Zuweisungen bleiben erhalten. Neu zugewiesene Gutachter erhalten eine E-Mail."
+            other: "Für %{count} Vorschläge. Bestehende Zuweisungen bleiben erhalten. Jeder neu zugewiesene Gutachter erhält eine einzige E-Mail mit allen seinen Vorschlägen."
+          submit: Zuweisen
+        create:
+          no_proposals: Die ausgewählten Vorschläge gibt es nicht mehr. Bitte wählen Sie neu.
+          no_reviewers: Bitte wählen Sie mindestens einen Gutachter oder eine Gutachtergruppe.
+          success:
+            zero: Die ausgewählten Vorschläge waren bereits so zugewiesen.
+            one: Ein Vorschlag wurde neu zugewiesen.
+            other: "%{count} Vorschläge wurden neu zugewiesen."
+      budget_investment_reviewers:
+        edit:
+          email_hint: Neu zugewiesene Gutachter erhalten eine E-Mail.
       budget_investments:
         tabs:
           show: Verwalten

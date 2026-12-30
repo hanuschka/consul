@@ -1253,6 +1253,27 @@ mails:
         specs:
           sent: spec/requests/adm/budget_investment_valuator_assignment_emails_spec.rb
           not_sent: spec/requests/adm/budget_investment_valuator_assignment_emails_spec.rb
+  "Mailer#new_valuator_assignments":
+    block: budget
+    summary: A valuator learns in one email about all budget proposals that were assigned at once.
+    status: active
+    sites:
+      - file: app/services/budget_investments/assign_reviewers.rb
+        unit: BudgetInvestments::AssignReviewers
+        callers:
+          app/controllers/adm/projekts/budget_reviewers_controller.rb: spec/requests/adm/projekts/budget_reviewers_spec.rb
+        trigger: >-
+          Staff tick several budget proposals in the list of a budget phase in /adm (administrators and
+          projekt managers who may manage the projekt) and assign valuators or valuator groups to them.
+        recipient: Every chosen valuator and every member of a chosen valuator group, each one email.
+        condition: >-
+          Only about proposals that are new to the recipient: neither assigned to them nor to one of
+          their groups before. Nothing when no proposal is new. No check of a confirmed account; not
+          delivered to a placeholder address.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/projekts/budget_reviewers_spec.rb
+          not_sent: spec/requests/adm/projekts/budget_reviewers_spec.rb
 
   # ---- deficiency_reports ----
   # Who is who in this block:

@@ -12,7 +12,7 @@ main.dt-detail-offer .dt-detail-place .leaflet-control-geosearch {
 // in the list, what is still required and the button to publish.
 .offer-form {
   // Room for the fixed page header and, for staff, the admin bar above it.
-  --offer-form-header-offset: calc(#{$topbar-height} + var(--admin-topbar-height));
+  --offer-form-header-offset: calc(var(--dt-menu-height) + var(--dt-admin-bar-height));
   --offer-form-top-offset: calc(var(--offer-form-header-offset) + 84px);
   --offer-form-line: #{$border-color};
   --offer-form-muted: #595959;
@@ -26,10 +26,6 @@ main.dt-detail-offer .dt-detail-place .leaflet-control-geosearch {
     --custom-switch-track-on: var(--brand-color);
     --custom-switch-track-border: var(--offer-form-input-border);
     --custom-switch-focus-ring: color-mix(in srgb, var(--brand-color) 35%, transparent);
-  }
-
-  @media (max-width: $small-tablet-viewport-start) {
-    --offer-form-header-offset: calc(#{$topbar-height-mobile} + var(--admin-topbar-height));
   }
 
   [hidden] {

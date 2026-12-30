@@ -10,6 +10,12 @@
     <%= csrf_meta_tags %>
     <%= site_favicon_link_tag %>
     <script>window.CESIUM_BASE_URL = "<%= request.base_url %>/vcmap/assets/cesium/";</script>
+    <%# Before the first paint, so that the left menu does not flash up in table mode. %>
+    <script>
+      try {
+        if (localStorage.getItem("adm-table-mode") === "on") document.documentElement.classList.add("adm-table-mode");
+      } catch (e) {}
+    </script>
     <%= yield :vc_maps %>
 
     <%= yield :head %>

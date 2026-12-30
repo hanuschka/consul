@@ -76,6 +76,14 @@ describe Adm::Projekts::EvaluationHelper do
     end
   end
 
+  it "keeps the switch of the themes without AI, or saving the page would turn them off" do
+    allow(Ai::Settings).to receive(:ai_available?).and_return(false)
+
+    groups = helper.evaluation_visibility_subgroups(%w[kpis key_findings themes ai_questions])
+
+    expect(groups.to_h { [it[:key], it[:sections]] }).to eq("stats" => ["kpis"], "ai" => ["themes"])
+  end
+
   describe "the visibility groups" do
     let(:stats_sections) { %w[kpis timeline channels hours languages questions rounds crosstabs open_responses] }
 

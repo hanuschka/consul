@@ -11,8 +11,6 @@
   <%= render "adm/projekts/proposals/action_row", proposal: @proposal, projekt_phase: @projekt_phase %>
 
   <%# === Section 1: Interne Notizen === %>
-  <%= render "adm/memos/memoable_title", memoable: @proposal %>
-
   <section class="adm-detail-section">
     <%= render "adm/memos/memos", memoable: @proposal %>
   </section>
@@ -160,9 +158,11 @@
   </section>
 
   <%# === Section 3: Ähnliche Beiträge === %>
-  <div class="adm-detail-section">
-    <%= render ::SimilarContributions::ListComponent.new(@similar_contributions, resource: @proposal) %>
-  </div>
+  <% if ::SimilarContributions::Scopes.enabled_for_resource?(@proposal) %>
+    <div class="adm-detail-section">
+      <%= render ::SimilarContributions::ListComponent.new(@similar_contributions, resource: @proposal) %>
+    </div>
+  <% end %>
 
   <%# === Section 4: Verwaltung === %>
   <%# The toggle only appears where the phase actually requires acceptance — elsewhere the flag has

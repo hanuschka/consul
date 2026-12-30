@@ -23,6 +23,7 @@ class ProjektPhaseEvaluationVisibility < ApplicationRecord
     crosstabs
     rounds
     open_answer_themes
+    themes
   ].freeze
 
   SECTION_COLUMNS = SECTION_KEYS.map { |k| "show_#{k}" }.freeze

@@ -1,0 +1,37 @@
+<%# The approved themes of a phase in the PDF report. For visitors see pages/projekt_footer_new/_evaluation_themes. Locals: phase_id, accent, accent_light. %>
+<%
+  projekt_phase = ProjektPhase.find_by(id: phase_id)
+  entries =
+    if projekt_phase && EvaluationStatements.enabled_for?(projekt_phase)
+      EvaluationStatements::Overview.new(projekt_phase).approved_themes
+    else
+      []
+    end
+%>
+
+<% if entries.any? %>
+  <section class="phase-evaluation-section" data-pdf-chunk="phase:<%= phase_id %>:themes" data-section="themes">
+    <div class="phase-findings">
+      <div class="er-section-header">
+        <div class="er-section-icon" style="background:<%= accent_light %>;color:<%= accent %>">
+          <i class="fas fa-tags" aria-hidden="true"></i>
+        </div>
+        <span class="er-section-title"><%= t("adm.projekts.projekts.evaluation.pdf_options.sections.themes") %></span>
+      </div>
+      <p class="mb-2"><%= t("adm.projekts.evaluation_statements.report.approved_intro") %></p>
+
+      <div class="insight-grid">
+        <% entries.each do |entry| %>
+          <div class="insight-card insight--primary">
+            <div class="insight-stripe" style="background:var(--ic)"></div>
+            <div class="insight-label" style="color:var(--ic)"><%= evaluation_theme_figures(entry) %></div>
+            <div class="insight-title"><%= entry.theme.title %></div>
+            <% if entry.theme.summary.present? %>
+              <div class="insight-body"><%= simple_format(h(entry.theme.summary)) %></div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </section>
+<% end %>

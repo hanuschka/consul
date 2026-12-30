@@ -16,9 +16,22 @@
     district:           Kern::Table::HeaderComponent.new(:district, t(".table.district"), **@district_header_options.merge(data_field: "district")),
     winner:             Kern::Table::HeaderComponent.new(:winner, t(".table.winner"), **@winner_header_options.merge(data_field: "winner"))
   }
+  headers[:valuator] = Kern::Table::HeaderComponent.new(:valuator, t(".table.valuator"), **@valuator_header_options.merge(data_field: "valuator"))
+  can_assign = policy([:adm, :projekts, @budget]).update?
+  @assignment_fields.each do |field|
+    column = "assignment_field_#{field.id}"
+    options = field.values.map { |value| [value.id, value.name] } +
+              [[BudgetInvestmentsQuery::WITHOUT_VALUE, t(".table.without_assignment")]]
+    headers[column.to_sym] = Kern::Table::HeaderComponent.new(column, field.name, sort: true, filter_options: options, data_field: column)
+  end
 %>
 
-<div class="kern-container mb-5">
+<%= tag.div class: "kern-container mb-5",
+      data: (can_assign ? {
+        controller: "adm--budget-investments--list-editing",
+        "adm--budget-investments--list-editing-count-text-value": t("adm.projekts.budget_reviewers.selected", count: "%{count}"),
+        "adm--budget-investments--list-editing-all-text-value": t("adm.projekts.budget_reviewers.select_all", count: "%{count}")
+      } : {}) do %>
   <% if @budget_tie %>
     <%= render "adm/projekts/phases/budget_investments/tie", tie: @budget_tie, projekt_phase: @projekt_phase, budget: @budget %>
   <% end %>
@@ -28,10 +41,11 @@
         records: @investments,
         pagy: @pagy,
         headers: headers,
-        column_count: 18 + (@budget.show_money? ? 1 : 0),
+        column_count: 18 + (can_assign ? 1 : 0) + (@budget.show_money? ? 1 : 0) + @assignment_fields.size,
         column_selector: {
           storage_key: "adm-budget-investments-columns",
-          defaults: "id,image,created_at,title,feasibility,valuation_finished,total_votes,selected,winner"
+          defaults: ["id,image,created_at,title,feasibility,valuation_finished,total_votes,selected,winner,valuator",
+                     *@assignment_fields.map { |field| "assignment_field_#{field.id}" }].join(",")
         },
         empty_state: {
           title: t(".no_investments_title"),
@@ -82,10 +96,19 @@
     <% end %>
 
     <% c.with_header_row do %>
+      <% if can_assign %>
+        <th scope="col" class="kern-table__header adm-table-select-cell">
+          <input type="checkbox" class="adm-table-select" aria-label="<%= t("adm.projekts.budget_reviewers.select_page") %>"
+                 data-adm--budget-investments--list-editing-target="pageBox"
+                 data-total="<%= @pagy.count %>"
+                 data-action="adm--budget-investments--list-editing#togglePage">
+        </th>
+      <% end %>
       <th scope="col" class="kern-table__header" data-field="id"><%= t(".table.id") %></th>
       <th scope="col" class="kern-table__header" data-field="image"><%= t(".table.image") %></th>
       <th scope="col" class="kern-table__header" data-field="created_at"><%= t(".table.created_at") %></th>
       <%= render headers[:title] %>
+      <%= render headers[:valuator] %>
       <%= render headers[:moderation_status] %>
       <%= render headers[:feasibility] %>
       <%= render headers[:valuation_finished] %>
@@ -101,7 +124,9 @@
       <%= render headers[:winner] %>
       <th scope="col" class="kern-table__header" data-field="admin"><%= t(".table.admin") %></th>
       <th scope="col" class="kern-table__header" data-field="author"><%= t(".table.author") %></th>
-      <th scope="col" class="kern-table__header" data-field="valuator"><%= t(".table.valuator") %></th>
+      <% @assignment_fields.each do |field| %>
+        <%= render headers[:"assignment_field_#{field.id}"] %>
+      <% end %>
       <th scope="col" class="kern-table__header"><%= t(".table.actions") %></th>
     <% end %>
 
@@ -112,4 +137,6 @@
       <% end %>
     <% end %>
   <% end %>
-</div>
+
+  <%= render "adm/projekts/budget_reviewers/selection_bar", projekt_phase: @projekt_phase, fields: @assignment_fields if can_assign %>
+<% end %>

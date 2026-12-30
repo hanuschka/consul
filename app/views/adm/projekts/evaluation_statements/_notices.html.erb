@@ -1,0 +1,33 @@
+<%
+  failed_count = @overview.count(:failed)
+  open_count = @overview.count(:unread, :edited)
+  ungrouped_count = @overview.figures.ungrouped
+%>
+<% unless EvaluationStatements.available? %>
+  <%= render "notice", title: t(".unavailable_title"), text: t(".unavailable_text") %>
+<% end %>
+
+<% if @run_status == "failed" && @projekt_phase.evaluation_statements_restart? && ungrouped_count.positive? %>
+  <%= render "notice", title: t(".regrouping_title"), text: t(".regrouping_text") %>
+<% elsif @run_status == "failed" %>
+  <%= render "notice", title: t(".failed_title"), text: t(".failed_text") %>
+<% end %>
+
+<% if failed_count.positive? %>
+  <%= render "notice",
+    title: t(".failed_contributions_title", count: failed_count, total: @overview.total),
+    text: t(".failed_contributions_text") %>
+<% end %>
+
+<% if @run_status == "completed" %>
+  <% if open_count.positive? %>
+    <%= render "notice", style: :info,
+      title: t(".open_title", count: open_count),
+      text: t(".open_text") %>
+  <% end %>
+  <% if ungrouped_count.positive? %>
+    <%= render "notice", style: :info,
+      title: t(".ungrouped_title", count: ungrouped_count),
+      text: t(".ungrouped_text") %>
+  <% end %>
+<% end %>

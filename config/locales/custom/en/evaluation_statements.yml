@@ -1,0 +1,300 @@
+en:
+  activemodel:
+    errors:
+      models:
+        evaluation_statements/correction:
+          attributes:
+            last_sentence:
+              before_first: comes before the first sentence
+  adm:
+    projekts:
+      evaluation_statements:
+        kinds:
+          problem: Problem
+          solution: Solution
+          concern: Concern
+          information: Information
+        states:
+          failed: Not evaluated
+          edited: Edited
+          unread: Not evaluated yet
+        theme_status:
+          approved: Approved
+          draft: Draft
+        mark:
+          one: "Statement %{numbers}"
+          other: "Statements %{numbers}"
+        passage_mark: Passage of the statement
+        running: The evaluation is running. You can make changes again afterwards.
+        gone: This no longer exists. Somebody deleted it, or the contribution was edited.
+        views:
+          themes: Themes
+          unassigned: Unassigned
+          dismissed: Discarded
+          contributions: Contributions
+        figures:
+          contributions:
+            one: 1 contribution
+            other: "%{count} contributions"
+          statements:
+            one: 1 statement
+            other: "%{count} statements"
+          themes:
+            one: 1 theme
+            other: "%{count} themes"
+          people:
+            one: 1 person
+            other: "%{count} people"
+          unassigned: "%{count} unassigned"
+          dismissed: "%{count} discarded"
+          failed: "%{count} could not be read"
+        theme_figures: "%{statements} from %{people}"
+        approved_by: "Approved on %{date} by %{name}."
+        approved_on: "Approved on %{date}."
+        losses:
+          text: "This will be lost: %{list}."
+          public: The current themes disappear from the project page until you approve the new ones.
+          corrections:
+            one: 1 correction
+            other: "%{count} corrections"
+          approvals:
+            one: 1 approval
+            other: "%{count} approvals"
+          responses:
+            one: 1 answer
+            other: "%{count} answers"
+        move:
+          to_theme: Move to a theme
+          others: Other
+          none: No theme
+          dismiss: Discard
+        link:
+          text: Which statements do the contributions contain, and which themes do they belong to?
+          button: View statements
+        show:
+          title: Statements
+          intro: >
+            An AI marks the single statements in every contribution and groups
+            them into themes. It may miss something or classify it wrongly.
+            Please check and correct the themes before you approve them.
+          restart_confirm:
+            one: Evaluate the contribution again? The current statements and themes will be replaced.
+            other: "Evaluate all %{count} contributions again? The current statements and themes will be replaced."
+          processing_title: Contributions are being evaluated
+          processing_text: >
+            With many contributions this takes a few minutes. You can leave the
+            page, the evaluation continues.
+          no_contributions_title: No contributions yet
+          no_contributions_text: Once contributions are published, you can evaluate them here.
+        bar:
+          start: Find statements
+          refresh: Refresh
+          restart: Evaluate everything again
+        report:
+          approved_intro: An AI evaluated the contributions, the administration checked and approved the themes.
+          title: Statements by theme
+          filename: statements
+          draft: Not approved yet
+          response: "What follows from this: %{text}"
+          quote: "“%{text}”"
+          columns:
+            theme: Theme
+            kind: Kind
+            label: Short summary
+            passage: Passage
+            link: Link
+        downloads:
+          title: Download
+          pdf: PDF
+          docx: Word (DOCX)
+          odt: OpenDocument (ODT)
+          csv: Table (CSV)
+        notices:
+          unavailable_title: The AI is not available right now
+          unavailable_text: >
+            Existing statements and themes stay visible. For a new evaluation,
+            please check the AI settings.
+          failed_title: The last evaluation was not finished
+          failed_text: >
+            What has been evaluated is kept. “Refresh” continues from there.
+          regrouping_title: The themes were not built again
+          regrouping_text: >
+            The contributions have been read again, the earlier themes are still
+            there. “Refresh” assigns the statements to them again. Please approve
+            the themes once more afterwards.
+          failed_contributions_title:
+            one: "1 of %{total} contributions could not be evaluated"
+            other: "%{count} of %{total} contributions could not be evaluated"
+          failed_contributions_text: Use “Refresh” to try again.
+          open_title:
+            one: 1 contribution is new or was edited
+            other: "%{count} contributions are new or were edited"
+          open_text: “Refresh” only evaluates these contributions. Your corrections are kept.
+          ungrouped_title:
+            one: 1 statement is still waiting for a theme
+            other: "%{count} statements are still waiting for a theme"
+          ungrouped_text: “Refresh” assigns them. The contributions are not read again for this.
+        themes:
+          new: Create a new theme
+          new_title: Title of the new theme
+          create: Create
+          approve_all: Approve all
+          approve_all_confirm:
+            one: Approve one theme? It can then be used in the PDF report and in the key findings.
+            other: "Approve %{count} themes? They can then be used in the PDF report and in the key findings."
+          approve_all_public: They will also appear on the project page at once.
+          empty_title: No themes yet
+          empty_text: “Refresh” groups the statements into themes. You can also create themes yourself.
+        unassigned:
+          empty_title: Every statement has a theme
+          empty_text: Statements that do not fit any theme are listed here.
+        dismissed:
+          empty_title: Nothing discarded
+          empty_text: Statements you have discarded are listed here. You can restore them.
+        entry:
+          comment: Comment
+          list_label: Statements in this contribution
+          theme: "Theme: %{title}"
+          empty:
+            read: No single statement was found in this contribution.
+            failed: This contribution could not be evaluated.
+            edited: >
+              The contribution was edited after the evaluation. The statements
+              appear after the next refresh.
+      evaluation_themes:
+        create:
+          created: The theme has been created.
+        update:
+          saved: Saved.
+        destroy:
+          deleted: "The theme “%{title}” has been deleted. Its statements are listed under “Unassigned”."
+        approve:
+          approved: "The theme “%{title}” has been approved."
+        withdraw_approval:
+          withdrawn: "The approval of “%{title}” has been withdrawn."
+        approve_all:
+          approved:
+            zero: There was no theme to approve.
+            one: 1 theme has been approved.
+            other: "%{count} themes have been approved."
+        merge:
+          choose: Please choose another theme.
+          merged: "“%{title}” is now part of this theme. Please check the text and approve the theme."
+        approval:
+          approve: Approve
+          approve_label: "Approve the theme “%{title}”"
+          approve_again: Approve again
+          approve_again_label: "Approve the theme “%{title}” again"
+          new_statements:
+            one: 1 statement has been added since.
+            other: "%{count} statements have been added since."
+        show:
+          theme_label: Theme
+          no_summary: No summary yet.
+          withdraw: Withdraw approval
+          response_title: What follows from this
+          statements_title: Statements on this theme
+          empty_title: No statements
+          empty_text: Move statements here from other themes or from “Unassigned”.
+        public_state:
+          shown: Approved themes appear on the project page at once, with the passages from the contributions.
+          hidden: The themes are hidden on the project page. Only you can see approved themes.
+          change: Change visibility
+        response:
+          label: Answer of the administration
+          hint: What happens with these statements? Saving does not publish the answer.
+          hint_published: The answer is published. Changes are public as soon as you save them.
+          save: Save answer
+          publish: Publish answer
+          publish_confirm: Publish the saved answer? Changes you have not saved yet will be lost.
+          withdraw: Withdraw publication
+          states:
+            unpublished: Not published. The answer is only visible in the administration area.
+            not_approved: Published, but not visible yet because the theme is not approved.
+            themes_hidden: Published, but not visible yet because the themes are hidden on the project page.
+            public: Visible on the project page.
+        publish_response:
+          published: The answer has been published.
+          empty: There is no answer yet. Please save one first.
+        withdraw_response:
+          withdrawn: The answer is no longer public.
+        edit_theme:
+          public_at_once: This theme is visible on the project page. Changes to the title and the summary are public as soon as you save them.
+          title: Edit, merge or delete
+          theme_title: Title
+          summary: Summary
+          summary_hint: Once saved, “Refresh” no longer changes the title and the summary.
+          save: Save
+          merge_label: Merge with another theme
+          merge_prompt: Choose a theme
+          merge: Merge
+          merge_confirm: >
+            Merge “%{title}” with the chosen theme? Its summary and answer are
+            added there. The chosen theme has to be approved again afterwards,
+            and its answer has to be published again.
+          delete: Delete theme
+          delete_confirm: >
+            Delete “%{title}”? Its title, summary and answer will be lost. Its
+            statements are then listed under “Unassigned”.
+      statements:
+        list:
+          all: Select all on this page
+          target: Selected statements
+          prompt: Please choose
+          apply: Apply
+          restore: Restore selected
+          comment: Comment
+          edit: Edit
+          edit_label: "Edit the statement “%{label}”"
+        move:
+          choose: Please choose statements and what to do with them.
+          done:
+            one: 1 statement has been changed.
+            other: "%{count} statements have been changed."
+        update:
+          saved: Saved.
+        edit:
+          title: Edit statement
+          public_at_once: This statement is visible on the project page. A changed passage is public as soon as you save it.
+          comment: Comment
+          theme: Theme
+          no_theme: No theme
+          kind: Kind
+          label: Short summary
+          first_sentence: First sentence of the passage
+          last_sentence: Last sentence of the passage
+          save: Save
+          dismiss: Discard statement
+          restore: Restore statement
+          dismissed_title: This statement is discarded
+          dismissed_text: It does not count towards any theme and is not part of any export.
+  custom:
+    evaluation_themes:
+      title: What was it about?
+      note: Evaluated with the help of AI and approved by the editorial team
+      figures:
+        contributions:
+          one: contribution
+          other: contributions
+        statements:
+          one: statement
+          other: statements
+        themes:
+          one: theme
+          other: themes
+      counted:
+        statements:
+          one: 1 statement
+          other: "%{count} statements"
+        people:
+          one: 1 person
+          other: "%{count} people"
+      theme_figures: "%{statements} by %{people}"
+      response: What follows from it
+      passages: From the contributions
+      more:
+        one: Show 1 more passage
+        other: "Show %{count} more passages"
+      more_of: 'on the theme “%{title}”'
+      mark: marked passage
+      comment: Comment of %{date}

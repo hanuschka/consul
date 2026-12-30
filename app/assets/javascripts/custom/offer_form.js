@@ -307,6 +307,13 @@
       preview.querySelector(".js-offer-preview-areas-names").textContent = areas.join(", ");
       preview.querySelector(".js-offer-preview-areas").hidden = areas.length === 0;
 
+      preview.querySelectorAll(".js-offer-preview-group").forEach(function(line) {
+        var names = App.OfferForm.checkedNames(form, line.dataset.offerPreviewGroup);
+
+        line.querySelector(".js-offer-preview-group-names").textContent = names.join(", ");
+        line.hidden = names.length === 0;
+      });
+
       var provider = form.querySelector(".js-offer-form-provider");
 
       if (provider) {

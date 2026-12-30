@@ -14,6 +14,7 @@ module Adm::Projekts::EvaluationHelper
     semantic_clustering
     ai_questions
     open_answer_themes
+    themes
   ].freeze
 
   MITMACHBOX_PHASE_TYPE = "ProjektPhase::MitmachboxPhase".freeze
@@ -86,7 +87,10 @@ module Adm::Projekts::EvaluationHelper
   end
 
   def evaluation_visibility_subgroups(available_sections)
-    ai_sections = Ai::Settings.ai_available? ? (available_sections & EVALUATION_AI_SECTIONS) : []
+    ai_sections = available_sections & EVALUATION_AI_SECTIONS
+    # Themes that were approved need no AI any more. Without their switch, saving
+    # the page would turn them off.
+    ai_sections &= [PdfServices::EvaluationPdfSelection::THEMES_SECTION] if !Ai::Settings.ai_available?
 
     [
       {
@@ -204,6 +208,41 @@ module Adm::Projekts::EvaluationHelper
     with_spaces = html_or_text.to_s.gsub(%r{</(?:h3|p)>}i, " ")
 
     strip_tags(with_spaces).squish
+  end
+
+  # What the admin should know about the last AI analysis of a phase: that it
+  # failed as a whole or in part, or that long texts were shortened for it.
+  # Each notice has a title and its paragraphs.
+  def evaluation_ai_notices(phase, projekt_phase)
+    scope = "adm.projekts.projekts.evaluation.ai_notices"
+    notes = (phase["ai_stats"] || {})["analysis_notes"] || {}
+    shortened = %w[shortened shortened_comments].filter_map do |key|
+      next if notes[key].blank?
+
+      t("#{scope}.#{key}_text", count: notes[key]["count"], limit: notes[key]["limit"])
+    end
+
+    notices = []
+
+    if projekt_phase.ai_stats_refresh_failed?
+      notices << { title: t("#{scope}.refresh_failed_title"),
+                   paragraphs: [t("#{scope}.refresh_failed_text")] }
+    elsif (failed = shown_failed_groupings(notes, projekt_phase)).any?
+      sections = failed.map { t("custom.ai_stats.#{it}.title") }.to_sentence
+      notices << { title: t("#{scope}.clustering_failed_title"),
+                   paragraphs: [t("#{scope}.clustering_failed_text", sections: sections)] }
+    end
+
+    notices << { title: t("#{scope}.shortened_title"), paragraphs: shortened } if shortened.any?
+
+    notices
+  end
+
+  # The evaluation of a comment phase does not show the groupings.
+  def shown_failed_groupings(notes, projekt_phase)
+    return [] if projekt_phase.is_a?(ProjektPhase::CommentPhase)
+
+    Array(notes["failed"]) & %w[topic_clustering semantic_clustering]
   end
 
   def phase_has_ai_content?(phase)

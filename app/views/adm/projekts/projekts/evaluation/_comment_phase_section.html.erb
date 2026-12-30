@@ -194,6 +194,11 @@
     <% if tabbed %></custom-tab-panel><% end %>
   <% end %>
 
+  <% if local_assigns.fetch(:pdf_mode, false) && show_section.call("themes") %>
+    <%= render "adm/projekts/projekts/evaluation/phase_themes",
+      phase_id: phase["phase_id"], accent: accent, accent_light: accent_light %>
+  <% end %>
+
   <% pdf_mode_local = local_assigns.fetch(:pdf_mode, false) %>
   <% if (only_tab.blank? && !pdf_mode_local) || show_section.call("ai_questions") %>
     <% if tabbed %><custom-tab-panel for="<%= evaluation_section_tabs("ai_questions") %>"><% end %>

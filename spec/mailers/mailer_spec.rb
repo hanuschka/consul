@@ -163,6 +163,28 @@ describe Mailer do
     end
   end
 
+  describe "the email about several new valuator assignments" do
+    let(:valuator) { create(:valuator) }
+
+    it "lists every proposal with a link to its valuation in /adm" do
+      investments = create_list(:budget_investment, 2)
+
+      mail = Mailer.new_valuator_assignments(valuator, investments.map(&:id))
+
+      expect(mail.to).to eq [valuator.user.email]
+      expect(mail.subject).to include "2"
+      investments.each do |investment|
+        expect(mail.body.decoded).to include investment.title
+        expect(mail.body.decoded).to include "/adm/valuation/investments/#{investment.id}/edit"
+      end
+    end
+
+    it "sends nothing when the proposals are gone by then" do
+      expect { Mailer.new_valuator_assignments(valuator, [0]).deliver_now }
+        .not_to change { ActionMailer::Base.deliveries.size }
+    end
+  end
+
   describe "#welcome" do
     let(:user) { create(:user, username: "lena84") }
 
@@ -198,6 +220,81 @@ describe Mailer do
       email = Mailer.welcome(user)
 
       expect(email.subject).to eq I18n.t("mailers.welcome.subject", org_name: Setting["org_name"], locale: :de)
+    end
+  end
+
+  describe "the review result in the emails about a proposal" do
+    let(:investment) do
+      create(:budget_investment, author: create(:user, locale: "de"), feasibility: "feasible",
+                                 valuation_finished: true, valuator_explanation: "<p>Criteria note</p>")
+    end
+
+    def text_of(email)
+      Capybara.string(email.body.decoded).text(normalize_ws: true)
+    end
+
+    %w[feasible feasible_with_changes unfeasible selected unselected].each do |result|
+      action = "budget_investment_#{result}"
+
+      it "stands below its own heading next to the criteria note in #{action}" do
+        investment.update!(review_result: "<p>Built in spring</p>")
+
+        text = text_of(Mailer.public_send(action, investment))
+        note_key = "shared.criteria_explanation"
+        note_key = "budget_investment_unfeasible.reason" if result == "unfeasible"
+        note_heading = I18n.t("mailers.#{note_key}", locale: :de)
+
+        expect(text).to include("#{note_heading} Criteria note")
+        expect(text).to include("#{I18n.t("mailers.shared.review_result", locale: :de)} Built in spring")
+      end
+
+      it "adds nothing to #{action} without a review result" do
+        text = text_of(Mailer.public_send(action, investment))
+
+        expect(text).not_to include(I18n.t("mailers.shared.review_result", locale: :de))
+        expect(text).not_to include(I18n.t("mailers.shared.criteria_explanation", locale: :de))
+      end
+
+      it "fills review_result in a customized #{action}" do
+        investment.update!(review_result: "<p>Built in spring</p>")
+        SiteCustomization::EmailTemplate.create!(
+          projekt_phase: investment.budget.projekt_phase, mailer_class: "Mailer", mailer_action: action,
+          locale: "de", subject: "Bürgerbudget", body: "<p>Ergebnis: {{ review_result }}</p>"
+        )
+
+        expect(text_of(Mailer.public_send(action, investment))).to include("Ergebnis: Built in spring")
+      end
+    end
+
+    %w[selected unselected].each do |result|
+      action = "budget_investment_#{result}"
+
+      context "in #{action} while the criteria check is not finished" do
+        before { investment.update!(valuation_finished: false, review_result: "<p>Built in spring</p>") }
+
+        it "keeps the criteria note out and still shows the review result" do
+          text = text_of(Mailer.public_send(action, investment))
+
+          expect(text).not_to include("Criteria note")
+          expect(text).not_to include(I18n.t("mailers.shared.criteria_explanation", locale: :de))
+          expect(text).to include("#{I18n.t("mailers.shared.review_result", locale: :de)} Built in spring")
+        end
+
+        it "leaves feasibility_explanation empty in a customized email until the check is finished" do
+          SiteCustomization::EmailTemplate.create!(
+            projekt_phase: investment.budget.projekt_phase, mailer_class: "Mailer", mailer_action: action,
+            locale: "de", subject: "Bürgerbudget",
+            body: "<p>Hinweis: [{{ feasibility_explanation }}] Ergebnis: {{ review_result }}</p>"
+          )
+
+          expect(text_of(Mailer.public_send(action, investment)))
+            .to include("Hinweis: [] Ergebnis: Built in spring")
+
+          investment.update!(valuation_finished: true)
+
+          expect(text_of(Mailer.public_send(action, investment))).to include("Hinweis: [Criteria note]")
+        end
+      end
     end
   end
 end

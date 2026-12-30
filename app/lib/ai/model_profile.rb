@@ -32,6 +32,11 @@ class Ai::ModelProfile
     new(::Ai::Settings.medium_model)
   end
 
+  # Between the two, for reading longer texts closely in the background.
+  def self.light
+    new(::Ai::Settings.light_model)
+  end
+
   # The cheapest tier, for classifying candidates a query has already narrowed.
   def self.ultrafast
     new(::Ai::Settings.ultrafast_model)

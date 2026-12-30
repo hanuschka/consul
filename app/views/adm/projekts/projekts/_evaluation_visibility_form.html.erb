@@ -52,14 +52,16 @@
                 </span>
                 <span><%= t(subgroup[:label_key]) %></span>
               </span>
-              <button
-                type="button"
-                class="evaluation-visibility-group__bulk"
-                data-action="click->adm--visibility-group#toggleGroup"
-                data-adm--visibility-group-target="groupBulk"
-                data-on-label="<%= t('adm.projekts.projekts.evaluation_visibility.bulk_all_off') %>"
-                data-off-label="<%= t('adm.projekts.projekts.evaluation_visibility.bulk_all_on') %>"
-              ></button>
+              <% if subgroup[:sections] != [PdfServices::EvaluationPdfSelection::THEMES_SECTION] %>
+                <button
+                  type="button"
+                  class="evaluation-visibility-group__bulk"
+                  data-action="click->adm--visibility-group#toggleGroup"
+                  data-adm--visibility-group-target="groupBulk"
+                  data-on-label="<%= t('adm.projekts.projekts.evaluation_visibility.bulk_all_off') %>"
+                  data-off-label="<%= t('adm.projekts.projekts.evaluation_visibility.bulk_all_on') %>"
+                ></button>
+              <% end %>
             </div>
             <div class="evaluation-visibility-subgroup__body">
               <%= render(

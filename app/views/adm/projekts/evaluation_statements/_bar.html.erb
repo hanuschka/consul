@@ -1,0 +1,46 @@
+<%
+  figures = @overview.figures
+  failed = @overview.count(:failed)
+  never_run = @run_status.nil?
+  available = EvaluationStatements.available?
+  scope = "adm.projekts.evaluation_statements.figures"
+  parts = [t("#{scope}.contributions", count: @overview.total)]
+  unless never_run
+    parts << t("#{scope}.statements", count: figures.total)
+    parts << t("#{scope}.themes", count: @overview.themes.size)
+    parts << t("#{scope}.unassigned", count: figures.unassigned)
+    parts << t("#{scope}.dismissed", count: figures.dismissed) if figures.dismissed.positive?
+    parts << t("#{scope}.failed", count: failed) if failed.positive?
+  end
+%>
+<div class="adm-statements-bar">
+  <p class="adm-statements-bar__figures"><%= parts.join(" · ") %></p>
+
+  <div class="adm-statements-bar__actions">
+    <%= kern_button(
+      text: never_run ? t(".start") : t(".refresh"),
+      icon: "auto_awesome",
+      class: "kern-btn--compact",
+      disabled: !available,
+      data: {
+        url: adm_projekts_phase_evaluation_statements_path(@projekt_phase),
+        action: "adm--phase-regenerate#start"
+      }
+    ) %>
+    <% unless never_run %>
+      <%= kern_button(
+        text: t(".restart"),
+        icon: "autorenew",
+        style: :secondary,
+        class: "kern-btn--compact",
+        disabled: !available,
+        data: {
+          url: adm_projekts_phase_evaluation_statements_path(@projekt_phase, restart: true),
+          action: "adm--phase-regenerate#start",
+          "adm--phase-regenerate-confirm-param": evaluation_statements_restart_question(@overview, @projekt_phase)
+        }
+      ) %>
+      <%= render "downloads" if figures.total > figures.dismissed %>
+    <% end %>
+  </div>
+</div>

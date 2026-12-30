@@ -31,6 +31,14 @@ describe "Angebote category groups in /adm", type: :request do
       expect(response).to redirect_to(adm_offers_category_groups_path)
     end
 
+    it "connects the labels of the form to their fields" do
+      get new_adm_offers_category_group_path
+
+      page = Capybara.string(response.body)
+      expect(page).to have_field(I18n.t("adm.offers.category_groups.form.name_label"), type: "text")
+      expect(page).to have_unchecked_field(I18n.t("adm.offers.category_groups.form.required_label"))
+    end
+
     it "shows the form again without a name" do
       post adm_offers_category_groups_path, params: { offer_category_group: { name: "" }}
 

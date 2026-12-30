@@ -70,29 +70,43 @@ class Budget < ApplicationRecord
 
   def self.process_preselected_investments
     where(phase: "selecting").find_each do |budget|
-      next unless budget.current_phase.kind == "valuating"
-      next unless budget.phase == "selecting"
+      next unless budget.preselection_due?
 
       budget.update_column(:phase, "valuating")
       budget.update_preselected_investments
     end
   end
 
+  # Leaves a budget alone whose preselection is still due: that one is recognised by the cached phase,
+  # so moving it on here first would skip the preselection and its emails.
   def self.update_cached_current_phase
-    where.not(phase: "finished").find_each(&:update_cached_current_phase)
+    where.not(phase: "finished").find_each do |budget|
+      budget.update_cached_current_phase unless budget.preselection_due?
+    end
     # Cached as finished although its dates say otherwise, e.g. because they were moved later on.
     where(phase: "finished").find_each do |budget|
       budget.update_cached_current_phase if budget.not_started? || budget.running_stage.present?
     end
   end
 
+  # The support phase has given way to the valuation and nobody was preselected yet. A valuation of a few
+  # minutes can be over before the job runs, so one that ended within the last day counts too.
+  def preselection_due?
+    return false unless phase == "selecting"
+    return true if current_phase.kind == "valuating"
+
+    valuation_ended_at = phases.published.valuating&.ends_at
+    publishing_prices_or_later? && valuation_ended_at.present? &&
+      valuation_ended_at.between?(1.day.ago, Time.current)
+  end
+
   def current_phase
     @current_phase ||= running_stage || stage_out_of_range || phases.first
   end
 
-  # The stage whose dates include today, nil before the first, after the last and in a gap.
+  # The stage that runs at this minute, nil before the first, after the last and in a gap.
   def running_stage
-    phases.published.where("starts_at < ? AND ends_at > ?", Time.zone.today, Time.zone.today).last
+    phases.published.where("starts_at <= :now AND ends_at > :now", now: Time.current).last
   end
 
   # Before any of its stages begins nothing runs yet: nobody can take part, nothing is decided.
@@ -295,17 +309,17 @@ class Budget < ApplicationRecord
 
     investments.update_all(preselected: false)
 
-    preselected_investments_ids = investments.feasible.sort_by_total_votes.limit(max_preselected).ids
-    preselected_investments = investments.where(id: preselected_investments_ids)
+    # Only proposals whose criteria check is finished: the others' authors have no result yet.
+    candidates = investments.valuation_finished_feasible
+    investments.where(id: top_voted_ids(candidates, max_preselected)).update_all(preselected: true)
 
-    preselected_investments.update_all(preselected: true)
-
-    investments.feasible.each do |investment|
+    candidates.each do |investment|
       if investment.preselected?
         Mailer.budget_investment_preselected(investment).deliver_later
       else
         Mailer.budget_investment_not_preselected(investment).deliver_later
       end
+      investment.update_column(:rejection_email_sent_at, investment.preselected? ? nil : Time.zone.now)
     end
   end
 
@@ -318,6 +332,14 @@ class Budget < ApplicationRecord
 
   private
 
+    # The proposals with the most votes. All that are tied with the last place are in, even above the limit.
+    def top_voted_ids(candidates, limit)
+      votes = candidates.sort_by_total_votes.pluck(:id, Arel.sql(Budget::Investment::TOTAL_VOTES_SQL))
+      last_place = votes.first(limit).last
+
+      votes.select { |_id, total| total >= last_place.last }.map(&:first)
+    end
+
     def running?(kind)
       !not_started? && current_phase&.kind == kind
     end
@@ -326,13 +348,10 @@ class Budget < ApplicationRecord
       @earliest_stage ||= phases.published.order(:starts_at, :id).first
     end
 
-    # The stage of a budget none of whose stages runs today: the first one while all of them
+    # The stage of a budget none of whose stages runs now: the first one while all of them
     # still lie ahead, otherwise the last one.
     def stage_out_of_range
-      starts_at = earliest_stage&.starts_at
-      ahead = starts_at.present? && starts_at >= Time.zone.today.beginning_of_day
-
-      ahead ? earliest_stage : phases.published.last
+      not_started? ? earliest_stage : phases.published.last
     end
 
     def generate_phases

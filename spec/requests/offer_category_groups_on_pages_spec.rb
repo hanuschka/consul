@@ -63,6 +63,27 @@ describe "Angebote category groups on the forms and public pages", type: :reques
       .to eq ["Tagungshaus"]
   end
 
+  it "shows the values of the groups added by an admin on the cards, in the configured order" do
+    equipment = create(:offer_category_group, name: "Ausstattung")
+    projector = create(:offer_category, group: equipment, name: "Beamer")
+    children = create(:offer_category, :target_group, name: "Kinder")
+    create(:offer, title: "Tagungshaus", categories: [sport, north, children, seminar, hall, projector])
+    create(:offer, title: "Werkstatt", categories: [sport, north, seminar])
+    others = Offer::CategoryGroup.where.not(id: equipment.id).ids
+    Offer::CategoryGroup.order_groups([equipment.id, *others])
+
+    get offers_path
+
+    lines = page.css(".resources-list--inner .resource-item").to_h do |card|
+      [card.at_css(".resource-item--title").text.squish,
+       card.css(".offer-category-group").map { |line| line.text.squish }]
+    end
+    expect(lines["Tagungshaus"].first).to eq "Ausstattung: Beamer"
+    expect(lines["Tagungshaus"].last).to start_with("Raumart: ").and include("Seminarraum", "Saal")
+    expect(lines["Tagungshaus"].size).to eq 2
+    expect(lines["Werkstatt"]).to eq ["Raumart: Seminarraum"]
+  end
+
   def public_form_groups
     page.css("fieldset[data-offer-kind] legend").map { |legend| legend.xpath("text()").text.squish }
   end

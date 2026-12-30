@@ -14,6 +14,8 @@ class ProjektEvaluations::ToggleTabVisibilityService < ApplicationService
   def call
     return false if TAB_SETTING_KEYS.keys.exclude?(@tab)
 
+    hide_themes if @tab == "ai" && !@visible
+
     if evaluation_completed?
       bulk_update_sections
     else
@@ -22,6 +24,12 @@ class ProjektEvaluations::ToggleTabVisibilityService < ApplicationService
   end
 
   private
+
+    # Shown only by their own switch, but nothing of a tab that is switched off
+    # stays public.
+    def hide_themes
+      @projekt_phase.projekt_phase_evaluation_visibility&.update!(show_themes: false)
+    end
 
     def evaluation_completed?
       evaluation = @projekt_phase.projekt_phase_evaluation

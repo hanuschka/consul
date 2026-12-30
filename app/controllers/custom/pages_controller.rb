@@ -78,6 +78,7 @@ class PagesController < ApplicationController
 
           params[:projekt_phase_id] = @default_projekt_phase.id
           params[:projekt_id] ||= @projekt.id
+          remember_list
           reset_unavailable_footer_section
           auto_sign_in_guest_for(@projekt_phase)
           send("set_#{@default_projekt_phase.name}_footer_tab_variables")
@@ -130,6 +131,7 @@ class PagesController < ApplicationController
 
     params[:projekt_phase_id] = @projekt_phase.id
     params[:projekt_id] ||= @projekt.id
+    remember_list unless request.format.csv?
     reset_unavailable_footer_section
     auto_sign_in_guest_for(@projekt_phase)
 
@@ -158,6 +160,21 @@ class PagesController < ApplicationController
   end
 
   private
+
+    LIST_CHOICES = %w[page filter order search section sentiment_id my_posts_filter
+                      projekt_label_ids category_ids].freeze
+    private_constant :LIST_CHOICES
+
+    # What the visitor chose in the list of the phase, for the way back from an entry
+    # (CustomNewHelper#resources_back_link). Only a choice is kept: the session is a cookie.
+    def remember_list
+      if request.query_parameters.slice(*LIST_CHOICES).values.any?(&:present?)
+        list_path = helpers.url_to_footer_tab(extras: { anchor: "filter-subnav" })
+        session[:list_path] = SessionUrlTruncator.truncate(list_path)
+      else
+        session.delete(:list_path)
+      end
+    end
 
     # An address without a page: for a person the error page of the platform, as for any other
     # missing page (ErrorsController), for a picture or file the status alone.
@@ -428,7 +445,7 @@ class PagesController < ApplicationController
         take_by_projekt_labels
         take_by_sentiment
 
-        @investments = @resources.send(@current_filter)
+        @investments = @budget.filter_investments(@resources, @current_filter)
         @investment_ids = @investments.ids
         @investment_coordinates = MapLocation.with_investment_associations
   .where(mappable_id: @investment_ids).map(&:features_json_data)

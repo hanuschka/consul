@@ -544,17 +544,29 @@
         document.body.appendChild(status);
       }
 
-      var shown = list.querySelectorAll(".resources-list--inner > li").length;
       // An empty list says what its empty state says (data-list-refresh-empty), not a zero.
       var empty = list.querySelector("[data-list-refresh-empty]");
-      var message = empty && empty.getAttribute("data-list-refresh-empty") ||
-        label.replace("{shown}", shown);
+      var message = empty && empty.getAttribute("data-list-refresh-empty") || this.countMessage(list, label);
 
       status.textContent = "";
 
       window.setTimeout(function() {
         status.textContent = message;
       }, 50);
+    },
+
+    // The number of all hits as the head of the list writes it ("2 von 6 Beiträgen"), else
+    // the entries on this page. The head is already the fresh one here.
+    countMessage: function(list, label) {
+      var head = this.head();
+      var count = list.querySelector(".js-list-count") || (head && head.querySelector(".js-list-count"));
+      var countLabel = list.getAttribute("data-refreshed-count-label");
+
+      if (count && countLabel) {
+        return countLabel.replace("{count}", count.textContent.trim());
+      }
+
+      return label.replace("{shown}", list.querySelectorAll(".resources-list--inner > li").length);
     },
 
     // The maps above the list: the general map of a list (App.Map) and the overview maps

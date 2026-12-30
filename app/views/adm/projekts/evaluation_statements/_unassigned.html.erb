@@ -1,0 +1,6 @@
+<% if @passages.empty? %>
+  <%= empty_state(title: t(".empty_title"), description: t(".empty_text"), icon: "task_alt") %>
+<% else %>
+  <%= render "adm/projekts/statements/list", passages: @passages,
+             targets: evaluation_statement_targets(@overview.themes.map(&:theme), unassigned: true) %>
+<% end %>

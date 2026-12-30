@@ -26,6 +26,17 @@ describe Pages::Projekts::BudgetHeadDetailsComponent, type: :component do
                              exact_text: true)
   end
 
+  it "names the time of the next step where the step ends during the day" do
+    noon = Time.zone.local(2027, 3, 10, 12, 0)
+    budget.phases.where.not(kind: %w[publishing_prices balloting]).update_all(enabled: false)
+    budget.phases.where(kind: "publishing_prices").update_all(starts_at: noon - 2.hours, ends_at: noon)
+    budget.phases.where(kind: "balloting").update_all(starts_at: noon, ends_at: noon + 5.days)
+
+    travel_to(noon - 1.hour) { render_inline(described_class.new(Budget.find(budget.id))) }
+
+    expect(page).to have_content("12:00")
+  end
+
   it "names the money as the whole budget once the vote is over" do
     open_step("finished")
     budget.heading.update!(price: 40_000)

@@ -97,6 +97,8 @@
       Setting["extended_option.general.title"].present?
     end
   %>
+  <%# A landing page may put its header title large on top, the subtitle small below. %>
+  <% title_large = landing_page_header && @custom_page.landing_header_title_large %>
   <% show_search = Setting["welcomepage.projekt_search"].present? && !landing_page_header %>
   <% header_buttons = landing_page_header ? [] : [header_button_html, homepage_deficiency_report_cta_html].compact %>
   <% with_actions = show_search || header_buttons.any? %>
@@ -104,7 +106,12 @@
   <div class="homepage-image-header--title-wrapper">
     <div class="homepage-image-header--group <%= "-with-actions" if with_actions %>">
       <% if show_title_and_subtitle %>
-        <h1 class="homepage-image-header--title">
+        <h1 class="homepage-image-header--title<%= " -title-large" if title_large %>">
+          <% if title_large %>
+            <b><%= @custom_page.header_title %></b>
+            <br>
+            <%= @custom_page.subtitle %>
+          <% else %>
             <% if landing_page_header %>
              <%= @custom_page.header_title %>
             <% else %>
@@ -116,6 +123,7 @@
             <% else %>
               <b><%= setting_text("extended_option.general.subtitle") %></b>
             <% end %>
+          <% end %>
         </h1>
       <% end %>
 

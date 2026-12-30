@@ -13,7 +13,7 @@ class Budget::VotingStyles::Base
     I18n.t(
       "budgets.investments.index.sidebar.change_vote_info.#{name}",
       link: link,
-      phase_end_date: I18n.l(budget.current_phase.ends_at.to_date, format: :long)
+      phase_end_date: budget.current_phase.end_label
     )
   end
 

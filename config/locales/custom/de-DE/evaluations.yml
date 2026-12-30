@@ -51,6 +51,36 @@ de:
           regenerate_phase_confirm: >
             Möchten Sie diese Phase wirklich neu generieren? Die bestehende
             Auswertung dieser Phase wird überschrieben.
+          ai_notices:
+            refresh_failed_title: Die letzte KI-Analyse ist fehlgeschlagen
+            refresh_failed_text: >
+              Zusammenfassung, Tonalität und Themengruppen wurden nicht
+              aktualisiert, Sie sehen den vorherigen Stand. Bitte generieren
+              Sie die KI-Analyse neu.
+            clustering_failed_title: Ein Teil der KI-Analyse ist fehlgeschlagen
+            clustering_failed_text: >
+              Nicht aktualisiert: %{sections}. Gab es dazu schon ein Ergebnis,
+              sehen Sie den vorherigen Stand. Bitte generieren Sie die
+              KI-Analyse neu.
+            shortened_title: Lange Texte wurden gekürzt
+            shortened_text:
+              one: >
+                Alle Beiträge zusammen sind zu lang für die KI-Analyse. Von
+                einem Beitrag wurden nur die ersten %{limit} Zeichen
+                berücksichtigt.
+              other: >
+                Alle Beiträge zusammen sind zu lang für die KI-Analyse. Von
+                %{count} Beiträgen wurden nur jeweils die ersten %{limit}
+                Zeichen berücksichtigt.
+            shortened_comments_text:
+              one: >
+                Alle Kommentare zusammen sind zu lang für die KI-Analyse. Von
+                einem Kommentar wurden nur die ersten %{limit} Zeichen
+                berücksichtigt.
+              other: >
+                Alle Kommentare zusammen sind zu lang für die KI-Analyse. Von
+                %{count} Kommentaren wurden nur jeweils die ersten %{limit}
+                Zeichen berücksichtigt.
           phase_download_pdf_button: PDF-Report erstellen
           download_csv_file: CSV-Datei herunterladen
           download_stats_pdf_button: Statistik-PDF exportieren…
@@ -163,6 +193,7 @@ de:
               crosstabs: Kreuztabellen
               rounds: Rundenvergleich
               open_answer_themes: Themen aus Freitexten
+              themes: Themen in den Beiträgen
             section_descriptions:
               kpis: Wichtigste Kennzahlen der Phase — Teilnehmende, Vorschläge, Stimmen, Unterstützungen.
               key_metrics: Detaillierte Aufschlüsselung der Teilnahmewerte je Metrik.
@@ -187,6 +218,7 @@ de:
               crosstabs: Antworten einer Frage, aufgeteilt nach einem Merkmal.
               rounds: Veränderung gegenüber früheren Runden bei wörtlich gleich gestellten Fragen.
               open_answer_themes: KI-Themen und Tonalität der Freitexte.
+              themes: Freigegebene Themen der Aussagen mit Anzahl und Zusammenfassung.
           votes_label: Stimmen
           map_points:
             pin_count:

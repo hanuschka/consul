@@ -5,6 +5,7 @@ class AiAnalytics::SemanticClustering < ApplicationService
     @projekt_phase = projekt_phase
   end
 
+  # The checked topics, [] without contributions, nil when the call failed.
   def call
     resources = AiAnalytics::ClusteringCore.get_resources(projekt_phase)
     return [] if resources.empty?
@@ -50,10 +51,10 @@ class AiAnalytics::SemanticClustering < ApplicationService
           .with_instructions(Ai::EvaluationContext.prepend_to(system_instructions, projekt_phase))
           .ask(user_prompt)
 
-      ::Ai::StructuredOutput.content_of(response)["topics"]
+      AiAnalytics::ClusteringCore.checked_topics(::Ai::StructuredOutput.content_of(response), resources)
     rescue StandardError => e
       Rails.logger.error("SemanticClustering error: #{e.message}")
-      []
+      nil
     end
 
     def fetch_prompt

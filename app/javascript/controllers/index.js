@@ -205,6 +205,9 @@ application.register("shared--visibility-toggle", SharedVisibilityToggleControll
 import AdmColumnSelectorController from "./adm/column_selector_controller"
 application.register("adm-column-selector", AdmColumnSelectorController)
 
+import AdmTableModeController from "./adm/table_mode_controller"
+application.register("adm-table-mode", AdmTableModeController)
+
 import AdmListStateController from "./adm/list_state_controller"
 application.register("adm-list-state", AdmListStateController)
 

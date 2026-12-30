@@ -432,6 +432,27 @@ mails:
         specs:
           sent: spec/services/notification_services/new_comment_notifier_spec.rb
           not_sent: spec/requests/comment_staff_emails_spec.rb
+  "NotificationServiceMailer#new_formular_answer":
+    block: project_notifications
+    summary: Staff learn that somebody submitted the form of a form phase.
+    status: active
+    sites:
+      - file: app/services/notification_services/new_formular_answer_notifier.rb
+        unit: NotificationServices::NewFormularAnswerNotifier
+        callers:
+          app/controllers/custom/formular_answers_controller.rb: spec/requests/formular_answer_emails_spec.rb
+        trigger: Somebody submits a form in a form phase and the answers are saved.
+        recipient: >-
+          Administrators, moderators and the projekt managers of the projekt who may get notifications, each
+          only with "email on new form entry" switched on.
+        condition: >-
+          Never the person who submitted the form, only users with a confirmed account, each user once. Not
+          when the answers are not saved. The email names projekt, phase and time and links to the entries in
+          /adm, it never contains the answers.
+        timing: immediate
+        specs:
+          sent: spec/services/notification_services/new_formular_answer_notifier_spec.rb
+          not_sent: spec/services/notification_services/new_formular_answer_notifier_spec.rb
   "NotificationServiceMailer#new_poll":
     block: project_notifications
     summary: Subscribers of a projekt learn about a poll.
@@ -1014,16 +1035,17 @@ mails:
     sites:
       - file: app/models/budget.rb
         trigger: >-
-          The nightly job finds a budget whose stored phase is still the support phase while the valuation
-          phase has become current; it moves the budget on and makes the preselection.
+          The hourly job finds a budget whose stored phase is still the support phase while the valuation
+          phase has become current (or ended within the last day); it moves the budget on and makes the preselection.
         recipient: >-
           The author of every feasible budget proposal of the budget (feasible or feasible with changes)
-          that is not among the "max preselected" proposals with the most votes.
+          with a finished criteria check that has fewer votes than the last of the "max preselected"
+          places.
         condition: >-
           Only when the budget has a preselection limit above 0, only once per budget (the job runs when
           the stored phase changes from support to valuation, so a budget whose support phase is switched
-          off never gets it), never for unfeasible or undecided proposals. It does not wait for the
-          valuation to be finished. Not delivered to guests (placeholder address).
+          off never gets it), never for unfeasible or undecided proposals and never while the criteria
+          check of the proposal is not finished. Not delivered to guests (placeholder address).
         timing: scheduled
         schedule: ["rake budgets:process_preselected_investments"]
         specs:
@@ -1036,16 +1058,17 @@ mails:
     sites:
       - file: app/models/budget.rb
         trigger: >-
-          The nightly job finds a budget whose stored phase is still the support phase while the valuation
-          phase has become current; it moves the budget on and makes the preselection.
+          The hourly job finds a budget whose stored phase is still the support phase while the valuation
+          phase has become current (or ended within the last day); it moves the budget on and makes the preselection.
         recipient: >-
           The author of each of the "max preselected" feasible budget proposals (feasible or feasible with
-          changes) with the most votes.
+          changes) with a finished criteria check and the most votes, and of every proposal tied with the
+          last of these places, even above the limit.
         condition: >-
           Only when the budget has a preselection limit above 0, only once per budget (the job runs when
           the stored phase changes from support to valuation, so a budget whose support phase is switched
-          off never gets it), never for unfeasible or undecided proposals. It does not wait for the
-          valuation to be finished. Not delivered to guests (placeholder address).
+          off never gets it), never for unfeasible or undecided proposals and never while the criteria
+          check of the proposal is not finished. Not delivered to guests (placeholder address).
         timing: scheduled
         schedule: ["rake budgets:process_preselected_investments"]
         specs:
@@ -1080,20 +1103,21 @@ mails:
           sent:
           not_sent:
       - file: app/models/custom/budget/investment.rb
-        # also sent by the nightly job for emails that were held back; one site cannot carry both timings
+        # also sent by the hourly job for emails that were held back; one site cannot carry both timings
         schedule: ["rake budgets:send_deferred_selection_emails"]
         trigger: >-
           Staff save the selection editor of a budget proposal in /adm as "selected" (administrators and
           projekt managers who may manage the projekt), or an API client with admin access updates the
           budget proposal with selected. When the budget has an enabled price phase that has not started
-          yet, the email is held back and the nightly job sends it once the price phase is current.
+          yet, the email is held back and the hourly job sends it once the price phase is current.
         recipient: The author of the budget proposal.
         condition: >-
           Only for feasible budget proposals (feasible or feasible with changes; for others the email stays
           pending and goes out at the next save once the proposal is feasible), only once per budget
-          proposal (a later change of the selection sends nothing), never once the voting has ended
-          (reviewing ballots or finished; an email held back until then is dropped). Held back while the
-          budget has an enabled price phase that has not started. Not delivered to guests (placeholder
+          proposal, unless a rejection (not preselected or not selected) went out in between, never once
+          the voting has ended (reviewing ballots or finished; an email held back until then is dropped).
+          Held back while the criteria check is not finished or the budget has an enabled price phase that
+          has not started. Not delivered to guests (placeholder
           address).
         timing: immediate
         specs:
@@ -1174,22 +1198,25 @@ mails:
           sent:
           not_sent:
       - file: app/models/custom/budget/investment.rb
-        # also sent by the nightly job for emails that were held back; one site cannot carry both timings
-        schedule: ["rake budgets:send_deferred_selection_emails"]
+        # also sent by the hourly and the nightly job; one site cannot carry both timings
+        schedule: ["rake budgets:send_deferred_selection_emails", "rake budgets:send_unselected_emails"]
         trigger: >-
           Staff save the selection editor of a budget proposal in /adm as "not selected" (administrators and
           projekt managers who may manage the projekt), also for a proposal that was never selected, or an
-          API client with admin access updates the budget proposal with selected false. When the budget has
-          an enabled price phase that has not started yet, the email is held back and the nightly job sends
-          it once the price phase is current.
+          API client with admin access updates the budget proposal with selected false. While the price
+          phase or, without an enabled one, the voting has not started yet, the email is held back and the
+          hourly job sends it once that phase is current. The first hourly job after the start of the price
+          phase or the voting also sends it for proposals nobody saved, provided that at least one
+          proposal of the budget is selected; the nightly job does the same throughout the first week.
         recipient: The author of the budget proposal.
         condition: >-
           Only for feasible budget proposals (feasible or feasible with changes; for others the email stays
           pending and goes out at the next save once the proposal is feasible), only once per budget
-          proposal (a later change of the selection sends nothing), never once the voting has ended
-          (reviewing ballots or finished; an email held back until then is dropped). Held back while the
-          budget has an enabled price phase that has not started. Not delivered to guests (placeholder
-          address).
+          proposal (a later change of the selection sends nothing), never when its author was already told
+          that it is not preselected, never once the voting has ended (reviewing ballots or finished; an
+          email held back until then is dropped). Held back while the criteria check is not finished. Not
+          held back when the budget has neither an enabled price phase nor an enabled voting phase. Not delivered to guests
+          (placeholder address).
         timing: immediate
         specs:
           sent: spec/requests/adm/budget_investment_selection_spec.rb
@@ -1203,13 +1230,25 @@ mails:
         trigger: >-
           Staff tick a valuator in the people tab of a budget proposal in /adm (administrators and projekt
           managers who may manage the projekt) and save; the old /admin people form does the same.
-          Assigning a valuator group creates no assignment and sends nothing.
         recipient: The newly ticked valuator.
         condition: >-
           Only for valuators newly assigned to this budget proposal: saving an assigned valuator again sends
-          nothing, removing one sends nothing, removing and ticking again sends again. Members of an
-          assigned valuator group get nothing. No check of a confirmed account; not delivered to a
-          placeholder address.
+          nothing, removing one sends nothing, removing and ticking again sends again. Nothing for a
+          valuator whose group is already assigned to the proposal. No check of a confirmed account; not
+          delivered to a placeholder address.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/budget_investment_valuator_assignment_emails_spec.rb
+          not_sent: spec/requests/adm/budget_investment_valuator_assignment_emails_spec.rb
+      - file: app/models/budget/valuator_group_assignment.rb
+        trigger: >-
+          Staff tick a valuator group in the people tab of a budget proposal in /adm (administrators and
+          projekt managers who may manage the projekt) and save; the old /admin people form does the same.
+        recipient: Every member of the newly ticked valuator group.
+        condition: >-
+          Only for groups newly assigned to this budget proposal. Nothing for members who are already
+          assigned individually, and nothing for valuators who join the group later. No check of a confirmed
+          account; not delivered to a placeholder address.
         timing: immediate
         specs:
           sent: spec/requests/adm/budget_investment_valuator_assignment_emails_spec.rb
@@ -2335,7 +2374,8 @@ references:
   app/models/custom/projekt_phase/event_phase.rb: >-
     Names NotificationServiceMailer#new_projekt_event as the email template editable for this phase type.
   app/models/custom/projekt_phase/formular_phase.rb: >-
-    Names Mailer#formular_answer_created as the email template editable for this phase type.
+    Names Mailer#formular_answer_created and NotificationServiceMailer#new_formular_answer as the email
+    templates editable for this phase type.
   app/models/custom/projekt_phase/livestream_phase.rb: >-
     Names NotificationServiceMailer#new_projekt_livestream as the email template editable for this phase type.
   app/models/custom/projekt_phase/milestone_phase.rb: >-
@@ -2425,21 +2465,31 @@ scheduled_jobs:
       - "Mailer#budget_investment_preselected"
       - "Mailer#budget_investment_not_preselected"
     note: >-
-      Daily 1:00. For each budget still cached in phase "selecting" whose current phase is "valuating" and
-      that has a maximum of preselected proposals of 1 or more (set in /adm), marks the top feasible proposals
-      by votes and mails every feasible proposal's author preselected or not preselected
-      (app/models/budget.rb 71-79, 273-290).
+      Every hour on the hour. For each budget still cached in phase "selecting" whose current phase is
+      "valuating" (or whose valuation ended within the last day) and that has a maximum of preselected proposals of 1 or more (set in /adm), marks the top feasible proposals
+      with a finished criteria check by votes, ties with the last place included, and mails the authors of
+      all these proposals preselected or not preselected (Budget#update_preselected_investments).
   "rake budgets:send_deferred_selection_emails":
     sends_email: true
     mails:
       - "Mailer#budget_investment_selected"
       - "Mailer#budget_investment_unselected"
     note: >-
-      Daily 1:00. Sends the selection mails that were held back until the budget's price phase made the
-      selection public (app/models/custom/budget.rb 26-33, custom/budget/investment.rb 127-137).
+      Every hour at 10 past. Sends the selection mails that were held back until the price phase or the voting began
+      (Budget.send_deferred_selection_emails), and the "not selected" mail for proposals nobody saved where
+      one of these phases began within the last hour (Budget.send_unselected_emails).
+  "rake budgets:send_unselected_emails":
+    sends_email: true
+    mails:
+      - "Mailer#budget_investment_unselected"
+    note: >-
+      Daily 1:30. Sends the "not selected" mail for proposals nobody saved in the first week of the price
+      phase and of the voting (Budget.send_unselected_emails).
   "rake budgets:update_cached_current_phase":
     sends_email: false
-    note: Daily 2:00; writes the current phase kind into the budget's phase column with update_column.
+    note: >-
+      Every hour at 20 past; writes the current phase kind into the budget's phase column with
+      update_column. Leaves out a budget whose preselection is still due.
   "rake deficiency_reports:archive_closed":
     sends_email: false
     note: Daily 3:30; archives Anliegen closed for over 7 days with update_all, no callbacks.

@@ -3,8 +3,6 @@ class Offer < ApplicationRecord
   include Imageable
   include SectionTrackable
 
-  REQUIRED_CATEGORY_KINDS = %w[offer_type social_area].freeze
-
   translates :title, touch: true
   translates :short_description, touch: true
   translates :times, touch: true
@@ -73,6 +71,13 @@ class Offer < ApplicationRecord
     published.or(where(provider_id: Offer::Provider.for_user(user).select(:id)))
   end
 
+  # The offers an account answers for: those of its providers and those it created itself.
+  def self.own_for(user)
+    return none if user.blank?
+
+    where(provider_id: Offer::Provider.for_user(user).select(:id)).or(where(author_id: user.id))
+  end
+
   def suspended?
     suspended_at.present?
   end
@@ -113,8 +118,13 @@ class Offer < ApplicationRecord
     update_column(:suspended_at, nil)
   end
 
-  def categories_of(kind)
-    categories.select { |category| category.kind == kind.to_s }
+  def categories_of(group_or_key)
+    if group_or_key.is_a?(Offer::CategoryGroup)
+      categories.select { |category| category.offer_category_group_id == group_or_key.id }
+    else
+      group_id = Offer::CategoryGroup.where(key: group_or_key.to_s).pick(:id)
+      categories.select { |category| category.offer_category_group_id == group_id }
+    end
   end
 
   def section_tracking_section
@@ -125,7 +135,7 @@ class Offer < ApplicationRecord
     {
       provider&.name => "B",
       address => "C"
-    }.merge!(searchable_globalized_values)
+    }.merge!(searchable_category_values).merge!(searchable_globalized_values)
   end
 
   def searchable_translations_definitions
@@ -140,6 +150,20 @@ class Offer < ApplicationRecord
 
   def section_tracking_user
     author
+  end
+
+  def searchable_category_values
+    Offer::Category.joins(:category_assignments)
+                   .where(offer_category_assignments: { offer_id: id })
+                   .includes(:translations)
+                   .each_with_object({}) do |category, values|
+      category_search_locales(category).each do |locale|
+        Globalize.with_locale(locale) do
+          values[category.name] = "A"
+          values[category.keywords] = "A"
+        end
+      end
+    end
   end
 
   private
@@ -158,6 +182,12 @@ class Offer < ApplicationRecord
       log_section_activity("updated", metadata: { "changed_fields" => changed }) if changed.any?
     end
 
+    def category_search_locales(category)
+      return category.translations.map(&:locale) unless MachineTranslation.enabled?
+
+      [MachineTranslation.authored_locale(category)].compact
+    end
+
     def forget_place
       self.address = nil
       return if map_location.blank?
@@ -172,11 +202,12 @@ class Offer < ApplicationRecord
     end
 
     def required_categories_present
-      selected_kinds = category_assignments.reject(&:marked_for_destruction?).map { |a| a.category&.kind }
+      selected_categories = category_assignments.reject(&:marked_for_destruction?).filter_map(&:category)
+      selected_group_ids = selected_categories.map(&:offer_category_group_id)
 
-      (REQUIRED_CATEGORY_KINDS - selected_kinds).each do |kind|
-        errors.add(:base, I18n.t("activerecord.errors.models.offer.category_required",
-                                 category: I18n.t("activerecord.attributes.offer/category.kinds.#{kind}")))
+      missing = Offer::CategoryGroup.required.active.where.not(id: selected_group_ids).includes(:translations)
+      missing.to_a.each do |group|
+        errors.add(:base, I18n.t("activerecord.errors.models.offer.category_required", category: group.name))
       end
     end
 end

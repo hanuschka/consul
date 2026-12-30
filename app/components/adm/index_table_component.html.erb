@@ -20,6 +20,18 @@
             <div data-adm-column-selector-target="list"></div>
           </div>
         </div>
+
+        <%# Both labels are always there, the stylesheet shows the one that fits the current mode. %>
+        <button type="button" class="adm-table-mode-toggle" data-controller="adm-table-mode" data-action="adm-table-mode#toggle">
+          <span class="adm-table-mode-toggle__start" title="<%= t(".table_mode_hint") %>">
+            <span class="material-symbols-outlined" aria-hidden="true">open_in_full</span>
+            <%= t(".table_mode_start") %>
+          </span>
+          <span class="adm-table-mode-toggle__end">
+            <span class="material-symbols-outlined" aria-hidden="true">close_fullscreen</span>
+            <%= t(".table_mode_end") %>
+          </span>
+        </button>
       <% end %>
 
       <%= render pills_component %>
@@ -61,7 +73,7 @@
 
   <% if show_pagination? %>
     <div class="my-5">
-      <%== pagy_nav(pagy) %>
+      <%== pagy.series_nav %>
     </div>
   <% end %>
 

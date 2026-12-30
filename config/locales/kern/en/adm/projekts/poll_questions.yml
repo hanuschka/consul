@@ -92,6 +92,9 @@ en:
             The contextualized copies were not updated automatically because this poll already has
             votes. While real votes exist, the contextualized questions can no longer be updated
             automatically.
+          test_votes_discarded: >
+            The contextualized questions were rebuilt. The test votes already cast on them were
+            discarded.
         form:
           bundle_title: Topic bundle
           title_placeholder: "e.g. Which measure do you support?"

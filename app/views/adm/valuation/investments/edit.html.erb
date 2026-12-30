@@ -9,14 +9,22 @@
   ]
 ) %>
 
-<div class="kern-container">
-  <div class="my-5">
-    <%= render "investment_details", investment: @investment %>
+<div class="kern-container mb-5">
+  <div class="adm-detail-action-row d-flex align-items-center flex-wrap gap-2 mb-4">
+    <%= kern_link_button(budget_investment_path(@investment.budget, @investment),
+          text: t("adm.projekts.budget_investments.show.view_on_website"), icon: "open_in_new", style: :secondary,
+          target: "_blank", rel: "noopener", data: { turbo: false }) %>
   </div>
 
-  <hr class="kern-divider" />
+  <%= render "investment_details", investment: @investment %>
 
-  <div class="my-5">
+  <section class="adm-detail-section">
     <%= render "valuation_form", investment: @investment %>
-  </div>
+  </section>
+
+  <% if @investment.budget.valuating? || @investment.review_result.present? %>
+    <section class="adm-detail-section">
+      <%= render "review_result_form", investment: @investment %>
+    </section>
+  <% end %>
 </div>

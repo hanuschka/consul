@@ -50,7 +50,7 @@
               empty_state: { title: t(".assignments_empty"), icon: "devices" }
             ) do |c| %>
           <% c.with_header_row do %>
-            <th scope="col" class="kern-table__header"><%= t(".assignment_table.serial") %></th>
+            <th scope="col" class="kern-table__header adm-table-cell--row-name"><%= t(".assignment_table.serial") %></th>
             <th scope="col" class="kern-table__header" data-field="window"><%= t(".assignment_table.window") %></th>
             <th scope="col" class="kern-table__header" data-field="last_synced_at"><%= t(".assignment_table.last_synced_at") %></th>
             <th scope="col" class="kern-table__header" data-field="battery"><%= t(".assignment_table.battery") %></th>
@@ -72,7 +72,7 @@
               <% last_synced_at = mitmachbox_time(assignment.dig("device", "last_synced_at")) %>
               <% device_status = assignment.dig("device", "status").to_s %>
               <tr class="kern-table__row" data-mitmachbox-assignment>
-                <th scope="row" class="kern-table__header">
+                <th scope="row" class="kern-table__header adm-table-cell--row-name">
                   <%= link_to assignment.dig("device", "serial"), adm_projekts_phase_mitmachbox_box_path(@projekt_phase, assignment["id"]),
                               data: { turbo_frame: "_top" } %>
                 </th>

@@ -12,6 +12,7 @@ class Api::Configuration::LandingPagesController < Api::Configuration::BaseContr
     ),
     "landing_show_in_top_nav" => BOOLEAN_DEFINITION,
     "landing_hide_title_and_subtitle" => BOOLEAN_DEFINITION,
+    "landing_header_title_large" => BOOLEAN_DEFINITION,
     "landing_site_logo_follow_to_landing_page" => BOOLEAN_DEFINITION,
     "landing_navigation_link_color" => COLOR_DEFINITION,
     "landing_navigation_over_header" => TypedValueParser::Definition.new(
@@ -227,6 +228,7 @@ class Api::Configuration::LandingPagesController < Api::Configuration::BaseContr
         landing_nav_position: landing_page.landing_nav_position,
         landing_show_in_top_nav: landing_page.landing_show_in_top_nav,
         landing_hide_title_and_subtitle: landing_page.landing_hide_title_and_subtitle,
+        landing_header_title_large: landing_page.landing_header_title_large,
         landing_site_logo_follow_to_landing_page: landing_page.landing_site_logo_follow_to_landing_page,
         landing_navigation_link_color: landing_page.landing_navigation_link_color,
         landing_navigation_over_header: landing_page.landing_navigation_over_header,

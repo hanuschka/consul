@@ -1,4 +1,5 @@
 <%= render Adm::AttributeEditorComponent.new(projekt_phase.settings.find_by!(key: "feature.resource.users_can_create_investment_proposals"), :value, :boolean) %>
+<%= render Adm::AttributeEditorComponent.new(projekt_phase.settings.find_by!(key: "feature.resource.authors_can_edit_during_review"), :value, :boolean) %>
 <%= render Adm::AttributeEditorComponent.new(projekt_phase.settings.find_by!(key: "feature.resource.show_report_button_in_sidebar"), :value, :boolean) %>
 <%= render Adm::AttributeEditorComponent.new(projekt_phase.settings.find_by!(key: "feature.resource.show_follow_button_in_sidebar"), :value, :boolean) %>
 <%= render Adm::AttributeEditorComponent.new(projekt_phase.settings.find_by!(key: "feature.resource.show_community_button_in_sidebar"), :value, :boolean) %>
@@ -9,6 +10,7 @@
 <%= render Adm::AttributeEditorComponent.new(projekt_phase.settings.find_by!(key: "feature.resource.conditional_voting"), :value, :boolean) %>
 <%= render Adm::AttributeEditorComponent.new(projekt_phase.settings.find_by!(key: "feature.resource.show_video_as_link"), :value, :boolean) %>
 <%= render Adm::AttributeEditorComponent.new(projekt_phase.settings.find_by!(key: "feature.resource.hide_ballots_count"), :value, :boolean) %>
+<%= render Adm::AttributeEditorComponent.new(projekt_phase.settings.find_by!(key: "feature.resource.show_ballot_finish_button"), :value, :boolean) %>
 <%= render Adm::AttributeEditorComponent.new(projekt_phase.settings.find_by!(key: "feature.resource.hide_comments_count_order"), :value, :boolean) %>
 
 <%= render Adm::AttributeEditorComponent.new(projekt_phase.settings.find_by!(key: "option.resource.max_supports_per_user"), :value, :string) %>

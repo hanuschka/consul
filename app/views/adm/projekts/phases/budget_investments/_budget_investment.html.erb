@@ -53,6 +53,9 @@
     <% valuators = [investment.assigned_valuation_groups, investment.assigned_valuators].compact.presence %>
     <%= valuators ? valuators.join(", ") : "" %>
   </td>
+  <% budget.assignment_fields.each do |field| %>
+    <td class="kern-table__cell" data-field="assignment_field_<%= field.id %>"><%= investment.assigned_value(field)&.name %></td>
+  <% end %>
   <td class="kern-table__cell">
     <% investment_policy = Adm::Projekts::BudgetPolicy.new(current_user, investment) %>
     <%= render Kern::Table::ActionsComponent.new do |actions| %>

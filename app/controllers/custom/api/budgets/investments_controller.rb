@@ -121,6 +121,7 @@ class Api::Budgets::InvestmentsController < Api::BaseController
         :feasibility,
         :unfeasibility_explanation,
         :valuator_explanation,
+        :review_result,
         :valuation_finished,
         :selected,
         :visible_to_valuators,
@@ -209,15 +210,8 @@ class Api::Budgets::InvestmentsController < Api::BaseController
       budget_investments = budget_investments.by_group(params[:group_id])
     end
 
-    case params[:feasibility]
-    when "feasible"
-      budget_investments = budget_investments.feasible
-    when "feasible_with_changes"
-      budget_investments = budget_investments.feasible_with_changes
-    when "unfeasible"
-      budget_investments = budget_investments.unfeasible
-    when "undecided"
-      budget_investments = budget_investments.undecided
+    if params[:feasibility].in?(%w[feasible feasible_with_changes unfeasible undecided])
+      budget_investments = filter_by_feasibility(budget_investments, params[:feasibility])
     end
 
     if params[:selected].present?
@@ -248,6 +242,15 @@ class Api::Budgets::InvestmentsController < Api::BaseController
     else
       budget_investments.reorder(id: :desc)
     end
+  end
+
+  # Clients without admin rights filter by the result they can read.
+  def filter_by_feasibility(budget_investments, result)
+    return budget_investments.public_send(result) if current_client.admin?
+    return budget_investments.without_public_feasibility if result == "undecided"
+
+    values = result == "feasible" ? Budget::Investment::FEASIBLE_VALUES : result
+    budget_investments.with_public_feasibility(values)
   end
 
   def filter_by_selected(budget_investments, selected)

@@ -11,6 +11,7 @@ class ProposalsController
   include HiddenSDGFilters
   include OnBehalfOfAccountLinking
   include SimilarContributionsCheck
+  include PhaseSubmissionGuard
 
   MAP_PINS_LAZY_LOAD_THRESHOLD = 50
 
@@ -147,6 +148,9 @@ class ProposalsController
   end
 
   def update
+    refused_phase = refused_phase_change(resource, proposal_params[:projekt_phase_id])
+    return respond_with_refused_submission(refused_phase) if refused_phase
+
     if resource.update(proposal_params)
       NotificationServices::NewProposalNotifier.new(resource.id).call if resource.published?
       redirect_to resource, notice: t("custom.user_resources.sheet.edit.saved")
@@ -159,6 +163,8 @@ class ProposalsController
   def create
     @proposal = Proposal.new(proposal_params.merge(author: current_user))
     @projekt_phase = @proposal.projekt_phase
+    return respond_with_refused_submission(@projekt_phase) if submission_refused?(@projekt_phase)
+
     @proposal.admin_accepted = false if @projekt_phase.feature?("general.require_admin_acceptance")
 
     if @proposal.invalid? || !link_on_behalf_of_account(@proposal)
@@ -195,6 +201,10 @@ class ProposalsController
   end
 
   def publish_draft
+    if submission_refused?(@proposal.projekt_phase)
+      return respond_with_refused_submission(@proposal.projekt_phase)
+    end
+
     if ai_drafted?(@proposal)
       return redirect_to_ai_flow(generate_proposal_edit_draft_path(@proposal))
     end

@@ -1,0 +1,13 @@
+<%# Full keys: inside the block of a layout a relative key belongs to the layout. %>
+<% scope = "adm.projekts.evaluation_statements.downloads" %>
+<%= render layout: "adm/projekts/projekts/evaluation/export_dropdown", locals: { title: t("#{scope}.title") } do %>
+  <% %w[pdf docx odt csv].each do |file_format| %>
+    <%= link_to(
+      download_adm_projekts_phase_evaluation_statements_path(@projekt_phase, format: file_format),
+      data: { turbo: false }
+    ) do %>
+      <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">download</span>
+      <%= t("#{scope}.#{file_format}") %>
+    <% end %>
+  <% end %>
+<% end %>

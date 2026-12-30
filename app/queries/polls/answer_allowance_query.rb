@@ -48,7 +48,7 @@ class Polls::AnswerAllowanceQuery < ApplicationQuery
     @question = question
     @user = user
     @title = title
-    @weight = weight.to_i
+    @weight = Integer(weight.to_s, 10, exception: false)
     @recorded_answers = recorded_answers
     @row = row
   end
@@ -56,7 +56,7 @@ class Polls::AnswerAllowanceQuery < ApplicationQuery
   def call
     return false if @user.blank?
     return false if @question.map_points?
-    return remaining_weight >= @weight if weighted?
+    return weight_available? if weighted?
     return matrix_row_allowed? if @question.matrix_question?
 
     return true if !@question.multiple?
@@ -80,6 +80,12 @@ class Polls::AnswerAllowanceQuery < ApplicationQuery
     # #multiple_with_weight? on a question raises rather than answering false.
     def weighted?
       @question.votation_type&.multiple_with_weight?
+    end
+
+    # The weight comes from the request as it was sent. Anything but a whole number is
+    # refused rather than read as zero, which would take the points already given.
+    def weight_available?
+      @weight.present? && @weight.between?(0, remaining_weight)
     end
 
     def recorded_answers

@@ -1,10 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Assigning reviewers in the list of budget proposals: keeps the ticked proposals while staff move
+// Changing proposals in the list of budget proposals: keeps the ticked proposals while staff move
 // through the pages of the list, and shows the form of one row or of the selection in a dialog.
 export default class extends Controller {
   static targets = ["box", "pageBox", "bar", "count", "all", "dialog", "form"]
-  static values = { url: String, countText: String, allText: String }
+  static values = { countText: String, allText: String }
 
   initialize() {
     this.selected = new Set()
@@ -68,22 +68,29 @@ export default class extends Controller {
     }
   }
 
-  assign() {
-    const params = new URLSearchParams(this.allSelected ? this.allQuery : "")
+  // The button says which form the selection is for.
+  editSelection({ params: { url } }) {
+    const query = new URLSearchParams(this.allSelected ? this.allQuery : "")
 
     if (this.allSelected) {
-      params.set("all", "1")
+      query.set("all", "1")
     } else {
-      params.set("investment_ids", [...this.selected].join(","))
+      query.set("investment_ids", [...this.selected].join(","))
     }
-    params.set("shown_ids", this.boxTargets.map((box) => box.value).join(","))
+    query.set("shown_ids", this.boxTargets.map((box) => box.value).join(","))
 
     this.bulk = true
-    this.formTarget.src = `${this.urlValue}?${params}`
+    this.formTarget.src = `${url}?${query}`
   }
 
   show() {
     if (!this.dialogTarget.open) this.dialogTarget.showModal()
+  }
+
+  // The editor puts its link and image panels at the end of the page, where an open dialog covers them.
+  moveEditorPanels() {
+    const panels = document.querySelector("body > .ck-body-wrapper")
+    if (panels && this.hasEditor) this.dialogTarget.append(panels)
   }
 
   submitted({ detail }) {
@@ -101,8 +108,9 @@ export default class extends Controller {
     this.dialogTarget.close()
   }
 
+  // A click beside the dialog must not throw away a text somebody is writing.
   backdrop({ target }) {
-    if (target === this.dialogTarget) this.close()
+    if (target === this.dialogTarget && !this.hasEditor) this.close()
   }
 
   // Emptied, so that the same row can be opened again and never shows an old state.
@@ -110,6 +118,10 @@ export default class extends Controller {
     this.bulk = false
     this.formTarget.removeAttribute("src")
     this.formTarget.replaceChildren()
+  }
+
+  get hasEditor() {
+    return this.formTarget.querySelector("[data-controller~='ckeditor']") !== null
   }
 
   get allSelected() {

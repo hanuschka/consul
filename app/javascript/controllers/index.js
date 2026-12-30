@@ -205,8 +205,8 @@ application.register("shared--visibility-toggle", SharedVisibilityToggleControll
 import AdmColumnSelectorController from "./adm/column_selector_controller"
 application.register("adm-column-selector", AdmColumnSelectorController)
 
-import AdmBudgetInvestmentsReviewersController from "./adm/budget_investments/reviewers_controller"
-application.register("adm--budget-investments--reviewers", AdmBudgetInvestmentsReviewersController)
+import AdmBudgetInvestmentsListEditingController from "./adm/budget_investments/list_editing_controller"
+application.register("adm--budget-investments--list-editing", AdmBudgetInvestmentsListEditingController)
 
 import AdmTableModeController from "./adm/table_mode_controller"
 application.register("adm-table-mode", AdmTableModeController)

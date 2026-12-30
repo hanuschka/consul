@@ -1,7 +1,7 @@
-<%= turbo_frame_tag "budget_reviewers_dialog" do %>
+<%= turbo_frame_tag "budget_list_dialog" do %>
   <%= form_with url: adm_projekts_phase_budget_investment_reviewers_path(@projekt_phase, @investment), method: :patch,
-        class: "adm-reviewers" do %>
-    <h2 id="budget-reviewers-dialog-title" class="kern-title kern-title--small mb-2">
+        class: "adm-list-form" do %>
+    <h2 id="budget-list-dialog-title" class="kern-title kern-title--small mb-2">
       <%= t("adm.projekts.budget_investments.people.title") %>
     </h2>
     <p class="kern-body mb-4"><%= @investment.title %></p>
@@ -11,8 +11,8 @@
     <% end %>
 
     <% if @administrators.any? %>
-      <div class="kern-form-input adm-reviewers__choices">
-        <%= label_tag :administrator_id, t("adm.projekts.budget_investments.people.administrator"), class: "kern-label adm-reviewers__legend" %>
+      <div class="kern-form-input adm-list-form__choices">
+        <%= label_tag :administrator_id, t("adm.projekts.budget_investments.people.administrator"), class: "kern-label adm-list-form__legend" %>
         <div class="kern-form-input__select-wrapper">
           <%= select_tag :administrator_id,
                 options_from_collection_for_select(@administrators, :id, :description_or_name, @investment.administrator_id),

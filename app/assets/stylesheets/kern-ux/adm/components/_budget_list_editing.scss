@@ -1,4 +1,4 @@
-// Assigning reviewers in the list of budget proposals: the row boxes, the names with their edit link,
+// Changing proposals in the list of budget proposals: the row boxes, the values with their edit link,
 // the bar for a selection and the dialog.
 
 .adm-table-select-cell {
@@ -34,7 +34,7 @@
   flex-shrink: 0;
   padding: 4px;
   border-radius: 4px;
-  color: var(--kern-color-action-default);
+  color: var(--kern-grey-600);
   text-decoration: none;
 
   .material-symbols-outlined {
@@ -48,6 +48,12 @@
   &:focus-visible {
     outline: 2px solid var(--kern-color-action-default);
   }
+}
+
+// Quiet until the row is in use, several columns carry the link.
+.kern-table__row:hover .adm-table-people__edit,
+.kern-table__row:focus-within .adm-table-people__edit {
+  color: var(--kern-color-action-default);
 }
 
 .adm-selection-bar {
@@ -80,9 +86,13 @@
     }
   }
 
-  .kern-btn {
-    margin-left: auto;
-  }
+}
+
+.adm-selection-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
 }
 
 .adm-selection-bar__count {
@@ -90,7 +100,7 @@
   font-weight: 600;
 }
 
-dialog.adm-reviewers-dialog {
+dialog.adm-list-dialog {
   width: min(40rem, calc(100vw - 2rem));
   max-height: calc(100vh - 2rem);
   padding: 0;
@@ -104,24 +114,24 @@ dialog.adm-reviewers-dialog {
 }
 
 // The padding sits in here, so that a click on the dialog itself is a click on the backdrop.
-.adm-reviewers {
+.adm-list-form {
   padding: 24px;
 }
 
-.adm-reviewers__choices {
+.adm-list-form__choices {
   margin-bottom: 24px;
 }
 
-.adm-reviewers__legend {
+.adm-list-form__legend {
   margin-bottom: 8px;
   font-weight: 600;
 }
 
-.adm-reviewers__filter {
+.adm-list-form__filter {
   margin-bottom: 8px;
 }
 
-.adm-reviewers__list {
+.adm-list-form__list {
   display: grid;
   align-self: stretch;
   width: 100%;
@@ -147,10 +157,34 @@ dialog.adm-reviewers-dialog {
   }
 }
 
-.adm-reviewers__actions {
+.adm-list-form__actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 24px;
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 24px -24px -24px;
+  padding: 16px 24px;
+  background-color: var(--kern-color-layout-background-default, #fff);
+  border-top: 1px solid var(--kern-color-layout-border);
+}
+
+// Low enough to keep the whole form in view, it grows with the text.
+.adm-list-form .ck.ck-editor__editable.ck-editor__editable_inline {
+  min-height: 140px;
+}
+
+.adm-list-form__fields {
+  display: grid;
+  gap: 16px 24px;
+
+  @media (min-width: 576px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.adm-list-form .kern-alert {
+  margin-bottom: 16px;
 }

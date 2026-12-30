@@ -1,0 +1,22 @@
+<%= tag.div data: {
+      controller: "shared--visibility-toggle",
+      "shared--visibility-toggle-show-for-value": (Budget::Investment::FEASIBILITIES - %w[undecided]).join(" ")
+    } do %>
+  <div
+    class="mb-3"
+    data-action="change->shared--visibility-toggle#toggle"
+    data-shared--visibility-toggle-target="source"
+  >
+    <%= f.collection_radio_buttons :feasibility,
+      Budget::Investment::FEASIBILITIES.map { |v| [v, t("adm.attribute_editor.budget/investment.feasibility_label_options.#{v}")] },
+      :first, :last, disabled: disabled %>
+  </div>
+
+  <div class="mb-3" data-shared--visibility-toggle-target="shown">
+    <%= f.rich_text_area :valuator_explanation, disabled: disabled %>
+  </div>
+
+  <div class="mb-3" data-shared--visibility-toggle-target="shown">
+    <%= f.check_box :valuation_finished, disabled: disabled %>
+  </div>
+<% end %>

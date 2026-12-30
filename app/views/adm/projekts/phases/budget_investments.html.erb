@@ -28,10 +28,9 @@
 
 <%= tag.div class: "kern-container mb-5",
       data: (can_assign ? {
-        controller: "adm--budget-investments--reviewers",
-        "adm--budget-investments--reviewers-url-value": new_adm_projekts_phase_budget_reviewers_path(@projekt_phase),
-        "adm--budget-investments--reviewers-count-text-value": t("adm.projekts.budget_reviewers.selected", count: "%{count}"),
-        "adm--budget-investments--reviewers-all-text-value": t("adm.projekts.budget_reviewers.select_all", count: "%{count}")
+        controller: "adm--budget-investments--list-editing",
+        "adm--budget-investments--list-editing-count-text-value": t("adm.projekts.budget_reviewers.selected", count: "%{count}"),
+        "adm--budget-investments--list-editing-all-text-value": t("adm.projekts.budget_reviewers.select_all", count: "%{count}")
       } : {}) do %>
   <% if @budget_tie %>
     <%= render "adm/projekts/phases/budget_investments/tie", tie: @budget_tie, projekt_phase: @projekt_phase, budget: @budget %>
@@ -100,9 +99,9 @@
       <% if can_assign %>
         <th scope="col" class="kern-table__header adm-table-select-cell">
           <input type="checkbox" class="adm-table-select" aria-label="<%= t("adm.projekts.budget_reviewers.select_page") %>"
-                 data-adm--budget-investments--reviewers-target="pageBox"
+                 data-adm--budget-investments--list-editing-target="pageBox"
                  data-total="<%= @pagy.count %>"
-                 data-action="adm--budget-investments--reviewers#togglePage">
+                 data-action="adm--budget-investments--list-editing#togglePage">
         </th>
       <% end %>
       <th scope="col" class="kern-table__header" data-field="id"><%= t(".table.id") %></th>
@@ -139,5 +138,5 @@
     <% end %>
   <% end %>
 
-  <%= render "adm/projekts/budget_reviewers/selection_bar" if can_assign %>
+  <%= render "adm/projekts/budget_reviewers/selection_bar", projekt_phase: @projekt_phase, fields: @assignment_fields if can_assign %>
 <% end %>

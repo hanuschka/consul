@@ -295,6 +295,7 @@ namespace :adm do
       end
       resources :budget_assignment_fields, except: %i[index show]
       resource :budget_reviewers, only: %i[new create]
+      resource :budget_field_values, only: %i[new create]
       resources :budgets, only: [:update] do
         member do
           put :calculate_winners
@@ -320,6 +321,7 @@ namespace :adm do
         resource :map_location, controller: "/adm/map_locations", only: [:update]
         resource :field_assignments, controller: "budget_field_assignments", only: [:update]
         resource :reviewers, controller: "budget_investment_reviewers", only: %i[edit update]
+        resource :values, controller: "budget_investment_values", only: %i[edit update]
         resources :milestones, controller: "milestones/budget_investments", except: %i[index show]
         resources :progress_bars, controller: "progress_bars/budget_investments", except: %i[index show]
         member do

@@ -58,6 +58,8 @@ module Consul
     config.action_view.button_to_generates_button_tag = false
     config.action_view.apply_stylesheet_media_default = true
 
+    config.action_view.remove_hidden_field_autocomplete = false
+
     # Keep inserting only the assigned columns, so database-side defaults apply
     config.active_record.partial_inserts = true
 

@@ -1,7 +1,7 @@
-<%= turbo_frame_tag "budget_reviewers_dialog" do %>
+<%= turbo_frame_tag "budget_list_dialog" do %>
   <%= form_with url: adm_projekts_phase_budget_reviewers_path(@projekt_phase), method: :post,
-        class: "adm-reviewers" do %>
-    <h2 id="budget-reviewers-dialog-title" class="kern-title kern-title--small mb-2"><%= t("adm.projekts.budget_reviewers.new.title") %></h2>
+        class: "adm-list-form" do %>
+    <h2 id="budget-list-dialog-title" class="kern-title kern-title--small mb-2"><%= t("adm.projekts.budget_reviewers.new.title") %></h2>
     <p class="kern-body mb-4"><%= t("adm.projekts.budget_reviewers.new.description", count: @investment_ids.size) %></p>
 
     <% if @error %>

@@ -1,7 +1,3 @@
-<%= link_to edit_adm_projekts_phase_budget_investment_reviewers_path(projekt_phase, investment),
-      class: "adm-table-people__edit",
-      title: t("adm.projekts.budget_reviewers.edit_link"),
-      aria: { label: t("adm.projekts.budget_reviewers.edit_link_for", title: investment.title), haspopup: "dialog" },
-      data: { turbo_frame: "budget_reviewers_dialog" } do %>
-  <span class="material-symbols-outlined" aria-hidden="true">edit</span>
-<% end %>
+<%= render "adm/projekts/budget_investment_values/edit_link",
+      url: edit_adm_projekts_phase_budget_investment_reviewers_path(projekt_phase, investment),
+      label: t("adm.projekts.budget_reviewers.edit_link"), title: investment.title %>

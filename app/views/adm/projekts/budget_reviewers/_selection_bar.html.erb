@@ -1,20 +1,30 @@
 <%# Appears as soon as a proposal is ticked. The dialog also hosts the form of a single row. %>
-<div class="adm-selection-bar" data-adm--budget-investments--reviewers-target="bar" hidden>
+<div class="adm-selection-bar" data-adm--budget-investments--list-editing-target="bar" hidden>
   <p class="adm-selection-bar__count" role="status">
-    <span data-adm--budget-investments--reviewers-target="count"></span>
+    <span data-adm--budget-investments--list-editing-target="count"></span>
   </p>
   <button type="button" class="adm-text-link" hidden
-          data-adm--budget-investments--reviewers-target="all"
-          data-action="adm--budget-investments--reviewers#selectAll"></button>
-  <button type="button" class="adm-text-link" data-action="adm--budget-investments--reviewers#clear">
+          data-adm--budget-investments--list-editing-target="all"
+          data-action="adm--budget-investments--list-editing#selectAll"></button>
+  <button type="button" class="adm-text-link" data-action="adm--budget-investments--list-editing#clear">
     <%= t("adm.projekts.budget_reviewers.clear") %>
   </button>
-  <%= kern_button text: t("adm.projekts.budget_reviewers.assign"), icon: "group_add",
-        aria: { haspopup: "dialog" }, data: { action: "adm--budget-investments--reviewers#assign" } %>
+  <div class="adm-selection-bar__actions">
+    <% if fields.any? %>
+      <%= kern_button text: t("adm.projekts.budget_field_values.edit"), icon: "sell", style: :secondary,
+            aria: { haspopup: "dialog" },
+            data: { action: "adm--budget-investments--list-editing#editSelection",
+                    "adm--budget-investments--list-editing-url-param": new_adm_projekts_phase_budget_field_values_path(projekt_phase) } %>
+    <% end %>
+    <%= kern_button text: t("adm.projekts.budget_reviewers.assign"), icon: "group_add",
+          aria: { haspopup: "dialog" },
+          data: { action: "adm--budget-investments--list-editing#editSelection",
+                  "adm--budget-investments--list-editing-url-param": new_adm_projekts_phase_budget_reviewers_path(projekt_phase) } %>
+  </div>
 </div>
 
-<dialog class="adm-reviewers-dialog" aria-labelledby="budget-reviewers-dialog-title"
-        data-adm--budget-investments--reviewers-target="dialog"
-        data-action="click->adm--budget-investments--reviewers#backdrop close->adm--budget-investments--reviewers#reset turbo:frame-load->adm--budget-investments--reviewers#show turbo:submit-end->adm--budget-investments--reviewers#submitted">
-  <%= turbo_frame_tag "budget_reviewers_dialog", data: { "adm--budget-investments--reviewers-target": "form" } %>
+<dialog class="adm-list-dialog" aria-labelledby="budget-list-dialog-title"
+        data-adm--budget-investments--list-editing-target="dialog"
+        data-action="click->adm--budget-investments--list-editing#backdrop close->adm--budget-investments--list-editing#reset focusin->adm--budget-investments--list-editing#moveEditorPanels turbo:frame-load->adm--budget-investments--list-editing#show turbo:submit-end->adm--budget-investments--list-editing#submitted">
+  <%= turbo_frame_tag "budget_list_dialog", data: { "adm--budget-investments--list-editing-target": "form" } %>
 </dialog>

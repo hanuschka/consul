@@ -11,7 +11,7 @@ describe "Assigning reviewers in the list of budget proposals", type: :request d
   let!(:first) { create(:budget_investment, heading: budget.heading, title: "Benches by the pond") }
   let!(:second) { create(:budget_investment, heading: budget.heading, title: "Trees in the yard") }
   let!(:third) { create(:budget_investment, heading: budget.heading, title: "Lights in the park") }
-  let(:frame) { { "Turbo-Frame" => "budget_reviewers_dialog" } }
+  let(:frame) { { "Turbo-Frame" => "budget_list_dialog" } }
 
   before do
     allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)
@@ -167,7 +167,8 @@ describe "Assigning reviewers in the list of budget proposals", type: :request d
 
       expect(page.css("tbody input.adm-table-select").pluck("value"))
         .to contain_exactly(first.id.to_s, second.id.to_s)
-      expect(page.css("a.adm-table-people__edit").size).to eq 4
+      expect(page.css("a.adm-table-people__edit[href*='/reviewers/']").size).to eq 4
+      expect(page.css("#budget_investment_#{third.id} a.adm-table-people__edit")).to be_empty
     end
 
     it "shows the names without boxes and links to staff who may only moderate" do
@@ -181,7 +182,7 @@ describe "Assigning reviewers in the list of budget proposals", type: :request d
 
       expect(response).to have_http_status(:ok)
       expect(page.css("#reviewers_budget_investment_#{first.id}").text).to include(anna.description_or_name)
-      expect(page.css("input.adm-table-select, a.adm-table-people__edit, dialog.adm-reviewers-dialog"))
+      expect(page.css("input.adm-table-select, a.adm-table-people__edit, dialog.adm-list-dialog"))
         .to be_empty
 
       assign_to(second, valuator_ids: [anna.id])

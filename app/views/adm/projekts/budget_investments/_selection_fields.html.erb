@@ -1,0 +1,5 @@
+<div class="mb-3">
+  <%= f.collection_radio_buttons :selected,
+    [[true, t("adm.projekts.budget_investments.administer.selected_true")], [false, t("adm.projekts.budget_investments.administer.selected_false")]],
+    :first, :last, disabled: disabled %>
+</div>

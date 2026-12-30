@@ -6,7 +6,6 @@ en:
         cancel: Cancel
         clear: Clear selection
         edit_link: Change reviewers and administrator
-        edit_link_for: "Change reviewers and administrator: %{title}"
         filter: Filter by name
         filter_no_matches: No name matches the filter.
         group_option: "%{name} (group)"
@@ -29,6 +28,35 @@ en:
             zero: The selected proposals were already assigned this way.
             one: One proposal was newly assigned.
             other: "%{count} proposals were newly assigned."
+      budget_field_values:
+        edit: Set assignment fields
+        new:
+          title: Set assignment fields
+          description:
+            one: "For one proposal. Fields set to “Do not change” keep their value."
+            other: "For %{count} proposals. Fields set to “Do not change” keep their value."
+          keep: Do not change
+          submit: Save
+        create:
+          no_proposals: The selected proposals no longer exist. Please select again.
+          no_values: Please choose at least one value.
+          success:
+            zero: The selected proposals already had these values.
+            one: One proposal was changed.
+            other: "%{count} proposals were changed."
+      budget_investment_values:
+        edit_link: "Change: %{name}"
+        edit:
+          title:
+            feasibility: Criteria and valuation
+            pricing: Price
+            selection: Admission to the final vote
+            field_assignments: Assignment fields
+          locked: This value cannot be changed in the current budget phase.
+          email_hint:
+            feasibility: "Once the valuation is finished, the result is published and the author receives one email about it."
+            feasibility_sent: The author has already received an email about the result. No further one is sent.
+            selection: "Saving can send an email to the author. It goes out as soon as the valuation is finished and the result of the selection may be announced."
       budget_investment_reviewers:
         edit:
           email_hint: Newly assigned reviewers receive an email.

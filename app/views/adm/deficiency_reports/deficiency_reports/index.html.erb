@@ -1,4 +1,5 @@
 <%= content_for :title, t(".title") %>
+<% turbo_page_requires_reload if turbo_frame_request_id == "administer__responsible" %>
 
 <%= render Adm::HeaderComponent.new(title: t(".title"), breadcrumbs: @breadcrumbs) do |header| %>
   <% header.with_hint do %>

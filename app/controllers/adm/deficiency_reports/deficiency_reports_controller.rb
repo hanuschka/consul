@@ -186,6 +186,10 @@ class Adm::DeficiencyReports::DeficiencyReportsController < Adm::DeficiencyRepor
       notify_new_officer(@deficiency_report)
       notify_author_about_status_change(@deficiency_report)
       update_status_change_date(@deficiency_report)
+
+      policy = Adm::DeficiencyReports::DeficiencyReportPolicy.new(current_user, @deficiency_report)
+      return redirect_after_handover(policy) unless policy.update?
+
       flash.now[:success] = t("adm.attribute.update.success")
     end
 
@@ -499,6 +503,16 @@ class Adm::DeficiencyReports::DeficiencyReportsController < Adm::DeficiencyRepor
       return if dr.deficiency_report_status_id_before_last_save == dr.deficiency_report_status_id
 
       dr.update_column(:status_changed_at, Time.zone.now)
+    end
+
+    def redirect_after_handover(policy)
+      path = if policy.show?
+               adm_deficiency_reports_deficiency_report_path(@deficiency_report)
+             else
+               adm_deficiency_reports_deficiency_reports_list_path
+             end
+
+      redirect_to path, notice: t("adm.attribute.update.success"), status: :see_other
     end
 
     def update_responsible

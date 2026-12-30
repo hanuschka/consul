@@ -20,7 +20,10 @@
         </div>
       </article>
 
-      <%= render Shared::NewCommentsComponent.new(@topic, @comment_tree, heading_level: 2) %>
+      <%= render Shared::NewCommentsComponent.new(@topic, @comment_tree, heading_level: 2) do %>
+        <p><strong>In diesem Gesprächskreis kommentieren</strong></p>
+        <p>Jeder Kommentar ist wertvoll, fördert die Diskussion und damit den Erkenntnisgewinn. Bitte beachten Sie unsere Netiquette.</p>
+      <% end %>
     </div>
 
     <aside class="sidebar">

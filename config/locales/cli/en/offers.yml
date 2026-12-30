@@ -1,0 +1,265 @@
+en:
+  activerecord:
+    models:
+      offer:
+        one: Room
+        other: Rooms
+  custom:
+    list_toolbar:
+      count:
+        offers:
+          one: "%{count} room"
+          other: "%{count} rooms"
+      count_of:
+        offers: "%{count} of %{total} rooms"
+    empty_states:
+      kinds:
+        offers:
+          title: No rooms yet
+          text: Rooms appear here as soon as they are published.
+          no_matches_title: No matching rooms found
+    offer_mailer:
+      provider_reminder:
+        subject: Please review the rooms of %{provider}
+        intro: You are receiving this e-mail because you are registered for the provider “%{provider}”. We ask all providers to check their rooms regularly so the information stays up to date.
+        offers_title: 'Your rooms:'
+        closing: Please update anything that is out of date. You can deactivate rooms that are no longer available or give them an expiry date.
+    offers:
+      add_offer: Add room
+      index:
+        title: Room exchange
+        intro_text: Here you find rooms from local associations, institutions and initiatives. The map shows where the rooms are. Use the filters and the search to narrow the selection, for example by room type or social area. Select a room to see times, costs and contact details. Use the bar above the rooms to change between tiles, list and table and to show or hide the map.
+        to_offer: View room
+        own_offers: My rooms
+        search_form:
+          button_title: Search rooms
+        table:
+          caption: List of rooms
+          region_label: List of rooms, scrolls horizontally
+          columns:
+            title: Room
+        overview_map:
+          region_label: Map of rooms
+          note: The map shows rooms that have a location. All rooms are also listed below the map.
+      show:
+        suspended_notice: The administration has hidden this room, so it is not publicly visible. You can still edit it.
+        deactivated_notice: This room is deactivated. It is not publicly visible until it is activated again.
+        expired_notice: This room has passed its expiry date. It is not publicly visible until the expiry date is changed.
+        deactivate_hint: The room will not be publicly visible until you activate it again.
+        activate_hint: The room is shown publicly again unless it has expired or the administration has hidden it.
+        intro:
+          title: About this room
+        own_title: Your room
+      new:
+        title: Add room
+      edit:
+        title: Edit room
+      create:
+        success: The room has been saved.
+      deactivate:
+        success: The room was deactivated and is no longer publicly visible.
+      activate:
+        success: The room is active again.
+      form:
+        page_description: 'Introduce your room: how it is equipped, what it is suitable for and how people can use it.'
+        provider_from: Room by
+        location_type_label: Where is the room?
+        times:
+          label: When is the room available?
+        fill_contact: Use the contact of the last room
+        preview:
+          title_placeholder: Name of your room
+        sublines:
+          offer: What kind of room is it and what is it suitable for?
+          image: A photo makes your room stand out.
+          categories: So people find your room through the filters.
+          location: With a location, your room appears on the map.
+          details: When is it available, what does it cost and how do people request it?
+        sections:
+          offer: The room
+        submit:
+          new: Publish room
+          note:
+            new: The room is then publicly visible right away. You can edit it at any time.
+        hints:
+          provider: Choose the provider this room belongs to.
+          category_kinds:
+            offer_type: What kind of room is it? Select all that apply.
+            social_area: In which social area is the room? Select all that apply.
+          map_location: Place a pin so your room appears on the map.
+          registration: Whether and how people need to request the room or register.
+          expires_on: The room is shown publicly up to and including this day. After that, only your provider can see it until you change the date.
+        placeholders:
+          title: Name of the room
+          short_description: Short description of the room
+          contact_email: e.g. rooms@example.org
+  adm:
+    offers:
+      imports:
+        new:
+          title: Import rooms
+          page_hint: 'Use the import to create many rooms at once or to update existing ones. Upload a CSV file, ideally based on the template. The template contains all existing rooms. The sample shows two filled-in rows; it uses placeholder providers and categories and therefore cannot be imported unchanged. Rules:'
+          rules:
+            rows: One room per row. Provider, title, short description, at least one room type and one social area are required.
+            id: The ID column links a row to an existing room. When updating, empty cells remove the previous value. Image, visibility and check status stay unchanged.
+          rules_outro: Valid rows are applied even if other rows contain errors. Newly created rooms are published immediately and count as checked. Images cannot be imported.
+          file_hint: CSV file of up to %{max}. Rows with the ID of an existing room update that room, rows without an ID create a new one. After the import you see for each row whether the room was created, updated or unchanged, or why the row was not applied.
+          no_rows: The file contains no rooms.
+          created:
+            one: 1 room created
+            other: "%{count} rooms created"
+          updated:
+            one: 1 room updated
+            other: "%{count} rooms updated"
+          unchanged:
+            one: 1 room unchanged
+            other: "%{count} rooms unchanged"
+        template:
+          filename: rooms-template
+        sample:
+          filename: rooms-sample
+        errors:
+          unknown_offer: No room with ID %{id} found.
+        sample_rows:
+        - provider: Sample provider
+          title: Seminar room in the community centre
+          short_description: |-
+            Bright room for up to 30 people, suitable for seminars, meetings and courses.
+
+            Tables and chairs are provided. Please leave the room tidy after use.
+          times: Mondays to Fridays 8 am–8 pm, except during school holidays
+          costs: 15 € per hour, free of charge for associations
+          registration: Request up to one week in advance on 0123 456789
+          address: 1 Market Square, 12345 Sample Town
+          contact_name: Maria Sample
+          contact_phone: 0123 456-0
+          contact_email: rooms@example.org
+          contact_website: https://www.example.org
+          expires_on: 31.12.2027
+          latitude: '51.1657'
+          longitude: '10.4515'
+          offer_type: Seminar room, Conference room
+          target_group: Children, Families
+          costs_category: Fee required
+          accessibility: Wheelchair accessible
+          social_area: North district, Central district
+        - provider: Sample provider
+          title: Small meeting room
+          short_description: Quiet room for meetings of up to eight people.
+          offer_type: Meeting room
+          social_area: Central district
+      title: Room exchange
+      menu:
+        aria_label: Room exchange navigation
+        items:
+          offers: Rooms
+      managers:
+        index:
+          page_hint: 'Here you manage the team of the room exchange area. Everyone in the team works as an officer with management rights: they can review, hide and delete rooms and manage categories, providers, the CSV import, the reminders to providers and the configuration including dashboard and contact persons. They do not see any other area of the administration. Turning the area on or off is left to administrators. Administrators and everyone in the team can add further people or remove them. If an email address is not registered yet, the person receives an invitation.'
+        new:
+          search_description: Search by email or username for registered users listed under <a href="/adm/users" target="_blank">Users</a>. If an email address is not registered yet, you can invite the person to the team. People in the team manage the entire room exchange area.
+      settings:
+        dashboard:
+          intro: Configure the welcome text and the notice shown on the start page of the room exchange in the administration.
+      offers:
+        index:
+          title: Rooms
+          export_filename: rooms
+          page_hint: All rooms from providers. Rooms are created through the entry form in the public area and go online immediately. New and changed rooms stay flagged until you mark them as checked. You can search rooms by title, sort them, filter them by check status and visibility, hide them and delete them.
+          total_label:
+            one: room
+            other: rooms
+          total_hint: Number of rooms matching the current search
+          no_items_title: No rooms yet
+          no_items_description: Rooms appear here as soon as providers publish them.
+          no_results_filtered_description: No rooms match the search. Adjust or reset the search.
+          table:
+            offer_type: Room type
+        edit:
+          title: Edit room
+        update:
+          success: The room was saved.
+        destroy:
+          success: The room was deleted.
+        mark_checked:
+          success: The room was marked as checked.
+        suspend:
+          success: The room was hidden.
+        unsuspend:
+          success: The room is shown again.
+        form:
+          errors_title: The room could not be saved
+          hints:
+            provider: Optional. Sets the provider this room belongs to. All accounts of this provider can then edit, deactivate and reactivate the room. Without a provider, only administrators can edit the room. Providers themselves cannot assign a room to another provider.
+            title: The title appears in the overview, on the map and on the detail page and is included in the search. Choose a short, clear name that tells people which room it is without further explanation.
+            short_description: The short description appears in the overview below the title and on the detail page. Describe in a few sentences what the room is suitable for and what makes it special. The text is included in the search and, if automatic translation is active, translated into the enabled languages.
+            category_kinds:
+              offer_type: What kind of room is it? Select all matching values, at least one. Visitors can filter the overview by these values; a room with several values appears under each of them. If a matching value is missing, add it under “Category groups”.
+              social_area: In which social area is the room? Select at least one social area, or several for rooms serving more than one district. Visitors can filter the overview by social area; the room then appears under each selected one.
+            location_type: Sets whether the room is on site, online or both. It appears in the overview and on the detail page. With "Online", the address and the map marker are removed on saving and the room does not appear on the map.
+            address: Optional. The address of the room, with street, house number and town, plus floor or entrance if needed. It appears on the detail page and is included in the search.
+            map_location: Optional. Set a marker at the place where the room is. Only rooms with a marker appear on the overview map; all others are only listed. Leave the map empty for online-only rooms.
+            times: Optional. When is the room available? Describe the times in your own words, for example weekdays and hours, regular bookings or exceptions such as school holidays and public holidays. The text appears on the detail page and is included in the search.
+            costs: Optional. Exact details on the costs, for example rent, reductions, deposit or payment method. The text appears on the detail page and adds to the cost option selected in the "Categories" section. If the room is free of charge, the selection there is enough.
+            contact_name: Optional. The person or office people can contact with questions about the room. The name appears publicly on the detail page in the "Contact" box and is delivered through the open API. Only name a person with their consent; otherwise use a role such as "Facility manager".
+            contact_website: Optional. The website of the room or the provider as a full address starting with https:// or http://. It appears on the detail page as a link that opens in a new tab. Without this prefix, the form shows an error when saving.
+            expires_on: Optional. The room is shown publicly up to and including this day. After that it disappears from the overview, map, search and API, and only the provider and administrators can see it. If the date is changed or removed, it appears again unless it is hidden or deactivated.
+          placeholders:
+            contact_email: e.g. rooms@provider.example
+      category_groups:
+        index:
+          page_hint: Define the groups used to classify and filter rooms, for example room type or equipment. Use drag and drop to set the order of the groups in the entry form, the filters and the detail page. Manage the values of a group via “Edit values”; a group without values is not shown anywhere. Room type and social area are predefined and cannot be deleted.
+        form:
+          name_hint: The name appears as the field label in the entry form, as the filter heading in the overview, on the detail page and as the column name in the CSV export. Renaming applies everywhere right away, without re-saving rooms. If automatic translation is active, the name is translated into the enabled languages.
+      categories:
+        index:
+          page_hint: Manage the values of a category group. Choose the group above. New values are available in the providers' entry form right away. Use drag and drop to set the order. Values still assigned to a room cannot be deleted.
+          no_items_description: Create a value so providers can assign it to their rooms.
+        destroy:
+          cannot_destroy: The value cannot be deleted because rooms are still assigned to it.
+        form:
+          keywords_hint: 'Terms through which rooms of this category are also found, separated by commas. Example: wheelchair accessible, step-free, barrier-free.'
+          name_hint: The name appears in the entry form, as a filter in the room overview and on every room it is assigned to. Use a short, generally understandable term. Renaming applies immediately to all assigned rooms. If automatic translation is active, the name is translated into the enabled languages.
+      providers:
+        index:
+          page_hint: Defines which providers may add rooms to the “Room exchange” module, using which e-mail addresses. Only users with a listed address see the “Add room” button on the website. List every provider that should maintain its own rooms here.
+          no_items_description: Create a provider so its staff can add rooms.
+          table:
+            offers: Rooms
+        destroy:
+          cannot_destroy: The provider cannot be deleted because rooms are still assigned to it.
+        form:
+          hints:
+            name: The name identifies the provider in the administration, in the selection list of the entry form and in the reminder email. It is delivered through the open API and included in the search of the room overview. The CSV import assigns the provider by exactly this name, so it should be unique.
+            email_list: One email address per line. People with these addresses can add rooms for this provider and edit all of its rooms once their account is confirmed. Addresses of people who have not registered yet are kept and apply automatically once they register. Removing an address withdraws the permission from that account immediately.
+            logo: 'Optional. The logo appears wherever the provider is named: on the page of a room, in the room overview, on the map and in the entry form. It is shown in full and never cropped. A file with a transparent or white background works best.'
+    pending_role_assignments:
+      preassign_button:
+        offer_manager: Invite to the room exchange team
+      role_name:
+        offer_manager: member of the room exchange team
+    section_settings:
+      sections:
+        offers: Room exchange
+      intro_text_defaults:
+        offers: Here you maintain the rooms of your municipality in one place. Review new and changed rooms of the providers, hide outdated rooms, manage categories and providers and keep the overview for citizens up to date.
+  setting:
+    offers:
+      feature_name_description: Sets the name under which the module appears in public. The name is the heading above the overview of rooms and the label of the link from the administration to the public page. Enter a name of your own if the module is called differently on your platform, for example “Room finder”. Without an entry, “Room exchange” is used.
+      images: Images for rooms
+      images_description: Sets whether providers can add an image to their rooms. When the setting is active, the form shows the image field, and the overview and the detail page show the image or a placeholder area. Switch the setting off if rooms should be shown without images.
+      map_collapsed: Collapse the map of the room overview by default
+      map_collapsed_description: Sets whether the map above the overview of rooms is collapsed on a first visit. Visitors can show or hide the map at any time with the “Hide map” button in the top right corner of the map, and their browser remembers that choice for later visits. While the setting is off, the map is visible on a first visit.
+      default_view: Start view of the room overview
+      default_view_description: Sets whether the room overview opens as cards, as a list or as a table on a first visit. Visitors who change the view with the switch next to “Sort by” keep that choice on their next visit. Choose the table if your rooms are mainly found by title and key facts.
+      reminder_interval_description: Sets how often providers are asked by e-mail to check that their rooms are up to date. The e-mail lists all of the provider's rooms with a direct link to edit each one. Choose an interval that matches how often the rooms change, for example quarterly.
+    process:
+      offers: Room exchange
+      offers_description: 'Makes the "Room exchange" module publicly available: the overview of rooms and the detail pages. While disabled, these pages are unreachable and the menu entry is hidden. The entry form for authorized providers and the administration area stay usable either way, so providers can enter their rooms before launch.'
+  components:
+    adm:
+      icon_rail_component:
+        offers: Room exchange
+  navbar:
+    presets:
+      offers: Room exchange

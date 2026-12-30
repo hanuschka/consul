@@ -72,6 +72,23 @@ describe "Offer search" do
     expect(search("werkstatt")).to eq %w[Werkstatt Lesecafé]
   end
 
+  it "lists a word part or a typo in the title before a whole word in the description" do
+    create(:offer, title: "Atelier", short_description: "<p>Ein Raum im barrierefreien Hof</p>")
+    create(:offer, title: "Gruppenraum")
+    create(:offer, title: "Barrierefreier Treff")
+
+    expect(search("Raum")).to eq %w[Gruppenraum Atelier]
+    expect(search("barierefrei")).to eq ["Barrierefreier Treff", "Atelier"]
+  end
+
+  it "lists a match in a value first when another text of the offer says the same" do
+    free = create(:offer_category, :costs, name: "Kostenlos")
+    create(:offer, title: "Yoga", short_description: "<p>Heute kostenlos</p>")
+    create(:offer, title: "Chor", costs: "Kostenlos", categories: [free])
+
+    expect(search("kostenlos")).to eq %w[Chor Yoga]
+  end
+
   it "keeps the filters a visitor ticked" do
     free = create(:offer_category, :costs, name: "kostenlos")
     paid = create(:offer_category, :costs, name: "kostenpflichtig")

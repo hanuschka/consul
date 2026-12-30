@@ -3,10 +3,11 @@ class SearchableQuery < ApplicationQuery
   MIN_WORD_PART_LENGTH = 3
   MIN_TYPO_LENGTH = 4
   EXACT_MATCH_RANK = 2
+  TITLE_WEIGHT = "A".freeze
   EDGE_PUNCTUATION = /\A[[:punct:]]+|[[:punct:]]+\z/
   TSQUERY_SPECIAL_CHARACTERS = "'?\\:".freeze
 
-  SearchWord = Struct.new(:typed, :normalized, :stop_word)
+  SearchWord = Struct.new(:typed, :normalized, :stop_word, :stem)
 
   def initialize(scope, terms)
     @scope = scope
@@ -18,6 +19,7 @@ class SearchableQuery < ApplicationQuery
 
     scope
       .joins("INNER JOIN (#{ranked_matches_sql}) AS #{rank_alias} ON #{primary_key} = #{rank_alias}.pg_search_id")
+      .order(Arel.sql("#{rank_alias}.title_matches DESC"))
       .order(Arel.sql("#{rank_alias}.rank DESC, #{order_within_rank}"))
   end
 
@@ -51,15 +53,20 @@ class SearchableQuery < ApplicationQuery
       return [] if words_as_typed.empty?
 
       columns = words_as_typed.flat_map do |word|
-        ["lower(unaccent(#{quote(word)}))", "numnode(#{tsquery(word)})"]
+        ["lower(unaccent(#{quote(word)}))", "numnode(#{tsquery(word)})", lexemes_sql(word)]
       end
       normalization = connection.select_rows("SELECT #{columns.join(", ")}").first
 
       words_as_typed.each_with_index.map do |word, index|
-        normalized_word, tsquery_node_count = normalization[index * 2, 2]
+        normalized_word, tsquery_node_count, lexemes = normalization[index * 3, 3]
+        stem = lexemes if lexemes.to_s.split.one?
 
-        SearchWord.new(word, normalized_word, tsquery_node_count.to_i.zero?)
+        SearchWord.new(word, normalized_word, tsquery_node_count.to_i.zero?, stem)
       end
+    end
+
+    def lexemes_sql(word)
+      "array_to_string(tsvector_to_array(to_tsvector(#{dictionary}, unaccent(#{quote(word)}))), ' ')"
     end
 
     def constraining_words
@@ -73,7 +80,8 @@ class SearchableQuery < ApplicationQuery
     def ranked_matches_sql
       model
         .unscoped
-        .select("#{primary_key} AS pg_search_id", "#{rank_sql} AS rank")
+        .select("#{primary_key} AS pg_search_id", "#{rank_sql} AS rank",
+                "#{title_matches_sql} AS title_matches")
         .where("(#{full_query_condition}) OR (#{every_word_condition})")
         .to_sql
     end
@@ -120,6 +128,31 @@ class SearchableQuery < ApplicationQuery
       SQL
     end
 
+    def title_matches_sql
+      title_words = constraining_words.reject(&:stop_word)
+
+      title_words.map { |word| "(#{title_condition(word)})::int" }.join(" + ").presence || "0"
+    end
+
+    def title_condition(word)
+      whole_word_condition = "COALESCE(#{tsv} @@ #{tsquery(word.typed, weight: TITLE_WEIGHT)}, FALSE)"
+      return whole_word_condition if !word_part?(word)
+
+      "#{whole_word_condition} OR EXISTS (SELECT 1 FROM unnest(#{tsv}) AS entry " \
+        "WHERE #{quote(TITLE_WEIGHT)} = ANY(entry.weights) AND (#{title_part_conditions(word).join(" OR ")}))"
+    end
+
+    def title_part_conditions(word)
+      parts = [word.normalized, word.stem].compact.uniq.select { |part| part.length >= MIN_WORD_PART_LENGTH }
+      conditions = parts.map { |part| "entry.lexeme LIKE #{quote("%#{escape_like(part)}%")}" }
+
+      if word.normalized.length >= MIN_TYPO_LENGTH
+        conditions << "#{quote(word.normalized)} <<% entry.lexeme"
+      end
+
+      conditions
+    end
+
     def whole_words_condition
       words
         .map { |word| "#{search_text} ~ #{quote("\\m#{Regexp.escape(word.normalized)}\\M")}" }
@@ -132,8 +165,8 @@ class SearchableQuery < ApplicationQuery
       "(#{similarities.join(" + ")}) / #{words.size}"
     end
 
-    def tsquery(word)
-      "to_tsquery(#{dictionary}, ''' ' || #{tsquery_term(word)} || ' ''' || ':*')"
+    def tsquery(word, weight: nil)
+      "to_tsquery(#{dictionary}, ''' ' || #{tsquery_term(word)} || ' ''' || ':*#{weight}')"
     end
 
     def tsquery_term(word)

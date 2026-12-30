@@ -31,8 +31,8 @@ class BrevoSyncLog < ApplicationRecord
 
   belongs_to :triggered_by, class_name: "User", optional: true
 
-  enum source: { scheduled: "scheduled", manual: "manual", webhook: "webhook" }, _prefix: true
-  enum status: { running: "running", completed: "completed", failed: "failed" }, _prefix: true
+  enum :source, { scheduled: "scheduled", manual: "manual", webhook: "webhook" }, prefix: true
+  enum :status, { running: "running", completed: "completed", failed: "failed" }, prefix: true
 
   scope :recent, -> { order(created_at: :desc) }
 

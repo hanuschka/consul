@@ -233,6 +233,21 @@ class Budget
       feasibility == "undecided"
     end
 
+    def editable_by_author?
+      return undecided? && budget.accepting? unless authors_can_edit_during_review?
+
+      !valuation_finished? && (budget.accepting? || budget.reviewing?)
+    end
+
+    # Which sentence in the review forms says until when the author can edit.
+    def author_editing_rule
+      authors_can_edit_during_review? ? "during_review" : "until_first_result"
+    end
+
+    def authors_can_edit_during_review?
+      projekt_phase&.feature?("resource.authors_can_edit_during_review") || false
+    end
+
     def feasible?
       feasibility.in?(FEASIBLE_VALUES)
     end
@@ -390,17 +405,7 @@ class Budget
     end
 
     def formatted_price
-      if Setting.new_design_enabled?
-        ActionController::Base.helpers.number_to_currency(price,
-                                                          precision: 0,
-                                                          locale: I18n.locale,
-                                                          unit: "Euro",
-                                                          delimiter: ".",
-                                                          format: "%n %u"
-                                                         )
-      else
-        budget.formatted_amount(price)
-      end
+      budget.formatted_amount(price)
     end
 
     def self.apply_filters_and_search(_budget, params, current_filter = nil)

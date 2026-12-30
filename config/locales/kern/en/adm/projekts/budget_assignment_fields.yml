@@ -1,0 +1,42 @@
+en:
+  adm:
+    projekts:
+      budget_assignment_fields:
+        new:
+          title: New assignment field
+          limit_reached: "No more than %{count} assignment fields are possible."
+        edit:
+          title: Edit assignment field
+        create:
+          success: Assignment field was created.
+        update:
+          success: Assignment field was saved.
+        destroy:
+          success: Assignment field was deleted.
+        form:
+          name_label: Name
+          name_hint: 'The name is the column heading in the proposal overview, for example "Department" or "Submitted via". You can change it at any time, the assignments are kept.'
+          values_label: Values
+          values_hint: "These values can be chosen, one per proposal. Renaming a value keeps its assignments, removing it deletes them."
+          add_value: Add value
+        value_fields:
+          name: Value
+          remove: Remove value
+          confirm_used:
+            one: 'The value "%{name}" is assigned to %{count} proposal. On saving, this assignment will be lost, the proposal stays. Remove the value?'
+            other: 'The value "%{name}" is assigned to %{count} proposals. On saving, these assignments will be lost, the proposals stay. Remove the value?'
+  activerecord:
+    attributes:
+      budget/assignment_field:
+        name: Name
+        values: Values
+      budget/assignment_field/values:
+        name: Value
+      budget/assignment_value:
+        name: Value
+    errors:
+      models:
+        budget/assignment_field:
+          attributes:
+            base:
+              too_many_fields: "No more than %{count} assignment fields are possible."

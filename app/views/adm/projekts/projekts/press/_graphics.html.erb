@@ -1,0 +1,25 @@
+<%# The four social media squares with the ZIP of all, then the press graphics (_press_graphics). Nothing is rendered on page load: the preview loads only when its details are opened (lazy image), the downloads on click. %>
+<% scope = "adm.projekts.projekts.press.graphics" %>
+
+<hr class="kern-divider mb-5" aria-hidden="true" />
+<section class="mb-5" id="press-graphics" aria-labelledby="press-graphics-title">
+  <h2 id="press-graphics-title" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.title") %></h2>
+  <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.hint") %></p>
+
+  <% social_entries = @press_graphics.entries(Press::Graphics::SOCIAL) %>
+  <div class="kern-row">
+    <% social_entries.each do |entry| %>
+      <%= render "adm/projekts/projekts/press/graphic_card", entry: entry,
+            name: t("#{scope}.variants.#{entry["variant"]}"), column: "kern-col-12 kern-col-md-6" %>
+    <% end %>
+  </div>
+
+  <% if social_entries.any? { |entry| entry["available"] } %>
+    <p class="mb-0">
+      <%= kern_link_button press_social_zip_adm_projekts_projekt_path(@projekt),
+            text: t("#{scope}.download_all"), icon: "download", style: :secondary, data: { turbo: false } %>
+    </p>
+  <% end %>
+</section>
+
+<%= render "adm/projekts/projekts/press/press_graphics" %>

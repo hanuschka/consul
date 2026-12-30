@@ -118,15 +118,12 @@ describe "Rating a point-of-interest pin", type: :request do
     end
 
     it "lets a guest rate when the phase allows guests" do
-      InvisibleCaptcha.timestamp_enabled = false
       phase.update!(user_status: "guest")
-      post users_registrations_create_guest_path,
-           headers: { "HTTP_USER_AGENT" => "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/130.0" }
+      get new_guest_user_registration_path,
+          headers: { "HTTP_USER_AGENT" => "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/130.0" }
 
       expect(rate("up")).to include("up" => 1, "mine" => "up")
       expect(Vote.find_by(votable: pin).voter).to be_guest
-    ensure
-      InvisibleCaptcha.timestamp_enabled = true
     end
   end
 

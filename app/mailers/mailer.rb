@@ -172,6 +172,7 @@ class Mailer < ApplicationMailer
         "unfeasibility_explanation" => view_context.mailer_inline_html(
           @investment.valuator_explanation.presence || @investment.unfeasibility_explanation
         ),
+        "review_result" => view_context.mailer_inline_html(@investment.review_result),
         "investment_url" => budget_investment_url(@investment.budget, @investment)
       }, to: @email_to, default_subject: t("mailers.budget_investment_unfeasible.subject"))
     end
@@ -190,6 +191,7 @@ class Mailer < ApplicationMailer
         "investment_title" => @investment.title,
         "projekt_title" => @projekt&.name,
         "feasibility_explanation" => view_context.mailer_inline_html(@investment.valuator_explanation),
+        "review_result" => view_context.mailer_inline_html(@investment.review_result),
         "investment_url" => budget_investment_url(@investment.budget, @investment)
       }, to: @email_to, default_subject: t("mailers.budget_investment_feasible.subject"))
     end
@@ -208,6 +210,7 @@ class Mailer < ApplicationMailer
         "investment_title" => @investment.title,
         "projekt_title" => @projekt&.name,
         "changes_explanation" => view_context.mailer_inline_html(@investment.valuator_explanation),
+        "review_result" => view_context.mailer_inline_html(@investment.review_result),
         "investment_url" => budget_investment_url(@investment.budget, @investment)
       }, to: @email_to, default_subject: t("mailers.budget_investment_feasible_with_changes.subject"))
     end
@@ -223,6 +226,8 @@ class Mailer < ApplicationMailer
         "username" => @author.username,
         "recipient_greeting" => @author.recipient_greeting,
         "investment_title" => @investment.title,
+        "feasibility_explanation" => view_context.mailer_inline_html(@investment.public_valuator_explanation),
+        "review_result" => view_context.mailer_inline_html(@investment.review_result),
         "investment_url" => budget_investment_url(@investment.budget, @investment)
       }, to: @email_to, default_subject: t("mailers.budget_investment_selected.subject"))
     end
@@ -239,6 +244,8 @@ class Mailer < ApplicationMailer
         "username" => @author.username,
         "recipient_greeting" => @author.recipient_greeting,
         "investment_title" => @investment.title,
+        "feasibility_explanation" => view_context.mailer_inline_html(@investment.public_valuator_explanation),
+        "review_result" => view_context.mailer_inline_html(@investment.review_result),
         "investment_url" => budget_investment_url(@investment.budget, @investment),
         "projekt_title" => @projekt&.name
       }, to: @email_to, default_subject: t("mailers.budget_investment_unselected.subject"))
@@ -485,9 +492,10 @@ class Mailer < ApplicationMailer
     end
   end
 
-  def new_valuator_assignment(valuator_assignment)
-    @investment = valuator_assignment.investment
-    @recipient = valuator_assignment.valuator.user
+  # The assignment is that of the valuator or that of their group.
+  def new_valuator_assignment(assignment, valuator = assignment.valuator)
+    @investment = assignment.investment
+    @recipient = valuator.user
     @email_to = @recipient.email
 
     with_user(@recipient) do
@@ -552,6 +560,8 @@ class Mailer < ApplicationMailer
 
     @title = event.title
     @body = email_text
+    # Who has a place takes the date along into the own calendar.
+    @calendar_url = projekt_event_url(event, format: :ics) if registration.status == "confirmed"
 
     mail(to: @email_to, subject: @title, template_name: "custom_mail")
   end

@@ -1,40 +1,24 @@
-<% resource_name = @resource_name.capitalize.constantize.model_name.human count: :other %>
-
 <div class="sidebar-divider"></div>
 
 <h2 class="sidebar-title projekt-tag-chip-geozone-affiliation projekt-tag-chip-icon"><%= t("custom.geozones.sidebar_filter.affiliations.title") %></h2>
 
-<div id='geozone_affiliation' class='geozone-filter'>
+<div id='geozone_affiliation' class='geozone-filter' role="radiogroup" aria-label="<%= t("custom.geozones.sidebar_filter.affiliations.title") %>">
 
   <ul>
-    <li <%= "class=label-selected" if @selected_geozone_affiliation == 'all_resources' %> >
-      <%= label_tag 'geozone_affiliation_all_resources', class: 'label_class' do %>
-        <%= radio_button_tag :geozone_affiliation, 'all_resources', @selected_geozone_affiliation == 'all_resources', { class: 'js-filter-geozone-affiliation' }  %>
-        <%= t('custom.geozones.sidebar_filter.affiliations.all_resources', resource_name: resource_name ) %>
-        <span class="checkmark"></span>
-      <% end %>
-    </li>
-
-    <li <%= "class=label-selected" if (@selected_geozone_affiliation == 'no_affiliation') %> >
-      <%= label_tag 'geozone_affiliation_no_affiliation', class: 'label_class' do %>
-        <%= radio_button_tag :geozone_affiliation, 'no_affiliation', @selected_geozone_affiliation == 'no_affiliation', { class: 'js-filter-geozone-affiliation' }  %>
-        <%= t('custom.geozones.sidebar_filter.affiliations.no_affiliation' ) %>
-        <span class="checkmark"></span>
-      <% end %>
-    </li>
-
-    <li <%= "class=label-selected" if @selected_geozone_affiliation == 'entire_city' %> >
-      <%= label_tag 'geozone_affiliation_entire_city', class: 'label_class' do %>
-        <%= radio_button_tag :geozone_affiliation, 'entire_city', @selected_geozone_affiliation == 'entire_city', { class: 'js-filter-geozone-affiliation' }  %>
-        <%= t('custom.geozones.sidebar_filter.affiliations.entire_city', resource_name: resource_name ) %>
-        <span class="checkmark"></span>
-      <% end %>
-    </li>
+    <% %w[all_resources entire_city no_affiliation].each do |option| %>
+      <li <%= "class=label-selected" if @selected_geozone_affiliation == option %> >
+        <%= label_tag "geozone_affiliation_#{option}", class: 'label_class' do %>
+          <%= radio_button_tag :geozone_affiliation, option, @selected_geozone_affiliation == option, { class: 'js-filter-geozone-affiliation' }  %>
+          <%= t("custom.geozones.sidebar_filter.affiliations.filter.#{option}") %>
+          <span class="checkmark"></span>
+        <% end %>
+      </li>
+    <% end %>
 
     <li <%= "class=label-selected aria-expanded=true" if @selected_geozone_affiliation == 'only_geozones' %> >
       <%= label_tag 'geozone_affiliation_only_geozones', class: 'label_class toggle-geozones-list' do %>
         <%= radio_button_tag :geozone_affiliation, 'only_geozones', @selected_geozone_affiliation == 'only_geozones', { class: 'js-toggle-geozones' }  %>
-        <%= t('custom.geozones.sidebar_filter.affiliations.only_geozones') %>
+        <%= t('custom.geozones.sidebar_filter.affiliations.filter.only_geozones') %>
       <% end %>
     </li>
 

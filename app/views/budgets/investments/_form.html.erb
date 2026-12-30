@@ -1,1 +1,5 @@
-<%= render Budgets::Investments::FormComponent.new(@investment, url: form_url) %>
+<%= render UserResources::FormComponent.new(
+  @investment,
+  url: form_url,
+  title: t("custom.budgets.investments.form.start_new")
+) %>

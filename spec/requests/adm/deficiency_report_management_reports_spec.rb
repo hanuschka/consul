@@ -54,6 +54,48 @@ describe "Management report archive in the deficiency report administration", ty
                                        I18n.t("adm.deficiency_reports.management_reports.figures.incoming"))
     end
 
+    it "compares the key figures with the previous period once the report has the values" do
+      changed = I18n.t("adm.deficiency_reports.management_reports.figures.changed", difference: "+3")
+
+      get adm_deficiency_reports_management_report_path(management_report)
+      expect(response.body).not_to include(changed)
+
+      management_report.figures["incoming_and_closed"]["incoming_previous_period"] = 1
+      management_report.save!
+
+      get adm_deficiency_reports_management_report_path(management_report)
+      expect(response.body).to include(changed)
+    end
+
+    it "names the reports behind a statement by their title" do
+      get adm_deficiency_reports_management_report_path(management_report)
+
+      expect(response.body).to include("##{anliegen.id} Laterne defekt")
+    end
+
+    it "shows a report whose source was deleted by its number" do
+      management_report
+      anliegen.destroy!
+
+      get adm_deficiency_reports_management_report_path(management_report)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(I18n.t("adm.deficiency_reports.management_reports.show.report_link", id: anliegen.id))
+    end
+
+    it "shows a report with all building blocks and no reports in the period" do
+      management_report.update!(
+        building_blocks: DeficiencyReport::ReportProfile::BUILDING_BLOCKS, sections: [],
+        figures: { "incoming_and_closed" => { "incoming" => 0, "closed" => 0 }, "status_overview" => [],
+                   "top_categories" => [], "open_and_overdue" => { "open" => 0, "overdue" => 0 }, "notable_items" => [] }
+      )
+
+      get adm_deficiency_reports_management_report_path(management_report)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(I18n.t("adm.deficiency_reports.management_reports.show.no_statements"))
+    end
+
     it "shows that a failed report could not be created, without the technical error" do
       management_report.update!(status: :failed, error_message: "Faraday::TimeoutError: execution expired")
 
@@ -100,6 +142,16 @@ describe "Management report archive in the deficiency report administration", ty
       get adm_deficiency_reports_management_report_path(management_report)
 
       expect(response).to have_http_status(:ok)
+    end
+
+    it "does not see the title of a report they may not open" do
+      Setting["deficiency_reports.admins_must_assign_officer"] = true
+      Setting["deficiency_reports.officers_see_all_reports"] = nil
+
+      get adm_deficiency_reports_management_report_path(management_report)
+
+      expect(response.body).not_to include("Laterne defekt")
+      expect(response.body).to include(I18n.t("adm.deficiency_reports.management_reports.show.report_link", id: anliegen.id))
     end
 
     it "cannot open the archive or create reports" do

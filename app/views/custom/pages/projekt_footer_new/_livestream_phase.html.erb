@@ -1,1 +1,15 @@
-../projekt_footer/_livestream_phase.html.erb
+<%# The livestream of a phase in the new design: the video with the question beside it and the
+    other streams of the phase. The introduction of the phase stands above it
+    (projekt_footer_new/_phase_with_head). Another stream comes into the same place
+    (custom/projekt_livestreams/show.js.erb). %>
+<div class="projekt-footer--inner">
+  <div class="projekt-livestream-section">
+    <%= render Shared::LoaderSpinnerWrapperComponent.new do %>
+      <% if @current_projekt_livestream.present? %>
+        <%= render ProjektLivestreams::StageComponent.new(livestream: @current_projekt_livestream) %>
+      <% else %>
+        <%= render Resources::List::EmptyComponent.new(text: t("custom.projekts.projekt_livestreams.empty"), icon: "video") %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

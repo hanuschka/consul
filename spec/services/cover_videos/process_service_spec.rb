@@ -9,7 +9,7 @@ describe CoverVideos::ProcessService do
   def recording(name, size:, video:, audio: ["-c:a", "aac"])
     path = File.join(dir, name)
     system(
-      "ffmpeg", "-loglevel", "error", "-y",
+      "ffmpeg", "-nostdin", "-loglevel", "error", "-y",
       "-f", "lavfi", "-i", "testsrc=size=#{size}:rate=10",
       "-f", "lavfi", "-i", "sine=frequency=440",
       "-t", "1", *video, *audio, path,

@@ -1,5 +1,5 @@
 module ProjektsHelper
-  def breadcrumbs_links(base_projekt, divider = '/', home_page_link = true)
+  def breadcrumbs_links(base_projekt, divider = '/', home_page_link = true, landmark: true)
     divider_tag = content_tag(:span, " #{divider} ", class: 'breadcrumbs-divider', "aria-hidden": "true")
 
     items = []
@@ -22,6 +22,9 @@ module ProjektsHelper
     end
 
     list = content_tag(:ol, safe_join(list_items), class: 'breadcrumbs-list')
+    # Inside a card the path is no landmark: a list would carry one navigation per card.
+    return content_tag(:div, list, class: 'custom-breadcrumbs') unless landmark
+
     content_tag(:nav, list, class: 'custom-breadcrumbs', "aria-label": "Breadcrumb")
   end
 
@@ -37,17 +40,19 @@ module ProjektsHelper
     Setting["extended_feature.modulewide.show_affiliation_filter_in_index_sidebar"].present? ? true : false
   end
 
-  def prepare_projekt_name(projekt, placement = nil)
+  def prepare_projekt_name(projekt, placement = nil, icon: false)
     classes = []
 
     url = projekt.page.url
+    name = projekt.page.title
+    name = safe_join([navbar_entry_icon(:folder, placement), name]) if icon
 
     if projekt.visible_for?(current_user) && placement == "desktop"
-      link_to projekt.page.title, url, class: classes.join(" "), data: { turbolinks: false }
+      link_to name, url, class: classes.join(" "), data: { turbolinks: false }
     elsif projekt.visible_for?(current_user) && placement == "mobile"
-      link_to projekt.page.title, url, class: classes.join(" ")
+      link_to name, url, class: classes.join(" ")
     else
-      projekt.page.title
+      name
     end
   end
 
@@ -96,7 +101,7 @@ module ProjektsHelper
     # end
 
     if end_date.present? && end_date.to_date < Date.today
-      t("custom.shared.dates.ends_on", date: l(end_date.to_date, format: :long))
+      t("custom.shared.dates.ends_on", date: l(end_date.to_date, format: options[:date_format] || :long))
     elsif end_date.present?  && end_date.to_date > Date.today && start_date.present? && start_date.to_date <= Date.today
       days_left = (end_date.to_date - Date.today).to_i
       t('custom.shared.dates.days_left', count: days_left)
@@ -114,15 +119,18 @@ module ProjektsHelper
     ends_at   = phase.ends_at
 
     if ends_at.present? && ends_at <= now
-      last_active_day = (ends_at - 1.second).to_date
-      t("custom.shared.dates.ends_on", date: l(last_active_day, format: :long))
+      t("custom.shared.dates.ends_on", date: phase.end_label)
     elsif ends_at.present? && starts_at.present? && starts_at <= now
       last_active_day = (ends_at - 1.second).to_date
-      if last_active_day == now.to_date
+      if ends_at.to_date == now.to_date
+        t("custom.shared.dates.ends_today_at", time: ends_at.strftime("%H:%M"))
+      elsif last_active_day == now.to_date
         t("custom.shared.dates.ends_today")
       else
         t("custom.shared.dates.days_left", count: (last_active_day - now.to_date).to_i + 1)
       end
+    elsif starts_at.present? && starts_at > now && starts_at.to_date == now.to_date
+      t("custom.shared.dates.starts_today_at", time: starts_at.strftime("%H:%M"))
     elsif starts_at.present? && starts_at > now
       t("custom.shared.dates.starts_in_days", count: (starts_at.to_date - now.to_date).to_i)
     end

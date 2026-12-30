@@ -115,12 +115,13 @@ class AiAnalytics::Polls::Base < ApplicationService
   end
 
   def comments_data
-    @comments_data ||= @poll.comments
-      .order(:created_at)
-      .limit(20)
-      .pluck(:body)
-      .map { |body| body&.truncate(300) }
-      .compact
+    @comments_data ||= begin
+      # Not pluck: with a translated column it selects distinct rows, which the order does not allow.
+      bodies = @poll.comments.order(:created_at).limit(20).filter_map(&:body)
+      texts = AiAnalytics::ContributionTexts.new(bodies)
+
+      bodies.map { texts[it] }
+    end
   end
 
   def formatted_comments

@@ -27,6 +27,19 @@ class DeficiencyReport::ReportProfile < ApplicationRecord
 
   scope :active, -> { where(paused: false) }
 
+  # Profiles limited to a removed officer group lose it. One left without
+  # groups would cover every report, so it is paused until the desk limits it
+  # again.
+  def self.remove_officer_group(officer_group_id)
+    where("? = ANY(officer_group_ids)", officer_group_id).update_all(
+      [
+        "paused = paused OR array_remove(officer_group_ids, :id) = '{}'::integer[], " \
+        "officer_group_ids = array_remove(officer_group_ids, :id)",
+        { id: officer_group_id }
+      ]
+    )
+  end
+
   def self.eligible_recipients
     User.where(id: Administrator.select(:user_id))
         .or(User.where(id: DeficiencyReportManager.select(:user_id)))

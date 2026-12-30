@@ -1,0 +1,41 @@
+<% heading = t("users.direct_messages.new.title", receiver: @receiver.name) %>
+<% provide :title, heading %>
+
+<% form_html = capture do %>
+  <%= form_for [@receiver, @direct_message] do |f| %>
+    <%= render "shared/errors", resource: @direct_message %>
+
+    <%= f.text_field :title, label_options: { class: "auth-page-template--field-label" } %>
+    <%= f.text_area :body, rows: 7, label_options: { class: "auth-page-template--field-label" } %>
+
+    <%= f.submit t("users.direct_messages.new.submit_button"), class: "button expanded" %>
+  <% end %>
+<% end %>
+
+<%= render Auth::AuthPageTemplateComponent.new do |c| %>
+  <% c.with_form do %>
+    <%= back_link_to user_path(@receiver) %>
+
+    <h1><%= heading %></h1>
+
+    <% if not current_user %>
+      <p class="auth-page-template--notice">
+        <%= sanitize(t("users.login_to_continue", signin: link_to_signin, signup: link_to_signup)) %>
+      </p>
+    <% elsif current_user.bypasses_direct_message_reception? %>
+      <%= form_html %>
+    <% elsif not @receiver.email_on_direct_message? %>
+      <p class="auth-page-template--notice">
+        <%= t("users.direct_messages.new.direct_messages_bloqued") %>
+      </p>
+    <% elsif not current_user.may_send_direct_messages? %>
+      <%= render "direct_messages/own_reception_required", css_class: "auth-page-template--notice" %>
+    <% elsif can? :create, @direct_message %>
+      <%= form_html %>
+    <% else %>
+      <p class="auth-page-template--notice">
+        <%= sanitize(t("users.direct_messages.new.verified_only", verify_account: link_to_verify_account)) %>
+      </p>
+    <% end %>
+  <% end %>
+<% end %>

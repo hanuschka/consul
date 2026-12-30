@@ -28,7 +28,7 @@ class SDGManagement::LocalTargets::FormComponent < ApplicationComponent
     end
 
     def target_options
-      grouped_targets = SDG::Goal.order(:code).map do |goal|
+      grouped_targets = SDG::Goal.where(own: false).order(:code).map do |goal|
         [
           goal.code_and_title,
           goal.targets.sort.map { |target| [target.code_and_title, target.id] }

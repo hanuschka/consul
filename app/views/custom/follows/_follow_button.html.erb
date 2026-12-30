@@ -1,0 +1,32 @@
+<%# "Follow" on a resource. In the redesign a real button that shows where it stands:
+    "Follow" with a star, then "Following" with a check; it offers to stop only when
+    somebody reaches for it again (App.Followable lifts -settling). The answer of the
+    click swaps the content of .js-follow (follows/refresh_follow_button.js.erb). %>
+<div class="js-follow">
+  <span class="followable-content">
+    <% if follow.followable.followed_by?(current_user) %>
+      <%= button_to follow_path(follow),
+            method: :delete, remote: true,
+            class: "dt-follow-button -following js-follow-button",
+            form_class: "button_to dt-follow-form" do %>
+        <span class="dt-follow-button--label -state">
+          <i class="fas fa-check" aria-hidden="true"></i>
+          <%= t("custom.shared.detail.following") %>
+        </span>
+        <span class="dt-follow-button--label -undo" aria-hidden="true"><%= t("shared.following") %></span>
+        <span class="show-for-sr"><%= t("shared.following") %>.</span>
+      <% end %>
+    <% else %>
+      <%= button_to follows_path,
+            method: :post, remote: true,
+            params: { followable_id: follow.followable.id, followable_type: follow.followable.class.name },
+            class: "dt-follow-button js-follow-button",
+            form_class: "button_to dt-follow-form" do %>
+        <span class="dt-follow-button--label">
+          <i class="far fa-star" aria-hidden="true"></i>
+          <%= t("shared.follow") %>
+        </span>
+      <% end %>
+    <% end %>
+  </span>
+</div>

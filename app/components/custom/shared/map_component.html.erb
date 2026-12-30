@@ -11,9 +11,9 @@
 
 <% if hide_from_screen_readers? %>
   <p class="show-for-sr"><%= map_accessibility_note %></p>
-  <div class="map-accessibility-hidden" aria-hidden="true">
+  <%= tag.div class: "map-accessibility-hidden", aria: { hidden: ("true" unless keyboard_controls?) } do %>
     <%= map_body %>
-  </div>
+  <% end %>
 <% else %>
   <%= map_body %>
 <% end %>

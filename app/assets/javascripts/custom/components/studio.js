@@ -38,6 +38,7 @@
     App.Studio.ContentBlocks.SimpleEditMode.MapEdit.initialize();
     App.Studio.ContentBlocks.SimpleEditMode.MapSourceEdit.initialize();
     App.Studio.ContentBlocks.SimpleEditMode.ImageAltEdit.initialize();
+    App.Studio.ContentBlocks.SimpleEditMode.ImageInsert.initialize();
     App.Studio.ContentBlocks.SimpleEditMode.IconEdit.initialize();
     App.Studio.ContentBlocks.SimpleEditMode.YoutubeEdit.initialize();
     App.Studio.ContentBlocks.SimpleEditMode.ProgressBarEdit.initialize();

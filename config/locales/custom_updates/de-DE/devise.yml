@@ -24,6 +24,16 @@ de:
             newsletter_no: "Nein, ich möchte über die Abstimmung nicht weiter informiert werden."
             submit: Registrieren
             organization_signup_link: Als Organisation oder Kollektiv registrieren
+            sections:
+              access: Zugang
+              person: Zur Person
+              address: Adresse
+              document: Ausweis
+              consents: Einwilligungen
+            birth:
+              day: Tag
+              month: Monat
+              year: Jahr
           sign_in_guest:
             success: Sie haben sich erfolgreich als Gast angemeldet
           sign_out_guest:

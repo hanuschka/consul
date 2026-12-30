@@ -1,14 +1,29 @@
 de:
   custom:
     community:
+      back_to_entry: Zurück zum Beitrag
+      back_to_community: Zurück zur Übersicht der Gesprächskreise
+      back_to_topic: Zurück zum Gesprächskreis
+      card:
+        title: Gesprächskreise
+        text: Hier wird über Einzelfragen zu diesem Beitrag beraten.
+        topics: Übersicht Gesprächskreise
+        first_topic: Gesprächskreis eröffnen
       show:
-        title: Arbeitskreis zum nachfolgendem Vorschlag
-        intro: "Für den nachfolgenden Vorschlag hat sich ein Arbeitskreis gebildet, um anhand unterschiedlicher Themen über Detailfragen zu beraten. Sie können einzelne Themen kommentieren oder selbst ein neues Thema einbringen, über das beraten wird."
-        participate: Beteiligen
-        participants: Teilnehmerinnen und Teilnehmer
+        title: Übersicht der Gesprächskreise zu diesem Vorschlag
+        intro: "Hier wird über Einzelfragen zu diesem Beitrag beraten. Sie können ein Thema kommentieren oder selbst eines einbringen."
+        topics_title: "Gesprächskreise (%{count})"
+        new_topic: Neuen Gesprächskreis eröffnen
+        empty_title: Noch keine Gesprächskreise
+        empty_text: Eröffnen Sie den ersten Gesprächskreis zu diesem Vorschlag.
+        empty_closed: Zu diesem Vorschlag wurde noch kein Gesprächskreis eröffnet.
+        participants: Teilnehmende
+        participants_count:
+          one: 1 Person
+          other: "%{count} Personen"
+        poll: Abstimmung
       sidebar:
         particapate: Übersicht Gesprächskreise
-        be_first: Gesprächskreis eröffnen
         topic:
-          hide: Ausblenden
-          restore: Einblenden
+          hide: Verbergen
+          restore: Wiederherstellen

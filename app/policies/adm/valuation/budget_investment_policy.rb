@@ -18,7 +18,7 @@ class Adm::Valuation::BudgetInvestmentPolicy < ApplicationPolicy
       if @user.administrator?
         base
       elsif @user.valuator?
-        base.by_valuator(@user.valuator.id)
+        base.where(id: @user.valuator.assigned_investment_ids)
       else
         scope.none
       end
@@ -44,7 +44,6 @@ class Adm::Valuation::BudgetInvestmentPolicy < ApplicationPolicy
     end
 
     def assigned?
-      @user.administrator? ||
-        Budget::ValuatorAssignment.exists?(investment_id: @record.id, valuator_id: @user.valuator.id)
+      @user.administrator? || @user.valuator.assigned_investment_ids.include?(@record.id)
     end
 end

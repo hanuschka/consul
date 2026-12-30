@@ -1,11 +1,12 @@
 class Users::RegistrationsController < Devise::RegistrationsController
-  prepend_before_action :authenticate_scope!, only: [:edit, :update, :destroy, :finish_signup, :do_finish_signup]
+  prepend_before_action :authenticate_scope!, only: [:edit, :update, :destroy, :finish_signup, :do_finish_signup,
+                                                     :delete_form, :delete]
   before_action :configure_permitted_parameters
   before_action only: [:finish_signup, :do_finish_signup] do
     redirect_to root_path unless current_user.registering_with_oauth
   end
 
-  invisible_captcha only: [:create, :create_guest], honeypot: :address, scope: :user
+  invisible_captcha only: [:create], honeypot: :address, scope: :user
 
   def new
     store_location_for(:user, CGI::unescape(params[:intended_path])) if params[:intended_path].present?

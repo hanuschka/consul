@@ -1,0 +1,240 @@
+# The marks used in the texts are explained in kommunale_waermeplanung/template.yml.
+version: 1
+locale: de
+title: "Stadtentwicklungskonzept oder Leitbild"
+description: "Beteiligung zu einem Entwicklungskonzept, ISEK oder Leitbild: Umfrage, Stärken und Schwächen auf der Karte, Auftakt, Zukunftswerkstatt und Rückmeldungen zum Entwurf, mit fertigen Texten für die Projektseite."
+icon: "location_city"
+reference_period:
+  starts_on: "2027-03-01"
+  ends_on: "2028-03-31"
+
+fields:
+  - placeholder: "Gemeinde"
+    label: "Name der Gemeinde oder Stadt"
+    hint: "Nur der Name, so wie er in den Texten stehen soll, zum Beispiel Musterstadt."
+    required: true
+  - placeholder: "Zieljahr des Konzepts"
+    label: "Zieljahr des Konzepts"
+    hint: "Bis wann das Konzept reicht, zum Beispiel 2040. Kann später ergänzt werden."
+  - placeholder: "Planungsbüro"
+    label: "Planungsbüro"
+    hint: "Das Büro, das das Konzept erarbeitet. Kann später ergänzt werden."
+  - placeholder: "Ansprechperson der Gemeinde"
+    label: "Ansprechperson der Gemeinde"
+    hint: "Vor- und Nachname für den Kontaktbereich. Kann später ergänzt werden."
+
+# Read by the assistant only.
+guidance: |
+  - No fixed duration is prescribed for this participation. Recommend at least
+    four weeks for the survey and three to four weeks for the feedback on the
+    draft.
+  - When the concept is a condition for funding (for example an ISEK for the
+    Städtebauförderung), the municipality has to check the conditions of its
+    grant itself. Do not claim what they are.
+  - The concept sets a direction. It creates no building rights and no claims
+    of single persons. Do not write texts that promise single projects.
+  - For a "Leitbild", suggest texts about values and goals instead of projects
+    and costs, and offer to rename the projekt.
+  - For a concept of a single district or village, suggest replacing the
+    questions about the whole municipality.
+
+projekt:
+  name: "Entwicklungskonzept [Gemeinde]"
+  subtitle: "Gemeinsam entscheiden, was in den nächsten Jahren zählt"
+  settings:
+    projekt_feature.sidebar.show_notification_subscription_toggler: "active"
+    projekt_feature.sidebar.show_phases_in_projekt_page_sidebar: "active"
+    projekt_feature.sidebar.show_map: "active"
+    projekt_feature.sidebar.projekt_page_sharing: "active"
+
+phases:
+  - key: timeline
+    type: "ProjektPhase::MilestonePhase"
+    name: "Ablauf"
+    user_status: registered
+    milestones:
+      - title: "Bestandsaufnahme"
+        date: "2027-03-01"
+        with_start_of: survey
+        text:
+          - text: "Wir werten Zahlen und Pläne aus und möchten wissen, wie Sie [Gemeinde] heute erleben."
+          - text: "Die Umfrage ist geöffnet."
+            phase: survey
+      - title: "Ziele entwickeln"
+        date: "2027-06-15"
+        text:
+          - text: "Aus der Bestandsaufnahme entstehen Ziele für die nächsten Jahre."
+          - text: "Darüber beraten wir in der Zukunftswerkstatt."
+            phase: events
+      - title: "Projekte ausarbeiten"
+        date: "2027-08-02"
+        text: "Zu jedem Ziel werden Projekte beschrieben, mit Kosten, Zuständigkeit und Reihenfolge."
+      - title: "Entwurf vorstellen"
+        date: "2027-11-08"
+        with_start_of: feedback
+        text:
+          - text: "Der Entwurf des Konzepts wird hier veröffentlicht."
+          - text: "Sie sagen uns, was gut ist und was fehlt."
+            phase: feedback
+      - title: "Beschluss"
+        date: "2028-03-16"
+        not_before_end_of: feedback
+        text:
+          - text: "Ihre Rückmeldungen werden ausgewertet."
+            phase: feedback
+          - text: "Der [Gemeinderat oder Stadtrat] entscheidet über das Konzept. Danach beginnt die Umsetzung."
+
+  - key: survey
+    type: "ProjektPhase::VotingPhase"
+    name: "Umfrage"
+    user_status: guest
+    starts_on: "2027-03-01"
+    ends_on: "2027-04-25"
+    survey:
+      name: "Wie leben Sie heute hier, und was ist Ihnen für die Zukunft wichtig?"
+      summary: "[Gemeinde] erarbeitet ein Entwicklungskonzept für die nächsten Jahre. Ihre Antworten zeigen, was gut ist, was fehlt und welche Themen Vorrang haben sollen. Die Umfrage dauert etwa sechs Minuten. Alle Fragen sind freiwillig, eine Anmeldung ist nicht nötig."
+      sections:
+        - title: "Ihr Leben in [Gemeinde]"
+          text: "Zuerst geht es darum, wie Sie [Gemeinde] heute erleben."
+          duration: "ca. 2 Minuten"
+          questions:
+            - title: "Wie gern leben Sie hier?"
+              answers:
+                - title: "Sehr gern"
+                - title: "Gern"
+                - title: "Teils, teils"
+                - title: "Nicht so gern"
+                - title: "Ich wohne nicht in [Gemeinde]"
+            - title: "Wie zufrieden sind Sie mit diesen Bereichen?"
+              scale: 5
+              items:
+                - title: "Wohnungsangebot"
+                  hint: "1 = gar nicht zufrieden, 5 = sehr zufrieden"
+                - title: "Einkaufen und Versorgung"
+                  hint: "1 = gar nicht zufrieden, 5 = sehr zufrieden"
+                - title: "Kinderbetreuung und Schulen"
+                  hint: "1 = gar nicht zufrieden, 5 = sehr zufrieden"
+                - title: "Ärztliche Versorgung und Pflege"
+                  hint: "1 = gar nicht zufrieden, 5 = sehr zufrieden"
+                - title: "Bus, Bahn, Rad- und Fußwege"
+                  hint: "1 = gar nicht zufrieden, 5 = sehr zufrieden"
+                - title: "Grünflächen und Natur"
+                  hint: "1 = gar nicht zufrieden, 5 = sehr zufrieden"
+                - title: "Freizeit, Kultur und Sport"
+                  hint: "1 = gar nicht zufrieden, 5 = sehr zufrieden"
+            - title: "Was macht [Gemeinde] für Sie besonders?"
+              free_text: "Ihre Antwort"
+        - title: "Themen für die Zukunft"
+          text: "Geld und Zeit reichen nicht für alles auf einmal. Wählen Sie bitte aus, was Ihnen am wichtigsten ist."
+          duration: "ca. 3 Minuten"
+          questions:
+            - title: "Welche Themen sollen in den nächsten Jahren Vorrang haben?"
+              hint: "Bis zu drei Antworten sind möglich."
+              multiple: true
+              max_votes: 3
+              answers:
+                - title: "Bezahlbares Wohnen"
+                - title: "Arbeitsplätze und Wirtschaft"
+                - title: "Eine lebendige Ortsmitte"
+                - title: "Kinder, Jugend und Bildung"
+                - title: "Gut leben im Alter"
+                - title: "Verkehr und Mobilität"
+                - title: "Klima, Natur und Schutz vor Hitze und Starkregen"
+                - title: "Vereine, Kultur und Zusammenhalt"
+                - title: "Digitale Angebote und schnelles Internet"
+                - title: "Etwas anderes"
+                  free_text: true
+            - title: "Was sollte es in zehn Jahren hier geben, das es heute nicht gibt?"
+              free_text: "Ihre Antwort"
+            - title: "Was sollte auf jeden Fall so bleiben?"
+              free_text: "Ihre Antwort"
+        - title: "Zu Ihrer Person"
+          text: "Diese Angaben helfen uns zu sehen, wen wir mit der Umfrage erreichen und wer noch fehlt."
+          duration: "ca. 1 Minute"
+          questions:
+            - title: "Wie alt sind Sie?"
+              answers:
+                - title: "Unter 18 Jahre"
+                - title: "18 bis 29 Jahre"
+                - title: "30 bis 49 Jahre"
+                - title: "50 bis 64 Jahre"
+                - title: "65 Jahre oder älter"
+                - title: "Keine Angabe"
+            - title: "Wie lange leben Sie schon hier?"
+              answers:
+                - title: "Weniger als 5 Jahre"
+                - title: "5 bis 20 Jahre"
+                - title: "Länger als 20 Jahre"
+                - title: "Ich wohne nicht in [Gemeinde]"
+                - title: "Keine Angabe"
+            - title: "In welchem Ortsteil wohnen Sie?"
+              answers:
+                - title: "[Ortsteil 1]"
+                - title: "[Ortsteil 2]"
+                - title: "[Ortsteil 3]"
+                - title: "Ich wohne nicht in [Gemeinde]"
+
+  - key: map
+    type: "ProjektPhase::ProposalPhase"
+    name: "Stärken und Schwächen"
+    user_status: registered
+    starts_on: "2027-03-01"
+    ends_on: "2027-04-25"
+
+  - key: events
+    type: "ProjektPhase::EventPhase"
+    name: "Termine"
+    user_status: registered
+    events:
+      - title: "Auftakt zum Entwicklungskonzept"
+        date: "2027-03-16"
+        start_time: "18:30"
+        end_time: "20:30"
+        location: "[Ort der Auftaktveranstaltung]"
+        text: "Wir stellen das Vorhaben und den Ablauf vor. Danach sprechen wir an Thementischen über Stärken und Schwächen. Eine Anmeldung ist nicht nötig."
+      - title: "Zukunftswerkstatt"
+        date: "2027-06-23"
+        start_time: "17:30"
+        end_time: "20:30"
+        location: "[Ort der Zukunftswerkstatt]"
+        text: "Die Ergebnisse der Bestandsaufnahme liegen vor. In kleinen Gruppen arbeiten wir an den Zielen für die nächsten Jahre. Vorkenntnisse brauchen Sie nicht."
+
+  - key: feedback
+    type: "ProjektPhase::FormularPhase"
+    name: "Rückmeldung zum Entwurf"
+    user_status: guest
+    starts_on: "2027-11-08"
+    ends_on: "2027-12-05"
+    fields:
+      - name: "Name"
+        kind: string
+      - name: "E-Mail"
+        kind: email
+        hint: "An diese Adresse schicken wir Ihnen eine Eingangsbestätigung."
+        confirmation:
+          subject: "Ihre Rückmeldung zum Entwicklungskonzept [Gemeinde]"
+          text: "Vielen Dank für Ihre Rückmeldung zum Entwurf des Entwicklungskonzepts. Sie ist bei uns eingegangen und wird vor dem Beschluss ausgewertet."
+      - name: "Worauf bezieht sich Ihre Rückmeldung?"
+        kind: dropdown
+        choices:
+          - "Auf das ganze Konzept"
+          - "Auf ein bestimmtes Ziel"
+          - "Auf ein bestimmtes Projekt"
+          - "Auf meinen Ortsteil"
+          - "Auf einen anderen Punkt"
+      - name: "Was finden Sie gut?"
+        kind: textarea
+      - name: "Was fehlt, oder was sollte geändert werden?"
+        kind: textarea
+        required: true
+      - name: "Anlagen"
+        kind: document
+
+content_blocks:
+  - 01_introduction
+  - 02_about
+  - 03_schedule
+  - 04_participation
+  - 05_scope
+  - 06_faq
+  - 07_contact

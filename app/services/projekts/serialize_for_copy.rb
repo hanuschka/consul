@@ -15,6 +15,7 @@ class Projekts::SerializeForCopy < ApplicationService
   def call
     Projekts::Copying::Serializing::ProjektSerializer.call(source: source).merge(
       "format_version" => FORMAT_VERSION,
+      "source" => source_descriptor,
       "phases" => phase_nodes
     )
   end
@@ -22,6 +23,15 @@ class Projekts::SerializeForCopy < ApplicationService
   private
 
     attr_reader :source
+
+    # Names the source rather than any record of it: the copy needs the slug to
+    # recognize links the source's texts make to their own page.
+    def source_descriptor
+      {
+        "projekt_id" => source.id,
+        "page_slug" => source.page&.slug
+      }
+    end
 
     def phase_nodes
       source.projekt_phases.order(:given_order, :id).map do |projekt_phase|

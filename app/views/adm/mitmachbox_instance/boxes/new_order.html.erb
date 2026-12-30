@@ -1,0 +1,74 @@
+<%# Ordering a box: the request goes to the operator, the acting admin is the
+    requester and gets the confirmation. A refused request (422) comes back as
+    this page with the values kept and the platform's reason (@request_values,
+    @request_error). The Stimulus guard stops a double submit (a second
+    request would be a second row and a second mail to the operator). %>
+<% scope = "adm.mitmachbox_instance.boxes.request" %>
+<% values = @request_values.to_h %>
+<%= render "adm/mitmachbox_instance/header", page: :boxes, subtitle: t("#{scope}.title_order"), hint: t("#{scope}.order_hint") %>
+
+<div class="kern-container my-3 mmb-instance">
+  <%= form_with url: adm_mitmachbox_box_requests_path, method: :post, html: { id: "mmb-instance-order-form" },
+        data: { turbo: false, controller: "adm--mitmachbox-submit-guard",
+                action: "submit->adm--mitmachbox-submit-guard#disable",
+                "adm--mitmachbox-submit-guard-busy-text-value": t("#{scope}.sending") } do %>
+    <%= hidden_field_tag "box_request[kind]", "order", id: nil %>
+    <% if @request_error.present? %>
+      <%= kern_alert(title: @request_error, style: :danger) %>
+    <% end %>
+
+    <div class="kern-row">
+      <div class="kern-col-12 kern-col-lg-8">
+        <div class="d-flex flex-wrap gap-3 mb-3">
+          <div style="width: 8rem;">
+            <%= label_tag "mmb-instance-order-quantity", t("#{scope}.fields.quantity"), class: "kern-label" %>
+            <%= number_field_tag "box_request[quantity]", values["quantity"] || 1, id: "mmb-instance-order-quantity", min: 1,
+                  max: 20, step: 1, required: true, class: "kern-form-input__input w-100" %>
+          </div>
+          <div style="flex: 1 1 0; min-width: 14rem;">
+            <%= label_tag "mmb-instance-order-package", t("#{scope}.fields.package"), class: "kern-label" %>
+            <div class="kern-form-input__select-wrapper">
+              <%= select_tag "box_request[package]", options_for_select(mitmachbox_instance_package_options, values["package"]),
+                    id: "mmb-instance-order-package", class: "kern-form-input__select" %>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-3 mb-3">
+          <% %w[wanted_from wanted_until].each do |field| %>
+            <div style="flex: 1 1 0; min-width: 12rem;">
+              <%= label_tag "mmb-instance-order-#{field}", t("#{scope}.fields.#{field}"), class: "kern-label" %>
+              <%= date_field_tag "box_request[#{field}]", values[field], id: "mmb-instance-order-#{field}", required: true,
+                    class: "kern-form-input__input w-100" %>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="mb-3">
+          <%= label_tag "mmb-instance-order-delivery_address", t("#{scope}.fields.delivery_address"), class: "kern-label" %>
+          <%= text_area_tag "box_request[delivery_address]", values["delivery_address"],
+                id: "mmb-instance-order-delivery_address", rows: 3, required: true, maxlength: 500,
+                class: "kern-form-input__input" %>
+        </div>
+
+        <div class="mb-3">
+          <%= label_tag "mmb-instance-order-order_reference", t("#{scope}.fields.order_reference"), class: "kern-label" %>
+          <%= text_field_tag "box_request[order_reference]", values["order_reference"],
+                id: "mmb-instance-order-order_reference", maxlength: 100, class: "kern-form-input__input" %>
+        </div>
+
+        <div class="mb-4">
+          <%= label_tag "mmb-instance-order-message", t("#{scope}.fields.message"), class: "kern-label" %>
+          <%= text_area_tag "box_request[message]", values["message"], id: "mmb-instance-order-message", rows: 3,
+                maxlength: 2000, class: "kern-form-input__input" %>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <%= kern_button(text: t("#{scope}.submit"), type: :submit,
+            data: { "adm--mitmachbox-submit-guard-target": "submit" }) %>
+      <%= link_to t("#{scope}.cancel"), adm_mitmachbox_boxes_path, class: "kern-link" %>
+    </div>
+  <% end %>
+</div>

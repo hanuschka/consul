@@ -8,8 +8,10 @@ class ProposalsController
   include GuestUsers
   include CustomHelper
   include LandingPageResolvable
+  include HiddenSDGFilters
   include OnBehalfOfAccountLinking
   include SimilarContributionsCheck
+  include PhaseSubmissionGuard
 
   MAP_PINS_LAZY_LOAD_THRESHOLD = 50
 
@@ -48,7 +50,7 @@ class ProposalsController
     load_featured
     remove_archived_from_order_links
 
-    @scoped_projekt_ids = Proposal.scoped_projekt_ids_for_index(current_user)
+    @scoped_projekt_ids = Proposal.scoped_projekt_ids_for_index(helpers.listing_user)
 
     if @landing_page.present?
       @scoped_projekt_ids = @scoped_projekt_ids & landing_page_scoped_projekt_ids
@@ -74,12 +76,11 @@ class ProposalsController
 
     @all_resources = @resources
 
-    unless params[:search].present?
-      take_by_my_posts
-      take_by_geozone_affiliations
-      take_by_geozone_restrictions
-      take_by_projekts(@scoped_projekt_ids)
-    end
+    # Search term and filters narrow together.
+    take_by_my_posts
+    take_by_geozone_affiliations
+    take_by_geozone_restrictions
+    take_by_projekts(@scoped_projekt_ids)
 
     if request.format.json?
       render json: JSON.generate(
@@ -143,21 +144,18 @@ class ProposalsController
   end
 
   def edit
-    @selected_projekt = @proposal&.projekt_phase&.projekt
-
-    params[:projekt_phase_id] = @proposal&.projekt_phase&.id
-    params[:projekt_id] = @selected_projekt&.id
-
-    if @selected_projekt.present?
-      resolve_landing_page_for_projekt(@selected_projekt)
-    end
+    prepare_edit_form
   end
 
   def update
+    refused_phase = refused_phase_change(resource, proposal_params[:projekt_phase_id])
+    return respond_with_refused_submission(refused_phase) if refused_phase
+
     if resource.update(proposal_params)
       NotificationServices::NewProposalNotifier.new(resource.id).call if resource.published?
-      redirect_to resource, notice: t("flash.actions.update.#{resource_name.underscore}")
+      redirect_to resource, notice: t("custom.user_resources.sheet.edit.saved")
     else
+      prepare_edit_form
       render :edit
     end
   end
@@ -165,6 +163,8 @@ class ProposalsController
   def create
     @proposal = Proposal.new(proposal_params.merge(author: current_user))
     @projekt_phase = @proposal.projekt_phase
+    return respond_with_refused_submission(@projekt_phase) if submission_refused?(@projekt_phase)
+
     @proposal.admin_accepted = false if @projekt_phase.feature?("general.require_admin_acceptance")
 
     if @proposal.invalid? || !link_on_behalf_of_account(@proposal)
@@ -190,17 +190,32 @@ class ProposalsController
     end
   end
 
+  def suggest
+    super
+
+    @resources = @resources&.admin_accepted
+  end
+
   def similar_contributions_status
     render json: similar_contributions_status_payload(@proposal)
   end
 
   def publish_draft
+    if submission_refused?(@proposal.projekt_phase)
+      return respond_with_refused_submission(@proposal.projekt_phase)
+    end
+
+    if ai_drafted?(@proposal)
+      return redirect_to_ai_flow(generate_proposal_edit_draft_path(@proposal))
+    end
+
     publish_checked_proposal
 
     respond_with_published_proposal
   end
 
   def publish
+    Proposals::HoldForModerationService.call(@proposal)
     @proposal.publish
 
     if @proposal.projekt_phase.active?
@@ -217,6 +232,7 @@ class ProposalsController
   def show
     super
     @projekt = @proposal.projekt_phase&.projekt
+    auto_sign_in_guest_for(@proposal.projekt_phase)
 
     if @projekt.nil?
       redirect_to proposals_path
@@ -225,7 +241,7 @@ class ProposalsController
     end
 
     if !@proposal.admin_accepted? && !allowed_to_preview_pending?
-      redirect_to proposals_path, notice: t("proposals.notice.pending_acceptance") and return
+      redirect_to proposals_path, notice: t("proposals.notice.not_public_yet") and return
     end
 
     # @notifications = @proposal.notifications
@@ -245,7 +261,7 @@ class ProposalsController
 
     elsif !@projekt.visible_for?(current_user)
       @individual_group_value_names = @projekt.individual_group_values.map(&:name)
-      render "custom/pages/forbidden", layout: false
+      render "custom/pages/forbidden"
 
     elsif Setting.new_design_enabled?
       @proposal.description = process_oembeds(@proposal.description)
@@ -277,12 +293,6 @@ class ProposalsController
     prepare_cards_to_refresh
   end
 
-  def created
-    @resource_name = "proposal"
-    @affiliated_districts = []
-    @restricted_geozones = []
-  end
-
   def flag
     flag = Flag.flag(current_user, @proposal)
     Flags::NotifyModerationJob.perform_later(flag.id) if flag
@@ -292,15 +302,30 @@ class ProposalsController
              "<a href='mailto:themenwahl@abstimmung21.de'>Können Sie uns hier bitte kurz den Grund Ihrer Meldung mitteilen?</a><br>" \
              "Dies würde uns die Prüfung erheblich erleichtern. Vielen Dank im Voraus!"
 
-    redirect_to @proposal, notice: notice
+    respond_to do |format|
+      format.html { redirect_to @proposal, notice: notice }
+      format.js do
+        flash[:notice] = notice
+        render js: "window.location.reload();"
+      end
+    end
   end
 
   def unflag
     Flag.unflag(current_user, @proposal)
-    redirect_to @proposal
+    refresh_flag_actions
   end
 
   private
+
+    # A link sends the visitor back to the page. A button of the redesign asks by script
+    # and gets its block swapped, so the page stays where it is.
+    def refresh_flag_actions
+      respond_to do |format|
+        format.html { redirect_to @proposal }
+        format.js { render "shared/_refresh_flag_actions", locals: { flaggable: @proposal } }
+      end
+    end
 
     # A proposal awaiting moderation is hidden from the portal, but not from the
     # person who wrote it: they are the one party who already knows it exists and
@@ -314,10 +339,9 @@ class ProposalsController
     # :show because every proposal is :read-able to everyone, so only an action
     # nothing else grants can single out the record that link names.
     def allowed_to_preview_pending?
-      return true if current_user&.has_pm_permission_to?(:manage, @projekt)
       return true if can?(:preview, @proposal)
 
-      current_user.present? && @proposal.author_id == current_user.id
+      !@proposal.pending_acceptance_hidden_from?(current_user)
     end
 
     # The support and withdraw buttons carry the ids of the cards that were on screen, so the
@@ -340,6 +364,8 @@ class ProposalsController
       # The card sends this back so the re-render keeps the share popup it had. Only list cards
       # carry one; the show page renders the same component without it.
       @show_share_popup = params[:show_share_popup] == "true"
+      # The detail page sends this back so its support area keeps the wide button.
+      @counter = params[:counter] == "true"
 
       return if params[:proposals_ids].blank?
       return unless projekt_phase&.supports_limit_applies?
@@ -425,6 +451,19 @@ class ProposalsController
 
           render json: { status: "published", redirect_url: proposal_path(@proposal) }
         end
+      end
+    end
+
+    # What the edit page needs around its form, also when it comes back with errors:
+    # the project of the entry and the colours of its landing page.
+    def prepare_edit_form
+      @selected_projekt = @proposal&.projekt_phase&.projekt
+
+      params[:projekt_phase_id] = @proposal&.projekt_phase&.id
+      params[:projekt_id] = @selected_projekt&.id
+
+      if @selected_projekt.present?
+        resolve_landing_page_for_projekt(@selected_projekt)
       end
     end
 

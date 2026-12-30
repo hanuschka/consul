@@ -1,0 +1,50 @@
+<%# One choice of the sheet form as chips: the category of an idea or a report, the
+    subcategory of a report, who carries out a budget proposal. Locals:
+      f, attribute, options ({ value:, text:, icon:, data: }), heading, hint, icon, id
+      sheet_field: the field the checklist and the error line know it by (optional)
+      sheet_error: its sentence or false (optional)
+      map_style: the chips colour the marker on the map (optional)
+      group_class: the hook the voice assistant chooses by (optional)
+      hidden: the group waits for another choice, such as the subcategories (optional) %>
+<% sheet_field = local_assigns[:sheet_field] %>
+<% sheet_error = local_assigns[:sheet_error] %>
+<% error_id = "sheet_error_#{sheet_field}" %>
+<% chosen = f.object.public_send(attribute).to_s %>
+<div id="<%= id %>"
+     class="projekt-labels js-sheet-choice-chips <%= local_assigns[:group_class] %><%= " dt-invalid" if sheet_error.present? %>"
+     <%= "hidden" if local_assigns[:hidden] %>
+     role="radiogroup"
+     aria-labelledby="<%= id %>_heading"
+     <%= tag.attributes(aria: { describedby: (error_id if sheet_error.present?), invalid: (true if sheet_error.present?) }) %>>
+  <h2 class="rich-form-label" id="<%= id %>_heading">
+    <i class="fas fa-<%= icon %>" aria-hidden="true"></i>
+    <%= heading %>
+    <% if hint.present? %>
+      <span class="small" style="margin-left:0.25rem;margin-right:0.25rem">|</span>
+      <span class="small"><%= hint %></span>
+    <% end %>
+  </h2>
+
+  <div class="projekt-labels-selector--checkboxes">
+    <%# The empty value travels while no chip is chosen. %>
+    <%= hidden_field_tag "#{f.object_name}[#{attribute}]", "", id: nil %>
+    <% options.each do |option| %>
+      <% input_id = "#{id}_#{option[:value]}" %>
+      <%# label: false, or the Consul builder adds a second label named after the column. %>
+      <%= f.radio_button attribute, option[:value], id: input_id, data: option[:data], label: false %>
+      <%= label_tag input_id,
+            class: ["projekt-label", ("js-map-change-feature-style" if local_assigns[:map_style]), ("marked" if chosen == option[:value].to_s)],
+            data: option[:data] do %>
+        <% if option[:icon] %><i class="fas fa-<%= option[:icon] %>" aria-hidden="true"></i><% end %>
+        <%= option[:text] %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if sheet_error.present? %>
+    <p id="<%= error_id %>" class="dt-error-text">
+      <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+      <span><%= sheet_error %></span>
+    </p>
+  <% end %>
+</div>

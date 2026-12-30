@@ -171,6 +171,11 @@ App.Studio.utils.ADMIN_WYSIWYG_ALLOWLIST = {
     "min-height", "longdesc", "scrolling", "allow", "value", "dir",
     "action", "role", "tabindex", "type", "for",
     "data-toggle", "aria-label", "aria-hidden", "placeholder",
+    "aria-expanded", "aria-controls", "aria-labelledby", "aria-describedby",
+    "aria-live", "aria-current",
+    "rel", "referrerpolicy", "loading",
+    "data-gallery", "data-studio-resize", "data-multi-expand",
+    "bgcolor", "valign",
     "data-slider", "data-initial-start", "data-end",
     "data-slider-handle", "data-slider-fill",
     "data-dropdown-menu", "data-dropdown", "data-auto-focus",
@@ -209,6 +214,29 @@ App.Studio.utils.ADMIN_WYSIWYG_ALLOWLIST = {
 
 App.Studio.utils.sanitizeAdminHtml = function(html) {
   return App.Studio.utils.sanitizeHtml(html, App.Studio.utils.ADMIN_WYSIWYG_ALLOWLIST);
+}
+
+// True when sanitizing would remove something unsafe: embedded scripts or
+// styles, event handlers or links with a dangerous protocol. Mirrors
+// WYSIWYGSanitizer#stripped? (lib/wysiwyg_sanitizer.rb). Content blocks are
+// sanitized here before they are sent, so the server never sees these and
+// the studio has to decide about its notice itself.
+App.Studio.utils.containsUnsafeHtml = function(html) {
+  if (!html) return false;
+
+  const URL_ATTRS = new Set(["href", "src", "action", "formaction", "xlink:href", "data"]);
+  const DANGEROUS_URL = /^\s*(javascript|vbscript|data):/i;
+  const doc = new DOMParser().parseFromString(html, "text/html");
+
+  if (doc.querySelector("script, style")) return true;
+
+  return Array.from(doc.body.querySelectorAll("*")).some((el) => {
+    return Array.from(el.attributes).some((attribute) => {
+      const name = attribute.name.toLowerCase();
+
+      return name.startsWith("on") || (URL_ATTRS.has(name) && DANGEROUS_URL.test(attribute.value));
+    });
+  });
 }
 
 // Map embeds are hydrated into live maps for display in the studio, but the
@@ -258,45 +286,189 @@ App.Studio.utils.restoreConsentIframeSrc = function(iframe) {
   iframe.removeAttribute("data-src");
 }
 
-// The HTML a content block is persisted (or versioned) with: map embeds back
-// to their token, consent-processed iframes back to their URL.
-App.Studio.utils.persistableContentBlockHtml = function(html) {
-  return App.Studio.utils.restoreConsentIframes(App.Studio.utils.resetMapEmbeds(html));
-}
+// An image with a credit (Dateien, Admin-Bilder) is rendered by the server
+// inside a .content-block-image-credit wrapper that also holds the label.
+// Both are display state only, the credit lives on the image and not in the
+// block. This takes the wrappers out of an element and returns what it
+// removed, so the labels can be put back once the block is no longer edited.
+App.Studio.utils.unwrapImageCreditsIn = function(element) {
+  const removed = [];
 
-App.Studio.utils.formatHTML = function(html) {
-  let formatted = '';
-  let indent = 0;
-  const indentString = '  '; // 2 spaces
+  element.querySelectorAll(".content-block-image-credit").forEach((wrapper) => {
+    const image = wrapper.querySelector("img");
+    const label = wrapper.querySelector(":scope > .image-credit-label");
 
-  // Split by tags
-  const tags = html.split(/(<\/?[^>]+>)/g).filter(part => part.trim());
+    if (label) label.remove();
 
-  tags.forEach(tag => {
-    const isClosingTag = tag.match(/^<\/\w+>/);
-    const isSelfClosing = tag.match(/\/>$/) || tag.match(/^<(br|hr|img|input|link|meta|area|base|col|embed|param|source|track|wbr)/i);
-    const isOpeningTag = tag.match(/^<\w+/) && !isSelfClosing;
-
-    // Decrease indent for closing tags before adding line
-    if (isClosingTag) {
-      indent = Math.max(0, indent - 1);
+    if (image && label) {
+      removed.push({ src: image.getAttribute("src"), wrapper: wrapper.cloneNode(false), label: label });
     }
 
-    // Add indentation
-    if (tag.startsWith('<')) {
-      formatted += indentString.repeat(indent) + tag.trim() + '\n';
-    } else if (tag.trim()) {
-      // Text content
-      formatted += indentString.repeat(indent) + tag.trim() + '\n';
-    }
-
-    // Increase indent after opening tags
-    if (isOpeningTag) {
-      indent++;
-    }
+    wrapper.replaceWith(...wrapper.childNodes);
   });
 
-  return formatted.trim();
+  return removed;
+}
+
+App.Studio.utils.stripImageCredits = function(html) {
+  if (!html || html.indexOf("content-block-image-credit") === -1) return html;
+
+  const container = App.Studio.utils.htmlToDomElement(html);
+
+  App.Studio.utils.unwrapImageCreditsIn(container);
+
+  return container.innerHTML;
+}
+
+App.Studio.utils.detachedImageCredits = new WeakMap();
+
+// Called before a block is edited: no edit mode ever sees a credit label, so
+// none can end up in the code editor or in a saved body.
+App.Studio.utils.detachImageCredits = function(contentBlock) {
+  const removed = App.Studio.utils.unwrapImageCreditsIn(contentBlock);
+
+  if (removed.length > 0) {
+    App.Studio.utils.detachedImageCredits.set(contentBlock, removed);
+  }
+}
+
+// Called after a block was saved or the edit was cancelled. Waits one tick,
+// as a switch between two edit modes leaves the first one before it enters
+// the second. An image that was replaced meanwhile stays without a label
+// until the page is loaded again.
+App.Studio.utils.restoreImageCreditsLater = function(contentBlock) {
+  if (!contentBlock || !App.Studio.utils.detachedImageCredits.has(contentBlock)) return;
+
+  setTimeout(() => {
+    const contentBlockWrapper = contentBlock.closest(".js-content-block-wrapper");
+
+    if (contentBlockWrapper && contentBlockWrapper.dataset.editMode) return;
+
+    const removed = App.Studio.utils.detachedImageCredits.get(contentBlock);
+
+    if (!removed) return;
+
+    App.Studio.utils.detachedImageCredits.delete(contentBlock);
+
+    removed.forEach(({ src, wrapper, label }) => {
+      const image = Array.from(contentBlock.querySelectorAll("img")).find((candidate) => {
+        return candidate.getAttribute("src") === src && !candidate.closest(".content-block-image-credit");
+      });
+
+      if (!image) return;
+
+      const target = image.parentElement.tagName === "PICTURE" ? image.parentElement : image;
+
+      target.replaceWith(wrapper);
+      wrapper.append(target, label);
+    });
+  }, 0);
+}
+
+// The HTML a content block is persisted (or versioned) with: map embeds back
+// to their token, consent-processed iframes back to their URL, images
+// without their credit label.
+App.Studio.utils.persistableContentBlockHtml = function(html) {
+  return App.Studio.utils.stripImageCredits(
+    App.Studio.utils.restoreConsentIframes(App.Studio.utils.resetMapEmbeds(html))
+  );
+}
+
+// Elements whose content is not re-indented: whitespace inside them is shown
+// as is (pre, textarea) or they hold raw text (style, script).
+const formatHTMLVerbatimElements = [
+  "pre", "textarea", "listing", "xmp", "plaintext",
+  "style", "script", "template", "noscript", "iframe", "noembed", "noframes"
+];
+
+// Indents the HTML of a content block for the code editor. A line break is
+// only put where the HTML already has whitespace that contains a line break,
+// everything else stays as it is: a line break where there was none shows up
+// as a space between a link and the punctuation after it or between elements
+// placed side by side. So a block saved unchanged from the code editor looks
+// exactly as before, and a block keeps the lines it was written with, only
+// indented by its nesting.
+App.Studio.utils.formatHTML = function(html) {
+  const indentString = "  ";
+  const tokens = [];
+
+  const template = document.createElement("template");
+  template.innerHTML = html;
+
+  const addLineBreak = (depth) => {
+    const last = tokens[tokens.length - 1];
+    if (last && last.lineBreak) return
+
+    tokens.push({ lineBreak: true, depth: depth });
+  };
+
+  const escapeText = (text) => {
+    return text
+      .replace(/&/g, "&amp;")
+      .replace(/ /g, "&nbsp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  };
+
+  const addText = (text, depth) => {
+    text.split(/([ \t\r\f]*\n[ \t\n\r\f]*)/).forEach((part, index) => {
+      if (index % 2 === 1) {
+        addLineBreak(depth);
+      } else if (part) {
+        tokens.push({ text: escapeText(part) });
+      }
+    });
+  };
+
+  const keepsWhitespace = (element) => {
+    if (formatHTMLVerbatimElements.includes(element.localName)) return true
+
+    return /white-space(-collapse)?\s*:\s*(pre|break-spaces)/i.test(element.getAttribute("style") || "");
+  };
+
+  const addNodes = (parent, depth) => {
+    parent.childNodes.forEach((node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        addText(node.data, depth);
+      } else if (node.nodeType === Node.COMMENT_NODE) {
+        tokens.push({ text: `<!--${node.data}-->` });
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        addElement(node, depth);
+      }
+    });
+  };
+
+  const addElement = (element, depth) => {
+    if (keepsWhitespace(element)) {
+      tokens.push({ text: element.outerHTML });
+      return
+    }
+
+    const tags = element.cloneNode(false).outerHTML;
+    const closingTag = `</${element.localName}>`;
+
+    if (!tags.endsWith(closingTag)) {
+      tokens.push({ text: tags });
+      return
+    }
+
+    tokens.push({ text: tags.slice(0, -closingTag.length) });
+    addNodes(element, depth + 1);
+    tokens.push({ text: closingTag, closingDepth: depth });
+  };
+
+  addNodes(template.content, 0);
+
+  const formatted = tokens.map((token, index) => {
+    if (!token.lineBreak) return token.text
+
+    const next = tokens[index + 1];
+    const depth = next && next.closingDepth !== undefined ? next.closingDepth : token.depth;
+
+    return "\n" + indentString.repeat(depth);
+  }).join("");
+
+  return formatted.replace(/^[ \t\n\r\f]+|[ \t\n\r\f]+$/g, "");
 }
 
 // Updates the title text of the <rich-tooltip> that wraps a given trigger

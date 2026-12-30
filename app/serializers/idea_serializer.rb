@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 class IdeaSerializer < BaseSerializer
-  PUBLIC_TRANSLATED_ATTRIBUTES = %w[title description].freeze
-  ADMIN_TRANSLATED_ATTRIBUTES = %w[title description official_answer].freeze
+  TRANSLATED_ATTRIBUTES = %w[title description official_answer].freeze
 
   attr_reader :idea
 
@@ -31,15 +30,13 @@ class IdeaSerializer < BaseSerializer
 
     idea_data.merge!(
       title: idea.title,
-      description: idea.description
+      description: idea.description,
+      official_answer: idea.official_answer,
+      translations: serialize_translations(idea, TRANSLATED_ATTRIBUTES)
     )
 
     if admin_client?
       idea_data[:author_id] = idea.author_id
-      idea_data[:official_answer] = idea.official_answer
-      idea_data[:translations] = serialize_translations(idea, ADMIN_TRANSLATED_ATTRIBUTES)
-    else
-      idea_data[:translations] = serialize_translations(idea, PUBLIC_TRANSLATED_ATTRIBUTES)
     end
 
     idea_data[:status] = idea.status if idea.respond_to?(:status)

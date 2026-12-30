@@ -1,0 +1,153 @@
+<%# The form for a place in the new design (decided 09.12.2026, galerie/ort-von-interesse):
+    a sheet like the one of the contribution form. On it the category as a choice of one,
+    the map and, where the phase allows it, the short text; beside it the card "Vor dem
+    Einreichen" with the button. On a phone the card follows the sheet. Labels, hints,
+    counter and checklist are the building blocks of the contribution form (dt-label,
+    dt-help, dt-counter, dt-checklist). custom/dt_place_form.js ticks the card and names
+    what is missing before the form is sent; without scripts the server does both. %>
+<% scope = "custom.projekt_point_of_interest_pins.new" %>
+<% checklist = "custom.user_resources.sheet.checklist" %>
+<% categories = @projekt_phase.active_projekt_point_of_interest_categories %>
+<% short_text = @projekt_phase.feature?("general.users_can_add_pin_short_text") %>
+<% max_length = ProjektPointOfInterestPin::SHORT_TEXT_MAX_LENGTH %>
+<% handled = %i[projekt_point_of_interest_category map_location description] %>
+<% failed = { "category" => @pin.errors[:projekt_point_of_interest_category].any?,
+              "map" => @pin.errors[:map_location].any? } %>
+<% filled = { "category" => @pin.projekt_point_of_interest_category_id.present?, "map" => @pin.place_marked? } %>
+<% required = [("category" if categories.any?), "map"].compact %>
+<% state = ->(key) { failed[key] ? "error" : (filled[key] ? "done" : "open") } %>
+<% done = required.count { |key| state.call(key) == "done" } %>
+<% invalid = required.count { |key| failed[key] } %>
+<% note = if invalid.positive?
+            t("#{checklist}.note_errors", count: invalid)
+          else
+            t("#{checklist}.#{done == required.size ? "note_complete" : "note_open"}")
+          end %>
+<% other_errors = @pin.errors.reject { |error| error.attribute.in?(handled) }.map(&:full_message) %>
+<% short_text_error = @pin.errors[:description].any? %>
+<% script_texts = %w[count progress_label done_state open_state error_state note_open note_complete]
+                    .index_with { |key| t("#{checklist}.#{key}") }
+                    .merge("note_errors_one" => t("#{checklist}.note_errors", count: 1),
+                           "note_errors_other" => t("#{checklist}.note_errors.other"),
+                           "category_error" => t("#{scope}.errors.category"),
+                           "map_error" => t("#{scope}.errors.map")) %>
+
+<main class="dt-place-form dt-checklist-host js-dt-place-form" data-texts="<%= script_texts.to_json %>">
+  <%= resources_back_link(fallback_path: @projekt_phase.url, projekt: @projekt_phase.projekt) %>
+
+  <h1 class="dt-place-form--title"><%= t("#{scope}.title") %></h1>
+
+  <%= translatable_form_for(@pin, html: { class: "dt-place-form--form", novalidate: true }) do |f| %>
+    <%= hidden_field_tag :projekt_phase_id, @projekt_phase.id %>
+    <%= hidden_field_tag :origin, params[:origin] if params[:origin].present? %>
+
+    <div class="dt-place-form--layout">
+      <div class="dt-place-form--sheet">
+        <% if other_errors.any? %>
+          <div class="dt-notice -error" role="alert">
+            <% other_errors.each do |message| %>
+              <p><%= message %></p>
+            <% end %>
+          </div>
+        <% end %>
+
+        <% if categories.any? %>
+          <div class="dt-place-form--field js-dt-place-field <%= "-invalid" if failed["category"] %>"
+               id="dt-place-category" data-field="category">
+            <span class="dt-label" id="dt-place-category-label"><%= t("#{scope}.category_label") %></span>
+            <p class="dt-help" id="dt-place-category-help"><%= t("#{scope}.category_hint") %></p>
+
+            <%= render ProjektPointOfInterestPins::CategoryTilesComponent.new(
+              categories: categories,
+              selected_id: @pin.projekt_point_of_interest_category_id,
+              labelled_by: "dt-place-category-label",
+              described_by: ["dt-place-category-help", ("dt-place-category-error" if failed["category"])].compact.join(" "),
+              invalid: failed["category"]
+            ) %>
+
+            <% if failed["category"] %>
+              <p class="dt-place-form--error js-dt-place-error" id="dt-place-category-error">
+                <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                <span><%= t("#{scope}.errors.category") %></span>
+              </p>
+            <% end %>
+          </div>
+        <% end %>
+
+        <div class="dt-place-form--field js-dt-place-field <%= "-invalid" if failed["map"] %>"
+             id="dt-place-map" data-field="map">
+          <span class="dt-label" id="dt-place-map-label"><%= t("#{scope}.map_label") %></span>
+          <p class="dt-help" id="dt-place-map-help"><%= t("#{scope}.map_help") %></p>
+
+          <div class="dt-place-form--map" id="map-container">
+            <%= render "map_locations/form_fields",
+                       form: f,
+                       mappable: @pin,
+                       nesting_prefix: "point-of-interest-map" %>
+          </div>
+
+          <% if failed["map"] %>
+            <p class="dt-place-form--error js-dt-place-error" id="dt-place-map-error">
+              <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+              <span><%= t("#{scope}.errors.map") %></span>
+            </p>
+          <% end %>
+        </div>
+
+        <% if short_text %>
+          <div class="dt-place-form--field js-pin-short-text <%= "-invalid" if short_text_error %>" id="dt-place-text">
+            <div class="dt-label-row">
+              <%= label_tag "pin_short_text", t("#{scope}.short_text_label"), class: "dt-label" %>
+              <span class="dt-counter js-pin-short-text-count" id="pin-short-text-count" aria-live="polite">
+                <%= @pin.description.to_s.length %> / <%= max_length %>
+              </span>
+            </div>
+            <p class="dt-help" id="pin-short-text-help"><%= t("#{scope}.short_text_help", count: max_length) %></p>
+            <%= text_area_tag "projekt_point_of_interest_pin[description]", @pin.description,
+                              id: "pin_short_text",
+                              rows: 3,
+                              maxlength: max_length,
+                              class: "dt-place-form--textarea js-pin-short-text-input",
+                              data: { max_length: max_length },
+                              aria: { describedby: ["pin-short-text-help", "pin-short-text-count",
+                                                    ("pin-short-text-error" if short_text_error)].compact.join(" "),
+                                      invalid: (true if short_text_error) } %>
+            <% if short_text_error %>
+              <p class="dt-place-form--error" id="pin-short-text-error">
+                <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                <span><%= t("#{scope}.errors.short_text", count: max_length) %></span>
+              </p>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <aside class="dt-place-form--side">
+        <section class="dt-checklist js-dt-place-checklist <%= "dt-complete" if done == required.size %> <%= "dt-has-errors" if invalid.positive? %>"
+                 aria-label="<%= t("#{checklist}.title") %>">
+          <span class="dt-checklist-title"><%= t("#{checklist}.title") %></span>
+          <span class="dt-checklist-count js-dt-place-count"><%= t("#{checklist}.count", done: done, total: required.size) %></span>
+          <span class="dt-checklist-progress js-dt-place-progress" role="progressbar"
+                aria-valuemin="0" aria-valuemax="<%= required.size %>" aria-valuenow="<%= done %>"
+                aria-label="<%= t("#{checklist}.progress_label", done: done, total: required.size) %>"><span style="width: <%= (done * 100.0 / required.size).round %>%"></span></span>
+
+          <ul class="dt-checklist-list">
+            <% required.each do |key| %>
+              <li class="dt-<%= state.call(key) %> js-dt-place-item" data-item="<%= key %>">
+                <a href="#dt-place-<%= key %>" class="js-dt-place-jump">
+                  <span class="dt-checklist-mark" aria-hidden="true"></span>
+                  <span><%= t("#{scope}.checklist.#{key}") %></span>
+                  <span class="show-for-sr js-dt-place-item-state"><%= t("#{checklist}.#{state.call(key)}_state") %></span>
+                </a>
+              </li>
+            <% end %>
+          </ul>
+
+          <p class="dt-checklist-note js-dt-place-note" role="status"><%= note %></p>
+        </section>
+
+        <%= f.submit t("custom.user_resources.form.submit_button"), class: "button dt-place-form--submit" %>
+      </aside>
+    </div>
+  <% end %>
+</main>

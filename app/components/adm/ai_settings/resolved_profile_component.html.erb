@@ -79,19 +79,17 @@
                 <td class="kern-table__cell"><%= model_label(tier.profile) %></td>
                 <td class="kern-table__cell">
                   <% if tier.profile.tools_supported? %>
-                    <span class="kern-badge kern-badge--success">
-                      <span class="kern-icon kern-icon--success" aria-hidden="true"></span>
-                      <span class="kern-label">
-                        <%= t("adm.ai_settings.resolved_profile.tools_supported") %>
-                      </span>
-                    </span>
+                    <%= kern_badge(
+                      t("adm.ai_settings.resolved_profile.tools_supported"),
+                      style: :success,
+                      leading: tag.span(class: "kern-icon kern-icon--success", aria: { hidden: true })
+                    ) %>
                   <% else %>
-                    <span class="kern-badge kern-badge--warning">
-                      <span class="kern-icon kern-icon--warning" aria-hidden="true"></span>
-                      <span class="kern-label">
-                        <%= t("adm.ai_settings.resolved_profile.tools_unsupported") %>
-                      </span>
-                    </span>
+                    <%= kern_badge(
+                      t("adm.ai_settings.resolved_profile.tools_unsupported"),
+                      style: :warning,
+                      leading: tag.span(class: "kern-icon kern-icon--warning", aria: { hidden: true })
+                    ) %>
                   <% end %>
                 </td>
               </tr>

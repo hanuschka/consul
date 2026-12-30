@@ -1,0 +1,15 @@
+<%# The integration cannot read the Dauertafel, so the foil is always offered; the platform refuses it (dauertafel_missing) without one. A choice saves at once. %>
+<%= form_with url: mitmachbox_tafel_source_adm_projekts_phase_path(@projekt_phase), method: :patch, class: "mb-4",
+      data: { controller: "shared--auto-submit-form", action: "change->shared--auto-submit-form#submit" } do %>
+  <fieldset class="kern-fieldset">
+    <legend class="kern-label mb-3"><%= t("#{scope}.source.legend") %></legend>
+    <div class="kern-fieldset__body">
+      <% Adm::Projekts::MitmachboxTafelActions::TAFEL_SOURCES.each do |key| %>
+        <div class="kern-form-check">
+          <%= radio_button_tag :tafel_source, key, source == key, class: "kern-form-check__radio" %>
+          <%= label_tag "tafel_source_#{key}", t("#{scope}.source.#{key}"), class: "kern-label" %>
+        </div>
+      <% end %>
+    </div>
+  </fieldset>
+<% end %>

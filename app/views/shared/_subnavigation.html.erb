@@ -42,7 +42,7 @@
                                   accesskey: "5" %>
       </li>
     <% end %>
-    <% if feature?(:sdg) %>
+    <% if feature?(:sdg) && !SDG.own_goals? %>
       <li>
         <%= layout_menu_link_to t("layouts.header.sdg"),
                                 sdg_goals_path,

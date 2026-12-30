@@ -63,6 +63,17 @@ describe Polls::AnswerAllowanceQuery do
       expect(allowed?(question, "Bänke", weight: 4)).to be false
     end
 
+    it "refuses a weight below zero" do
+      expect(allowed?(question, "Bänke", weight: 0)).to be true
+      expect(allowed?(question, "Bänke", weight: -1)).to be false
+    end
+
+    it "refuses a weight that is not a whole number" do
+      expect(allowed?(question, "Bänke", weight: "2")).to be true
+      expect(allowed?(question, "Bänke", weight: "2.5")).to be false
+      expect(allowed?(question, "Bänke", weight: "many")).to be false
+    end
+
     it "caps the weight spread across all options" do
       vote(question, "Bänke", weight: 3)
 

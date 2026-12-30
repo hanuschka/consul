@@ -1,0 +1,18 @@
+<%# The support area of the detail page: the wide button of the card and what it says. %>
+<% if proposal.selected? %>
+  <p class="dt-detail-note -success">
+    <i class="fas fa-check" aria-hidden="true"></i>
+    <%= t("proposals.proposal.selected") %>
+  </p>
+<% else %>
+  <div id="<%= dom_id(proposal) %>_votes">
+    <% if proposal.draft? %>
+      <p class="dt-detail-note"><%= t("proposals.show.draft") %></p>
+    <% elsif proposal.archived? %>
+      <p class="dt-support-total"><%= t("proposals.proposal.supports", count: proposal.total_votes) %></p>
+      <p class="dt-detail-note"><%= t("proposals.proposal.archived") %></p>
+    <% else %>
+      <%= render Proposals::NewVotesComponent.new(proposal, counter: true) %>
+    <% end %>
+  </div>
+<% end %>

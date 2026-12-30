@@ -197,20 +197,16 @@ describe "Personal data in the API", type: :request do
   end
 
   describe "ideas" do
-    let(:idea) do
-      create(:idea, author: author, admin_accepted_at: Time.current, official_answer: "Nur intern")
-    end
+    let(:idea) { create(:idea, author: author, admin_accepted_at: Time.current) }
 
-    it "returns the official answer to admin clients only" do
+    it "returns the author id to admin clients only" do
       get "/api/ideas/#{idea.id}", headers: headers_for(public_data_client)
-      idea_data = JSON.parse(response.body).dig("data", "idea")
 
-      expect(idea_data.keys).not_to include("official_answer", "author_id")
-      expect(idea_data["translations"].values.flat_map(&:keys)).not_to include("official_answer")
+      expect(JSON.parse(response.body).dig("data", "idea").keys).not_to include("author_id")
 
       get "/api/ideas/#{idea.id}", headers: headers_for(admin_client)
 
-      expect(JSON.parse(response.body).dig("data", "idea", "official_answer")).to eq "Nur intern"
+      expect(JSON.parse(response.body).dig("data", "idea", "author_id")).to eq author.id
     end
   end
 

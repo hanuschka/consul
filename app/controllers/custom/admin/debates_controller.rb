@@ -9,6 +9,7 @@ class Admin::DebatesController < Admin::BaseController
 
   before_action :load_debate, except: :index
   before_action :set_projekts_for_selector, only: [:update, :show]
+  skip_before_action :parse_search_terms
 
   def index
     super

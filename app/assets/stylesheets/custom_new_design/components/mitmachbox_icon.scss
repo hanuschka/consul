@@ -1,0 +1,11 @@
+// The sign of the Mitmachbox phase: the mark of mitmachboxen.de instead of a Font Awesome glyph.
+// phase_icon_class gives "fa-mitmachbox", so every place that draws a phase sign as
+// <i class="fas fa-…"> (phase tabs, project cards, subnav, map popups) shows the mark.
+.fa-mitmachbox::before {
+  content: "";
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.2em;
+  background: image-url("mitmachbox/mark.svg") center / contain no-repeat;
+}

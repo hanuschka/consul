@@ -1,9 +1,11 @@
-resource :account, controller: "account", only: [:show, :update, :delete] do
+resource :account, controller: "account", only: [:show, :update] do
   get :erase, on: :collection
   get :refresh_activities, on: :collection
   patch :update_username, on: :member
   get :edit_details, on: :member
   patch :update_details, on: :member
+  get :missing_data, on: :member
+  patch :update_missing_data, on: :member
 end
 
 resource :subscriptions, only: [:edit, :update] do

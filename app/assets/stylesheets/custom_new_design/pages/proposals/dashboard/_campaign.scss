@@ -1,26 +1,69 @@
-.custom-new-design {
-  .proposal-dashboard-campaign-page--materials {
-    display: flex;
+// What an author can take along to promote the entry (dashboard, page "Material"): one
+// card, one row for each with a sentence and a button. On a phone the button follows the
+// sentence over the full width.
+body.custom-new-design main.proposal-dashboard {
+  .dt-dashboard-materials {
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
   }
 
-  .proposal-dashboard-campaign-page--material {
-    width: 277px;
-    margin-right: 20px;
+  .dt-dashboard-material {
     display: flex;
+    gap: 12px 20px;
     align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
+    margin: 0;
+    padding: 18px 20px;
+
+    & + & {
+      border-top: 1px solid $dt-card-separator;
+    }
+
+    form {
+      flex: none;
+      margin: 0;
+    }
+
+    .button {
+      display: inline-flex;
+      flex: none;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+
+      i {
+        margin: 0;
+      }
+    }
+
+    @media (max-width: $mobile-viewport-start) {
+      flex-direction: column;
+      align-items: stretch;
+
+      .button {
+        width: 100%;
+      }
+    }
   }
 
-  .proposal-dashboard-campaign-page--material-preview {
-    display: block;
-    width: 70%;
+  .dt-dashboard-material--text {
+    flex: 1 1 0;
+    min-width: 0;
+
+    p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: $dt-muted;
+      overflow-wrap: anywhere;
+    }
   }
 
-  .proposal-dashboard-campaign-page--material-title {
-    display: block;
-    color: $main-text-color;
-    font-size: 16px;
-    margin-top: 15px;
+  .dt-dashboard-material--title {
+    margin: 0 0 2px;
+    font-size: 17px;
+    line-height: 1.3;
+    font-weight: 600;
   }
 }

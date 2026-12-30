@@ -23,6 +23,26 @@ class Setting < ApplicationRecord
   validate :validate_whatsapp_administration_contact_email
   validate :validate_whatsapp_administration_contact_url
 
+  # The intro text on the start page of each admin section is a short
+  # orientation for the team; the field and the saved value share one limit.
+  INTRO_TEXT_MAX_LENGTH = 350
+  INTRO_TEXT_KEY_FORMAT = /\Aadm\.[a-z_]+\.intro_text\z/
+
+  validates :value, length: { maximum: INTRO_TEXT_MAX_LENGTH }, if: :intro_text?
+
+  def intro_text?
+    key.to_s.match?(INTRO_TEXT_KEY_FORMAT)
+  end
+
+  def max_length
+    INTRO_TEXT_MAX_LENGTH if intro_text?
+  end
+
+  # How the head of every projekt page looks: the surface plain or with the pattern on it, the
+  # picture with a clear edge or fading softly into the surface.
+  PROJEKT_HEAD_STYLE_KEY = "extended_option.general.projekt_head_style".freeze
+  PROJEKT_HEAD_STYLES = %w[plain_clear plain_soft pattern_clear pattern_soft].freeze
+
   WHATSAPP_TEMPLATE_NAME_KEYS = %w[
     whatsapp.broadcast_template
     whatsapp.broadcast_card_template
@@ -143,24 +163,14 @@ class Setting < ApplicationRecord
       key.rpartition(".").first
     elsif %w[ai].include? prefix
       "ai"
+    elsif %w[sdg_own_goals].include? prefix
+      prefix
     else
       "configuration"
     end
   end
 
   class << self
-    def all_settings_hash
-      unless Current.settings.present?
-        Current.settings = Setting.all.pluck(:key, :value).to_h
-      end
-
-      Current.settings
-    end
-
-    def [](key)
-      all_settings_hash[key.to_s]
-    end
-
     def newsletter_brand_color
       self["newsletter_brand_color"].presence || defaults[:newsletter_brand_color]
     end
@@ -208,7 +218,6 @@ class Setting < ApplicationRecord
         "extended_feature.gdpr.link_out_warning": true,
         "extended_feature.gdpr.two_click_iframe_solution": true,
         "extended_option.gdpr.devise_timeout_min": 30,
-        "extended_option.gdpr.devise_verification_token_validity_days": 3,
         # gdpr
 
         # newsletter
@@ -270,7 +279,8 @@ class Setting < ApplicationRecord
         "municipal_plans.officers_see_all": false,
         "municipal_plans.auto_archive": false,
         "municipal_plans.procedure_steps": false,
-        "municipal_plans.default_view": "list",
+        "municipal_plans.default_view": "table",
+        "municipal_plans.images": "active",
         "process.offers": false,
         "offers.reminder_interval": "off",
         "offers.images": "active",
@@ -336,6 +346,7 @@ class Setting < ApplicationRecord
         "ai.whatsapp_transport": nil,
         "ai.whatsapp_model_tier": ::Ai::Settings::WHATSAPP_TIER_FAST,
         "ai.evaluation_context": nil,
+        "ai.evaluation_statements": nil,
         "projekt_imports.guidelines": nil,
         "projekt_imports.include_evaluation_context": nil,
         "postal_codes": "",
@@ -359,6 +370,9 @@ class Setting < ApplicationRecord
         "sdg.process.budgets": false,
         "sdg.process.legislation": false,
         "sdg.process.projekts": true,
+
+        "sdg_own_goals.active": false,
+        "sdg_own_goals.heading": nil,
 
         "welcomepage.share_buttons": "",
 
@@ -392,7 +406,9 @@ class Setting < ApplicationRecord
         "deficiency_reports.officers_see_all_reports": false,
         "deficiency_reports.allow_voting": false,
         "deficiency_reports.enable_comments": true,
-        "deficiency_reports.intro_text": false,
+        # On from the start like on the other overviews (Tobias, 05.12.2026). A default reaches
+        # new instances only: a running one keeps what it has stored.
+        "deficiency_reports.intro_text": true,
         "deficiency_reports.show_map": true,
         "deficiency_reports.enable_geoman_controls_in_maps": true,
         "deficiency_reports.map_location_required": true,
@@ -412,11 +428,11 @@ class Setting < ApplicationRecord
 
         "ideas.admins_must_assign_officer": false,
         "ideas.enable_comments": true,
-        "ideas.intro_text": false,
+        "ideas.intro_text": true,
         "ideas.enable_geoman_controls_in_maps": true,
-        "ideas.admin_acceptance_required": false,
         "ideas.document_upload": true,
         "ideas.external_video": true,
+        "ideas.email_on_official_answer": true,
 
         # "extended_feature.general.elasticsearch": false,
 
@@ -434,7 +450,9 @@ class Setting < ApplicationRecord
         "extended_option.general.launch_date": "",
         "extended_option.general.homepage_button_text": "",
         "extended_option.general.homepage_button_link": "",
-        "extended_option.general.homepage_navigation_link_color": "#000000",
+        "extended_option.general.homepage_navigation_over_header": "veil",
+        "extended_option.general.homepage_navigation_link_color": "#1b1f24",
+        "extended_option.general.projekt_head_style": "pattern_soft",
 
         "extended_feature.modulewide.enable_categories": true,
         "extended_feature.modulewide.show_number_of_entries_in_modules": true,
@@ -461,13 +479,6 @@ class Setting < ApplicationRecord
 
         "extended_feature.deficiency_reports.enable_my_posts_filter": true,
 
-        "extended_feature.projekts_overview_page_navigation.show_index_order_all": true,
-        "extended_feature.projekts_overview_page_navigation.show_index_order_underway": true,
-        "extended_feature.projekts_overview_page_navigation.show_index_order_ongoing": true,
-        "extended_feature.projekts_overview_page_navigation.show_index_order_upcoming": true,
-        "extended_feature.projekts_overview_page_navigation.show_index_order_expired": true,
-        "extended_feature.projekts_overview_page_navigation.show_index_order_individual_list": true,
-        "extended_feature.projekts_overview_page_navigation.show_index_order_drafts": true,
         "extended_feature.projekts_overview_page_navigation.show_in_navigation": true,
 
         "extended_feature.projekts_overview_page_footer.show_in_index_order_all": true,

@@ -1,0 +1,31 @@
+<%# The sheet of a poll: image, project, title, run time, description. The poll page adds
+    the number of questions and how answers can be changed; statistics and standing so
+    far say from when their figures are. %>
+<% phase = @poll.projekt_phase %>
+<%# The pills (run time, number of questions) come from Polls::SheetComponent. %>
+<%= render Polls::SheetComponent.new(resource: @poll, question_count: local_assigns[:question_count]) do %>
+  <% if phase&.description.present? %>
+    <%= AdminWYSIWYGSanitizer.new.sanitize(phase.description) %>
+  <% end %>
+
+  <% if local_assigns[:hint] %>
+    <p class="dt-poll-hint">
+      <i class="fas fa-info" aria-hidden="true"></i>
+      <span><%= t("custom.polls.detail.change_hint") %></span>
+    </p>
+  <% end %>
+
+  <%# Who may take part: on the poll page, below the description. Above it, for who cannot
+      answer yet, what is in the way and the step that helps. %>
+  <% if local_assigns[:conditions] %>
+    <%= render Polls::GateLineComponent.new(poll: @poll, user: current_user, answerable: can?(:answer, @poll)) %>
+    <%= render ResourcePage::ConditionsComponent.new(resource: @poll) %>
+  <% end %>
+
+  <% if local_assigns[:stamp].present? %>
+    <p class="dt-poll-stamp">
+      <i class="far fa-clock" aria-hidden="true"></i>
+      <span><%= local_assigns[:stamp] %></span>
+    </p>
+  <% end %>
+<% end %>

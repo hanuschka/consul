@@ -14,6 +14,12 @@ class ProjektPhase::PointOfInterestPhase < ProjektPhase
     "point_of_interest_phase"
   end
 
+  # The button that creates a place: on a phone it stands in the fixed bar at the bottom, as
+  # the create buttons of the other phases do. None where only staff set the places.
+  def sidebar_cta_kind
+    :new_button if feature?("general.users_can_create_pins")
+  end
+
   def resources_name
     "projekt_point_of_interest_pins"
   end

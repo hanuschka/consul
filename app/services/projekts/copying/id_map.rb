@@ -39,6 +39,13 @@ class Projekts::Copying::IdMap
     nil
   end
 
+  # Every copied record, as base class name => ids of the copies.
+  def copy_ids_by_model
+    @record_ids.each_with_object(Hash.new { |ids, name| ids[name] = [] }) do |((name, _), id), result|
+      result[name] << id
+    end
+  end
+
   attr_reader :blob_keys
 
   private

@@ -3,3 +3,6 @@ de:
     adm:
       index_table_component:
         columns: Spalten
+        table_mode_start: Tabellenmodus
+        table_mode_end: Tabellenmodus beenden
+        table_mode_hint: Blendet das linke Menü aus und zeigt die Tabelle in voller Breite

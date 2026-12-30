@@ -91,16 +91,21 @@ every :reboot do
   # command "cd #{@path} && RAILS_ENV=#{@environment} bin/delayed_job -n 2 restart"
 end
 
-every 1.day, at: "1:00 am", roles: [:cron] do
+# Budget phases change at any time of day, so the emails about a change follow within the hour.
+every 1.hour, at: 0, roles: [:cron] do
   rake "budgets:process_preselected_investments"
 end
 
-every 1.day, at: "1:00 am", roles: [:cron] do
+every 1.hour, at: 10, roles: [:cron] do
   rake "budgets:send_deferred_selection_emails"
 end
 
-every 1.day, at: "2:00 am", roles: [:cron] do
+every 1.hour, at: 20, roles: [:cron] do
   rake "budgets:update_cached_current_phase"
+end
+
+every 1.day, at: "1:30 am", roles: [:cron] do
+  rake "budgets:send_unselected_emails"
 end
 
 every 1.day, at: "2:30 am", roles: [:cron] do

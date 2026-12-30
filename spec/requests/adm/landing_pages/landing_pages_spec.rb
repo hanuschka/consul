@@ -17,12 +17,12 @@ describe "Adm landing pages", type: :request do
   end
 
   describe "access to the section" do
-    it "sends a citizen back to the section's start page, which sends them back again" do
+    it "sends a citizen to the home page" do
       login_as(create(:user))
 
       get adm_landing_pages_root_path
 
-      expect(response).to redirect_to(adm_landing_pages_root_path)
+      expect(response).to redirect_to(root_path)
     end
   end
 

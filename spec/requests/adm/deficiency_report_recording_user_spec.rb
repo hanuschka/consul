@@ -202,14 +202,15 @@ describe "Crediting the staff member who recorded a report", type: :request do
     end
   end
 
-  describe "the public form no longer accepts on-behalf-of data" do
+  describe "the public form accepts on-behalf-of data from a manager" do
     before do
       set_setting("process.deficiency_reports", true)
       set_setting("deficiency_reports.show_create_report_button", true)
+      set_setting("deficiency_reports.intake_channel_required_for_on_behalf_of", nil)
       login_as(manager)
     end
 
-    it "ignores the fields even for a manager, so recording for somebody stays an /adm job" do
+    it "credits the person named and records the manager" do
       post deficiency_reports_path, params: {
         deficiency_report: {
           deficiency_report_category_id: category.id,
@@ -226,18 +227,16 @@ describe "Crediting the staff member who recorded a report", type: :request do
 
       report = DeficiencyReport.last
 
-      expect(report.author).to eq(manager)
-      expect(report.on_behalf_of).to be_nil
-      expect(report.recorded_by).to be_nil
-      expect(User.find_by(email: "erika@example.org")).to be_nil
+      expect(report.author.email).to eq("erika@example.org")
+      expect(report.on_behalf_of).to eq("Erika Mustermann")
+      expect(report.recorded_by).to eq(manager)
     end
 
-    it "does not render the on-behalf-of fields on the form" do
+    it "renders the on-behalf-of fields on the form" do
       get new_deficiency_report_path
 
-      expect(response.body).not_to include("deficiency_report[on_behalf_of]")
-      expect(response.body).not_to include("deficiency_report[on_behalf_of_email]")
-      expect(response.body).not_to include("deficiency_report[deficiency_report_intake_channel_id]")
+      expect(response.body).to include("deficiency_report[on_behalf_of]")
+      expect(response.body).to include("deficiency_report[on_behalf_of_email]")
     end
   end
 

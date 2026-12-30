@@ -32,6 +32,7 @@ export default class extends Controller {
 
     const wrapper = event.currentTarget.closest("[data-nested-field]")
     if (!wrapper) return
+    if (event.params.confirm && !window.confirm(event.params.confirm)) return
 
     const destroyInput = wrapper.querySelector("input[name*='_destroy']")
 

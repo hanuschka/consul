@@ -1,4 +1,4 @@
-resource :account, controller: "account", only: [:show, :update, :delete] do
+resource :account, controller: "account", only: [:show, :update] do
   get :erase, on: :collection
   get :refresh_activities, on: :collection
   patch :update_username, on: :member

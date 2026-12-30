@@ -184,6 +184,8 @@ class ProjektPhaseSetting < ApplicationRecord
           "feature.resource.conditional_voting": "",
           "feature.resource.show_video_as_link": "",
           "feature.resource.hide_ballots_count": "",
+          "feature.resource.show_ballot_finish_button": "",
+          "feature.resource.authors_can_edit_during_review": "",
           "feature.resource.hide_comments_count_order": "",
           "option.resource.max_submissions_per_user": "",
           "option.resource.max_supports_per_user": ""

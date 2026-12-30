@@ -466,6 +466,9 @@ en:
           download_pdf: Download PDF
           ai_notice: The text in this report was written with AI. The figures come directly from the database.
           report_link: "Report %{id}"
+          sources:
+            one: "%{count} report"
+            other: "%{count} reports"
           no_statements: There is no summary for this section.
           pending: The report is being created. Reload the page in a few minutes.
           failed: The report could not be created.
@@ -474,6 +477,8 @@ en:
           closed: Closed reports
           open: Open reports in total
           overdue: Of which overdue
+          changed: "%{difference} compared to the previous period"
+          unchanged: Unchanged from the previous period
           comments:
             one: "%{count} comment"
             other: "%{count} comments"

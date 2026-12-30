@@ -799,6 +799,11 @@ de:
           other: "Es gibt Meldungen mit dem Begriff '%{query}', Sie können an diesen mitwirken, anstatt einen neuen zu erstellen"
         message: "Sie sehen %{limit} von %{count} Meldungen mit dem Begriff \"%{query}\""
         see_all: "Alle anzeigen"
+      idea:
+        found:
+          one: "Es gibt bereits eine Idee mit dem Begriff '%{query}'. Sie können diese unterstützen, anstatt eine neue einzureichen."
+          other: "Es gibt bereits Ideen mit dem Begriff '%{query}'. Sie können diese unterstützen, anstatt eine neue einzureichen."
+        see_all: "Alle anzeigen"
     tags_cloud:
       districts: "Bereiche"
       districts_list: "Liste der Bereiche"

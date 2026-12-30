@@ -1,4 +1,6 @@
 class FileManager::ImagesController < FileManager::BaseController
+  include UnreadableImageUpload
+
   def index
     authorize [:adm, :admin_image], :index?
 
@@ -108,7 +110,8 @@ class FileManager::ImagesController < FileManager::BaseController
         user_email: picture.user&.email,
         projekt: picture.projekt,
         dimensions: dimensions,
-        preview_url: picture.custom_thumb_url(width: 600, height: 450)
+        preview_url: picture.custom_thumb_url(width: 600, height: 450),
+        credits: picture.credits
       )
     end
 end

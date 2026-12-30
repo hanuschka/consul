@@ -6,7 +6,6 @@
 
 # Confidential information
 /config/database.yml
-/config/deploy-secrets/*
 /config/secrets.yml
 /config/deploy-secrets.yml
 /config/deploy-secrets-cli_auf.yml
@@ -14,9 +13,6 @@
 /config/deploy-secrets-cli_wit.yml
 /config/deploy-secrets-cli_kir.yml
 /config/deploy-secrets/*
-/config/deploy-secrets-cli_wit.yml
-/config/deploy-secrets-cli_demo.yml
-/config/maintenance.yml
 /config/secret_emails.yml
 
 # Logfiles and tempfiles.

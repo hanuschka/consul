@@ -1,0 +1,31 @@
+<% drafts = @overview.themes.reject { it.theme.approved? || it.statements_count.zero? } %>
+
+<% if drafts.any? %>
+  <div class="adm-statements-tools">
+    <%= button_to approve_all_adm_projekts_phase_evaluation_themes_path(@projekt_phase),
+                  class: "kern-btn kern-btn--secondary kern-btn--compact",
+                  form: { data: { turbo_confirm: t(".approve_all_confirm", count: drafts.size) } } do %>
+      <span class="kern-label material-symbols-outlined" aria-hidden="true">done_all</span>
+      <span class="kern-label"><%= t(".approve_all") %></span>
+    <% end %>
+  </div>
+<% end %>
+
+<% if @overview.themes.empty? %>
+  <%= empty_state(title: t(".empty_title"), description: t(".empty_text"), icon: "category") %>
+<% end %>
+
+<%= render partial: "theme", collection: @overview.themes, as: :entry %>
+
+<details class="kern-accordion">
+  <summary class="kern-accordion__header">
+    <span class="kern-title kern-title--small"><%= t(".new") %></span>
+  </summary>
+  <section class="kern-accordion__body">
+    <%= form_with url: adm_projekts_phase_evaluation_themes_path(@projekt_phase), scope: :evaluation_theme,
+                  class: "adm-statements-inline-form" do |f| %>
+      <%= f.text_field :title, label: t(".new_title"), maxlength: EvaluationTheme::TITLE_MAX, required: true %>
+      <%= kern_button(text: t(".create"), type: "submit") %>
+    <% end %>
+  </section>
+</details>

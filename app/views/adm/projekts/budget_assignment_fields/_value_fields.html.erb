@@ -1,0 +1,11 @@
+<% question = t(".confirm_used", name: f.object.name_was, count: count) if count.positive? %>
+<div data-nested-field class="d-flex d-flex-align-center gap-2 mb-2 <%= "d-none" if f.object.marked_for_destruction? %>">
+  <div class="flex-grow-1">
+    <%= f.text_field :name, label: false, "aria-label": t(".name"), placeholder: t(".name"), maxlength: Budget::AssignmentField::NAME_MAX_LENGTH %>
+  </div>
+  <%= f.hidden_field :_destroy %>
+  <div>
+    <%= kern_button icon: "close", style: :tertiary, title: t(".remove"), "aria-label": t(".remove"),
+          data: { action: "adm-nested-fields#remove", adm_nested_fields_confirm_param: question } %>
+  </div>
+</div>

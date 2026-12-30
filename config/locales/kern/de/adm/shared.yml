@@ -6,6 +6,7 @@ de:
       copy: Kopieren
       edit: Bearbeiten
       delete: Löschen
+      no_text: Kein Text eingetragen.
       created_at: Erstellt am
       audits:
         title: Änderungslog

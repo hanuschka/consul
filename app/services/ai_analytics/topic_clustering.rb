@@ -5,6 +5,7 @@ class AiAnalytics::TopicClustering < ApplicationService
     @projekt_phase = projekt_phase
   end
 
+  # The checked topics, [] without contributions, nil when the call failed.
   def call
     Rails.logger.info("[AI Analytics] TopicClustering: start for projekt_phase ##{projekt_phase.id}")
     resources = AiAnalytics::ClusteringCore.get_resources(projekt_phase)
@@ -16,7 +17,9 @@ class AiAnalytics::TopicClustering < ApplicationService
 
     Rails.logger.info("[AI Analytics] TopicClustering: Starting clustering for #{resources.count} resources (projekt_phase ##{projekt_phase.id})")
     result = generate_clustering(resources)
-    Rails.logger.info("[AI Analytics] TopicClustering: Successfully generated clustering for projekt_phase ##{projekt_phase.id}")
+    if result
+      Rails.logger.info("[AI Analytics] TopicClustering: Successfully generated clustering for projekt_phase ##{projekt_phase.id}")
+    end
     result
   end
 
@@ -45,10 +48,10 @@ class AiAnalytics::TopicClustering < ApplicationService
           .with_instructions(Ai::EvaluationContext.prepend_to(system_instructions, projekt_phase))
           .ask(user_prompt)
 
-      ::Ai::StructuredOutput.content_of(response)["topics"]
+      AiAnalytics::ClusteringCore.checked_topics(::Ai::StructuredOutput.content_of(response), resources)
     rescue StandardError => e
       Rails.logger.error("TopicClustering error: #{e.message}")
-      []
+      nil
     end
 
     def fetch_prompt

@@ -23,6 +23,8 @@
     ) %>
   </p>
 
+  <%= render "mailer/review_texts" %>
+
   <% unless custom_email_footer_present? %>
     <p style="<%= css_for_mailer_text %>">
       <%= t("mailers.budget_investment_feasible_with_changes.sincerely") %>

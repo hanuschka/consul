@@ -33,6 +33,7 @@ de:
         adm_email_on_new_deficiency_report: Neue Mangelmeldungen
         adm_email_on_new_manual_verification: Neue Nutzerverifizierungen
         adm_email_on_new_topic: Neue Themen
+        adm_email_on_new_formular_answer: Neue Formulareingänge
       show:
         user_permission_votes: An Abstimmungen teilnehmen
         admin_notifications: Admin- & Projektmanager Benachrichtigungen
@@ -201,6 +202,8 @@ de:
       dates:
         ends_on: Abgeschlossen am %{date}
         ends_today: Endet heute
+        ends_today_at: "Endet heute um %{time} Uhr"
+        starts_today_at: "Startet heute um %{time} Uhr"
         days_left:
           one: Noch 1 Tag
           other: Noch %{count} Tage

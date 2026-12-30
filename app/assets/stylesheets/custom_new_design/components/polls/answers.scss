@@ -38,6 +38,14 @@
     border-top: 1px solid #dfe3e8;
   }
 
+  // A matrix inside a bundle is set apart like any sub-question; its rows are drawn
+  // by matrix.scss and need no line of their own above the table.
+  .poll-question--nested-matrix {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #dfe3e8;
+  }
+
   .poll-question--nested-question-title {
     margin: 0 0 2px;
     color: #1b1f24;
@@ -1265,6 +1273,7 @@
 
   .js-poll-question,
   .poll-question--nested-question,
+  .poll-question--nested-matrix,
   .dt-poll-finish {
     scroll-margin-top: 110px;
   }

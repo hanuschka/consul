@@ -1,0 +1,43 @@
+<%# locals: (passages:, targets:) %>
+<%# targets: the choices for the selected statements; nil where they can only be restored. %>
+<%= form_with url: move_adm_projekts_phase_statements_path(@projekt_phase), data: { controller: "check-all" } do |f| %>
+  <div class="adm-statements-select">
+    <div class="kern-form-check">
+      <input type="checkbox" id="all_statements" class="kern-form-check__checkbox"
+             data-check-all-target="selectAll" data-action="check-all#toggle">
+      <label class="kern-label" for="all_statements"><%= t(".all") %></label>
+    </div>
+
+    <div class="adm-statements-inline-form">
+      <% if targets %>
+        <%= f.select :target, targets, { prompt: t(".prompt") }, label: t(".target"), required: true %>
+        <%= kern_button(text: t(".apply"), type: "submit", style: :secondary) %>
+      <% else %>
+        <%= kern_button(text: t(".restore"), type: "submit", style: :secondary, name: "target", value: "restore") %>
+      <% end %>
+    </div>
+  </div>
+
+  <ul class="adm-statement-rows">
+    <% passages.each do |passage| %>
+      <% statement = passage.statement %>
+      <li class="adm-statement-row" id="<%= dom_id(statement) %>">
+        <div class="kern-form-check">
+          <%= check_box_tag "statement_ids[]", statement.id, false, id: "select_#{statement.id}",
+                            class: "kern-form-check__checkbox", data: { check_all_target: "checkbox" } %>
+          <label class="kern-label" for="select_<%= statement.id %>"><%= statement.label %></label>
+        </div>
+        <div class="adm-statement-row__body">
+          <p class="adm-statement-excerpt"><%= evaluation_statement_excerpt(passage) %></p>
+          <p class="adm-statement-row__meta">
+            <%= evaluation_statement_kind_badge(statement) %>
+            <%= link_to passage.title || t(".comment"), evaluation_statements_contribution_path(passage.contribution),
+                        class: "kern-link" %>
+            <%= link_to t(".edit"), edit_adm_projekts_phase_statement_path(@projekt_phase, statement),
+                        class: "kern-link", aria: { label: t(".edit_label", label: statement.label) } %>
+          </p>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

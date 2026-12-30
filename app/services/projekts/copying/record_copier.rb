@@ -1,8 +1,9 @@
 class Projekts::Copying::RecordCopier
-  def initialize(id_map:, reader:, blob_copier:)
+  def initialize(id_map:, reader:, blob_copier:, enforce_validations: true)
     @id_map = id_map
     @reader = reader
     @blob_copier = blob_copier
+    @enforce_validations = enforce_validations
   end
 
   attr_reader :blob_copier
@@ -31,8 +32,15 @@ class Projekts::Copying::RecordCopier
     copy
   end
 
+  def save_copy(copy)
+    return copy.save! if enforce_validations
+
+    copy.valid?
+    copy.save!(validate: false)
+  end
+
   def persist(node, copy)
-    copy.save!
+    save_copy(copy)
     register(node, copy)
 
     copy
@@ -56,7 +64,7 @@ class Projekts::Copying::RecordCopier
     copy.assign_attributes(reader.attributes(node, except: except))
     assign_translations(node, copy, except)
     copy.assign_attributes(attributes)
-    copy.save!
+    save_copy(copy)
 
     register(node, copy)
 
@@ -83,15 +91,21 @@ class Projekts::Copying::RecordCopier
 
   def copy_attachment(node, name, copy_attached)
     blob_copier.copy_one(node.dig("attachments", name.to_s), copy_attached)
+    save_refused_attachments(copy_attached.record, [copy_attached.attachment])
   end
 
   def copy_attachment_list(node, name, copy_attached)
     blob_copier.copy_many(node.dig("attachments", name.to_s), copy_attached)
+    save_refused_attachments(copy_attached.record, copy_attached.attachments)
   end
 
   private
 
-    attr_reader :id_map, :reader
+    attr_reader :id_map, :reader, :enforce_validations
+
+    def save_refused_attachments(record, attachments)
+      save_copy(record) if record.persisted? && attachments.compact.any?(&:new_record?)
+    end
 
     def register(node, copy)
       id_map.register_source(copy.class.base_class.name, reader.source_id(node), copy)

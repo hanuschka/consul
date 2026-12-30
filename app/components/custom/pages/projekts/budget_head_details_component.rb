@@ -4,6 +4,8 @@ class Pages::Projekts::BudgetHeadDetailsComponent < ApplicationComponent
   # The steps in which nobody can take part; the head says what happens meanwhile.
   QUIET = %w[reviewing valuating publishing_prices reviewing_ballots].freeze
 
+  DATE_FORMAT = "%d. %B %Y".freeze
+
   attr_reader :budget
 
   # What a budget adds to the head of its phase: the step it is in and the money it has to give.
@@ -19,10 +21,18 @@ class Pages::Projekts::BudgetHeadDetailsComponent < ApplicationComponent
 
     def step
       current = budget.current_phase
+      return starts(current) if budget.not_started?
+
       number = steps.index(current)
       return current.name if number.nil? || steps.size < 2
 
       t("custom.budgets.phase_head.step", number: number + 1, total: steps.size, name: current.name)
+    end
+
+    # Before the budget begins no step runs: the head says when the first one does.
+    def starts(phase)
+      t("custom.budgets.phase_head.starts", date: phase.start_label(format: DATE_FORMAT),
+                                            name: phase.name)
     end
 
     def steps
@@ -43,7 +53,7 @@ class Pages::Projekts::BudgetHeadDetailsComponent < ApplicationComponent
     # of its kind, and when the next step begins.
     def note
       current = budget.current_phase
-      return unless QUIET.include?(current.kind)
+      return if budget.not_started? || !QUIET.include?(current.kind)
 
       [what_happens(current), next_step(current)].compact_blank.join(" ").presence
     end
@@ -59,7 +69,7 @@ class Pages::Projekts::BudgetHeadDetailsComponent < ApplicationComponent
       return if following.nil? || following.starts_at.blank? || following.starts_at <= Time.current
 
       t("custom.budgets.phase_head.next", name: following.name,
-                                          date: l(following.starts_at, format: :new_date_with_year))
+                                          date: following.start_label(format: DATE_FORMAT))
     end
 
     # While a vote by votes runs, the votes of each voter say more than the money.

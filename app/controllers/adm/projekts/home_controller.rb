@@ -14,7 +14,7 @@ class Adm::Projekts::HomeController < Adm::Projekts::BaseController
     @pagy_activities, @activities = pagy(
       SectionActivity.for_section("projekts").for_trackables("Projekt", visible_projekt_ids),
       limit: 10,
-      page_param: :activity_page
+      page_key: "activity_page"
     )
 
     projekts = Projekt.where(id: visible_projekt_ids)

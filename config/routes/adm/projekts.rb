@@ -246,6 +246,21 @@ namespace :adm do
           post :send_notifications
         end
       end
+      resource :evaluation_statements, only: %i[show create] do
+        get :status, on: :member
+        get :download, on: :member
+      end
+      resources :evaluation_themes, only: %i[show create update destroy] do
+        post :approve_all, on: :collection
+        member do
+          post :approve
+          post :withdraw_approval
+          post :merge
+        end
+      end
+      resources :statements, only: %i[edit update] do
+        post :move, on: :collection
+      end
       resources :stat_questions, only: [] do
         member do
           get :poll
@@ -278,6 +293,7 @@ namespace :adm do
       resources :budget_phases, only: [:edit] do
         patch :toggle_enabled, on: :member
       end
+      resources :budget_assignment_fields, except: %i[index show]
       resources :budgets, only: [:update] do
         member do
           put :calculate_winners
@@ -301,6 +317,7 @@ namespace :adm do
       end
       resources :budget_investments, only: [:show, :edit, :update, :destroy] do
         resource :map_location, controller: "/adm/map_locations", only: [:update]
+        resource :field_assignments, controller: "budget_field_assignments", only: [:update]
         resources :milestones, controller: "milestones/budget_investments", except: %i[index show]
         resources :progress_bars, controller: "progress_bars/budget_investments", except: %i[index show]
         member do
@@ -333,6 +350,7 @@ namespace :adm do
       resource :from_file, only: [:new, :create], controller: "from_files"
       resource :from_url, only: [:new, :create], controller: "from_urls"
       resource :from_consul_projekt, only: [:new, :create], controller: "from_consul_projekts"
+      resource :from_template, only: [:new, :create], controller: "from_templates"
       resources :prompts, controller: "prompts"
       resource :guidelines, only: [:update], controller: "guidelines"
     end
@@ -363,6 +381,8 @@ namespace :adm do
       resource :review, only: [:show, :update], controller: "imports/reviews" do
         post :execute
       end
+
+      resource :template_details, only: [:edit, :update], controller: "imports/template_details"
 
       resource :warnings, only: [:show], controller: "imports/warnings"
     end

@@ -71,10 +71,12 @@ class AiAnalytics::ProjektPhaseStatQuestion < ApplicationService
     end
 
     def generate_answer(resources)
-      items_text =
-        resources.map do |item|
-          build_item_text(item)
-        end.join("\n\n")
+      @texts = AiAnalytics::ContributionTexts.new(raw_texts(resources))
+      if @texts.limit
+        Rails.logger.warn("[AI Analytics] ProjektPhaseStatQuestion: #{@texts.shortened_count} texts shortened " \
+                          "to #{@texts.limit} characters for question ##{stat_question.id}")
+      end
+      items_text = resources.map { build_item_text(it) }.join("\n\n")
 
       system_instructions = build_system_instructions
       user_prompt = build_user_prompt(items_text, resources)
@@ -88,16 +90,27 @@ class AiAnalytics::ProjektPhaseStatQuestion < ApplicationService
       response.content.strip
     end
 
+    # Every text the question is answered from, so that they share one limit.
+    def raw_texts(resources)
+      resources.flat_map do |item|
+        [AiAnalytics::ClusteringCore.raw_text(item), *quoted_comments(item).map(&:body)]
+      end
+    end
+
+    def quoted_comments(item)
+      item.is_a?(Comment) ? [] : item.comments.first(5)
+    end
+
     def build_item_text(item)
       return build_comment_item_text(item) if item.is_a?(Comment)
 
       text = "Title: #{item.title}"
-      text += "\nDescription: #{item.description&.truncate(500)}" if item.description.present?
+      text += "\nDescription: #{@texts[item.description]}" if item.description.present?
 
-      if item.respond_to?(:comments) && item.comments.any?
-        comments_text = item.comments.first(5).map do |c|
-          "- #{c.body&.truncate(100)}"
-        end.join("\n")
+      comments = quoted_comments(item)
+
+      if comments.any?
+        comments_text = comments.map { |c| "- #{@texts[c.body]}" }.join("\n")
         text += "\nComments:\n#{comments_text}"
       end
 
@@ -105,7 +118,7 @@ class AiAnalytics::ProjektPhaseStatQuestion < ApplicationService
     end
 
     def build_comment_item_text(comment)
-      "Comment: #{comment.body&.truncate(500)}"
+      "Comment: #{@texts[comment.body]}"
     end
 
     def build_system_instructions

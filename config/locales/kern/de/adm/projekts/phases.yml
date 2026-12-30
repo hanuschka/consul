@@ -214,6 +214,7 @@ de:
           create_question: Normale Frage erstellen
           create_bundle_question: Fragenbündel erstellen
           download_individual_answers: Einzelantworten herunterladen
+          download_individual_answers_with_address_grouping: Einzelantworten mit Adressgruppe
           test_mode:
             banner_title: Testmodus
             banner_text: Diese Abstimmung befindet sich im Testmodus. Sie können Antworten und Fragen frei bearbeiten und Teststimmen abgeben. Alle Teststimmen werden beim Freischalten unwiderruflich gelöscht.
@@ -532,6 +533,18 @@ de:
           administrators_hint: "Legt fest, welche Administratoren Zugriff auf die Verwaltung dieses Bürgerhaushalts haben. Zugewiesene Administratoren können eingereichte Vorschläge prüfen, den Status ändern und Ergebnisse veröffentlichen. Entfernen Sie die Auswahl, wenn ein Administrator keinen Zugriff mehr auf dieses Budget und dessen Vorschläge haben soll."
           valuators: Gutachter
           valuators_hint: "Legt fest, welche Gutachter für die inhaltliche und fachliche Bewertung der eingereichten Vorschläge zuständig sind. Zugewiesene Gutachter können Machbarkeit, Kosten und Kriterien der Vorschläge beurteilen. Sie erhalten Zugriff auf die zugewiesenen Vorschläge und können ihre Einschätzung direkt hinterlegen. Entfernen Sie die Auswahl bei Bedarf."
+          assignment_fields:
+            title: Zuordnungsfelder
+            hint: "Legt eigene Felder fest, mit denen eingereichte Vorschläge intern eingeordnet werden können, zum Beispiel nach zuständigem Fachreferat oder Einreichungsweg. Die Felder erscheinen nicht in der öffentlichen Ansicht, sondern in der Vorschlagsübersicht der Verwaltung und in deren CSV-Export. Legen Sie Zuordnungsfelder an, wenn Sie Angaben zu Vorschlägen bisher außerhalb der Plattform in einer eigenen Liste pflegen."
+            name: Name
+            values: Werte
+            actions: Aktionen
+            add: Feld hinzufügen
+            limit_reached: "Es sind höchstens %{count} Zuordnungsfelder möglich."
+            confirm_unused: 'Zuordnungsfeld „%{name}“ löschen?'
+            confirm_used:
+              one: 'Das Zuordnungsfeld „%{name}“ ist bei %{count} Vorschlag ausgefüllt. Diese Zuordnung geht verloren, der Vorschlag bleibt erhalten. Feld löschen?'
+              other: 'Das Zuordnungsfeld „%{name}“ ist bei %{count} Vorschlägen ausgefüllt. Diese Zuordnungen gehen verloren, die Vorschläge bleiben erhalten. Feld löschen?'
         budget_investments:
           title: Vorschläge
           calculate_winners: Gewinner ermitteln
@@ -576,6 +589,7 @@ de:
             admin: Administrator
             author: Autor
             valuator: Gutachter
+            without_assignment: Nicht zugeordnet
             moderation: Moderation
             pdf_link: PDF
             view: Anzeigen

@@ -40,7 +40,7 @@ module SettingsHelper
   # Single source of truth for "may this user submit this resource in somebody else's name?".
   # Both the forms and the controllers ask it, so a form can never offer an input the create
   # action then refuses. Takes the resource rather than a projekt because not every resource
-  # belongs to one — deficiency reports are governed by their own manager role instead.
+  # belongs to one — deficiency reports are governed by their own manager and officer roles instead.
   #
   # Every OnBehalfOfSubmittable model carries the on_behalf_of accessors, but only the resources
   # whose controllers include OnBehalfOfAccountLinking consume them — anywhere else the address
@@ -49,7 +49,9 @@ module SettingsHelper
     return false if current_user.blank?
     return false unless resource.class.in?([Proposal, DeficiencyReport, Budget::Investment, Idea])
     return true if current_user.administrator?
-    return current_user.deficiency_report_manager? if resource.is_a?(DeficiencyReport)
+    if resource.is_a?(DeficiencyReport)
+      return current_user.deficiency_report_manager? || current_user.deficiency_report_officer?
+    end
     return current_user.idea_manager? if resource.is_a?(Idea)
     return true if current_user.moderator?
 

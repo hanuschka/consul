@@ -38,6 +38,14 @@ class Projekts::Copying::BudgetCopier < ApplicationService
       record_copier.copy_images(node, copy)
       copy_group(node, copy)
       copy_budget_phases(node, copy)
+      copy_assignment_fields(node, copy)
+    end
+
+    def copy_assignment_fields(node, copy_budget)
+      Array(node["assignment_fields"]).each do |field_node|
+        field = record_copier.copy_record(field_node, attributes: { budget_id: copy_budget.id })
+        record_copier.copy_all(field_node["values"], attributes: { field_id: field.id })
+      end
     end
 
     def copy_group(node, copy_budget)

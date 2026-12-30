@@ -119,15 +119,18 @@ module ProjektsHelper
     ends_at   = phase.ends_at
 
     if ends_at.present? && ends_at <= now
-      last_active_day = (ends_at - 1.second).to_date
-      t("custom.shared.dates.ends_on", date: l(last_active_day, format: :long))
+      t("custom.shared.dates.ends_on", date: phase.end_label)
     elsif ends_at.present? && starts_at.present? && starts_at <= now
       last_active_day = (ends_at - 1.second).to_date
-      if last_active_day == now.to_date
+      if ends_at.to_date == now.to_date
+        t("custom.shared.dates.ends_today_at", time: ends_at.strftime("%H:%M"))
+      elsif last_active_day == now.to_date
         t("custom.shared.dates.ends_today")
       else
         t("custom.shared.dates.days_left", count: (last_active_day - now.to_date).to_i + 1)
       end
+    elsif starts_at.present? && starts_at > now && starts_at.to_date == now.to_date
+      t("custom.shared.dates.starts_today_at", time: starts_at.strftime("%H:%M"))
     elsif starts_at.present? && starts_at > now
       t("custom.shared.dates.starts_in_days", count: (starts_at.to_date - now.to_date).to_i)
     end

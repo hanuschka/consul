@@ -1,0 +1,122 @@
+// Table mode: a list gets the full width of the window.
+//
+// The class .adm-table-mode stays on <html> while staff move through /adm. It only takes effect on
+// pages that show the button, so every other page keeps its left menu. Below 992px the left menu is
+// hidden anyway and the mode has nothing to offer.
+
+.adm-table-mode-toggle {
+  display: none;
+}
+
+@media (min-width: 992px) {
+  .adm-table-mode-toggle {
+    all: unset;
+    cursor: pointer;
+    display: inline-flex;
+    padding: 4px 12px;
+    border-radius: 100px;
+    border: 1.5px solid var(--kern-color-layout-border);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--kern-grey-600);
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    .material-symbols-outlined {
+      font-size: 16px !important;
+    }
+
+    &:hover {
+      background-color: var(--kern-grey-100);
+      color: var(--kern-grey-800);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--kern-color-action-default);
+      outline-offset: 2px;
+    }
+  }
+
+  .adm-table-mode-toggle__start,
+  .adm-table-mode-toggle__end {
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .adm-table-mode-toggle__start {
+    display: inline-flex;
+  }
+
+  .adm-table-mode-toggle__end {
+    display: none;
+  }
+
+  .adm-table-mode {
+    .adm-table-mode-toggle {
+      border-color: var(--kern-color-action-default);
+      color: var(--kern-color-action-default);
+    }
+
+    .adm-table-mode-toggle__start {
+      display: none;
+    }
+
+    .adm-table-mode-toggle__end {
+      display: inline-flex;
+    }
+  }
+
+  .adm-table-mode:has(.adm-table-mode-toggle) {
+    // The utility class d-lg-flex on the menu is !important as well.
+    #adm-sidebar {
+      display: none !important;
+    }
+
+    main .kern-container {
+      max-width: 100%;
+    }
+
+    // The column that names the row stays in place while the list scrolls sideways.
+    .kern-table-responsive .kern-table__header {
+      &[data-field="title"],
+      &[data-field="name"],
+      &[data-field="username"],
+      &.adm-table-cell--row-name {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        min-width: 220px;
+        max-width: 360px;
+        white-space: normal;
+        overflow-wrap: break-word;
+        // The line below the row, as KERN draws it, plus an edge to the columns passing underneath.
+        box-shadow:
+          inset 0 -1px 0 0 var(--kern-color-layout-border, #a5aac3),
+          inset -1px 0 0 0 var(--kern-color-layout-border, #a5aac3);
+      }
+
+      // Opaque, otherwise the columns below shine through.
+      &[scope="row"] {
+        background-color: var(--kern-color-layout-background-default, #fff);
+      }
+    }
+
+    // Above the row names, so that an open filter menu covers them.
+    .kern-table-responsive .kern-table__head .kern-table__header {
+      &[data-field="title"],
+      &[data-field="name"],
+      &[data-field="username"],
+      &.adm-table-cell--row-name {
+        z-index: 2;
+      }
+    }
+
+    .kern-table-responsive .kern-table__body .kern-table__row:hover .kern-table__header[scope="row"] {
+      background-color: color-mix(
+        in srgb,
+        var(--kern-color-action-default) 4%,
+        var(--kern-color-layout-background-default, #fff)
+      );
+    }
+  }
+}

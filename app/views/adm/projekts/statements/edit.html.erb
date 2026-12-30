@@ -1,0 +1,44 @@
+<%= content_for :title, [t(".title"), @projekt_phase.title].join(" | ") %>
+
+<% turbo_exempts_page_from_cache %>
+
+<%= render Adm::HeaderComponent.new(title: t(".title"), breadcrumbs: @breadcrumbs, back_button_url: @back_button_url) %>
+
+<%
+  sentences = @correction.segments.map { ["#{it.number}: #{truncate(it.text, length: 90, separator: " ", escape: false)}", it.number] }
+%>
+<div class="kern-container mb-5">
+  <section class="adm-content-card mb-4">
+    <div class="adm-content-card__header">
+      <h2 class="adm-detail-content-title">
+        <%= link_to @passage.title || t(".comment"), evaluation_statements_contribution_path(@passage.contribution),
+                    class: "kern-link" %>
+      </h2>
+    </div>
+    <div class="adm-content-card__body">
+      <p class="adm-statement-text"><%= evaluation_statements_text(@passage.text, [@statement]) %></p>
+    </div>
+  </section>
+
+  <% if @statement.dismissed_at %>
+    <%= render "adm/projekts/evaluation_statements/notice", style: :info,
+               title: t(".dismissed_title"), text: t(".dismissed_text") %>
+  <% end %>
+
+  <%= form_with model: @correction, scope: :statement, method: :patch, class: "adm-theme-form",
+                url: adm_projekts_phase_statement_path(@projekt_phase, @statement) do |f| %>
+    <%= f.select :theme_id, @themes.map { [it.title, it.id] }, { include_blank: t(".no_theme") }, label: t(".theme") %>
+    <%= f.select :kind, EvaluationStatement.kinds.keys.map { [t("adm.projekts.evaluation_statements.kinds.#{it}"), it] },
+                 {}, label: t(".kind") %>
+    <%= f.text_field :label, label: t(".label"), maxlength: EvaluationStatement::LABEL_MAX, required: true %>
+    <%= f.select :first_sentence, sentences, {}, label: t(".first_sentence") %>
+    <%= f.select :last_sentence, sentences, {}, label: t(".last_sentence") %>
+    <%= kern_button(text: t(".save"), type: "submit") %>
+  <% end %>
+
+  <%= button_to move_adm_projekts_phase_statements_path(@projekt_phase),
+                params: { statement_ids: [@statement.id], target: @statement.dismissed_at ? "restore" : "dismiss" },
+                class: "kern-btn kern-btn--secondary mt-4" do %>
+    <span class="kern-label"><%= @statement.dismissed_at ? t(".restore") : t(".dismiss") %></span>
+  <% end %>
+</div>

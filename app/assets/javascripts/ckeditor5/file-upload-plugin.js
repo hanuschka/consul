@@ -1,11 +1,10 @@
-(function() {
+window.createUploadFilesPlugin = function(CKEDITOR) {
   "use strict";
 
   const {
-    ClassicEditor,
     Plugin,
     ButtonView,
-    icons,
+    IconBrowseFiles,
     Dialog,
     View,
     InputTextView,
@@ -17,7 +16,7 @@
       super(editor);
 
       // Default state
-      this.url = ''; //https://demo.demokratie.today
+      this.url = '';
       this.apiGet = `${this.url}/ckeditor/assets`;
       this.apiUpload = {
         picture:  `${this.url}/ckeditor/pictures`,
@@ -30,7 +29,7 @@
       this.apiPut = (type, id) => `${this.apiUpload[type]}/${id}`;
       this.csrf_token = document.querySelector('meta[name="csrf-token"]')
         ? document.querySelector('meta[name="csrf-token"]').content
-        : 'NXRqTpKQhE1fKecDK5REAmaFNsDfmmgnIzoRb5RvC-kJ4eMQ4sYp8uevjZkryQi20oNnyRnWNm9xSSVYx3K9lA';
+        : '';
       this.state = {
         editor_id:         editor.sourceElement.id,
         type:              'picture',
@@ -100,7 +99,7 @@
 
         buttonView.set({
           label:   'Dateien hochladen',
-          icon:    icons.browseFiles,
+          icon:    IconBrowseFiles,
           tooltip: true,
           withText: true
         });
@@ -234,23 +233,8 @@
                 }
 
                 if (this.state.enableTargetBlank) {
-                  /*const linkAttributes = {
-                                      linkHref: chosenItem.url,
-                                      linkTarget: '_blank'
-                                  };
-                                  const anchorElement = writer.createElement('a', linkAttributes);*/
                   editor.model.insertContent(imageEl, insertPosition);
                   writer.setSelection(imageEl, 'on');
-
-                  // throws error :(
-                  /*if (editor.model.schema.checkChild(imageEl.parent, 'a')) {
-                                      const range = writer.createRangeOn(imageEl);
-                                      writer.wrap(range, anchorElement);
-
-                                      writer.setSelection(anchorElement, 'on');
-                                  } else {
-                                      console.error('Cannot wrap imageEl with <a> in the current parent:', imageEl.parent);
-                                  }*/
                 } else {
                   editor.model.insertContent(imageEl, insertPosition);
                   writer.setSelection(imageEl, 'on');
@@ -428,7 +412,6 @@
   const imageUploadButton = new ButtonView(this.editor.locale);
   imageUploadButton.set({
     label: 'Neues Bild / Dokument hochladen',
-    //tooltip:  true,
     withText: true,
     class:    'upldFls__btnPrimary'
   });
@@ -991,7 +974,6 @@
       .finally(() => {
         this._updateItemsCollection();
         this._updatePagination();
-        //this._updateSidebarView();
         this._updateEditModalView();
       });
   }
@@ -1104,5 +1086,5 @@
     }
   }
 
-  window.UploadFilesPlugin = UploadFilesPlugin;
-}).call(this);
+  return UploadFilesPlugin;
+};

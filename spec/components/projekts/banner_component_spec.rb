@@ -156,6 +156,36 @@ describe Projekts::BannerComponent, type: :component do
     expect(page).to have_css("h1.custom-page--banner-title", text: "Stadtpark")
   end
 
+  describe "the look of the head" do
+    def render_with(style)
+      set_setting("extended_option.general.projekt_head_style", style)
+      render_inline(Projekts::BannerComponent.new(custom_page: custom_page))
+    end
+
+    it "keeps the pattern and the soft edge by default and for an unknown value" do
+      expect(Setting.defaults[:"extended_option.general.projekt_head_style"]).to eq "pattern_soft"
+
+      ["pattern_soft", "striped", "", nil].each do |style|
+        render_with(style)
+
+        expect(page).to have_css(".custom-page--banner-wrapper")
+        expect(page).to have_no_css(".custom-page--banner-wrapper.-plain")
+        expect(page).to have_no_css(".custom-page--banner-wrapper.-clear-edge")
+      end
+    end
+
+    it "takes surface and edge of the picture from the setting" do
+      render_with("plain_clear")
+      expect(page).to have_css(".custom-page--banner-wrapper.-plain.-clear-edge")
+
+      render_with("plain_soft")
+      expect(page).to have_css(".custom-page--banner-wrapper.-plain:not(.-clear-edge)")
+
+      render_with("pattern_clear")
+      expect(page).to have_css(".custom-page--banner-wrapper.-clear-edge:not(.-plain)")
+    end
+  end
+
   describe "the picture" do
     it "is left out for visitors while there is none" do
       render_inline(Projekts::BannerComponent.new(custom_page: custom_page))

@@ -120,6 +120,12 @@ div.common-page-description:not(:has(> :not(:empty))) {
   }
 }
 
+// In the user view an admin sees the page as a visitor does: the hint of an empty block is
+// hidden, so its frame takes no room either and the sheet starts right below the link back.
+body.-preview-mode main div.common-page-description:not(:has(> :not(.content-block-empty-hint-wrap.is-content-empty))) {
+  margin-bottom: 0;
+}
+
 .documents .document-link {
   border-radius: 5px;
 }

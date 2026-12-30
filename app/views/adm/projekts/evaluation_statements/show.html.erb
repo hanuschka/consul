@@ -1,0 +1,49 @@
+<%= content_for :title, [@projekt_phase.title, t(".title")].join(" | ") %>
+
+<%# Never from Turbo's snapshot cache: the page shows what citizens wrote. %>
+<% turbo_exempts_page_from_cache %>
+
+<%= render Adm::HeaderComponent.new(title: t(".title"), breadcrumbs: @breadcrumbs) do |header| %>
+  <% header.with_hint do %>
+    <p class="adm-hint__text"><%= t(".intro") %></p>
+  <% end %>
+<% end %>
+
+<%= render Adm::TabsComponent.new(tabs: projekt_phase_tabs(@projekt_phase, current_action: "evaluation")) %>
+
+<% processing = @run_status == "processing" %>
+
+<div
+  class="kern-container mb-5"
+  data-controller="adm--phase-regenerate"
+  data-adm--phase-regenerate-status-url-value="<%= status_adm_projekts_phase_evaluation_statements_path(@projekt_phase) %>"
+>
+  <div data-adm--phase-regenerate-target="loading" role="status" <%= "hidden" unless processing %>>
+    <div class="adm-empty-state">
+      <h2 class="adm-empty-state__title"><%= t(".processing_title") %></h2>
+      <p class="adm-empty-state__description"><%= t(".processing_text") %></p>
+      <span class="material-symbols-outlined adm-spinner adm-spinner--lg" aria-hidden="true">progress_activity</span>
+    </div>
+  </div>
+
+  <% unless processing %>
+    <div data-adm--phase-regenerate-target="content">
+      <% if @overview.total.zero? %>
+        <%= empty_state(title: t(".no_contributions_title"), description: t(".no_contributions_text"), icon: "forum") %>
+      <% else %>
+        <%= render "bar" %>
+        <%= render "notices" %>
+
+        <% if @run_status %>
+          <div class="adm-statements-tabs">
+            <%= render Adm::TabsComponent.new(tabs: evaluation_statements_tabs(@projekt_phase, @overview, @view)) %>
+          </div>
+        <% end %>
+
+        <%= render @view %>
+
+        <%== @pagy.series_nav if @pagy && @pagy.pages > 1 %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

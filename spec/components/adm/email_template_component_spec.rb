@@ -36,4 +36,11 @@ describe Adm::EmailTemplateComponent, type: :component, controller: Adm::BaseCon
       expect(preview).not_to include(I18n.t("mailers.shared.greeting_without_name")), key
     end
   end
+
+  it "shows the texts of the review in the default preview" do
+    preview = default_preview(template_for("Mailer#budget_investment_selected"))
+
+    expect(preview).to include("{{ feasibility_explanation }}")
+    expect(preview).to include("{{ review_result }}")
+  end
 end

@@ -8,7 +8,7 @@
         class: "kern-form-input__input",
         disabled: disabled?,
         data: {"components-adm-attribute-editor-target": "input" },
-        aria: aria_attributes
+        **input_aria_attributes
       } %>
 
   <%= form.date_field @attribute, **input_options %>

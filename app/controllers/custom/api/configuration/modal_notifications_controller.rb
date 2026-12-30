@@ -96,20 +96,15 @@ class Api::Configuration::ModalNotificationsController < Api::Configuration::Bas
       sanitize_translated_html(translations, "html_content")
     end
 
+    # Both dates are optional, as in /adm: no active_from means from now on,
+    # no active_to means without an end.
     def active_period_errors(modal_notification)
-      errors = {}
+      active_from = modal_notification.active_from
+      active_to = modal_notification.active_to
+      return {} if active_from.blank? || active_to.blank?
+      return {} if active_to >= active_from
 
-      if modal_notification.active_from.blank?
-        errors["active_from"] = ["can't be blank"]
-      end
-
-      if modal_notification.active_to.blank?
-        errors["active_to"] = ["can't be blank"]
-      elsif modal_notification.active_from && modal_notification.active_to < modal_notification.active_from
-        errors["active_to"] = ["must be on or after active_from"]
-      end
-
-      errors
+      { "active_to" => ["must be on or after active_from"] }
     end
 
     def serialize(modal_notification, current_notification_id)

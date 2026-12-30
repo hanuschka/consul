@@ -2,8 +2,9 @@ module CsvServices
   class PollIndividualAnswersExporter < CsvServices::BaseService
     require "csv"
 
-    def initialize(poll)
+    def initialize(poll, address_grouping: nil)
       @poll = poll
+      @address_grouping = address_grouping
     end
 
     def call
@@ -21,6 +22,7 @@ module CsvServices
       def headers
         [
           "Teilnehmer",
+          *(sanitize_for_csv(address_grouping_label) if @address_grouping),
           "Frage",
           *("Zeile" if matrix?),
           "Antwort",
@@ -33,6 +35,7 @@ module CsvServices
       def row(answer)
         [
           respondent_token(answer.author_id),
+          *(sanitize_for_csv(address_grouping_values[answer.author_id]) if @address_grouping),
           sanitize_for_csv(strip_tags(question_title(answer.question))),
           *(sanitize_for_csv(strip_tags(answer.row&.title)) if matrix?),
           sanitize_for_csv(strip_tags(answer_text(answer))),
@@ -79,6 +82,23 @@ module CsvServices
           author_ids.each_with_index.each_with_object({}) do |(author_id, index), map|
             map[author_id] = "R#{(index + 1).to_s.rjust(width, "0")}"
           end
+        end
+      end
+
+      def address_grouping_label
+        @address_grouping.name.presence || @address_grouping.key
+      end
+
+      # The value the registered address of each author has in the chosen
+      # grouping (e.g. a zone). Authors without a registered address are not
+      # in the map and get an empty cell.
+      def address_grouping_values
+        @address_grouping_values ||= begin
+          address_ids = User.unscoped.where(id: tokens.keys).where.not(registered_address_id: nil)
+            .pluck(:id, :registered_address_id).to_h
+          groupings = RegisteredAddress.where(id: address_ids.values.uniq).pluck(:id, :groupings).to_h
+
+          address_ids.transform_values { |address_id| groupings[address_id].to_h[@address_grouping.key] }
         end
       end
 

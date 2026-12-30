@@ -5,6 +5,12 @@ module EvaluationThemesHelper
   # Characters shown before and after a passage.
   EVALUATION_THEME_CONTEXT = 120
 
+  EVALUATION_THEME_FIGURE_ICONS = {
+    contributions: "fa-lightbulb",
+    statements: "fa-comment-dots",
+    themes: "fa-layer-group"
+  }.freeze
+
   # Nil when there is nothing to show to this viewer. Whoever may edit the
   # projekt sees the themes before they are public, because the switch is there.
   def footer_evaluation_themes(projekt_phase)

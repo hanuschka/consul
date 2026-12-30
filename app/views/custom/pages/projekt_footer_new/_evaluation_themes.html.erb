@@ -11,29 +11,34 @@
     aria-labelledby="<%= heading_id %>"
   >
     <div class="evaluation-themes__header">
-      <h3 class="evaluation-themes__title" id="<%= heading_id %>"><%= t("custom.evaluation_themes.title") %></h3>
-      <% if can?(:edit, projekt_phase.projekt) %>
-        <%= render "adm/projekts/projekts/evaluation/section_visibility_toggle",
-                   section_key: "themes",
-                   phase_id: projekt_phase.id,
-                   checked: shown,
-                   toggle_url: toggle_evaluation_section_visibility_adm_projekts_projekt_path(projekt_phase.projekt, format: :json) %>
-      <% end %>
+      <div class="evaluation-themes__heading">
+        <h3 class="evaluation-themes__title" id="<%= heading_id %>"><%= t("custom.evaluation_themes.title") %></h3>
+        <% if can?(:edit, projekt_phase.projekt) %>
+          <%= render "adm/projekts/projekts/evaluation/section_visibility_toggle",
+                     section_key: "themes",
+                     phase_id: projekt_phase.id,
+                     checked: shown,
+                     toggle_url: toggle_evaluation_section_visibility_adm_projekts_projekt_path(projekt_phase.projekt, format: :json) %>
+        <% end %>
+      </div>
+
+      <p class="evaluation-themes__note">
+        <i class="fas fa-magic" aria-hidden="true"></i>
+        <%= t("custom.evaluation_themes.note") %>
+      </p>
+
+      <ul class="evaluation-themes__figures">
+        <% { contributions: themes.contributions_count, statements: themes.statements_count, themes: themes.themes_count }.each do |key, count| %>
+          <li class="evaluation-themes__figure">
+            <i class="fas <%= EvaluationThemesHelper::EVALUATION_THEME_FIGURE_ICONS[key] %>" aria-hidden="true"></i>
+            <span>
+              <strong><%= number_with_delimiter(count) %></strong>
+              <%= t("custom.evaluation_themes.figures.#{key}", count: count) %>
+            </span>
+          </li>
+        <% end %>
+      </ul>
     </div>
-
-    <ul class="evaluation-themes__figures">
-      <% { contributions: themes.contributions_count, statements: themes.statements_count, themes: themes.themes_count }.each do |key, count| %>
-        <li>
-          <strong><%= number_with_delimiter(count) %></strong>
-          <%= t("custom.evaluation_themes.figures.#{key}", count: count) %>
-        </li>
-      <% end %>
-    </ul>
-
-    <p class="evaluation-themes__note">
-      <i class="fas fa-info-circle" aria-hidden="true"></i>
-      <%= t("custom.evaluation_themes.note") %>
-    </p>
 
     <ol class="evaluation-themes__list">
       <% cache ["evaluation_themes", projekt_phase.id, themes.version, I18n.locale], expires_in: themes.class::CACHE_TTL do %>

@@ -1,0 +1,43 @@
+<% if @only %><%= only_cell %><% else %>
+<div class="resources-table">
+  <%= above %>
+
+  <div class="resources-table--card">
+    <%= legend %>
+    <div class="resources-table--scroll" role="region" tabindex="0" aria-labelledby="<%= caption_id %>">
+      <table class="resources-table--table" role="table" aria-labelledby="<%= caption_id %>">
+        <caption id="<%= caption_id %>" class="show-for-sr"><%= caption %></caption>
+        <thead class="resources-table--heads" role="rowgroup">
+          <tr role="row">
+            <% columns.each do |column| %>
+              <%= tag.th scope: "col", role: "columnheader", class: head_classes(column), "aria-sort": aria_sort(column) do %>
+                <% if sortable?(column) %>
+                  <%= sort_link(column) do %>
+                    <%= column.label %>
+                    <i class="fas <%= sort_icon(column) %>" aria-hidden="true"></i>
+                  <% end %>
+                <% else %>
+                  <%= head_label(column) %>
+                <% end %>
+              <% end %>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <% resources.each do |resource| %>
+            <tr class="resources-table--row" role="row">
+              <% columns.each do |column| %>
+                <% if column.key == :title %>
+                  <th scope="row" role="rowheader" class="<%= cell_classes(column).join(" ") %>"><%= link_to title(resource), url(resource), class: "resources-table--title", **title_link_options(resource) %><%= title_note(resource) %></th>
+                <% else %>
+                  <%= tag.td cell(resource, column), role: "cell", id: cell_id(resource, column), class: cell_classes(column) %>
+                <% end %>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<% end %>

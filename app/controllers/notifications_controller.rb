@@ -21,7 +21,13 @@ class NotificationsController < ApplicationController
 
   def mark_all_as_read
     current_user.notifications.unread.each(&:mark_as_read)
-    redirect_to notifications_path
+
+    # custom: "Mein Konto" of the new design sends its citizen back to itself
+    if params[:to] == "account"
+      redirect_to account_path, notice: t("custom.account.notifications.all_read")
+    else
+      redirect_to notifications_path
+    end
   end
 
   def mark_as_read
@@ -39,7 +45,9 @@ class NotificationsController < ApplicationController
     def linkable_resource_path(notification)
       if notification.linkable_resource.is_a?(AdminNotification)
         notification.linkable_resource.link || notifications_path
-      elsif notification.notifiable_type.in?(["ProjektQuestion", "ProjektEvent", "ProjektLivestream", "ProjektNotification"]) # custom
+      elsif notification.notifiable_type == "ProjektEvent" # custom: the event has its own page
+        projekt_event_path(notification.notifiable)
+      elsif notification.notifiable_type.in?(["ProjektQuestion", "ProjektLivestream", "ProjektNotification"]) # custom
         "/#{notification.notifiable.projekt.page.slug}?projekt_phase_id=#{notification.notifiable.projekt_phase.id}#filter-subnav"
       elsif notification.notifiable_type.in?(["ProjektPhase"]) # custom
         "/#{notification.notifiable.projekt.page.slug}?projekt_phase_id=#{notification.notifiable.id}#filter-subnav"

@@ -1,18 +1,1 @@
-<%= render "budgets/results/results_table", results_type: :compatible,
-                            title: @heading.name,
-                            heading_price: @heading.price,
-                            investments: @investments.compatible %>
-
-<% if @investments.incompatible.present? %>
-  <%= render "budgets/results/results_table", results_type: :incompatible,
-                              title: t("budgets.results.incompatibles"),
-                              heading_price: @heading.price,
-                              investments: @investments.incompatible %>
-<% end %>
-
-<div class="flex justify-end">
-  <%= link_to t("budgets.results.show_all_link"), "#",
-              class: "js-toggle-link button hollow margin-bottom",
-              data: { "toggle-selector" => ".js-discarded",
-                      "toggle-text" => t("budgets.results.hide_discarded_link") } %>
-</div>
+<%= render Budgets::Results::ListComponent.new(@budget, @heading, @investments) %>

@@ -1,6 +1,17 @@
 <% messages.each do |msg| %>
   <div class="kern-flash kern-flash--<%= msg[:variant] %>" role="alert">
-    <span><%= msg[:message] %></span>
+    <% if msg[:items].any? %>
+      <div class="kern-flash__body">
+        <p class="kern-flash__heading"><%= msg[:message] %></p>
+        <ul class="kern-flash__list">
+          <% msg[:items].each do |item| %>
+            <li><%= item %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% else %>
+      <span><%= msg[:message] %></span>
+    <% end %>
     <button type="button" class="kern-flash__close" aria-label="Close" onclick="this.parentElement.remove()">
       <span class="material-symbols-outlined">close</span>
     </button>

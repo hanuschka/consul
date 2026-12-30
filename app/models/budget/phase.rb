@@ -76,10 +76,33 @@ class Budget
     end
 
     def current?
-      budget.current_phase == self
+      !budget.not_started? && budget.current_phase == self
+    end
+
+    # When the phase starts, as people read it: the day, with the time only where it isn't midnight.
+    def start_label(format: :long)
+      moment_label(starts_at, format)
+    end
+
+    # When the phase ends: its last day or, where it ends during a day, that day and the time.
+    def end_label(format: :long)
+      moment_label(ends_at, format, midnight_belongs_to: :day_before)
     end
 
     private
+
+      # The label counts to the minute, like the fields the phase is edited with.
+      def moment_label(moment, format, midnight_belongs_to: :same_day)
+        return if moment.blank?
+
+        minute = moment.change(sec: 0)
+        midnight = minute == minute.beginning_of_day
+        day = midnight && midnight_belongs_to == :day_before ? minute.to_date - 1.day : minute.to_date
+        date = I18n.l(day, format: format)
+        return date if midnight
+
+        I18n.t("custom.budgets.phase_moment", date: date, time: moment.strftime("%H:%M"))
+      end
 
       def adjust_date_ranges
         if enabled?

@@ -32,8 +32,9 @@ class ProjektPhase::ProposalPhase::StatsService
 
   private
 
+    # The stats are shown publicly, so they count what a visitor can see.
     def proposals
-      @proposals ||= @projekt_phase.proposals
+      @proposals ||= @projekt_phase.proposals.published.admin_accepted
     end
 
     def supports

@@ -66,6 +66,33 @@ describe MunicipalPlans::OverviewMapComponent, type: :component do
       .to eq I18n.t("custom.municipal_plans.index.overview_map.to_plan")
   end
 
+  describe "the image of a marker popup" do
+    let(:plan) { create(:municipal_plan, :published, title: "Radweg an der Saale") }
+    let(:point) { { type: "Point", coordinates: [11.59, 50.93] } }
+    let(:feature) { { type: "Feature", properties: { id: plan.id }, geometry: point } }
+    let(:markers) { { type: "FeatureCollection", features: [feature] } }
+
+    def card
+      json("markers")["features"].first["properties"]["card"]
+    end
+
+    it "keeps its place while images are switched on" do
+      render_map
+
+      expect(card).to include("title" => "Radweg an der Saale")
+      expect(card).not_to have_key("image_area")
+    end
+
+    it "is given up while images are switched off" do
+      Setting["municipal_plans.images"] = nil
+
+      render_map
+
+      expect(card).to include("title" => "Radweg an der Saale", "image_area" => "none")
+      expect(card).not_to have_key("image")
+    end
+  end
+
   describe "base map from the default map location" do
     it "uses Mapbox with the default map's style when the default map is Mapbox" do
       MapLocation.default.update!(rendering_library: "mapbox", mapbox_style_id: "mapbox://styles/jena/abc")

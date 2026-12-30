@@ -25,6 +25,17 @@ describe "Content blocks of a newsletter in /adm", type: :request do
       expect(block.reload.body).to include "Neu"
     end
 
+    it "keeps the styles of a block copied in the studio and reports nothing" do
+      block = create(:site_customization_content_block, newsletter: draft, body: "<p>Alt</p>")
+
+      patch adm_newsletter_content_block_path(draft, block), params: { html: copied_content_block_html }
+
+      expect(response.parsed_body["stripped"]).to be false
+      copied_content_block_styles.each do |declaration|
+        expect(block.reload.body).to include(declaration)
+      end
+    end
+
     it "removes a block from a draft" do
       block = create(:site_customization_content_block, newsletter: draft)
 

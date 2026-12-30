@@ -1,14 +1,10 @@
 module Adm
   class OverviewPagesController < Adm::BaseController
-    NAVIGATION_PHASES = %w[all underway ongoing upcoming expired individual_list drafts].freeze
-    FOOTER_PHASES     = %w[all underway ongoing upcoming expired individual_list].freeze
+    FOOTER_PHASES = %w[all underway ongoing upcoming expired individual_list].freeze
 
     def projekt
       authorize [:adm, Setting], :update?
       @master_setting = Setting.find_by(key: "process.projekts")
-      @navigation_settings = NAVIGATION_PHASES.map { |phase|
-        Setting.find_by(key: "extended_feature.projekts_overview_page_navigation.show_index_order_#{phase}")
-      }.compact
       @footer_settings = FOOTER_PHASES.map { |phase|
         Setting.find_by(key: "extended_feature.projekts_overview_page_footer.show_in_index_order_#{phase}")
       }.compact

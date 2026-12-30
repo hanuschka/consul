@@ -1,0 +1,34 @@
+<%# Total, channels, period and languages; replaced as a whole by the minute refresh. The downloads sit in their own section at the end of the page. %>
+<%
+  total = results["responses_total"].to_i
+  period = mitmachbox_results_period(results)
+  language_shares = mitmachbox_language_shares(results)
+%>
+<div id="mitmachbox-results-summary" class="mb-5">
+  <%# The tiles of the evaluation page (phase-key-metrics-card), in the Mitmachbox colours there. %>
+  <% colors = evaluation_phase_palette["ProjektPhase::MitmachboxPhase"] %>
+  <% tiles = [["forum", "fa-comments", mitmachbox_answers_text(total), mitmachbox_channel_split(results)],
+              ["calendar_today", "fa-calendar-day", period || "–", t(".period_label")]] %>
+  <% tiles << ["translate", "fa-language", language_shares, t(filter.active? ? ".languages_label_filtered" : ".languages_label")] if language_shares %>
+  <div class="phase-key-metrics-grid mb-3">
+    <% tiles.each do |icon, fa_icon, value, label| %>
+      <div class="phase-key-metrics-card">
+        <div class="phase-key-metrics-card__icon" style="color: <%= colors[:accent] %>; background: <%= colors[:accent_light] %>;" aria-hidden="true">
+          <span class="phase-key-metrics-card__icon-material material-symbols-outlined"><%= icon %></span>
+          <i class="phase-key-metrics-card__icon-fa fas <%= fa_icon %>"></i>
+        </div>
+        <div class="phase-key-metrics-card__content">
+          <div class="phase-key-metrics-card__value"><%= value %></div>
+          <div class="phase-key-metrics-card__label"><%= label %></div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <% if total.positive? && total < Adm::Projekts::MitmachboxResultsHelper::FEW_RESPONSES %>
+    <p class="mmb-few-answers d-flex align-items-start gap-2 kern-body kern-body--small mb-0">
+      <span class="kern-icon kern-icon--info flex-shrink-0" aria-hidden="true"></span>
+      <span><%= t(".few_answers", count: total, n: mitmachbox_number(total), points: mitmachbox_few_answers_points(total)) %></span>
+    </p>
+  <% end %>
+</div>

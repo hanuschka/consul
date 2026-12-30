@@ -74,7 +74,7 @@ class BlobsController < ActionController::Base
     end
 
     def allowed_record_types
-      %w[AdminAsset AdminImage Document Image ProjektPointOfInterestCategory]
+      %w[AdminAsset AdminImage Document Image ProjektPointOfInterestCategory SDG::Goal]
     end
 
     def sandbox_svg(blob)

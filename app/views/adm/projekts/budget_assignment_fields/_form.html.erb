@@ -1,0 +1,33 @@
+<% usage = @field.new_record? ? {} : @field.assignments.group(:value_id).count %>
+
+<%= form_with model: @field, url: url, scope: :budget_assignment_field do |f| %>
+  <% if @field.errors[:base].any? %>
+    <div class="kern-alert kern-alert--danger mb-4" role="alert">
+      <div class="kern-alert__body"><%= @field.errors[:base].to_sentence %></div>
+    </div>
+  <% end %>
+
+  <%= render Kern::FormFieldComponent.new(label: t(".name_label"), hint: t(".name_hint"), stacked: true) do %>
+    <%= f.text_field :name, label: false, "aria-label": t(".name_label"), maxlength: Budget::AssignmentField::NAME_MAX_LENGTH %>
+  <% end %>
+
+  <%= render Kern::FormFieldComponent.new(label: t(".values_label"), hint: t(".values_hint"), stacked: true) do %>
+    <div data-controller="adm-nested-fields">
+      <div data-adm-nested-fields-target="container">
+        <%= f.fields_for :values do |ff| %>
+          <%= render "value_fields", f: ff, count: usage.fetch(ff.object.id, 0) %>
+        <% end %>
+      </div>
+
+      <template data-adm-nested-fields-target="template">
+        <%= f.fields_for :values, Budget::AssignmentValue.new, child_index: "NEW_RECORD" do |ff| %>
+          <%= render "value_fields", f: ff, count: 0 %>
+        <% end %>
+      </template>
+
+      <%= kern_button icon: "add", text: t(".add_value"), style: :secondary, class: "mt-2", data: { action: "adm-nested-fields#add" } %>
+    </div>
+  <% end %>
+
+  <%= form_submit_button(text: @field.new_record? ? t("shared.create") : t("shared.submit")) %>
+<% end %>

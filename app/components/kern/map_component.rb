@@ -77,8 +77,13 @@ class Kern::MapComponent < ApplicationComponent
       map_mapbox_public_token_value: mapbox_public_token,
       map_mapbox_style_id_value: mapbox_style_id,
       map_masterportal_default_icon_url_value: masterportal_default_icon_url,
-      map_vc_map_module_url_value: vc_map_module_url
+      map_vc_map_module_url_value: vc_map_module_url,
+      map_address_search_url_value: address_search_url
     }
+  end
+
+  def address_search_url
+    helpers.geocoding_addresses_path if Geocoding::AddressLookup.available?
   end
 
   private

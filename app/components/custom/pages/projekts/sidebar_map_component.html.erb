@@ -10,9 +10,16 @@
   <div class='sidebar-projekt-map'>
     <%= render Shared::MapComponent.new(
       mappable: projekt,
-      placement: 'sidebar'
+      placement: 'sidebar',
+      keyboard_controls: keyboard_controls?
     ) %>
   </div>
+
+  <%# Shown by custom_pages.js once the map has its larger view (redesigned pages only). %>
+  <button type="button" class="sidebar-projekt-map--larger js-sidebar-map-larger" aria-expanded="false" hidden>
+    <i class="fas fa-expand" aria-hidden="true"></i>
+    <%= t("custom.map.expand") %>
+  </button>
 
   <div id="extended-sidebar-map">
   </div>

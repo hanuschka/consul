@@ -57,24 +57,24 @@ module WelcomeHelper
 
   # custom
 
-  def header_button_html
+  def header_button_html(css_class: "button homepage-image-header--button")
     button_text = setting_text("extended_option.general.homepage_button_text")
     button_link = Setting["extended_option.general.homepage_button_link"]
 
     return unless button_text.present?
-    return link_to(button_text, "#", class: "button homepage-image-header--button") unless button_link.present?
+    return link_to(button_text, "#", class: css_class) unless button_link.present?
     return unless button_link.start_with?("/", "http://", "https://")
 
     target = button_link.start_with?("http") ? "_blank" : "_self"
-    link_to(button_text, button_link, class: "button homepage-image-header--button", target: target)
+    link_to(button_text, button_link, class: css_class, target: target)
   end
 
-  def homepage_deficiency_report_cta_html
+  def homepage_deficiency_report_cta_html(
+    css_class: "button homepage-image-header--button homepage-image-header--button--secondary"
+  )
     return unless Setting["process.deficiency_reports"].present?
     return unless Setting["deficiency_reports.show_homepage_cta"].present?
 
-    deficiency_report_create_cta_button(
-      css_class: "button homepage-image-header--button homepage-image-header--button--secondary"
-    )
+    deficiency_report_create_cta_button(css_class: css_class)
   end
 end

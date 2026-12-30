@@ -10,6 +10,7 @@
       'input:not([disabled]):not([type="hidden"])',
       'select:not([disabled])',
       'textarea:not([disabled])',
+      'details > summary',
       'iframe',
       'audio[controls]',
       'video[controls]',

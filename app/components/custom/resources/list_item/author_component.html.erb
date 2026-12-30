@@ -9,21 +9,46 @@
     <% end %>
   </div>
   <div class="resource-item--author-name">
-    <div class="resource-item--author-full-name">
-      <%= resource.author_name %>
+    <div class="resource-item--author-head">
+      <div class="resource-item--author-full-name">
+        <%= resource.author_name %>
+      </div>
+      <% if !on_behalf_of? %>
+        <%= render Shared::OfficialPositionBadgeComponent.new(user: author) %>
+      <% end %>
     </div>
-    <% if !on_behalf_of? %>
-      <%= render Shared::OfficialPositionBadgeComponent.new(user: author) %>
+    <% if date.present? %>
+      <%# Where the line gets tight the words give way and the date stays. %>
+      <div class="resource-item--author-date">
+        <span><%= t("custom.shared.author.submitted_on") %></span>
+        <time datetime="<%= date.to_date.iso8601 %>"><%= l(date, format: :date_only) %></time>
+      </div>
     <% end %>
   </div>
 <% end %>
 
-<% if linkable? %>
-  <%= link_to user_path(author), class: "resource-item--author" do %>
-    <%= author_details %>
+<% line = capture do %>
+  <% if linkable? %>
+    <%= link_to user_path(author), class: line_classes do %>
+      <%= author_details %>
+    <% end %>
+  <% else %>
+    <%= tag.div(class: line_classes) do %>
+      <%= author_details %>
+    <% end %>
   <% end %>
-<% else %>
-  <div class="resource-item--author">
-    <%= author_details %>
+<% end %>
+
+<% if count? %>
+  <%# The number is no part of the link to the author. %>
+  <div class="resource-item--author-row">
+    <%= line %>
+    <span class="dt-author-count" title="<%= count_label %>">
+      <i class="far fa-thumbs-up" aria-hidden="true"></i>
+      <span aria-hidden="true"><%= number_with_delimiter(count) %></span>
+      <span class="dt-sr"><%= count_label %></span>
+    </span>
   </div>
+<% else %>
+  <%= line %>
 <% end %>

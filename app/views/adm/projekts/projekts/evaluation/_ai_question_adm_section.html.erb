@@ -25,7 +25,7 @@
             <%= t("custom.participation_stats.ai_question.title") %>
           </span>
           <span class="ai-question-section--subtitle">
-            <%= t("custom.participation_stats.ai_question.subtitle") %>
+            <%= ai_question_copy("subtitle", projekt_phase) %>
           </span>
         </span>
       <% end %>
@@ -38,7 +38,7 @@
             class: "ai-question-form" do |f| %>
             <%= f.text_area :question,
               label: false,
-              placeholder: t("custom.participation_stats.ai_question.placeholder"),
+              placeholder: ai_question_copy("placeholder", projekt_phase),
               class: "ai-question-form--input",
               required: true,
               disabled: ai_disabled,
@@ -55,7 +55,7 @@
 
               <%= render Shared::AiFeatureTooltipComponent.new(
                 feature_title: t("custom.participation_stats.ai_question.title"),
-                feature_text: t("custom.participation_stats.ai_question.subtitle")
+                feature_text: ai_question_copy("subtitle", projekt_phase)
               ) do %>
                 <button
                   type="submit"

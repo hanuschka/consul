@@ -1,0 +1,19 @@
+<%= form_with model: @record, url: path do |form| %>
+  <%= hidden_field_tag :kind, "datetime" %>
+  <%= hidden_field_tag :attribute, @attribute %>
+  <%= hidden_field_tag :field_token, field_token("datetime") %>
+
+  <% input_options = {
+        label: false,
+        class: "kern-form-input__input",
+        disabled: disabled?,
+        data: {"components-adm-attribute-editor-target": "input" },
+        **input_aria_attributes
+      } %>
+
+  <%= form.datetime_local_field @attribute, include_seconds: false, **input_options %>
+
+  <%= kern_button(icon: "save", text: t("shared.submit"), autofocus: request.format.turbo_stream?, type: "submit", disabled: disabled?) %>
+<% end %>
+
+<%= success_message %>

@@ -1,5 +1,16 @@
 $(".js-projekt-question-section").removeClass("show-loader");
-$(".js-projekt-questions-container").html("<%= j render "custom/projekts/partials/projekt_question", projekt: @projekt, projekt_question: @question, projekt_question_answer: @answer %>");
+$(".js-projekt-questions-container").html("<%= j render projekt_question_partial("projekt_question"), projekt: @projekt, projekt_question: @question, projekt_question_answer: @answer %>");
+
+<% if Setting.new_design_enabled? %>
+  <% if @answer_saved %>
+    var $state = $(".js-projekt-answer-state");
+    $state.text("");
+    setTimeout(function() { $state.html('<i class="fas fa-check" aria-hidden="true"></i> ' + $state.data("saved-text")); }, 100);
+    $(".js-projekt-answer-form input:checked").trigger("focus");
+  <% else %>
+    $(".js-projekt-question-title").trigger("focus");
+  <% end %>
+<% end %>
 
 <% if @question.livestream_question? %>
   $(".js-livestream-livequestion").attr('data-url', "<%= @projekt_livestream_livequestion_path %>")

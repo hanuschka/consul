@@ -16,9 +16,9 @@ class Mitmachbox::Error < StandardError
 
       class_for_status(response.code).new(
         http_status: response.code,
-        api_code: envelope["code"],
+        api_code: envelope["code"] || envelope["error"],
         api_message: envelope["message"],
-        details: envelope["details"]
+        details: envelope["details"] || envelope.slice("missing").presence
       )
     end
 

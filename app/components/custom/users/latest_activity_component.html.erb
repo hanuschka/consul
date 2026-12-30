@@ -1,33 +1,37 @@
 <div id="latest-activity">
-  <%= render Resources::List::BaseComponent.new(
+  <%= render ContentCard::SectionComponent.new(
     title: title,
-    empty_text: (comments? ? nil : t("empty_list_text"))
-  ) do |c| %>
-    <% c.with_toolbar(
-      i18n_namespace: "custom.welcome.latest_activity",
-      filters: valid_filters,
-      current_filter: current_filter,
-      param: "filter",
-      remote_url: "latest_activity",
-      hide_view_mode_button: comments?
-    ) %>
-
-    <% if comments? %>
-      <div class="no-ul-style resources-list--body js-resources-list--body">
-        <%= render Comments::UserCommentsComponent.new(comments: resources) %>
-      </div>
-    <% elsif resources.present? %>
-      <% c.with_items do %>
-        <% resources.each do |resource| %>
-          <%= render helpers.resources_list_item_component(resource, voted_proposal_ids: voted_proposal_ids) %>
-        <% end %>
+    more_url: account_path,
+    kind: :activity
+  ) do |section| %>
+    <% if valid_filters.many? %>
+      <% section.with_filter do %>
+        <%= render Shared::FilterDropdownComponent.new(
+          title: t("custom.shared.filter_by"),
+          options: valid_filters,
+          selected_option: current_filter,
+          i18n_namespace: "custom.welcome.latest_activity.filters",
+          url_param_name: "filter",
+          remote_url: "latest_activity"
+        ) %>
       <% end %>
     <% end %>
 
-    <% c.with_footer do %>
-      <div class="resources-list--bottom-content">
-        <%= link_to t("custom.welcome.latest_activity.all_activity_link"), account_path, class: "resources-list--more-link" %>
-      </div>
+    <%= render Resources::List::BaseComponent.new(
+      empty_text: (comments? ? nil : t("empty_list_text")),
+      view_cookie: ContentCard::SectionComponent::VIEW_COOKIE
+    ) do |c| %>
+      <% if comments? %>
+        <div class="no-ul-style resources-list--body js-resources-list--body">
+          <%= render Comments::UserCommentsComponent.new(comments: resources) %>
+        </div>
+      <% elsif resources.present? %>
+        <% c.with_items do %>
+          <% resources.each do |resource| %>
+            <%= render helpers.resources_list_item_component(resource, voted_proposal_ids: voted_proposal_ids) %>
+          <% end %>
+        <% end %>
+      <% end %>
     <% end %>
   <% end %>
 </div>

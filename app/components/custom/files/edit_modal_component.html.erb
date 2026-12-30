@@ -60,6 +60,23 @@
           placeholder="<%= t("files.edit_modal.alt_text") %>"
         >
       </div>
+
+      <div
+        class="files-edit-modal--field"
+        data-files--filter-bar-target="editCreditsField"
+      >
+        <label class="files-edit-modal--label" for="files-edit-modal-credits"><%= t("files.edit_modal.credits") %></label>
+        <input
+          type="text"
+          id="files-edit-modal-credits"
+          class="files-edit-modal--input"
+          maxlength="<%= AdminImage::MAX_CREDITS_LENGTH %>"
+          aria-describedby="files-edit-modal-credits-hint"
+          data-files--filter-bar-target="editCredits"
+          placeholder="<%= t("files.edit_modal.credits_placeholder") %>"
+        >
+        <p class="files-edit-modal--hint" id="files-edit-modal-credits-hint"><%= t("files.edit_modal.credits_hint") %></p>
+      </div>
     </div>
 
     <div class="files-edit-modal--footer">

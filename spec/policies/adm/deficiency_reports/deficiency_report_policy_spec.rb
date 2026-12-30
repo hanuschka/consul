@@ -15,6 +15,8 @@ describe Adm::DeficiencyReports::DeficiencyReportPolicy do
       expect(policy_for(user).show?).to be(false)
       expect(policy_for(user).edit?).to be(false)
       expect(policy_for(user).add_memo?).to be(false)
+      expect(policy_for(user).new?).to be(false)
+      expect(policy_for(user).create?).to be(false)
     end
   end
 
@@ -67,6 +69,11 @@ describe Adm::DeficiencyReports::DeficiencyReportPolicy do
       expect(policy_for(user).index?).to be(true)
     end
 
+    it "grants filing a new report without managing all reports" do
+      expect(policy_for(user).new?).to be(true)
+      expect(policy_for(user).create?).to be(true)
+    end
+
     it "never grants the manager-only actions" do
       set_setting("deficiency_reports.officers_see_all_reports", true)
       policy = policy_for(user)
@@ -75,7 +82,6 @@ describe Adm::DeficiencyReports::DeficiencyReportPolicy do
       expect(policy.accept?).to be(false)
       expect(policy.settings?).to be(false)
       expect(policy.stats?).to be(false)
-      expect(policy.new?).to be(false)
     end
 
     context "while assignment is not enforced" do

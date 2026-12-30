@@ -1,0 +1,26 @@
+<div class="users-profile-banner--contact">
+  <% case state %>
+  <% when :open %>
+    <%= link_to new_user_direct_message_path(@user), class: "button users-profile-banner--contact-button" do %>
+      <i class="fas fa-envelope" aria-hidden="true"></i>
+      <span><%= t("users.show.send_private_message") %></span>
+    <% end %>
+  <% when :closed %>
+    <p class="users-profile-banner--contact-note">
+      <i class="fas fa-envelope" aria-hidden="true"></i>
+      <span><%= t("users.show.no_private_messages") %></span>
+    </p>
+  <% else %>
+    <p class="users-profile-banner--contact-note">
+      <i class="fas fa-envelope" aria-hidden="true"></i>
+      <span><%= sanitize(t("custom.users.direct_messages.own_reception_required", settings_link: settings_link)) %></span>
+    </p>
+  <% end %>
+
+  <% if email? %>
+    <p class="users-profile-banner--contact-note -email js-studio-hide-on-preview">
+      <i class="fas fa-at" aria-hidden="true"></i>
+      <span><%= @user.email %></span>
+    </p>
+  <% end %>
+</div>

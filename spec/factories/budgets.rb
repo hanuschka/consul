@@ -48,4 +48,15 @@ FactoryBot.define do
     description { "Investment description" }
     resource_terms { "1" }
   end
+
+  factory :budget_assignment_field, class: "Budget::AssignmentField" do
+    budget { create(:budget, :with_heading) }
+    sequence(:name) { |n| "Field #{n}" }
+
+    transient { value_names { [] } }
+
+    after(:create) do |field, evaluator|
+      evaluator.value_names.each { |name| field.values.create!(name: name) }
+    end
+  end
 end

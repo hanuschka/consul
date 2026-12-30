@@ -1,0 +1,13 @@
+<%# What a phase asks for and the account lacks, in the sign-in window on the page of the note
+    (auth_window.js). poll_gate.js sends the form in the background and draws the page again. %>
+<% form = Users::MissingDataFormComponent.new(fields: @missing_data_fields, return_to: @missing_data_return_to,
+                                              id_prefix: "auth-window") %>
+<% content = capture do %>
+  <h2 id="auth-window-title"><%= t("custom.polls.detail.gate.title.data") %></h2>
+  <%= render form %>
+<% end %>
+App.AuthWindow.show(
+  "<%= j render("users/auth_window/modal") %>",
+  "<%= j content %>",
+  "<%= form.field_id(form.rows.first.first) %>"
+);

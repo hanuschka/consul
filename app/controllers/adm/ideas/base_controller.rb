@@ -3,15 +3,17 @@ class Adm::Ideas::BaseController < Adm::BaseController
   before_action :verify_idea_manager
 
   rescue_from Pundit::NotAuthorizedError do |exception|
-    handle_not_authorized(exception, adm_ideas_root_path)
+    handle_not_authorized(exception, idea_role? ? adm_ideas_root_path : root_path)
   end
 
   private
 
     def verify_idea_manager
-      raise Pundit::NotAuthorizedError unless current_user&.idea_manager? ||
-                                              current_user&.idea_officer? ||
-                                              current_user&.administrator?
+      raise Pundit::NotAuthorizedError unless idea_role?
+    end
+
+    def idea_role?
+      current_user&.idea_manager? || current_user&.idea_officer? || current_user&.administrator?
     end
 
     def authenticate_user!

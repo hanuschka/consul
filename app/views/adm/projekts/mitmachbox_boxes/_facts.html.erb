@@ -1,0 +1,33 @@
+<% scope = "adm.projekts.mitmachbox.boxes" %>
+<% device = @assignment["device"] %>
+<% location = @deployments.first&.dig("location").presence %>
+<% last_synced_at = mitmachbox_time(device["last_synced_at"]) %>
+
+<dl class="kern-description-list mb-5">
+  <div class="kern-description-list-item">
+    <dt class="kern-description-list-item__key"><%= t("#{scope}.facts.box") %></dt>
+    <dd class="kern-description-list-item__value"><%= device["serial"] %></dd>
+  </div>
+  <div class="kern-description-list-item">
+    <dt class="kern-description-list-item__key"><%= t("#{scope}.facts.location") %></dt>
+    <dd class="kern-description-list-item__value"><%= location || t("#{scope}.facts.no_location") %></dd>
+  </div>
+  <div class="kern-description-list-item">
+    <dt class="kern-description-list-item__key"><%= t("#{scope}.facts.loan") %></dt>
+    <dd class="kern-description-list-item__value"><%= mitmachbox_period_text(@assignment) %></dd>
+  </div>
+  <div class="kern-description-list-item">
+    <dt class="kern-description-list-item__key"><%= t("#{scope}.facts.last_sync") %></dt>
+    <dd class="kern-description-list-item__value">
+      <%= last_synced_at ? l(last_synced_at.in_time_zone, format: :short) : t("#{scope}.facts.never_synced") %>
+    </dd>
+  </div>
+  <div class="kern-description-list-item">
+    <dt class="kern-description-list-item__key"><%= t("#{scope}.facts.battery") %></dt>
+    <dd class="kern-description-list-item__value"><%= mitmachbox_battery_text(device, @assignment["battery_days"]) %></dd>
+  </div>
+  <div class="kern-description-list-item">
+    <dt class="kern-description-list-item__key"><%= t("#{scope}.facts.firmware") %></dt>
+    <dd class="kern-description-list-item__value"><%= mitmachbox_firmware_text(device) %></dd>
+  </div>
+</dl>

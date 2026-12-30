@@ -1,0 +1,10 @@
+<%# locals: (title:, text:, style: :warning) %>
+<div class="kern-alert kern-alert--<%= style %> mb-4" role="status">
+  <div class="kern-alert__header">
+    <span class="kern-icon kern-icon--<%= style %>" aria-hidden="true"></span>
+    <span class="kern-title"><%= title %></span>
+  </div>
+  <div class="kern-alert__body">
+    <p class="kern-body kern-body--small"><%= text %></p>
+  </div>
+</div>

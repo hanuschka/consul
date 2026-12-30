@@ -31,7 +31,12 @@ class ProjektPointOfInterestPin < ApplicationRecord
   scope :staff_created, -> { where(created_by_staff: true) }
   scope :citizen_created, -> { where(created_by_staff: false) }
 
+  # Set where a place is entered on the sheet of the new design: there the category
+  # and the mark on the map are required.
+  attr_accessor :entered_in_sheet
+
   validates :author, presence: true
+  validate :validate_sheet_entries, if: :entered_in_sheet
   validate :validate_short_text_length, unless: :created_by_staff?
   validate :validate_category_of_phase, if: :projekt_point_of_interest_category
   validate :validate_max_point_of_interest_pins_per_user, if: :require_user_pin_limit?
@@ -77,7 +82,30 @@ class ProjektPointOfInterestPin < ApplicationRecord
     { up: cached_votes_up, down: (projekt_phase.ratings_up_only? ? nil : cached_votes_down) }
   end
 
+  # Whether the map of the pin carries at least one mark. Before the pin is saved the
+  # marks still are the text the form sent.
+  def place_marked?
+    return false if map_location.blank? || map_location.marked_for_destruction?
+
+    features = map_location.features
+    features = JSON.parse(features) if features.is_a?(String)
+    return false unless features.is_a?(Hash)
+
+    features["type"] == "Feature" || features["features"].present?
+  rescue JSON::ParserError
+    false
+  end
+
   private
+
+  def validate_sheet_entries
+    if projekt_point_of_interest_category_id.blank? &&
+        projekt_phase&.active_projekt_point_of_interest_categories&.any?
+      errors.add(:projekt_point_of_interest_category, :blank)
+    end
+
+    errors.add(:map_location, :blank) unless place_marked?
+  end
 
   def validate_category_of_phase
     return if projekt_point_of_interest_category.projekt_phase_id == projekt_phase_id

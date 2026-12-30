@@ -1,18 +1,23 @@
-<%= form_with model: @record, url: path, data: { controller: "adm-color-picker" } do |form| %>
+<%= form_with model: @record, url: path, data: { controller: "adm-color-picker", "adm-color-picker-auto-submit-value": true } do |form| %>
   <%= hidden_field_tag :kind, "color" %>
   <%= hidden_field_tag :attribute, @attribute %>
   <%= hidden_field_tag :field_token, field_token("color") %>
 
-  <%= tag.div class: "color-picker #{'disabled' if disabled?}",
-              role: "application",
-              tabindex: disabled? ? "-1" : "0",
-              data: { "adm-color-picker-target": "picker" },
-              aria: aria_attributes.merge(disabled: disabled?) %>
+  <div class="attribute-form__color">
+    <%= tag.div class: "color-picker #{'disabled' if disabled?}",
+                role: "application",
+                tabindex: disabled? ? "-1" : "0",
+                autofocus: request.format.turbo_stream?,
+                data: { "adm-color-picker-target": "picker" },
+                aria: aria_attributes.merge(disabled: disabled?) %>
+
+    <span class="attribute-form__color-value" data-adm-color-picker-target="value"><%= color_value %></span>
+  </div>
 
   <%= form.hidden_field @attribute,
         label: false,
         disabled: disabled?,
         data: { "adm-color-picker-target": "colorInput" } %>
-
-  <%= kern_button(icon: "save", text: I18n.t("shared.submit"), autofocus: request.format.turbo_stream?, type: "submit", disabled: disabled?) %>
 <% end %>
+
+<%= success_message %>

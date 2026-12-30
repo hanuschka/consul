@@ -6,6 +6,8 @@ class ProjektEvaluations::GeneratePhaseKeyFindings < ApplicationService
   MAX_REFS_PER_FINDING = 3
   MAX_COMMENTS_IN_PROMPT = 30
   MAX_REF_SNIPPET = 180
+  MAX_THEMES_IN_PROMPT = 20
+  EXAMPLES_PER_THEME = 3
 
   def initialize(phase, projekt_phase:)
     @phase = phase
@@ -116,7 +118,7 @@ class ProjektEvaluations::GeneratePhaseKeyFindings < ApplicationService
       "  - proposal id=#{id} rank=#{rank}: \"#{title}\" (#{supports} supports)"
     end.join("\n")
 
-    <<~TEXT
+    <<~TEXT + serialize_themes("proposal").to_s
       Total proposals: #{stat_value(:proposals_count)}
       Total supports: #{stat_value(:supports_count)}
 
@@ -183,7 +185,7 @@ class ProjektEvaluations::GeneratePhaseKeyFindings < ApplicationService
       "  - investment id=#{id}: \"#{title}\" (#{supports} supports)#{winner ? " [winner]" : ""}"
     end.join("\n")
 
-    <<~TEXT
+    <<~TEXT + serialize_themes("investment").to_s
       Investments: #{stat_value(:investments_count)}
       Supports: #{stat_value(:supports_count)}
       Participants: #{stat_value(:unique_participants)}
@@ -194,6 +196,9 @@ class ProjektEvaluations::GeneratePhaseKeyFindings < ApplicationService
   end
 
   def serialize_comment_phase
+    themes_text = serialize_themes("comment")
+    return serialize_comment_figures + themes_text if themes_text
+
     comments_text = top_comments.first(MAX_COMMENTS_IN_PROMPT).map do |c|
       id = c[:id] || c["id"]
       body = (c[:body] || c["body"]).to_s.gsub(/\s+/, " ").truncate(300)
@@ -201,12 +206,49 @@ class ProjektEvaluations::GeneratePhaseKeyFindings < ApplicationService
     end.join("\n")
 
     <<~TEXT
-      Comments: #{stat_value(:comments_count)}
-      Unique commenters: #{stat_value(:unique_commenters)}
-
+      #{serialize_comment_figures}
       Comments:
       #{comments_text}
     TEXT
+  end
+
+  def serialize_comment_figures
+    <<~TEXT
+      Comments: #{stat_value(:comments_count)}
+      Unique commenters: #{stat_value(:unique_commenters)}
+    TEXT
+  end
+
+  # The themes a project manager has approved, nil if there are none. The
+  # examples carry the ids a finding has to cite.
+  def serialize_themes(source_type)
+    return unless ::EvaluationStatements.approved_themes?(@projekt_phase)
+
+    overview = ::EvaluationStatements::Overview.new(@projekt_phase)
+    themes = overview.approved_themes.first(MAX_THEMES_IN_PROMPT)
+    return if themes.empty?
+
+    <<~TEXT
+
+      Themes of all contributions, checked by the project team. Their figures are exact:
+      use them, and base the findings on these themes. One contribution can hold several
+      statements.
+      #{themes.map { serialize_theme(overview, it, source_type) }.join("\n")}
+    TEXT
+  end
+
+  def serialize_theme(overview, entry, source_type)
+    statements = overview.statements_of(entry.theme)
+    # One per contribution, so that the examples come from different people.
+    first_ids = statements.group(:evaluation_source_id).minimum(:id).values.min(EXAMPLES_PER_THEME)
+
+    examples = overview.passages(statements.where(id: first_ids).order(:id)).map do |passage|
+      "    - #{source_type} id=#{passage.contribution.id}: \"#{passage.quote.squish.truncate(200)}\""
+    end
+
+    ["  - \"#{entry.theme.title}\" (#{entry.statements_count} statements by #{entry.people_count} people)",
+     ("    #{entry.theme.summary.squish}" if entry.theme.summary.present?),
+     *examples].compact.join("\n")
   end
 
   def get_ai_response(user_prompt)

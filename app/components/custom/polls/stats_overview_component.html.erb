@@ -1,0 +1,43 @@
+<div class="dt-poll-stats">
+  <div class="dt-detail-card dt-poll-kpis <%= "-single" if channels.size <= 1 %>">
+    <div class="dt-poll-kpi -main">
+      <span class="dt-poll-kpi--number"><%= number_with_delimiter(total) %></span>
+      <span class="dt-poll-kpi--label"><%= t("custom.polls.detail.stats.participants") %></span>
+    </div>
+    <% if channels.size > 1 %>
+      <% channels.each do |channel| %>
+        <div class="dt-poll-kpi">
+          <span class="dt-poll-kpi--number"><%= number_with_delimiter(channel_count(channel)) %></span>
+          <span class="dt-poll-kpi--label"><%= channel_label(channel) %></span>
+        </div>
+      <% end %>
+    <% end %>
+    <% if blank_votes.positive? || null_votes.positive? %>
+      <p class="dt-poll-kpis--note">
+        <%= t("custom.polls.detail.stats.votes_note", blank: blank_votes, null: null_votes) %>
+      </p>
+    <% end %>
+    <% if sections.empty? && total.positive? %>
+      <p class="dt-poll-kpis--note"><%= t("custom.polls.detail.stats.no_profiles") %></p>
+    <% end %>
+  </div>
+
+  <% sections.each do |section| %>
+    <section class="dt-detail-card dt-poll-dist">
+      <h2 class="dt-detail-card--title"><%= section.title %></h2>
+      <div class="dt-poll-bars">
+        <% section.rows.each do |row| %>
+          <div class="dt-poll-bar <%= "-lead" if row[:lead] %>">
+            <span class="dt-poll-bar--label"><%= row[:label] %></span>
+            <span class="dt-poll-bar--track" aria-hidden="true"><i style="width: <%= row[:share] %>%"></i></span>
+            <span class="dt-poll-bar--value">
+              <strong><%= row[:share] %> %</strong>
+              <small><%= number_with_delimiter(row[:count]) %></small>
+            </span>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+</div>

@@ -9,7 +9,8 @@ module Adm::SectionVisibility
     "offers"             => [Adm::Offers::OfferPolicy,                       :index?],
     "ideas"              => [Adm::Ideas::IdeaPolicy,                         :index?],
     "valuation"          => [Adm::Valuation::BudgetInvestmentPolicy,         :index?],
-    "officing"           => [Adm::Officing::BasePolicy,                      :index?]
+    "officing"           => [Adm::Officing::BasePolicy,                      :index?],
+    "mitmachbox_instance" => [Adm::MitmachboxInstancePolicy,                 :section?]
   }.freeze
 
   def self.visible_keys_for(user)

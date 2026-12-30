@@ -8,3 +8,11 @@ de:
         debates: Diskussionen
         polls: Abstimmungen
         investments: Investitionsvorschläge
+  shared:
+    two_click_iframes:
+      title: "Externer Inhalt von %{host}"
+      title_without_host: "Externer Inhalt"
+      text: "Beim Laden überträgt Ihr Browser Daten an %{host}."
+      text_without_host: "Beim Laden überträgt Ihr Browser Daten an einen anderen Anbieter."
+      privacy: "Mehr dazu in der %{link}."
+      privacy_link: "Datenschutzerklärung"

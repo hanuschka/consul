@@ -44,6 +44,7 @@ App.Studio.Projekt.Sidebar = {
 
     const newTitle = sectionDeactivatedNew ? e.currentTarget.dataset.offTitle : e.currentTarget.dataset.onTitle;
     App.Studio.utils.updateRichTooltipTitle(e.currentTarget, newTitle);
+    e.currentTarget.setAttribute("aria-label", newTitle);
 
     const settingKey = sectionWrapper.dataset.projektSettingKey;
     const settingId = sectionWrapper.dataset.projektSettingId;

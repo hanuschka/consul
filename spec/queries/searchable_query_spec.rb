@@ -50,6 +50,10 @@ describe SearchableQuery do
     expect(names("%")).to be_empty
     expect(names("___")).to be_empty
     expect(names("(Spielplatz) c++ [x a.b* \\")).to be_empty
+    expect(names("ʹ><asdf")).to be_empty
+    expect(names("x＇><asdf")).to be_empty
+    expect(names("a′b ˈtest ŉ")).to be_empty
+    expect(names("Spielplatz ʹ")).to eq ["Spielplatz am Stadtpark"]
   end
 
   it "returns a relation shaped like the pg_search scope" do

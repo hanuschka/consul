@@ -165,6 +165,8 @@ de:
               format: muss 5 Ziffern enthalten
             first_name:
               uniqueness_check: die Kombination aus Vorname, Nachname, Geburtsdatum und PLZ wurde bereits verwendet
+            background_image:
+              invalid_content_type: muss eine JPG-, PNG-, GIF- oder WebP-Datei sein
             password:
               low_complexity: "muss mindestens drei der nachfolgenden Kriterien erfüllen: Großbuchstaben, Kleinbuchstaben, Ziffern, Sonderzeichen."
             confirmation_token:
@@ -192,6 +194,14 @@ de:
               invalid_content_type: muss SVG, PNG oder JPEG sein
               too_large: ist zu groß (max 512 KB)
               invalid_svg: ist keine gültige SVG-Datei. Exportieren Sie das Symbol erneut als SVG.
+        sdg/goal:
+          attributes:
+            short_code:
+              invalid: darf nur aus Buchstaben und Ziffern bestehen
+              taken: wird bereits für ein anderes Ziel verwendet
+            icon:
+              invalid_content_type: muss PNG oder JPEG sein
+              too_large: ist zu groß (max. 1 MB)
         projekt_event_registration:
           attributes:
             email:
@@ -205,6 +215,8 @@ de:
             visible_until:
               before_visible_from: darf nicht vor dem Beginn des Sichtbarkeitszeitraums liegen
     attributes:
+      topic:
+        description: Beschreibung
       site_customization/content_block:
         visible: Sichtbar
         visible_from: Sichtbar ab
@@ -315,6 +327,7 @@ de:
           wms: WMS
       user:
         bam_street_id: Straße
+        background_image: Hintergrundbild
         first_name: Vorname
         last_name: Nachname
         city_street_id: Straße
@@ -437,3 +450,8 @@ de:
         icon: Icon
         color: Farbe
         icon_image: Kategorie-Symbol
+      sdg/goal:
+        short_code: Kürzel
+        own_title: Titel
+        icon: Icon
+        position: Position

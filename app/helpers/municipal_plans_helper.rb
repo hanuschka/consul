@@ -8,6 +8,27 @@ module MunicipalPlansHelper
     safe_join(paragraphs.flat_map { |lines| municipal_plan_text_blocks(lines) }, "\n\n")
   end
 
+  # Where a Vorhaben stands, as the first chip of its page: archived, new or recently updated.
+  def municipal_plan_status_label(municipal_plan)
+    if municipal_plan.archived?
+      t("custom.municipal_plans.show.hero.status_archived_chip")
+    elsif municipal_plan.newly_added?
+      t("custom.municipal_plans.show.hero.status_new")
+    elsif municipal_plan.recently_updated?
+      t("custom.municipal_plans.show.hero.status_updated")
+    end
+  end
+
+  def municipal_plan_sorted_topics(municipal_plan)
+    municipal_plan.topics.select { |topic| topic.name.present? }
+                  .sort_by { |topic| MunicipalPlan.name_sort_key(topic.name) }
+  end
+
+  def municipal_plan_updated_on(municipal_plan)
+    t("custom.municipal_plans.show.updated_on",
+      date: l(municipal_plan.display_updated_on, format: "%d.%m.%Y"))
+  end
+
   private
 
     def municipal_plan_text_blocks(lines)

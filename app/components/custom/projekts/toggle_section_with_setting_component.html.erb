@@ -16,9 +16,11 @@
         class="js-sidebar-section-toggle-visibility sidebar--section-toggle-visibility js-studio-hide-on-preview"
         data-on-title="<%= on_title %>"
         data-off-title="<%= off_title %>"
+        aria-label="<%= default_title %>"
         tabindex="-1"
       >
-        <i class="fas <%= icon_class %>"></i>
+        <%# Named by aria-label, which the studio script swaps with the tooltip (axe button-name). %>
+        <i class="fas <%= icon_class %>" aria-hidden="true"></i>
       </button>
     <% end %>
   </div>

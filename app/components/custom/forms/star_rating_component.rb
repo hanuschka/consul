@@ -4,4 +4,10 @@ class Forms::StarRatingComponent < ApplicationComponent
     @attribute = attribute
     @scale = scale
   end
+
+  private
+
+    def option_id(value)
+      "star_#{@attribute}_#{value}"
+    end
 end

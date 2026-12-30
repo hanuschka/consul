@@ -110,6 +110,7 @@
         kpi_value = stats[config[:kpi_key]].to_i
         has_stats = stats.present?
         has_ai = phase_has_ai_content?(phase)
+        summary_unverified = phase_summary_sections(phase["short_summary"]).any? { |section| section["unverified"] }
 
         stats_url = evaluation_phase_adm_projekts_projekt_path(projekt, phase_id)
         ai_open_url = evaluation_phase_adm_projekts_projekt_path(projekt, phase_id, tab: "ai")
@@ -139,7 +140,9 @@
 
             <div class="adm-evaluation-row__kpi">
               <span class="adm-evaluation-row__kpi-value"><%= kpi_value %></span>
-              <span class="adm-evaluation-row__kpi-label"><%= t(config[:kpi_label_key]) %></span>
+              <span class="adm-evaluation-row__kpi-label">
+                <%= ProjektEvaluations::AggregateStatistics.kpi_label(phase["phase_type"], kpi_value) %>
+              </span>
             </div>
 
             <div class="adm-evaluation-row__date">
@@ -148,7 +151,14 @@
           </div>
         <% end %>
 
-        <p class="adm-evaluation-row__summary"><%= phase_summary_plain_text(phase["short_summary"]) %></p>
+        <% if summary_unverified %>
+          <div>
+            <p class="adm-evaluation-row__summary"><%= phase_summary_plain_text(phase["short_summary"]) %></p>
+            <p class="evaluation-ai-unverified"><%= t("adm.projekts.projekts.evaluation.mitmachbox.ai.unverified") %></p>
+          </div>
+        <% else %>
+          <p class="adm-evaluation-row__summary"><%= phase_summary_plain_text(phase["short_summary"]) %></p>
+        <% end %>
 
         <div class="adm-evaluation-row__actions" data-adm--phase-regenerate-target="content">
           <div class="adm-evaluation-row__action-line">

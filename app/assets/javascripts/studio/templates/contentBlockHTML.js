@@ -41,10 +41,10 @@ App.Studio.Projekt.templateFunctions.aiDisabledTooltipNote =
 App.Studio.Projekt.templateFunctions.contentBlockEmptyHintHtml = function() {
   return `
     <div class="content-block-empty-hint js-content-block-empty-hint js-studio-hide-on-preview" role="note">
-      <span class="content-block-empty-hint--icon" aria-hidden="true"><i class="fas fa-circle-info"></i></span>
+      <span class="content-block-empty-hint--icon" aria-hidden="true"><i class="fas fa-eye-slash"></i></span>
       <span class="content-block-empty-hint--text">
         <strong class="content-block-empty-hint--title">Leerer Inhaltsblock</strong>
-        <span class="content-block-empty-hint--description">Nur Sie (Admins &amp; Manager*innen) sehen diesen Hinweis. Bewegen Sie den Mauszeiger über den Block und klicken Sie auf die Symbolleiste, um Inhalte hinzuzufügen — der Block bleibt für Besucher*innen verborgen, bis er Inhalt enthält.</span>
+        <span class="content-block-empty-hint--description">Nur für Admins und Manager*innen sichtbar. Besucher*innen sehen den Block erst, wenn er Inhalt hat.</span>
       </span>
     </div>
   `;
@@ -103,6 +103,7 @@ App.Studio.Projekt.templateFunctions.addStudioControlsToContentBlock = function(
   const emptyHintClasses = `${showEmptyHint ? ' js-toggle-empty-hint-on-content' : ''}${isEmpty ? ' is-content-empty' : ''}`;
   const showVisibility = context !== 'newsletter';
   const visibilityState = visibility || App.Studio.ContentBlocks.Visibility.readFromElement(null);
+  const imageControlLabels = App.Studio.ContentBlocks.SimpleEditMode.getImageControlLabels();
   let hiddenFromVisitorsClass = '';
 
   if (showVisibility && visibilityState.status !== 'visible') {
@@ -271,6 +272,20 @@ App.Studio.Projekt.templateFunctions.addStudioControlsToContentBlock = function(
                 `, {
                   title: "Datei-Link einfügen",
                   text: "Fügt in den markierten Text einen Link zu einer hochgeladenen Datei ein. Markieren Sie zuerst Text, um diese Funktion zu aktivieren."
+                })}
+                ${App.Studio.Projekt.templateFunctions.studioControlTooltip(`
+                  <button
+                    type="button"
+                    disabled
+                    tabindex="-1"
+                    class="studio-icon-button js-content-block-insert-image"
+                    aria-label="${imageControlLabels.insertTitle || ''}"
+                  >
+                    <i class="fas fa-image" aria-hidden="true"></i>
+                  </button>
+                `, {
+                  title: imageControlLabels.insertTitle,
+                  text: imageControlLabels.insertText
                 })}
               </div>
             </div>

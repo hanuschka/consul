@@ -1,0 +1,27 @@
+<%# The scene as a picture, where the survey is not answered on this page (or not any more): the
+    box shows its welcome screen, or its thanks (screen: "thanks") to someone who has answered.
+    note: the key of the line that says why (already_answered, closed, unavailable). Without
+    JavaScript the box's screen stays empty. %>
+<% note = local_assigns[:note] %>
+<%= tag.div class: "mitmachbox-stage -picture js-mitmachbox-scene-picture",
+            data: { fonts_url: asset_path("mitmachbox/u8g2_fonts.json"),
+                    language: @mitmachbox_language || Mitmachbox::FormLanguage::GERMAN,
+                    ui_texts: (@mitmachbox_survey&.dig("ui_texts") || {}).to_json,
+                    screen: local_assigns.fetch(:screen, "welcome") } do %>
+  <% scene_note = capture do %>
+    <% if note %>
+      <%= tag.p t("custom.projekt_phases.mitmachbox_phase.#{note}"),
+                class: ["mitmachbox-scene--note", ("-done" if note == "already_answered")], role: "status" %>
+    <% end %>
+  <% end %>
+
+  <%= render layout: "custom/pages/projekt_footer_new/mitmachbox_scene", locals: { overlay: scene_note } do %>
+    <%= render layout: "shared/mitmachbox_box" do %>
+      <% (1..Mitmachbox::BOX_KEYS + 1).each do |number| %>
+        <%= tag.span class: ["adm-mitmachbox-box__key", "adm-mitmachbox-box__key--#{number}"],
+                     aria: { hidden: true } %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= javascript_include_tag "mitmachbox_public", type: "module" %>
+<% end %>

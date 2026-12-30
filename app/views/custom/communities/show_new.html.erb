@@ -1,57 +1,74 @@
-<main class="communities-show">
+<%# The page of a working group (Arbeitskreis) of an entry: its topics as rows of one card,
+    beside them who takes part. The head stands above both columns; the row of the entry
+    and the first card of the side column start at the same height. %>
+<% topics_count = @topics.total_count %>
+<% may_add = can?(:create_topic, @community) %>
+<% current_poll = @community.proposal&.polls&.current&.first %>
+
+<main class="dt-detail dt-community">
+  <%= render Communities::HeadComponent.new(
+        community: @community, resource: @resource, title: t("custom.community.show.title"), entry: false
+      ) do %>
+    <p><%= t("custom.community.show.intro") %></p>
+  <% end %>
 
   <div class="flex-layout">
     <div class="main-column">
-      <%= back_link_to @resource, t("custom.common.back_to", to: @resource.title) %>
-      <h1>
-        <%= t("custom.community.show.title") %>
-      </h1>
-      <div class="resource-page--intro-text">
-        <%= t("custom.community.show.intro") %>
+      <%= render Proposals::DashboardEntryComponent.new(@resource) %>
+
+      <div class="dt-dashboard-listhead">
+        <h2 class="dt-dashboard-listhead--title">
+          <%= t("custom.community.show.topics_title", count: topics_count) %>
+        </h2>
+        <% if may_add %>
+          <%= link_to t("custom.community.show.new_topic"), create_topic_link(@community), class: "button" %>
+        <% end %>
       </div>
-    </div>
-  </div>
-  <div class="flex-layout">
-    <div class="main-column">
-      <%= render ResourcePage::BannerComponent.new(resource: @resource, compact: true) %>
 
-      <%= render Resources::List::BaseComponent.new(
-        empty_text: t("custom.topics.list.empty_list_text")
-      ) do |c| %>
-        <% c.with_toolbar(
-          i18n_namespace: "custom.topics.list",
-          filters: @valid_orders,
-          current_filter: @current_order,
-          param: "order"
-        ) %>
+      <% if @topics.present? %>
+        <%# The bar of a list, here with the sorting alone: one topic needs none. %>
+        <% if topics_count > 1 %>
+          <%= render Resources::List::ToolbarComponent.new(
+                i18n_namespace: "custom.topics.list", filters: @valid_orders,
+                current_filter: @current_order, param: "order", hide_view_mode_button: true
+              ) %>
+        <% end %>
 
-        <% if @topics.present? %>
-          <% c.with_items do %>
-            <% @topics.each do |topic| %>
-              <%= render Topics::ListItemComponent.new(topic: topic) %>
-            <% end %>
+        <ul class="dt-topic-rows">
+          <% @topics.each do |topic| %>
+            <%= render Topics::RowComponent.new(topic: topic) %>
           <% end %>
-        <% end %>
+        </ul>
+
+        <%= paginate @topics %>
+      <% else %>
+        <%= render Resources::List::EmptyComponent.new(
+              text: t("custom.community.show.empty_title"),
+              sentence: t("custom.community.show.#{may_add ? "empty_text" : "empty_closed"}"),
+              icon: "comments"
+            ) %>
       <% end %>
-      <%= paginate @topics %>
     </div>
+
     <aside class="sidebar">
-      <% if can?(:create_topic, @community) %>
-        <%= render(Shared::SidebarCardComponent.new(title: t("custom.community.show.participate"), icon_name: "user", opened_on_mobile: true)) do |c| %>
-          <%= link_to t("community.show.sidebar.new_topic"), create_topic_link(@community), class: "button expanded" %>
+      <% if @participants.present? %>
+        <%= render ResourcePage::CardComponent.new(title: t("custom.community.show.participants"),
+                                                   html_class: "dt-community-people") do %>
+          <div class="dt-community-people--line">
+            <%= render Sidebar::UsersListComponent.new(users: @participants) %>
+            <span class="dt-community-people--count">
+              <%= t("custom.community.show.participants_count", count: @participants.size) %>
+            </span>
+          </div>
         <% end %>
       <% end %>
 
-      <%= render(Shared::SidebarCardComponent.new(title: t("custom.community.show.participants"), icon_name: "users", opened_on_mobile: true)) do |c| %>
-        <%= render(Sidebar::UsersListComponent.new(users: @community.participants)) %>
-      <% end %>
-
-      <% if @community.proposal&.polls&.current&.any? %>
-        <h2><%= t("communities.show.surveys") %></h2>
-        <%= link_to t("communities.show.complete_survey"),
-                    proposal_poll_path(@community.proposal,
-                                       @community.proposal.polls.current.first),
-                    class: "button expanded hollow" %>
+      <%# A poll the author runs for the entry: the row names it and leads to it. %>
+      <% if current_poll %>
+        <%= render ResourcePage::CardComponent.new(title: t("custom.community.show.poll")) do |card| %>
+          <% card.with_row(url: proposal_poll_path(@community.proposal, current_poll),
+                           text: current_poll.name, icon: "fas fa-vote-yea") %>
+        <% end %>
       <% end %>
     </aside>
   </div>

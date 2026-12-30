@@ -1,0 +1,22 @@
+<%# locals: (entry:) %>
+<% theme = entry.theme %>
+
+<div class="adm-theme-approval">
+  <% if theme.approved? %>
+    <p class="kern-body kern-body--small">
+      <%= evaluation_theme_approval(theme) %>
+      <% if entry.new_count.positive? %>
+        <strong><%= t(".new_statements", count: entry.new_count) %></strong>
+      <% end %>
+    </p>
+  <% end %>
+
+  <% if entry.statements_count.positive? && (!theme.approved? || entry.new_count.positive?) %>
+    <%= button_to approve_adm_projekts_phase_evaluation_theme_path(@projekt_phase, theme),
+                  class: "kern-btn kern-btn--secondary kern-btn--compact",
+                  aria: { label: t(theme.approved? ? ".approve_again_label" : ".approve_label", title: theme.title) } do %>
+      <span class="kern-label material-symbols-outlined" aria-hidden="true">check</span>
+      <span class="kern-label"><%= t(theme.approved? ? ".approve_again" : ".approve") %></span>
+    <% end %>
+  <% end %>
+</div>

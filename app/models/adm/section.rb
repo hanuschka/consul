@@ -15,7 +15,8 @@ module Adm
       "offers" => { material: "volunteer_activism", font_awesome: "fa-hand-holding-heart" },
       "ideas" => { material: "lightbulb", font_awesome: "fa-lightbulb" },
       "valuation" => { material: "account_balance_wallet", font_awesome: "fa-wallet" },
-      "officing" => { material: "how_to_vote", font_awesome: "fa-vote-yea" }
+      "officing" => { material: "how_to_vote", font_awesome: "fa-vote-yea" },
+      "mitmachbox_instance" => { material: "inventory_2", font_awesome: "fa-box" }
     }.freeze
 
     MANAGER_PREDICATES = {

@@ -1,0 +1,25 @@
+<%# The answer to a theme: saving and publishing are two steps. %>
+<%= form_with model: @theme, url: adm_projekts_phase_evaluation_theme_path(@projekt_phase, @theme) do |f| %>
+  <%= f.text_area :response, label: t(".label"), rows: 4,
+                  hint: t(@theme.response_published? ? ".hint_published" : ".hint") %>
+  <%= kern_button(text: t(".save"), type: "submit", style: :secondary, class: "mt-3") %>
+<% end %>
+
+<% if @theme.response_in_database.present? %>
+  <hr class="kern-divider my-4" aria-hidden="true">
+  <div class="adm-theme-actions">
+    <p class="kern-body kern-body--small"><%= evaluation_theme_response_state(@theme, @projekt_phase) %></p>
+    <% if @theme.response_published_at %>
+      <%= button_to withdraw_response_adm_projekts_phase_evaluation_theme_path(@projekt_phase, @theme),
+                    class: "kern-btn kern-btn--secondary kern-btn--compact" do %>
+        <span class="kern-label"><%= t(".withdraw") %></span>
+      <% end %>
+    <% else %>
+      <%= button_to publish_response_adm_projekts_phase_evaluation_theme_path(@projekt_phase, @theme),
+                    class: "kern-btn kern-btn--primary kern-btn--compact",
+                    form: { data: { turbo_confirm: t(".publish_confirm") } } do %>
+        <span class="kern-label"><%= t(".publish") %></span>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

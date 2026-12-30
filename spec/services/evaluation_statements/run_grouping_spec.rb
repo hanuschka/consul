@@ -19,9 +19,10 @@ describe EvaluationStatements::Run, :evaluation_statements do
       calls << :assign
       place(statements, themes.first)
     end
-    allow(EvaluationStatements::SummarizeTheme).to receive(:call) do |_phase, theme, _statements|
+    allow(EvaluationStatements::SummarizeTheme).to receive(:call) do |_phase, theme, statements|
       calls << :summarize
-      theme.update_columns(summary: "Neu.", summarized_at: Time.current)
+      digest = EvaluationStatements::SummarizeTheme.digest(statements.order(:id).pluck(:label))
+      theme.update_columns(summary: "Neu.", summary_digest: digest)
     end
   end
 
@@ -126,6 +127,25 @@ describe EvaluationStatements::Run, :evaluation_statements do
     expect(stored).to eq(before)
   end
 
+  it "goes on with the old themes when a restart has read everything but built no themes" do
+    proposals("Eins", "Zwei")
+    run!
+    old = EvaluationTheme.sole
+    old.update!(title: "Bäume", response: "Wir pflanzen.", edited_at: Time.current)
+    allow(EvaluationStatements::BuildThemes).to receive(:call).and_return(nil)
+
+    expect(click!(restart: true)).to be_evaluation_statements_failed
+    expect(old.reload).to have_attributes(title: "Bäume", response: "Wir pflanzen.")
+    expect(EvaluationStatement.ungrouped.count).to eq(2)
+
+    allow(EvaluationStatements::BuildThemes).to receive(:call).and_return([])
+    calls.clear
+
+    expect(click!).to be_evaluation_statements_completed
+    expect(calls).to eq(%i[assign])
+    expect(EvaluationStatement.distinct.pluck(:evaluation_theme_id)).to eq([old.id])
+  end
+
   [1, 16].each do |count|
     it "keeps everything when a restart can read none of #{count} contributions" do
       proposals(*Array.new(count) { "Beitrag #{it}" })
@@ -146,17 +166,18 @@ describe EvaluationStatements::Run, :evaluation_statements do
     fail_reading
     click!(restart: true)
     statement("Eins").update!(dismissed_at: Time.current)
-    before = stored
+    kept = -> { [EvaluationTheme.pluck(:id, :title), EvaluationStatement.order(:id).map(&:attributes)] }
+    before = kept.call
 
     expect(click!).to be_evaluation_statements_completed
-    expect(stored).to eq(before)
+    expect(kept.call).to eq(before)
 
     phase.evaluation_sources.update_all(status: "pending")
     phase.update_columns(evaluation_statements_status: "processing", evaluation_statements_restart: true,
                          evaluation_statements_active_at: 31.minutes.ago)
 
     expect(click!).to be_evaluation_statements_completed
-    expect(stored).to eq(before)
+    expect(kept.call).to eq(before)
   end
 
   it "does not read a failed contribution again once somebody has corrected its statements" do
@@ -271,6 +292,48 @@ describe EvaluationStatements::Run, :evaluation_statements do
     run!
 
     expect(EvaluationTheme.where(id: [empty, manual, answered])).to contain_exactly(manual, answered)
+  end
+
+  it "removes a theme whose contributions were all hidden, and groups them again once they are back" do
+    hidden, = proposals("Eins")
+    run!
+    hidden.hide
+
+    expect(run!).to be_evaluation_statements_completed
+    expect(EvaluationTheme.count).to eq(0)
+
+    hidden.restore
+    run!
+    expect(statement("Eins").evaluation_theme).to eq(EvaluationTheme.sole)
+  end
+
+  it "keeps a theme whose statements were all dismissed by hand" do
+    proposals("Eins")
+    run!
+    statement("Eins").update!(dismissed_at: Time.current)
+
+    expect { run! }.not_to change { EvaluationTheme.ids }
+  end
+
+  it "writes the summary again when a statement is gone, moved or dismissed" do
+    proposals("Eins", "Zwei", "Drei", "Vier")
+    run!
+    other = phase.evaluation_themes.create!(title: "Wege", origin: :manual)
+
+    [
+      -> { statement("Eins").evaluation_source.source.hide },
+      -> { statement("Zwei").update!(evaluation_theme: other, edited_at: Time.current) },
+      -> { statement("Drei").update!(dismissed_at: Time.current) }
+    ].each do |change|
+      change.call
+      calls.clear
+      run!
+      expect(calls).to eq(%i[summarize])
+    end
+
+    calls.clear
+    run!
+    expect(calls).to be_empty
   end
 
   it "groups nothing from a contribution that was withdrawn" do

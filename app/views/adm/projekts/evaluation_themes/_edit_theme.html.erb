@@ -3,6 +3,9 @@
     <span class="kern-title kern-title--small"><%= t(".title") %></span>
   </summary>
   <div class="kern-accordion__body">
+    <% if @theme.approved? && evaluation_themes_shown?(@projekt_phase) %>
+      <p class="kern-body mb-3"><strong><%= t(".public_at_once") %></strong></p>
+    <% end %>
     <%= form_with model: @theme, url: adm_projekts_phase_evaluation_theme_path(@projekt_phase, @theme),
                   class: "adm-theme-form" do |f| %>
       <%= f.text_field :title, label: t(".theme_title"), maxlength: EvaluationTheme::TITLE_MAX, required: true %>

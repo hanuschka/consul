@@ -71,6 +71,16 @@ describe EvaluationStatements::Export, :evaluation_statements do
     end
   end
 
+  it "leaves out a theme whose contributions no longer count" do
+    draft.update!(summary: "Die Wege sind eng.")
+    statement("Breite Wege").evaluation_source.source.hide
+
+    text = text_of("docx")
+
+    expect(text).to include("1 Thema").and include("2. Nicht zugeordnet")
+    expect(text).not_to match(/Die Wege sind eng|0 Aussagen/)
+  end
+
   it "names nobody" do
     author = statement("Mehr Bäume").evaluation_source.source.author
 

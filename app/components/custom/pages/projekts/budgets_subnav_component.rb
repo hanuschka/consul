@@ -51,7 +51,7 @@ class Pages::Projekts::BudgetsSubnavComponent < ApplicationComponent
         }
       end
 
-      if can?(:read_stats, budget) && footer_evaluation_tab_available?(projekt_phase, "ai")
+      if footer_evaluation_tab_available?(projekt_phase, "ai")
         items << {
           text: footer_evaluation_tab_label(projekt_phase, "ai"),
           icon: "fa-magic",

@@ -43,7 +43,7 @@
 
     onSuccess(sectionKey, visible, response) {
       this.syncSectionToggleGroup(sectionKey, visible);
-      this.applyTabsPublicState(response && response.tabs);
+      this.applyTabsPublicState(response && response.tabs, response && response.switches);
     },
 
     syncSectionToggleGroup(sectionKey, visible) {
@@ -59,6 +59,19 @@
 
         section.classList.toggle("-hidden-from-public", !visible);
         section.classList.toggle("js-studio-hide-on-preview", !visible);
+      });
+
+      this.syncAnalysisWrappers();
+    },
+
+    // The themes can be public on a tab whose evaluation is not. Then the rest
+    // of the evaluation is hidden as a whole, with its header and its messages.
+    syncAnalysisWrappers() {
+      document.querySelectorAll(".js-footer-evaluation-analysis").forEach((analysis) => {
+        const inputs = analysis.querySelectorAll(".js-footer-evaluation-section-toggle-input");
+        const visible = Array.from(inputs).some((input) => input.checked);
+
+        analysis.classList.toggle("js-studio-hide-on-preview", !visible);
       });
     },
 
@@ -84,15 +97,21 @@
     },
 
     onTabSuccess(checkbox, visible, response) {
+      const tab = checkbox.closest(".footer-evaluation-tab-toggle").dataset.tab;
+
       this.syncSectionToggles(checkbox, visible);
-      this.applyTabsPublicState(response && response.tabs);
+      // The themes stand beside the evaluation: only switching the tab off reaches them.
+      if (tab === "ai" && !visible) this.syncSectionToggleGroup("themes", false);
+      this.syncAnalysisWrappers();
+      this.applyTabsPublicState(response && response.tabs, response && response.switches);
     },
 
-    applyTabsPublicState(tabs) {
+    applyTabsPublicState(tabs, switches) {
       if (!tabs) return
 
       Object.keys(tabs).forEach((tab) => this.applyTabPublicState(tab, tabs[tab]));
-      this.syncTabToggleInputs(tabs);
+      // A tab can be public for its themes alone, its switch is that of the evaluation.
+      this.syncTabToggleInputs(switches || tabs);
     },
 
     applyTabPublicState(tab, visible) {

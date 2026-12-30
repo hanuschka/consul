@@ -218,7 +218,7 @@ de:
               crosstabs: Antworten einer Frage, aufgeteilt nach einem Merkmal.
               rounds: Veränderung gegenüber früheren Runden bei wörtlich gleich gestellten Fragen.
               open_answer_themes: KI-Themen und Tonalität der Freitexte.
-              themes: Freigegebene Themen der Aussagen mit Anzahl und Zusammenfassung.
+              themes: 'Zeigt die freigegebenen Themen einer Phase mit Zusammenfassung, Anzahl und Textstellen aus den Beiträgen. Im Frontend erscheinen sie in der KI-Auswertung der Phase unter „Worum ging es?“, zusammen mit den veröffentlichten Antworten der Verwaltung. Aktivieren Sie diese Funktion, um den Teilnehmenden zu zeigen, was aus ihren Beiträgen geworden ist.'
           votes_label: Stimmen
           map_points:
             pin_count:

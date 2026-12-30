@@ -145,14 +145,14 @@ describe "Projekt evaluation in /adm" do
       patch toggle_evaluation_section_visibility_adm_projekts_projekt_path(projekt),
             params: { phase_id: proposal_phase.id, section_key: "timeline", visible: "true" }
 
-      expect(response.parsed_body).to eq("tabs" => { "poll_stats" => false, "stats" => true, "ai" => false })
+      expect(response.parsed_body["tabs"]).to eq("poll_stats" => false, "stats" => true, "ai" => false)
     end
 
     it "releases a whole tab before the evaluation exists through the phase setting" do
       patch toggle_evaluation_tab_visibility_adm_projekts_projekt_path(projekt),
             params: { phase_id: proposal_phase.id, tab: "ai", visible: "true" }
 
-      expect(response.parsed_body).to eq("tabs" => { "poll_stats" => false, "stats" => false, "ai" => true })
+      expect(response.parsed_body["tabs"]).to eq("poll_stats" => false, "stats" => false, "ai" => true)
     end
 
     it "shows the visibility page and saves it" do

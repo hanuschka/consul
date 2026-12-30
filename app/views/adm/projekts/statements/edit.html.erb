@@ -25,6 +25,10 @@
                title: t(".dismissed_title"), text: t(".dismissed_text") %>
   <% end %>
 
+  <% if evaluation_statement_public?(@projekt_phase, @statement) %>
+    <p class="kern-body mb-3"><strong><%= t(".public_at_once") %></strong></p>
+  <% end %>
+
   <%= form_with model: @correction, scope: :statement, method: :patch, class: "adm-theme-form",
                 url: adm_projekts_phase_statement_path(@projekt_phase, @statement) do |f| %>
     <%= f.select :theme_id, @themes.map { [it.title, it.id] }, { include_blank: t(".no_theme") }, label: t(".theme") %>

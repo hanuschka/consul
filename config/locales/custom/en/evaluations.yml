@@ -212,7 +212,7 @@ en:
               crosstabs: Responses to one question, split by a feature.
               rounds: Change compared with earlier rounds for questions worded exactly the same.
               open_answer_themes: AI themes and tone of the free texts.
-              themes: Approved themes of the statements with figures and summary.
+              themes: 'Shows the approved themes of a phase with summary, figures and passages from the contributions. On the public site they appear in the AI evaluation of the phase under “What was it about?”, together with the published answers of the administration. Turn this on to show the participants what became of their contributions.'
           votes_label: Votes
           map_points:
             pin_count:

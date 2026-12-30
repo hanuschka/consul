@@ -255,6 +255,8 @@ namespace :adm do
         member do
           post :approve
           post :withdraw_approval
+          post :publish_response
+          post :withdraw_response
           post :merge
         end
       end

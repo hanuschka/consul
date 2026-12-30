@@ -19,6 +19,19 @@ describe "Corrections of statements", type: :request do
     patch adm_projekts_phase_statement_path(phase, statement(label)), params: { statement: attributes }
   end
 
+  it "warns before a passage that visitors see is changed" do
+    read_proposal(phase, "Eins", theme: theme)
+    phase.create_projekt_phase_evaluation_visibility!(show_themes: true)
+    hint = "Eine geänderte Textstelle ist mit dem Speichern sofort öffentlich."
+    expect(page(edit_path("Eins"))).to have_no_text(hint)
+
+    theme.update!(approved_at: 1.minute.from_now)
+    expect(page(edit_path("Eins"))).to have_text(hint)
+
+    statement("Eins").update!(assigned_at: 1.hour.from_now)
+    expect(page(edit_path("Eins"))).to have_no_text(hint)
+  end
+
   describe "several at once" do
     before { read_proposal(phase, "Eins", "Zwei", "Drei", theme: theme) }
 

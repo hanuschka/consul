@@ -126,10 +126,16 @@ class EvaluationStatements::Run < ApplicationService
       remove_empty_themes if complete?
     end
 
-    # Never one somebody has written an answer for.
+    # Never one somebody has written an answer for. The statements of hidden and
+    # withdrawn contributions do not keep a theme; they are grouped again should
+    # their contributions come back.
     def remove_empty_themes
-      projekt_phase.evaluation_themes.untouched.where(response: nil)
-        .where.missing(:evaluation_statements).destroy_all
+      used = EvaluationStatement.where(evaluation_source: sources).where.not(evaluation_theme_id: nil)
+      empty = projekt_phase.evaluation_themes.untouched.where(response: nil)
+        .where.not(id: used.select(:evaluation_theme_id)).to_a
+
+      EvaluationStatement.where(evaluation_theme: empty).update_all(evaluation_theme_id: nil, assigned_at: nil)
+      empty.each(&:destroy!)
     end
 
     # Without themes there is nothing to go on with, so one failure ends the run.
@@ -181,7 +187,7 @@ class EvaluationStatements::Run < ApplicationService
     end
 
     def summarize_themes
-      outdated_themes.to_a.each do |theme|
+      outdated_themes.each do |theme|
         checkpoint
         record(EvaluationStatements::SummarizeTheme.call(projekt_phase, theme,
                                                          statements.where(evaluation_theme: theme)))
@@ -206,13 +212,14 @@ class EvaluationStatements::Run < ApplicationService
       statements.ungrouped
     end
 
-    # Themes nobody has touched that got statements since their last summary.
+    # Themes nobody has touched whose statements are not those of their summary.
     def outdated_themes
-      newer = statements.joins(:evaluation_theme)
-        .where("evaluation_themes.summarized_at IS NULL OR " \
-               "evaluation_statements.assigned_at > evaluation_themes.summarized_at")
+      labels = statements.where.not(evaluation_theme_id: nil).order(:id)
+        .pluck(:evaluation_theme_id, :label).group_by(&:first)
 
-      projekt_phase.evaluation_themes.untouched.where(id: newer.select(:evaluation_theme_id)).order(:id)
+      projekt_phase.evaluation_themes.untouched.where(id: labels.keys).order(:id).reject do |theme|
+        theme.summary_digest == EvaluationStatements::SummarizeTheme.digest(labels[theme.id].map(&:last))
+      end
     end
 
     # Before every call: the time of the job may be up, or a newer run may have

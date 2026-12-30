@@ -217,6 +217,7 @@ en:
           officers: Officers
           officer_groups: Officer groups
           no_responsible: "-- No officer --"
+          unsaved_answer_confirm: Your official answer has not been saved yet. If you hand over this report, you may no longer be able to edit it and the text will be lost. Continue anyway?
           no_officers_title: No officers available
           no_officers_description: First create officers under "Officers" to be able to assign reports.
         audits:

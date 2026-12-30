@@ -1,4 +1,5 @@
 <%= content_for :title, @deficiency_report.title %>
+<% turbo_page_requires_reload if turbo_frame_request_id == "administer__responsible" %>
 
 <%= render Adm::HeaderComponent.new(title: @deficiency_report.title, breadcrumbs: @breadcrumbs, back_button_url: adm_deficiency_reports_root_path) %>
 

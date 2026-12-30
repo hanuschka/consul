@@ -172,6 +172,9 @@ application.register("adm-budget-investments--phases-accordion", AdmBudgetInvest
 import AdmDeficiencyReportsSameAnswerController from "./adm/deficiency_reports/same_answer_controller"
 application.register("adm-deficiency-reports--same-answer", AdmDeficiencyReportsSameAnswerController)
 
+import AdmDeficiencyReportsHandoverController from "./adm/deficiency_reports/handover_controller"
+application.register("adm-deficiency-reports--handover", AdmDeficiencyReportsHandoverController)
+
 import ClipboardController from "./clipboard_controller"
 application.register("clipboard", ClipboardController)
 

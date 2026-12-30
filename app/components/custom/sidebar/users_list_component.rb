@@ -13,6 +13,10 @@ class Sidebar::UsersListComponent < ApplicationComponent
     @limit = limit
   end
 
+  def render?
+    visible_users.any?
+  end
+
   def visible_users
     @visible_users ||=
       if @users.respond_to?(:includes)

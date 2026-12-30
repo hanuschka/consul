@@ -30,8 +30,6 @@ class AiController < ApplicationController
     end
 
     if response.success?
-      mark_resource_generated_image
-
       begin
         render json: marked_payload(response.parsed_response), status: response.code
       rescue Images::MarkAiGeneratedService::MarkingFailedError
@@ -51,7 +49,7 @@ class AiController < ApplicationController
       return
     end
 
-    resource = find_assignable_resource
+    resource = find_own_draft
 
     if resource.nil?
       render json: { error: "Resource not found" }, status: :not_found
@@ -89,15 +87,10 @@ class AiController < ApplicationController
   end
 
   def remove_image_from_resource
-    resource = find_assignable_resource
+    resource = find_own_draft
 
     if resource.blank?
       render json: { error: "Resource not found" }, status: :not_found
-      return
-    end
-
-    if resource.respond_to?(:draft) && !resource.draft
-      render json: { error: "Resource is not a draft" }, status: :forbidden
       return
     end
 
@@ -108,18 +101,11 @@ class AiController < ApplicationController
 
   private
 
-    def find_assignable_resource
+    def find_own_draft
       resource_class = ASSIGNABLE_RESOURCE_TYPES[params[:resource_type]]
       return nil if resource_class.blank?
 
-      resource_class.unscoped.find_by(id: params[:resource_id])
-    end
-
-    def mark_resource_generated_image
-      resource = find_assignable_resource
-      return if resource.blank?
-
-      resource.update_column(:generated_image, true)
+      resource_class.unscoped.find_by(id: params[:resource_id], author_id: current_user.id, draft: true)
     end
 
     def attach_generated_image(resource, response_body)

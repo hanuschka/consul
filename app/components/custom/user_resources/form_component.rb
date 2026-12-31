@@ -34,7 +34,20 @@ class UserResources::FormComponent < ApplicationComponent
   # The AI flow hands the form a draft that is stored already and still has to pass what
   # a new entry has to pass: the consent, and what the phase asks for.
   def creating?
-    resource.new_record? || @embbeded_in_ai_flow
+    resource.new_record? || @embbeded_in_ai_flow || continuing_draft?
+  end
+
+  # A draft from the account of its author: stored, and still to be handed in.
+  def continuing_draft?
+    resource.persisted? && resource.try(:saved_draft?).present?
+  end
+
+  # Whoever has a draft can save it again, even when the phase no longer offers new ones.
+  def show_draft_button?
+    return false if editing? || @embbeded_in_ai_flow
+    return false if !resource.is_a?(Proposal) && !resource.is_a?(Budget::Investment)
+
+    continuing_draft? || helpers.saving_drafts_offered?(projekt_phase)
   end
 
   # The AI flow of the old look shows the form inside its own card: without the side
@@ -125,6 +138,7 @@ class UserResources::FormComponent < ApplicationComponent
   # The way back names where it leads, as on the detail page.
   def back_link
     return edit_back_link if editing?
+    return drafts_back_link if continuing_draft?
 
     case resource
     when Debate
@@ -181,6 +195,7 @@ class UserResources::FormComponent < ApplicationComponent
   # The title and the intro of the phase (for reports: of the module) invite to send in
   # an entry. The edit page says what it does instead.
   def form_title
+    return t("custom.saved_drafts.form_title") if continuing_draft?
     return @title if editing?
 
     configured_text(:resource_form_title, "new_form_title").presence || @title
@@ -600,6 +615,12 @@ class UserResources::FormComponent < ApplicationComponent
 
       link_to(path, class: "back dt-back-link") do
         tag.span(class: "icon-angle-left") + t("custom.user_resources.sheet.edit.back")
+      end
+    end
+
+    def drafts_back_link
+      link_to(account_path(anchor: Users::Account::DraftsComponent::ANCHOR), class: "back dt-back-link") do
+        tag.span(class: "icon-angle-left") + t("custom.saved_drafts.back")
       end
     end
 

@@ -1,0 +1,40 @@
+<td style="<%= css_for_mailer_content %>">
+
+  <h1 style="<%= css_for_mailer_heading %>">
+    <%= t("mailers.draft_reminder.title") %>
+  </h1>
+
+  <p style="<%= css_for_mailer_text %>">
+    <%= @author.recipient_greeting %>,
+  </p>
+
+  <p style="<%= css_for_mailer_text %>">
+    <%= t("mailers.draft_reminder.text", draft_title: @draft.title, projekt_title: @projekt.name) %>
+  </p>
+
+  <p style="<%= css_for_mailer_text %>">
+    <%= t("mailers.draft_reminder.deadline", deadline: @deadline) %>
+  </p>
+
+  <table style="width: 100%;">
+    <tbody>
+      <tr>
+        <td style="padding-bottom: 12px; text-align: left;">
+          <%= link_to t("mailers.draft_reminder.button"), @draft_url, style: css_for_mailer_button %>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p style="<%= css_for_mailer_text %>">
+    <%= t("mailers.draft_reminder.afterwards") %>
+  </p>
+
+  <% unless custom_email_footer_present? %>
+    <p style="<%= css_for_mailer_text %>">
+      <%= t("mailers.shared.sincerely") %>
+      <br>
+      <%= t("mailers.shared.signature") %>
+    </p>
+  <% end %>
+</td>

@@ -45,6 +45,10 @@ every 1.day, at: "8:00 am", roles: [:cron] do
   rake "-s offers:send_reminders"
 end
 
+every 1.day, at: "8:00 am", roles: [:cron] do
+  rake "-s contribution_drafts:send_reminders"
+end
+
 every 2.hours do
   rake "-s stats:generate"
 end
@@ -63,6 +67,10 @@ end
 
 every 1.day, at: "3:30 am", roles: [:cron] do
   rake "-s similar_contributions:prune_abandoned_drafts"
+end
+
+every 1.day, at: "3:30 am", roles: [:cron] do
+  rake "-s contribution_drafts:delete_expired"
 end
 
 every 1.day, at: "3:30 am", roles: [:cron] do

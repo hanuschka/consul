@@ -86,6 +86,13 @@ de:
       text2: Er wird daher nicht zur nächsten Phase des %{projekt_link} zugelassen.
       projekt_link_text: Projekts
       sincerely: Mit freundlichen Grüßen
+    draft_reminder:
+      subject: Ihr Entwurf ist noch nicht eingereicht
+      title: Ihr Entwurf ist noch nicht eingereicht
+      text: "Sie haben im Projekt „%{projekt_title}“ einen Entwurf gespeichert: „%{draft_title}“. Er ist noch nicht eingereicht."
+      deadline: "Sie können ihn bis zum %{deadline} fertig schreiben und einreichen."
+      button: Entwurf öffnen
+      afterwards: Danach können Sie den Entwurf noch 30 Tage in Ihrem Konto lesen, dann wird er automatisch gelöscht. Wenn Sie ihn nicht mehr einreichen möchten, müssen Sie nichts tun.
     proposal_created:
       text1: "Ihr Vorschlag ist erfolgreich eingegangen: %{proposal_title}"
     formular_answer_created:

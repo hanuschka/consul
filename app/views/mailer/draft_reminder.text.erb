@@ -1,0 +1,19 @@
+<%= @author.recipient_greeting %>,
+
+<%= t("mailers.draft_reminder.text", draft_title: @draft.title, projekt_title: @projekt.name) %>
+
+<%= t("mailers.draft_reminder.deadline", deadline: @deadline) %>
+
+<%= t("mailers.draft_reminder.button") %>:
+<%= @draft_url %>
+
+<%= t("mailers.draft_reminder.afterwards") %>
+<% if custom_email_footer_present? %>
+<% footer_text = CGI.unescapeHTML(strip_tags(customizable_email_footer_html.to_str.gsub(%r{<br\s*/?>|</(?:p|div|li|h[1-6])>}i, "\n"))).lines.map(&:squish).reject(&:blank?).join("\n") %>
+
+<%= footer_text %>
+<% else %>
+
+<%= t("mailers.shared.sincerely") %>
+<%= t("mailers.shared.signature") %>
+<% end %>

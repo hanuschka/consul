@@ -16,6 +16,7 @@ class UserResources::PublishService < ApplicationService
 
   def call
     hold_for_moderation
+    leave_saved_drafts
     resource.update!(draft: false)
 
     release
@@ -28,6 +29,14 @@ class UserResources::PublishService < ApplicationService
   private
 
     attr_reader :resource
+
+    # A contribution written over weeks came in today: lists sort by this date and proposals
+    # are archived by it.
+    def leave_saved_drafts
+      return if !resource.saved_draft?
+
+      resource.assign_attributes(created_at: Time.current, saved_as_draft_at: nil)
+    end
 
     # Investments have no admin_accepted column, and the budget flows publish
     # them outright.

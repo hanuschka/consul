@@ -12,6 +12,7 @@ class ProposalsController
   include OnBehalfOfAccountLinking
   include SimilarContributionsCheck
   include PhaseSubmissionGuard
+  include SavedDrafts
 
   MAP_PINS_LAZY_LOAD_THRESHOLD = 50
 
@@ -23,8 +24,8 @@ class ProposalsController
   before_action :set_random_seed, only: :index
   prepend_before_action :load_draft_proposal_for_admin, only: :show
 
-  skip_load_and_authorize_resource only: [:similar_contributions_status, :publish_draft]
-  skip_authorization_check only: [:similar_contributions_status, :publish_draft]
+  skip_load_and_authorize_resource only: [:similar_contributions_status, :publish_draft, *SavedDrafts::ACTIONS]
+  skip_authorization_check only: [:similar_contributions_status, :publish_draft, *SavedDrafts::ACTIONS]
   before_action :load_own_similarity_draft, only: [:similar_contributions_status, :publish_draft]
 
   def index_customization
@@ -167,6 +168,8 @@ class ProposalsController
 
     @proposal.admin_accepted = false if @projekt_phase.feature?("general.require_admin_acceptance")
 
+    return create_draft(@proposal) if save_as_draft_requested?
+
     if @proposal.invalid? || !link_on_behalf_of_account(@proposal)
       return respond_with_invalid_proposal
     end
@@ -207,6 +210,10 @@ class ProposalsController
 
     if ai_drafted?(@proposal)
       return redirect_to_ai_flow(generate_proposal_edit_draft_path(@proposal))
+    end
+
+    if unchecked_saved_draft?(@proposal)
+      return redirect_to_ai_flow(edit_draft_proposal_path(@proposal))
     end
 
     publish_checked_proposal
@@ -373,7 +380,7 @@ class ProposalsController
 
       proposal = Proposal.unscoped.find_by(id: params[:id])
 
-      if proposal&.draft
+      if proposal&.draft && !proposal.saved_draft?
         @proposal = proposal
       end
     end
@@ -402,6 +409,20 @@ class ProposalsController
         .where(author: current_user)
         .find(params[:id])
       @projekt_phase = @proposal.projekt_phase
+    end
+
+    def saved_draft
+      @proposal
+    end
+
+    def find_saved_draft
+      @proposal = Proposal.saved_drafts.where(author: current_user).find(params[:id])
+      @projekt_phase = @proposal.projekt_phase
+    end
+
+    # A draft stays in the phase it was started in.
+    def saved_draft_params
+      proposal_params.except(:id, :projekt_id, :projekt_phase_id)
     end
 
     def publish_checked_proposal
@@ -444,6 +465,10 @@ class ProposalsController
       end
     end
 
+    alias_method :publish_checked_resource, :publish_checked_proposal
+    alias_method :respond_with_invalid_resource, :respond_with_invalid_proposal
+    alias_method :respond_with_published_resource, :respond_with_published_proposal
+
     # What the edit page needs around its form, also when it comes back with errors:
     # the project of the entry and the colours of its landing page.
     def prepare_edit_form
@@ -465,7 +490,7 @@ class ProposalsController
         resolve_landing_page_for_projekt(@projekt_phase.projekt)
       end
 
-      render :new
+      render(@proposal&.persisted? && @proposal.saved_draft? ? :edit_draft : :new)
     end
 
     def voting_user

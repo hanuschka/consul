@@ -44,6 +44,9 @@ resources :proposals do
     patch :retire
     patch :publish
     patch :publish_draft
+    get :edit_draft
+    patch :submit_draft
+    delete :destroy_draft
     get :similar_contributions_status
   end
 

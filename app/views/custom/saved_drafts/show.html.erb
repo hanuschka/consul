@@ -1,0 +1,42 @@
+<%# A draft that cannot be handed in (any more): its author reads it and can copy the text. %>
+<% provide :title, "#{t("custom.saved_drafts.show.title")}: #{resource.title}" %>
+
+<% if @landing_page.present? %>
+  <%= render "pages/brand_color_styles", page: @landing_page %>
+<% end %>
+
+<%= render ResourcePage::DetailComponent.new(resource: resource) do |detail| %>
+  <% detail.with_intro do %>
+    <%= link_to account_path(anchor: Users::Account::DraftsComponent::ANCHOR), class: "back dt-back-link" do %>
+      <span class="icon-angle-left"></span><%= t("custom.saved_drafts.back") %>
+    <% end %>
+
+    <div class="dt-notice -warning">
+      <p>
+        <% if resource.draft_deadline_passed? %>
+          <%= t("custom.saved_drafts.show.overdue", date: l(resource.draft_kept_until, format: :long)) %>
+        <% else %>
+          <%= t("custom.saved_drafts.show.not_submittable") %>
+        <% end %>
+      </p>
+      <%= button_to t("custom.saved_drafts.show.delete"),
+            destroy_saved_draft_path(resource),
+            method: :delete,
+            class: "button hollow",
+            data: { confirm: t("custom.saved_drafts.list.delete_confirm") } %>
+    </div>
+  <% end %>
+
+  <%= render ResourcePage::SheetComponent.new(
+    resource: resource,
+    author: false,
+    place: resource.map_location.present?
+  ) do %>
+    <%= auto_link_already_sanitized_html wysiwyg(resource.description) %>
+
+    <% if resource.documents.any? %>
+      <h2><%= t("custom.saved_drafts.show.documents") %></h2>
+      <%= render Sidebar::DocumentListComponent.new(documents: resource.documents) %>
+    <% end %>
+  <% end %>
+<% end %>

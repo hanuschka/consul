@@ -1,0 +1,30 @@
+en:
+  custom:
+    saved_drafts:
+      save_button: Save as draft
+      form_hint: A title is enough for a draft. You will find it in your account under “My drafts”, and it is not submitted yet.
+      form_title: Edit draft
+      back: Back to my drafts
+      saved: "Your draft is saved but not submitted yet. You can submit it until %{deadline}. You will find it on this page under “My drafts”."
+      saved_without_deadline: Your draft is saved but not submitted yet. You will find it on this page under “My drafts”.
+      not_offered: Drafts cannot be saved here. Please submit your proposal directly.
+      refused: The proposal cannot be submitted at the moment. Your text is saved as a draft.
+      deleted: The draft has been deleted.
+      list:
+        title: My drafts
+        intro: Only you can see your drafts. They are not submitted yet.
+        changed: "Last edited on %{date}"
+        submit_until: "Submit until %{deadline}"
+        overdue: "The deadline has passed. The draft stays here until %{date} and is then deleted."
+        not_submittable: It cannot be submitted at the moment.
+        continue: Continue editing
+        submit: Submit
+        view: View
+        delete: Delete
+        delete_confirm: Do you really want to delete this draft? It cannot be restored.
+      show:
+        title: Your draft
+        overdue: "The deadline for submitting has passed. You can still read your draft and copy your text until %{date}. After that it is deleted automatically."
+        not_submittable: This draft cannot be submitted at the moment. It stays saved in your account.
+        delete: Delete draft
+        documents: Documents

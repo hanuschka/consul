@@ -158,6 +158,11 @@
     },
 
     handleSubmit: function(event) {
+      // A draft is not handed in yet: it is saved the plain way, the check waits.
+      if (event.submitter && event.submitter.matches(".js-save-draft")) {
+        return;
+      }
+
       event.preventDefault();
 
       if (this.submitting) {

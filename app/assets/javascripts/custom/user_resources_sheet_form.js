@@ -1491,11 +1491,13 @@
       });
     },
 
-    validate: function() {
+    // A draft only needs its title.
+    validate: function(draft) {
       const messages = this.texts.errors;
       const found = {};
+      const required = draft ? ["title"] : this.texts.required;
 
-      this.texts.required.forEach((name) => {
+      required.forEach((name) => {
         if (this.filled(name)) {
           return;
         }
@@ -1759,7 +1761,7 @@
           return;
         }
 
-        const found = this.validate();
+        const found = this.validate(Boolean(event.submitter && event.submitter.matches(".js-save-draft")));
 
         if (Object.keys(found).length === 0) {
           this.clearGeneralError();

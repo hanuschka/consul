@@ -11,6 +11,7 @@ include MachineTranslatable
   include MarkedAreasValidation
   include CoverVideoable
   include EvaluationSourceable
+  include SavableAsDraft
 
   VOTES_FOR_SUCCESS_KEY = "option.resource.votes_for_proposal_success".freeze
 
@@ -26,7 +27,7 @@ include MachineTranslatable
   delegate :votable_by?, to: :projekt_phase
   delegate :comments_allowed?, to: :projekt_phase
 
-  validates_translation :description, presence: true
+  validates_translation :description, presence: true, unless: -> { validation_context == :draft }
   validates :projekt_phase, presence: true
   validate :description_sanitized
   validates :external_source, presence: true, if: :external_id?

@@ -663,6 +663,29 @@ mails:
         specs:
           sent: spec/requests/comment_author_emails_spec.rb
           not_sent: spec/requests/comment_author_emails_spec.rb
+  "Mailer#draft_reminder":
+    block: contributions
+    summary: Somebody who saved a proposal or budget proposal as a draft is reminded to submit it in time.
+    status: active
+    sites:
+      - file: app/jobs/contribution_drafts/send_reminders_job.rb
+        unit: ContributionDrafts::SendRemindersJob
+        callers:
+          lib/tasks/contribution_drafts.rake: spec/lib/tasks/contribution_drafts_spec.rb
+        trigger: >-
+          The daily job rake contribution_drafts:send_reminders finds a draft that its author saved with "save
+          as draft" and whose phase stops taking submissions in three days or less.
+        recipient: The author of the draft.
+        condition: >-
+          Once per draft. Not when the phase has no end, when its end has passed, or when the author cannot
+          submit the draft as things stand (phase inactive or restricted, limit of submissions reached). Not
+          for the drafts the similarity check, the AI flow or the WhatsApp bot park on their own. Not when the
+          author has no address.
+        timing: scheduled
+        schedule: ["rake contribution_drafts:send_reminders"]
+        specs:
+          sent: spec/jobs/contribution_drafts/send_reminders_job_spec.rb
+          not_sent: spec/jobs/contribution_drafts/send_reminders_job_spec.rb
   "Mailer#evaluation_comment":
     block: contributions
     summary: Valuators of a budget proposal would learn about a new internal valuation comment.
@@ -2511,6 +2534,18 @@ scheduled_jobs:
     note: >-
       Every hour at 20 past; writes the current phase kind into the budget's phase column with
       update_column. Leaves out a budget whose preselection is still due.
+  "rake contribution_drafts:delete_expired":
+    sends_email: false
+    note: >-
+      Daily 3:30; deletes drafts saved with "save as draft" 30 days after their phase stopped taking
+      submissions.
+  "rake contribution_drafts:send_reminders":
+    sends_email: true
+    mails:
+      - "Mailer#draft_reminder"
+    note: >-
+      Daily 8:00. Reminds the author of each saved draft once, three days before the phase stops taking
+      submissions (ContributionDrafts::SendRemindersJob).
   "rake deficiency_reports:archive_closed":
     sends_email: false
     note: Daily 3:30; archives Anliegen closed for over 7 days with update_all, no callbacks.

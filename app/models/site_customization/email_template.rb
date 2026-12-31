@@ -44,6 +44,10 @@ class SiteCustomization::EmailTemplate < ApplicationRecord
       variables: %w[recipient_greeting investment_title investment_url projekt_title],
       hidden_variables: %w[username]
     },
+    "Mailer#draft_reminder" => {
+      variables: %w[recipient_greeting draft_title projekt_title deadline draft_url],
+      hidden_variables: %w[username]
+    },
     "Mailer#proposal_created" => {
       variables: %w[recipient_greeting proposal_title proposal_url],
       hidden_variables: %w[username]

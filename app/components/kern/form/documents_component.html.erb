@@ -12,7 +12,7 @@
 
   <div data-kern--form--nested-entries-target="entries">
     <% documents.each do |document| %>
-      <% @form.fields_for :documents, document do |df| %>
+      <%= @form.fields_for :documents, document do |df| %>
         <div class="d-flex align-items-center justify-content-between mb-2"
                data-kern--form--nested-entries-target="entry">
           <div>
@@ -37,7 +37,7 @@
   </div>
 
   <template data-kern--form--nested-entries-target="template">
-    <% @form.fields_for :documents, Document.new, child_index: "NEW_RECORD" do |df| %>
+    <%= @form.fields_for :documents, Document.new, child_index: "NEW_RECORD" do |df| %>
       <div class="mb-2"
            data-kern--form--nested-entries-target="entry">
         <div class="kern-form-input mb-3">

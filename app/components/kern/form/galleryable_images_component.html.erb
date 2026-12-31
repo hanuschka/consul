@@ -7,13 +7,13 @@
 
   <div data-kern--form--nested-entries-target="entries">
     <% images.each do |image| %>
-      <% @form.fields_for :images, image do |image_builder| %>
+      <%= @form.fields_for :images, image do |image_builder| %>
         <%= tag.div class: "mb-3", data: { kern__form__nested_entries_target: "entry" } do %>
           <%= render Kern::Form::ImageComponent.new(form: image_builder, attribute: :attachment, show_actions: false) %>
 
           <%= image_builder.hidden_field :cached_attachment %>
           <%= image_builder.hidden_field :_destroy, value: false, data: { kern__form__nested_entries_target: "destroy" } %>
-          <%= image_builder.hidden_field :user_id, value: helpers.current_user&.id %>
+          <%= image_builder.hidden_field :user_id, value: image.user_id || helpers.current_user&.id %>
 
           <button type="button"
                   class="kern-btn kern-btn--secondary kern-btn--small mt-2"
@@ -27,7 +27,7 @@
   </div>
 
   <template data-kern--form--nested-entries-target="template">
-    <% @form.fields_for :images, Image.new, child_index: "NEW_RECORD" do |image_builder| %>
+    <%= @form.fields_for :images, Image.new, child_index: "NEW_RECORD" do |image_builder| %>
       <%= tag.div class: "mb-3", data: { kern__form__nested_entries_target: "entry" } do %>
         <%= render Kern::Form::ImageComponent.new(form: image_builder, attribute: :attachment, show_actions: false) %>
 

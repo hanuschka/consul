@@ -91,4 +91,15 @@ describe "Requests with a stale authenticity token", type: :request do
       post session_keepalive_ping_path, params: { authenticity_token: "stale" }
     end.to raise_error(ActionController::InvalidAuthenticityToken)
   end
+
+  it "still signs the user out" do
+    login_as(create(:user))
+
+    delete destroy_user_session_path, params: { authenticity_token: "stale" }
+
+    expect(response).to redirect_to root_path
+
+    get account_path
+    expect(response).to redirect_to new_user_session_path
+  end
 end

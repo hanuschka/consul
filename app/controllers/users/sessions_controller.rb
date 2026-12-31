@@ -1,6 +1,8 @@
 class Users::SessionsController < Devise::SessionsController
   include AuthWindowLocation
 
+  skip_before_action :verify_authenticity_token, only: :destroy
+
   respond_to :js
 
   # Before Devise's own filters: those redirect a signed-in session to the start page, which a

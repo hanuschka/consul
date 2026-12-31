@@ -114,13 +114,22 @@ describe "Signing in through a login service", type: :request do
 
     before { allow(URI).to receive(:open).and_yield(StringIO.new(file_fixture("clippy.jpg").binread)) }
 
-    it "is skipped when it is hosted outside the allowed hosts" do
-      set_setting("feature.google_login", true)
+    {
+      google_oauth2: "https://lh3.googleusercontent.com/a/erika",
+      twitter: "https://pbs.twimg.com/profile_images/1/erika_normal.jpg",
+      wordpress_oauth2: "https://secure.gravatar.com/avatar/erika",
+      kobil: "https://login.example.org/erika.jpg"
+    }.each do |service, picture_url|
+      it "from #{service} is skipped and the sign-up goes on" do
+        set_setting("feature.#{services[service]}", true)
 
-      log_in_through(:google_oauth2, info: { image: "https://lh3.googleusercontent.com/a/erika" })
+        expect { log_in_through(service, info: { email_verified: true, image: picture_url }) }
+          .to change(User, :count).by(1)
 
-      expect(URI).not_to have_received(:open)
-      expect(account_of(:google_oauth2).image).to be_nil
+        expect(response).to redirect_to(finish_signup_path)
+        expect(URI).not_to have_received(:open)
+        expect(account_of(service).image).to be_nil
+      end
     end
 
     it "downloads from Facebook with the access token but stores its link without it" do

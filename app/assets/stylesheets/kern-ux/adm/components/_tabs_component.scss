@@ -17,6 +17,11 @@
   padding: 4px;
   top: -35px;
 
+  &:focus-visible {
+    outline: 2px solid var(--kern-color-action-default);
+    outline-offset: 2px;
+  }
+
   span {
     color: var(--kern-darkblue-750);
     display: flex;

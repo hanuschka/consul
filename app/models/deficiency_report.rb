@@ -298,7 +298,7 @@ class DeficiencyReport < ApplicationRecord
     watches.any? { |watch| watch.user_id == user.id }
   end
 
-  def responsible_officers
+  def responsible_officers(responsible = self.responsible)
     case responsible
     when DeficiencyReport::Officer
       [responsible]
@@ -309,7 +309,7 @@ class DeficiencyReport < ApplicationRecord
     end
   end
 
-  def email_officers_individually?
+  def email_officers_individually?(responsible = self.responsible)
     return true unless responsible.is_a?(DeficiencyReport::OfficerGroup)
 
     responsible.default_email.blank? ||

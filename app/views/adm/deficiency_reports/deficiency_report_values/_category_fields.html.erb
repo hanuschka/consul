@@ -1,0 +1,22 @@
+<div class="adm-list-form__fields" data-controller="adm--subcategory-cascade">
+  <%= render "adm/deficiency_reports/deficiency_report_values/select",
+        name: :deficiency_report_category_id,
+        label: t("adm.deficiency_reports.deficiency_reports.form_fields.labels.category"),
+        options: options_from_collection_for_select(DeficiencyReport::Category.all, :id, :name, deficiency_report.deficiency_report_category_id),
+        prompt: (t("adm.deficiency_reports.deficiency_report_values.edit.choose_category") if deficiency_report.deficiency_report_category_id.blank?),
+        autofocus: true, data: { action: "adm--subcategory-cascade#refresh" } %>
+
+  <% subcategories = DeficiencyReport::Subcategory.all.map { |subcategory|
+       [subcategory.name, subcategory.id, { "data-category-id": subcategory.deficiency_report_category_id }]
+     } %>
+  <% if subcategories.any? %>
+    <div data-adm--subcategory-cascade-target="wrapper">
+      <%= render "adm/deficiency_reports/deficiency_report_values/select",
+            name: :deficiency_report_subcategory_id,
+            label: t("adm.deficiency_reports.deficiency_reports.form_fields.labels.subcategory"),
+            options: options_for_select(subcategories, deficiency_report.deficiency_report_subcategory_id),
+            blank: t("adm.deficiency_reports.deficiency_reports.form_fields.placeholders.subcategory"),
+            data: { "adm--subcategory-cascade-target": "select" } %>
+    </div>
+  <% end %>
+</div>

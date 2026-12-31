@@ -1,0 +1,18 @@
+<%= turbo_frame_tag "adm_list_dialog" do %>
+  <%= form_with model: @deficiency_report, scope: :deficiency_report,
+        url: adm_deficiency_reports_deficiency_report_values_path(@deficiency_report, part: @part),
+        method: :patch, class: "adm-list-form" do %>
+    <h2 id="adm-list-dialog-title" class="kern-title kern-title--small mb-2"><%= t(".title.#{@part}") %></h2>
+    <p class="kern-body mb-4"><%= @deficiency_report.title %></p>
+
+    <% if @choice_missing %>
+      <%= kern_alert(title: t(".choice_missing"), style: :danger) %>
+    <% elsif @deficiency_report.errors.any? %>
+      <%= kern_alert(title: @deficiency_report.errors.full_messages.to_sentence, style: :danger) %>
+    <% end %>
+
+    <%= render "adm/deficiency_reports/deficiency_report_values/#{@part}_fields", deficiency_report: @deficiency_report %>
+
+    <%= render "adm/list_dialog/actions", submit_text: t("shared.submit"), submit_icon: "save" %>
+  <% end %>
+<% end %>

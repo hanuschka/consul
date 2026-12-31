@@ -48,8 +48,7 @@
   <% end %>
 <% end %>
 
-<% if Setting["deficiency_reports.intake_channel_required_for_on_behalf_of"].present? &&
-      DeficiencyReport::IntakeChannel.exists? %>
+<% if deficiency_report_intake_channel_selectable? %>
   <%= render Kern::FormFieldComponent.new(divider: false,
     label: t(".labels.intake_channel"), hint: t(".hints.intake_channel")) do %>
     <%= form.select :deficiency_report_intake_channel_id,

@@ -68,6 +68,7 @@ namespace :adm do
       resources :milestones, controller: "deficiency_report_milestones"
       resources :progress_bars, except: :show, controller: "deficiency_report_progress_bars"
       resource :map_location, controller: "/adm/map_locations", only: [:update]
+      resource :values, controller: "deficiency_report_values", only: %i[edit update]
       member do
         get :administer
         patch :update_administer

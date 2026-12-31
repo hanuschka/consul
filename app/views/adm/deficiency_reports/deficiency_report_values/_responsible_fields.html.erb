@@ -1,0 +1,6 @@
+<%= render "adm/deficiency_reports/deficiency_report_values/select",
+      name: :responsible, label: t("adm.deficiency_reports.deficiency_reports.administer.responsible"),
+      options: deficiency_report_responsible_options(deficiency_report), autofocus: true, explained: true %>
+<% unless Adm::DeficiencyReports::DeficiencyReportPolicy.new(current_user, DeficiencyReport.new).update? %>
+  <p class="kern-body kern-body--small mt-2 mb-0"><%= t("adm.deficiency_reports.deficiency_report_values.edit.handover_hint") %></p>
+<% end %>

@@ -9,7 +9,7 @@
   <% end %>
 
   <% if show_toolbar? %>
-    <div class="d-flex align-items-center gap-3 mb-3">
+    <div class="adm-list-toolbar d-flex align-items-center gap-3 mb-3">
       <% if column_selector? %>
         <div class="adm-column-selector">
           <button type="button" class="adm-column-selector__toggle" data-action="adm-column-selector#toggle">
@@ -40,7 +40,7 @@
         <%= toolbar_meta %>
       <% end %>
 
-      <div class="flex-grow-1"></div>
+      <div class="adm-list-toolbar__spacer"></div>
 
       <% toolbar_actions.each do |action| %>
         <%= action %>

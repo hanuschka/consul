@@ -3,7 +3,6 @@ en:
     projekts:
       budget_reviewers:
         assign: Assign reviewers
-        cancel: Cancel
         clear: Clear selection
         edit_link: Change reviewers and administrator
         filter: Filter by name

@@ -3,7 +3,6 @@ de:
     projekts:
       budget_reviewers:
         assign: Gutachter zuweisen
-        cancel: Abbrechen
         clear: Auswahl aufheben
         edit_link: Gutachter und Administrator ändern
         filter: Nach Namen filtern

@@ -38,10 +38,9 @@ export default class extends Controller {
   }
 
   currentCategoryId() {
-    const checked = this.element.querySelector(
-      "input[name='deficiency_report[deficiency_report_category_id]']:checked"
-    )
+    const name = "deficiency_report[deficiency_report_category_id]"
+    const chosen = this.element.querySelector(`input[name='${name}']:checked, select[name='${name}']`)
 
-    return checked ? checked.value : null
+    return chosen ? chosen.value : null
   }
 }

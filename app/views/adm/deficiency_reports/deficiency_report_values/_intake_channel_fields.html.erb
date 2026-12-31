@@ -1,0 +1,5 @@
+<%= render "adm/deficiency_reports/deficiency_report_values/select",
+      name: :deficiency_report_intake_channel_id,
+      label: t("adm.deficiency_reports.deficiency_reports.form_fields.labels.intake_channel"),
+      options: options_from_collection_for_select(DeficiencyReport::IntakeChannel.all, :id, :name, deficiency_report.deficiency_report_intake_channel_id),
+      blank: t("adm.deficiency_reports.deficiency_reports.form_fields.placeholders.intake_channel"), autofocus: true %>

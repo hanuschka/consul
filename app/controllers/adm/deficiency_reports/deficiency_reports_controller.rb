@@ -4,6 +4,7 @@ class Adm::DeficiencyReports::DeficiencyReportsController < Adm::DeficiencyRepor
   include ImageAttributes
   include DocumentAttributes
   include DeficiencyReportAiCategorization
+  include DeficiencyReportChanges
 
   helper_method :assignment_scope_filter?
 
@@ -147,12 +148,7 @@ class Adm::DeficiencyReports::DeficiencyReportsController < Adm::DeficiencyRepor
     @deficiency_report = DeficiencyReport.find(params[:id])
     authorize @deficiency_report, policy_class: Adm::DeficiencyReports::DeficiencyReportPolicy
 
-    update_responsible
-
-    if @deficiency_report.update(deficiency_report_params)
-      notify_new_officer(@deficiency_report)
-      notify_author_about_status_change(@deficiency_report)
-      update_status_change_date(@deficiency_report)
+    if save_changes
       redirect_to adm_deficiency_reports_deficiency_report_path(@deficiency_report), notice: t("adm.attribute.update.success")
     else
       @deficiency_report.build_image(user: current_user) unless @deficiency_report.image
@@ -180,13 +176,7 @@ class Adm::DeficiencyReports::DeficiencyReportsController < Adm::DeficiencyRepor
     @deficiency_report = DeficiencyReport.find(params[:id])
     authorize @deficiency_report, :update?, policy_class: Adm::DeficiencyReports::DeficiencyReportPolicy
 
-    update_responsible
-
-    if @deficiency_report.update(deficiency_report_params)
-      notify_new_officer(@deficiency_report)
-      notify_author_about_status_change(@deficiency_report)
-      update_status_change_date(@deficiency_report)
-
+    if save_changes
       policy = Adm::DeficiencyReports::DeficiencyReportPolicy.new(current_user, @deficiency_report)
       return redirect_after_handover(policy) unless policy.update?
 
@@ -465,46 +455,6 @@ class Adm::DeficiencyReports::DeficiencyReportsController < Adm::DeficiencyRepor
       DeficiencyReportMailer.notify_author_about_official_answer(dr).deliver_later
     end
 
-    def notify_new_officer(dr)
-      return if dr.responsible_id_before_last_save == dr.responsible_id && dr.responsible_type_before_last_save == dr.responsible_type
-
-      if dr.responsible.is_a?(DeficiencyReport::Officer)
-        DeficiencyReportMailer.notify_officer(dr, dr.responsible).deliver_later
-      elsif dr.responsible.is_a?(DeficiencyReport::OfficerGroup)
-        if dr.responsible.default_email.present?
-          DeficiencyReportMailer.notify_default_officer_group_email(dr).deliver_later
-        end
-
-        if dr.email_officers_individually?
-          dr.responsible.officers.each do |officer|
-            DeficiencyReportMailer.notify_officer(dr, officer).deliver_later
-          end
-        end
-      end
-
-      mailed_users = dr.email_officers_individually? ? dr.responsible_officers.filter_map(&:user) : []
-
-      notify_watchers_about_change(dr, except: mailed_users)
-    end
-
-    def notify_author_about_status_change(dr)
-      return if dr.deficiency_report_status_id_before_last_save == dr.deficiency_report_status_id
-
-      DeficiencyReportMailer.notify_author_about_status_change(dr).deliver_later
-      notify_watchers_about_change(dr)
-
-      if Setting["deficiency_reports.send_feedback_form_link"].present? &&
-          dr.deficiency_report_status_id.in?(DeficiencyReport::Status.where(archive_reports: true).pluck(:id))
-        DeficiencyReportMailer.send_feedback_form_link(dr).deliver_later(wait: 24.hours)
-      end
-    end
-
-    def update_status_change_date(dr)
-      return if dr.deficiency_report_status_id_before_last_save == dr.deficiency_report_status_id
-
-      dr.update_column(:status_changed_at, Time.zone.now)
-    end
-
     def redirect_after_handover(policy)
       path = if policy.show?
                adm_deficiency_reports_deficiency_report_path(@deficiency_report)
@@ -515,23 +465,8 @@ class Adm::DeficiencyReports::DeficiencyReportsController < Adm::DeficiencyRepor
       redirect_to path, notice: t("adm.attribute.update.success"), status: :see_other
     end
 
-    def update_responsible
-      responsible_param = params.dig(:deficiency_report, :responsible)
-      return if responsible_param.nil?
-
-      new_responsible = resolve_responsible(responsible_param)
-      current_responsible = @deficiency_report.responsible
-      @deficiency_report.responsible = new_responsible
-      @deficiency_report.assigned_at = Time.zone.now unless current_responsible == new_responsible
-    end
-
-    def resolve_responsible(value = params[:default_responsible])
-      return nil if value.blank?
-
-      type, id = value.split(":")
-      case type
-      when "OfficerGroup" then DeficiencyReport::OfficerGroup.find(id)
-      when "Officer" then DeficiencyReport::Officer.find(id)
-      end
+    def save_changes
+      save_deficiency_report_changes(@deficiency_report, deficiency_report_params,
+                                     responsible: params.dig(:deficiency_report, :responsible))
     end
 end

@@ -1,0 +1,18 @@
+<%# With explained the text below names what the chosen option leads to, see adm--option-hint. %>
+<% explained = local_assigns.fetch(:explained, false) %>
+<% input_id = "deficiency_report_value_#{name}" %>
+<%= tag.div class: "kern-form-input", data: { controller: ("adm--option-hint" if explained) } do %>
+  <%= label_tag input_id, label, class: "kern-label" %>
+  <div class="kern-form-input__select-wrapper">
+    <%= select_tag "deficiency_report[#{name}]", options,
+          id: input_id, class: "kern-form-input__select",
+          autofocus: local_assigns[:autofocus],
+          prompt: local_assigns[:prompt],
+          include_blank: local_assigns[:blank],
+          aria: { describedby: ("#{input_id}_hint" if explained) },
+          data: (explained ? { "adm--option-hint-target": "select", action: "adm--option-hint#refresh" } : local_assigns[:data]) %>
+  </div>
+  <% if explained %>
+    <p id="<%= input_id %>_hint" class="kern-body kern-body--small mt-2 mb-0" role="status" data-adm--option-hint-target="text"></p>
+  <% end %>
+<% end %>

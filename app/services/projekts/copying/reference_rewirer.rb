@@ -27,6 +27,7 @@ class Projekts::Copying::ReferenceRewirer < ApplicationService
     rewire_poll_questions
     rewire_poll_answers
     rewire_polls
+    rewire_livestream_questions
     rewire_navbar_items
     rewire_content_blocks
     rewire_page_content
@@ -88,6 +89,20 @@ class Projekts::Copying::ReferenceRewirer < ApplicationService
         next if copy_poll_id.blank?
 
         Poll.where(id: copy_poll_id).update_all(budget_id: copy_budget_id)
+      end
+    end
+
+    def rewire_livestream_questions
+      nodes = Array(bundle["phases"]).flat_map { |node| Array(node.dig("resources", "questions")) }
+
+      nodes.each do |node|
+        copy_livestream_id = mapped(ProjektLivestream, node.dig("references", "projekt_livestream_id"))
+        next if copy_livestream_id.blank?
+
+        copy_question_id = mapped(ProjektQuestion, node["source_id"])
+        next if copy_question_id.blank?
+
+        ProjektQuestion.where(id: copy_question_id).update_all(projekt_livestream_id: copy_livestream_id)
       end
     end
 

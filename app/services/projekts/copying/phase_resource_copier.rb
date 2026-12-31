@@ -39,6 +39,14 @@ class Projekts::Copying::PhaseResourceCopier < ApplicationService
       node: node["formular"], copy_phase: copy_phase,
       record_copier: record_copier
     )
+    Projekts::Copying::QuestionCopier.call(
+      nodes: node["questions"], copy_phase: copy_phase,
+      record_copier: record_copier
+    )
+    Projekts::Copying::LegislationCopier.call(
+      node: node["legislation_process"], copy_phase: copy_phase,
+      record_copier: record_copier
+    )
   end
 
   private

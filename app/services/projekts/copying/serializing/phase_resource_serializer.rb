@@ -23,6 +23,12 @@ class Projekts::Copying::Serializing::PhaseResourceSerializer < ApplicationServi
       ),
       "formular" => Projekts::Copying::Serializing::FormularSerializer.call(
         source_phase: source_phase
+      ),
+      "questions" => Projekts::Copying::Serializing::QuestionSerializer.call(
+        source_phase: source_phase
+      ),
+      "legislation_process" => Projekts::Copying::Serializing::LegislationSerializer.call(
+        source_phase: source_phase
       )
     }
   end

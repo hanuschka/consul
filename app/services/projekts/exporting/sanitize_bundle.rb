@@ -15,6 +15,7 @@
 class Projekts::Exporting::SanitizeBundle < ApplicationService
   MEDIA_KEYS = %w[attachments images documents admin_images].freeze
   LOCAL_KEYS = %w[local_references].freeze
+  MARKDOWN_COLUMNS = { "Legislation::DraftVersion" => %w[body] }.freeze
   HTML_MARKER = /<[a-z]|url\(/i
 
   # An integer column named `<something>_id` is a foreign key here, whether or
@@ -52,7 +53,7 @@ class Projekts::Exporting::SanitizeBundle < ApplicationService
         result[key] =
           case key
           when "attributes" then sanitize_attributes(value, model_name)
-          when "translations" then sanitize_translations(value)
+          when "translations" then sanitize_translations(value, model_name)
           else sanitize(value)
           end
       end
@@ -65,7 +66,7 @@ class Projekts::Exporting::SanitizeBundle < ApplicationService
 
       attributes
         .except(*dropped)
-        .transform_values { |value| rewrite_stored_files(value) }
+        .to_h { |name, value| [name, rewrite_column(model_name, name, value)] }
     end
 
     # Only the columns that really are references: the polymorphic type columns
@@ -107,14 +108,21 @@ class Projekts::Exporting::SanitizeBundle < ApplicationService
       nil
     end
 
-    def sanitize_translations(translations)
+    def sanitize_translations(translations, model_name)
       return sanitize(translations) if !translations.is_a?(Hash)
 
       translations.transform_values do |values|
         next values if !values.is_a?(Hash)
 
-        values.transform_values { |value| rewrite_stored_files(value) }
+        values.to_h { |name, value| [name, rewrite_column(model_name, name, value)] }
       end
+    end
+
+    def rewrite_column(model_name, name, value)
+      return rewrite_stored_files(value) if !value.is_a?(String)
+      return rewrite_stored_files(value) if MARKDOWN_COLUMNS.fetch(model_name, []).exclude?(name)
+
+      Projekts::Exporting::StoredMarkdownFileRewriter.call(value)
     end
 
     # Rewriting here means no address of this instance ever leaves it -- not in

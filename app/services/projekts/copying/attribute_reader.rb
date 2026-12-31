@@ -41,6 +41,10 @@ class Projekts::Copying::AttributeReader
     Formular,
     FormularField,
     FormularFollowUpLetter,
+    ProjektQuestion,
+    ProjektQuestionOption,
+    Legislation::Process,
+    Legislation::DraftVersion,
     *Projekts::Copying::PhaseResourceCopier::PLAIN_RESOURCE_MODELS
   ].freeze
 

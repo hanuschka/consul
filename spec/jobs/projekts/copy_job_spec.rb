@@ -12,6 +12,15 @@ describe Projekts::CopyJob do
     copy.reload
   end
 
+  def attach_image_and_document(record)
+    [Image.new(imageable: record), Document.new(documentable: record)].each do |attachable|
+      attachable.assign_attributes(title: "Plan", user: admin)
+      file, type = attachable.is_a?(Image) ? ["clippy.jpg", "image/jpeg"] : ["empty.pdf", "application/pdf"]
+      attachable.attachment.attach(io: file_fixture(file).open, filename: file, content_type: type)
+      attachable.save!
+    end
+  end
+
   def poll_of(phase)
     Poll.find_by!(projekt_phase_id: phase.id)
   end
@@ -201,22 +210,131 @@ describe Projekts::CopyJob do
       expect(Proposal.where(projekt_phase_id: phase.id).count).to eq 1
     end
 
-    it "leaves the questions of a question phase behind" do
+    it "copies the questions of a question phase in every language, without what participants added" do
       phase = create(:projekt_phase, projekt: source, type: "ProjektPhase::QuestionPhase")
-      ProjektQuestion.create!(projekt_phase: phase, title: "Was fehlt im Viertel?", author: admin)
+      question = ProjektQuestion.create!(projekt_phase: phase, title: "What is missing?", author: admin,
+                                         comments_enabled: false, show_answers_count: false)
+      Globalize.with_locale(:de) { question.update!(title: "Was fehlt im Viertel?") }
+      benches = question.question_options.create!(value: "Benches")
+      Globalize.with_locale(:de) { benches.update!(value: "Bänke") }
+      question.question_options.create!(value: "Trees")
+      ProjektQuestion.create!(projekt_phase: phase, title: "What works well?", author: admin)
+      ProjektQuestionAnswer.create!(question: question, question_option: benches, user: create(:user))
+      create(:comment, commentable: question)
 
       copy = copy_of(source)
 
-      expect(ProjektQuestion.where(projekt_phase_id: copy.projekt_phases.sole.id)).to be_empty
+      copied = ProjektQuestion.where(projekt_phase_id: copy.projekt_phases.sole.id).sorted
+      expect(copied.map(&:title)).to eq ["What is missing?", "What works well?"]
+      expect(copied.first).to have_attributes(comments_enabled: false, show_answers_count: false,
+                                              comments_count: 0, answers: [], comments: [])
+      expect(copied.first.question_options.map(&:value)).to eq %w[Benches Trees]
+      expect(copied.first.question_options.map(&:answers_count)).to eq [0, 0]
+      Globalize.with_locale(:de) do
+        expect(copied.first.title).to eq "Was fehlt im Viertel?"
+        expect(copied.first.question_options.first.value).to eq "Bänke"
+      end
     end
 
-    it "leaves the draft texts of a legislation phase behind" do
-      phase = ProjektPhase::LegislationPhase.create!(projekt: source).reload
-      phase.legislation_process.draft_versions.create!(title: "Satzung", body: "Paragraph 1", status: "published")
+    it "leaves the source question unchanged when the copied one is edited" do
+      phase = create(:projekt_phase, projekt: source, type: "ProjektPhase::QuestionPhase")
+      question = ProjektQuestion.create!(projekt_phase: phase, title: "What is missing?", author: admin)
+      option = question.question_options.create!(value: "Benches")
+
+      copied = ProjektQuestion.find_by!(projekt_phase_id: copy_of(source).projekt_phases.sole.id)
+      copied.update!(title: "Changed")
+      copied.question_options.sole.update!(value: "Changed")
+
+      expect(question.reload.title).to eq "What is missing?"
+      expect(option.reload.value).to eq "Benches"
+    end
+
+    it "copies the image and the document of a question" do
+      phase = create(:projekt_phase, projekt: source, type: "ProjektPhase::QuestionPhase")
+      question = ProjektQuestion.create!(projekt_phase: phase, title: "What is missing?", author: admin)
+      attach_image_and_document(question)
+
+      copied = ProjektQuestion.find_by!(projekt_phase_id: copy_of(source).projekt_phases.sole.id)
+
+      expect(Image.where(imageable: copied).map(&:title)).to eq ["Plan"]
+      expect(Document.where(documentable: copied).map(&:title)).to eq ["Plan"]
+      expect(Image.where(imageable: question).count).to eq 1
+    end
+
+    it "hangs the questions of a livestream under the copied livestream" do
+      allow_any_instance_of(ProjektLivestream).to receive(:fetch_video_details)
+      phase = create(:projekt_phase, projekt: source, type: "ProjektPhase::LivestreamPhase")
+      livestream = ProjektLivestream.create!(projekt_phase: phase, title: "Council meeting",
+                                             url: "https://www.youtube.com/watch?v=abc123")
+      question = ProjektQuestion.create!(projekt_phase: phase, projekt_livestream: livestream,
+                                         title: "Can you hear us?", author: admin)
 
       copy = copy_of(source)
 
-      expect(copy.projekt_phases.sole.legislation_process.draft_versions).to be_empty
+      copied_livestream = ProjektLivestream.find_by!(projekt_phase_id: copy.projekt_phases.sole.id)
+      expect(copied_livestream).not_to eq livestream
+      expect(copied_livestream.projekt_questions.map(&:title)).to eq ["Can you hear us?"]
+      expect(question.reload.projekt_livestream).to eq livestream
+    end
+
+    describe "the texts of a legislation phase" do
+      let(:phase) { ProjektPhase::LegislationPhase.create!(projekt: source).reload }
+      let(:process) { phase.legislation_process }
+      let!(:draft_version) do
+        process.draft_versions.create!(title: "Statute", changelog: "First version", body: "Paragraph 1",
+                                       status: "published", final_version: true)
+      end
+
+      it "copies them in every language with the settings of the process" do
+        process.update!(summary: "What it is about", allegations_phase_enabled: true,
+                        allegations_start_date: Date.new(2027, 1, 1),
+                        allegations_end_date: Date.new(2027, 2, 1))
+        Globalize.with_locale(:de) { draft_version.update!(title: "Satzung", body: "Absatz 1") }
+        process.draft_versions.create!(title: "Next statute", body: "Paragraph 2", status: "draft")
+
+        copy = copy_of(source)
+
+        copied = Legislation::Process.where(projekt_phase_id: copy.projekt_phases.sole.id).sole
+        expect(copied).to have_attributes(title: copy.name, summary: "What it is about",
+                                          allegations_phase_enabled: true,
+                                          allegations_end_date: Date.new(2027, 2, 1))
+        expect(copied.draft_versions.map(&:title)).to eq ["Statute", "Next statute"]
+        expect(copied.draft_versions.first).to have_attributes(
+          changelog: "First version", body: "Paragraph 1", status: "published", final_version: true
+        )
+        expect(copied.draft_versions.last.status).to eq "draft"
+        Globalize.with_locale(:de) do
+          expect(copied.draft_versions.first).to have_attributes(title: "Satzung", body: "Absatz 1")
+        end
+      end
+
+      it "leaves the annotations and their comments behind and the source unchanged" do
+        annotation = Legislation::Annotation.create!(
+          draft_version: draft_version, author: create(:user), text: "Unclear", quote: "Paragraph",
+          ranges: [{ "start" => "/p[1]", "startOffset" => 0, "end" => "/p[1]", "endOffset" => 9 }]
+        )
+        create(:comment, commentable: annotation)
+
+        copied = nil
+        expect { copied = copy_of(source).projekt_phases.sole.legislation_process.draft_versions.sole }
+          .not_to change { Comment.count }
+        copied.update!(body: "Changed")
+
+        expect(copied.annotations).to be_empty
+        expect(draft_version.reload.body).to eq "Paragraph 1"
+        expect(draft_version.annotations.count).to eq 1
+      end
+
+      it "copies the images and documents of the process and of its texts" do
+        [process, draft_version].each { |record| attach_image_and_document(record) }
+
+        copied = copy_of(source).projekt_phases.sole.legislation_process
+
+        [copied, copied.draft_versions.sole].each do |record|
+          expect(Image.where(imageable: record).map(&:title)).to eq ["Plan"]
+          expect(Document.where(documentable: record).map(&:title)).to eq ["Plan"]
+        end
+      end
     end
   end
 

@@ -44,6 +44,14 @@ describe Projekts::Exporting::SanitizeBundle do
     expect(result.dig("translations", "en", "description")).to eq "<p>Plain</p>"
   end
 
+  it "rewrites the Markdown body of a legislation text without touching the Markdown itself" do
+    body = "> Quote <a href=\"/a\">x</a>\n![Plan](/uploads/a.png)"
+    result = sanitize("model" => "Legislation::DraftVersion", "translations" => { "de" => { "body" => body }})
+
+    expect(result.dig("translations", "de", "body"))
+      .to eq "> Quote <a href=\"/a\">x</a>\n![Plan](https://placehold.co/1200x500)"
+  end
+
   it "leaves the attributes of an unknown model as they are" do
     result = sanitize("model" => "NoSuchModel", "attributes" => { "owner_id" => 5 })
 

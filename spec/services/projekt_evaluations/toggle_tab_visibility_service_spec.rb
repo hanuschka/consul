@@ -43,6 +43,29 @@ describe ProjektEvaluations::ToggleTabVisibilityService do
       expect(visibility.show_themes).to be(false)
     end
 
+    it "keeps the approved themes public when the AI tab is switched on" do
+      phase.create_projekt_phase_evaluation_visibility!(show_themes: true)
+
+      ProjektEvaluations::ToggleTabVisibilityService.call(projekt_phase: phase, tab: "ai", visible: "1")
+
+      expect(visibility.themes_choice).to eq "approved"
+      expect(visibility.show_key_findings).to be true
+    end
+
+    it "does not publish the automatic themes while there are approved ones", :evaluation_statements do
+      allow(Ai::Settings).to receive_messages(feature_enabled?: true, ai_available?: true)
+      Setting["ai.evaluation_statements"] = "active"
+      theme = phase.evaluation_themes.create!(title: "Schatten", approved_at: 1.minute.from_now)
+      read_proposal(phase, "Baum", theme: theme)
+
+      ProjektEvaluations::ToggleTabVisibilityService.call(projekt_phase: phase, tab: "ai", visible: "1")
+      expect(visibility.themes_choice).to eq "none"
+
+      visibility.update!(themes_choice: "automatic")
+      ProjektEvaluations::ToggleTabVisibilityService.call(projekt_phase: phase, tab: "ai", visible: "1")
+      expect(visibility.themes_choice).to eq "automatic"
+    end
+
     it "switches only the poll stats for the poll_stats tab" do
       described_class.call(projekt_phase: phase, tab: "poll_stats", visible: "1")
 

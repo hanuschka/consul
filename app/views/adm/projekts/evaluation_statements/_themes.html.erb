@@ -28,7 +28,8 @@
   <section class="kern-accordion__body">
     <%= form_with url: adm_projekts_phase_evaluation_themes_path(@projekt_phase), scope: :evaluation_theme,
                   class: "adm-statements-inline-form" do |f| %>
-      <%= f.text_field :title, label: t(".new_title"), maxlength: EvaluationTheme::TITLE_MAX, required: true %>
+      <%= f.text_field :title, label: t(".new_title"), maxlength: EvaluationTheme::TITLE_MAX, required: true,
+                             placeholder: t("adm.projekts.evaluation_themes.edit_theme.theme_title_placeholder") %>
       <%= kern_button(text: t(".create"), type: "submit") %>
     <% end %>
   </section>

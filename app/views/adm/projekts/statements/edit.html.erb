@@ -34,7 +34,8 @@
     <%= f.select :theme_id, @themes.map { [it.title, it.id] }, { include_blank: t(".no_theme") }, label: t(".theme") %>
     <%= f.select :kind, EvaluationStatement.kinds.keys.map { [t("adm.projekts.evaluation_statements.kinds.#{it}"), it] },
                  {}, label: t(".kind") %>
-    <%= f.text_field :label, label: t(".label"), maxlength: EvaluationStatement::LABEL_MAX, required: true %>
+    <%= f.text_field :label, label: t(".label"), maxlength: EvaluationStatement::LABEL_MAX, required: true,
+                             placeholder: t(".label_placeholder") %>
     <%= f.select :first_sentence, sentences, {}, label: t(".first_sentence") %>
     <%= f.select :last_sentence, sentences, {}, label: t(".last_sentence") %>
     <%= kern_button(text: t(".save"), type: "submit") %>

@@ -93,6 +93,8 @@ module Adm::Projekts::EvaluationHelper
     # Themes that were approved need no AI any more. Without their switch, saving
     # the page would turn them off.
     ai_sections &= [PdfServices::EvaluationPdfSelection::THEMES_SECTION] if !Ai::Settings.ai_available?
+    # The row of the themes offers both versions (see #evaluation_themes_choice?).
+    ai_sections -= ["topic_clustering"] if ai_sections.include?("themes")
 
     [
       {
@@ -108,6 +110,23 @@ module Adm::Projekts::EvaluationHelper
         sections: ai_sections
       }
     ]
+  end
+
+  # Whether visitors of the phase can get either version of the themes. A comment
+  # phase has no automatic ones, so its approved themes have a plain switch.
+  def evaluation_themes_choice?(projekt_phase)
+    available = ::PdfServices::EvaluationPdfSelection.available_sections(projekt_phase.type)
+
+    available.include?("topic_clustering") && ::EvaluationStatements.enabled_for?(projekt_phase)
+  end
+
+  # Whether visitors get the automatic themes although somebody approved others.
+  def automatic_themes_outdated?(projekt_phase)
+    data = projekt_phase.projekt_phase_evaluation&.data
+
+    return false unless data.present? && phase_has_automatic_themes?(data)
+
+    ::EvaluationStatements.approved_themes?(projekt_phase)
   end
 
   def evaluation_chart_colors(values, base_colors = nil)
@@ -255,11 +274,21 @@ module Adm::Projekts::EvaluationHelper
       .to_sentence(last_word_connector: t("support.array.two_words_connector"))
   end
 
-  # The evaluation of a comment phase does not show the groupings.
+  # The evaluation of a comment phase does not show the groupings, and approved
+  # themes take the place of the automatic ones.
   def shown_failed_groupings(notes, projekt_phase)
     return [] if projekt_phase.is_a?(ProjektPhase::CommentPhase)
 
-    Array(notes["failed"]) & %w[topic_clustering semantic_clustering]
+    failed = Array(notes["failed"]) & %w[topic_clustering semantic_clustering]
+    failed -= ["topic_clustering"] if ::EvaluationStatements.approved_themes?(projekt_phase)
+    failed
+  end
+
+  # Whether the analysis formed themes by itself that this type of phase shows.
+  def phase_has_automatic_themes?(phase)
+    available = ::PdfServices::EvaluationPdfSelection.available_sections(phase["phase_type"])
+
+    available.include?("topic_clustering") && evaluation_section_has_data?(phase, "topic_clustering")
   end
 
   def phase_has_ai_content?(phase)

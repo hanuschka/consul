@@ -202,7 +202,7 @@ text: "1 von 3 Beiträgen konnte nicht ausgewertet werden")
     it "is there only while the setting is on" do
       get evaluation_adm_projekts_phase_path(phase)
       expect(Capybara.string(response.body))
-        .to have_css("custom-tab-panel[for='ai'] a[href='#{path}']", text: "Aussagen ansehen")
+        .to have_css("custom-tab-panel[for='ai'] a[href='#{path}']", text: "Themen prüfen und freigeben")
 
       Setting["ai.evaluation_statements"] = ""
       get evaluation_adm_projekts_phase_path(phase)

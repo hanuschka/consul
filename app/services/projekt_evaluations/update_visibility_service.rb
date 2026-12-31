@@ -28,7 +28,15 @@ class ProjektEvaluations::UpdateVisibilityService < ApplicationService
     def phase_section_attrs(attrs)
       ProjektPhaseEvaluationVisibility::SECTION_COLUMNS.each_with_object({}) do |col, memo|
         memo[col] = boolean_value(attrs[col])
-      end
+      end.merge(themes_attrs(attrs))
+    end
+
+    # Where both versions of the themes are on offer, the page sends one choice.
+    def themes_attrs(attrs)
+      choice = attrs["themes_choice"]
+      return {} if choice.blank?
+
+      ProjektPhaseEvaluationVisibility::THEMES_CHOICES.to_h { |version, column| [column, version == choice] }
     end
 
     def boolean_value(value)

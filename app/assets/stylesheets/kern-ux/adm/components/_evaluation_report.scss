@@ -1281,6 +1281,76 @@ $er-max-tabs: 8;
   min-width: 0;
 }
 
+.phase-themes-note {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--kern-color-layout-text-muted, #4d5663);
+}
+
+.phase-themes-review {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--kern-color-layout-border, #d5d9e0);
+  border-radius: 8px;
+
+  .adm-statements-bar__figures {
+    flex: 1 1 20rem;
+    font-weight: 400;
+  }
+}
+
+.evaluation-visibility-row--choice {
+  align-items: flex-start;
+}
+
+.evaluation-visibility-choice {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+}
+
+.evaluation-visibility-choice__legend {
+  padding: 0;
+  font-weight: 600;
+  color: var(--kern-color-layout-text-default);
+}
+
+// The text stands in one column with the text of the switches.
+.evaluation-visibility-choice .evaluation-visibility-choice__option {
+  display: grid;
+  grid-template-columns: 41px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.75rem;
+  margin-top: 0.5rem;
+
+  .kern-label {
+    margin: 0;
+    padding: 0;
+  }
+}
+
+.evaluation-visibility-choice__hint {
+  grid-column: 2;
+  font-size: 0.875rem;
+  color: var(--kern-color-layout-text-muted);
+}
+
+.evaluation-visibility-choice__state {
+  display: none;
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--kern-color-feedback-warning, #a35200);
+  background: var(--kern-color-feedback-warning-background, #fff5e6);
+  font-size: 0.875rem;
+}
+
+.evaluation-visibility-choice:has([value="automatic"]:checked) .evaluation-visibility-choice__state.-automatic,
+.evaluation-visibility-choice:has([value="approved"]:checked) .evaluation-visibility-choice__state.-approved {
+  display: block;
+}
+
 .evaluation-visibility-row__status {
   display: inline-flex;
   align-items: center;

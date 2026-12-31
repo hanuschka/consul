@@ -4,8 +4,8 @@
 <% turbo_exempts_page_from_cache %>
 
 <%= render Adm::HeaderComponent.new(title: t(".title"), breadcrumbs: @breadcrumbs) do |header| %>
-  <% header.with_hint do %>
-    <p class="adm-hint__text"><%= t(".intro") %></p>
+  <% header.with_hint(open: !@first_run_finished) do %>
+    <%= render "guide" %>
   <% end %>
 <% end %>
 
@@ -25,6 +25,10 @@
       <span class="material-symbols-outlined adm-spinner adm-spinner--lg" aria-hidden="true">progress_activity</span>
     </div>
   </div>
+
+  <% if processing || @overview.total.positive? %>
+    <%= render "steps" %>
+  <% end %>
 
   <% unless processing %>
     <div data-adm--phase-regenerate-target="content">

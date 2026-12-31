@@ -9,6 +9,51 @@
   margin-bottom: var(--kern-metric-space-large, 24px);
 }
 
+// The way from the contributions to the projekt page.
+.adm-statements-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kern-metric-space-small, 8px) var(--kern-metric-space-large, 24px);
+  margin: 0 0 var(--kern-metric-space-large, 24px);
+  padding: 0;
+  list-style: none;
+}
+
+.adm-statements-steps__step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--kern-color-layout-text-muted);
+
+  &.-current {
+    font-weight: 600;
+    color: var(--kern-color-layout-text-default);
+  }
+}
+
+.adm-statements-steps__marker {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid currentcolor;
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  .material-symbols-outlined {
+    font-size: 18px;
+  }
+
+  .-current > & {
+    border-color: var(--kern-color-action-default);
+    background: var(--kern-color-action-default);
+    color: var(--kern-color-action-on-default, #fff);
+  }
+}
+
 .adm-statements-bar__figures {
   margin: 0;
   font-weight: 600;
@@ -22,6 +67,8 @@
 }
 
 .adm-statement-entry .adm-content-card__header {
+  flex-wrap: wrap;
+
   .kern-link {
     font: inherit;
   }

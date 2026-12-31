@@ -47,6 +47,16 @@ describe "Report profiles in the deficiency report administration", type: :reque
       expect(response.body).to include(officer.user.email)
     end
 
+    it "shows an example in the free text fields" do
+      get new_adm_deficiency_reports_report_profile_path
+
+      form = Capybara.string(response.body)
+      fields = %w[instructions recipient_emails_text].map { form.find("textarea[name$='[#{it}]']") }
+      expect(fields.map { it[:placeholder] })
+        .to eq [I18n.t("adm.deficiency_reports.report_profiles.form.instructions_placeholder"),
+                I18n.t("adm.deficiency_reports.report_profiles.form.recipient_emails_placeholder")]
+    end
+
     it "creates a profile" do
       expect { post adm_deficiency_reports_report_profiles_path, params: valid_params }
         .to change(DeficiencyReport::ReportProfile, :count).by(1)

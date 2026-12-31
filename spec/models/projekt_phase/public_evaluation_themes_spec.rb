@@ -81,4 +81,36 @@ describe ProjektPhase, :evaluation_statements do
     theme.withdraw_approval!
     expect(Whatsapp::PublishedResultsQuery.public_section_for(phase.reload)).to be_nil
   end
+
+  describe "#shown_themes_section" do
+    let(:visibility) { phase.projekt_phase_evaluation_visibility }
+
+    def section
+      phase.reload.shown_themes_section
+    end
+
+    it "is the version that was chosen for visitors" do
+      expect(section).to eq "themes"
+
+      visibility.update!(themes_choice: "automatic")
+      expect(section).to eq "topic_clustering"
+    end
+
+    it "is the version that counts while visitors see none" do
+      visibility.update!(themes_choice: "none")
+      expect(section).to eq "themes"
+
+      theme.withdraw_approval!
+      expect(section).to eq "topic_clustering"
+    end
+
+    it "is the automatic one without anything approved or without the function" do
+      theme.withdraw_approval!
+      expect(section).to eq "topic_clustering"
+
+      theme.update!(approved_at: 1.minute.from_now)
+      Setting["ai.evaluation_statements"] = ""
+      expect(section).to eq "topic_clustering"
+    end
+  end
 end

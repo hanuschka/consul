@@ -8,6 +8,9 @@ module Adm::Projekts::EvaluationStatementsHelper
 
   EVALUATION_STATEMENT_STATE_STYLES = { failed: :danger, edited: :warning, unread: :info }.freeze
 
+  # From the contributions to the projekt page, in this order.
+  EVALUATION_STATEMENTS_STEPS = %w[find check approve show].freeze
+
   # Characters shown before and after a passage.
   EVALUATION_STATEMENT_CONTEXT = 120
 
@@ -76,6 +79,29 @@ module Adm::Projekts::EvaluationStatementsHelper
   # Whether visitors see what is approved in the phase.
   def evaluation_themes_shown?(projekt_phase)
     projekt_phase.projekt_phase_evaluation_visibility&.show_themes || false
+  end
+
+  # What visitors see where the themes stand on the projekt page.
+  def evaluation_themes_public_state(projekt_phase)
+    return "shown" if evaluation_themes_shown?(projekt_phase)
+
+    choice = projekt_phase.projekt_phase_evaluation_visibility&.themes_choice
+    data = projekt_phase.projekt_phase_evaluation&.data
+
+    choice == "automatic" && data.present? && phase_has_automatic_themes?(data) ? "automatic" : "hidden"
+  end
+
+  # What is behind somebody. No overview means that a run is going on, so the
+  # themes are about to change and everything starts with it again.
+  def evaluation_statements_done_steps(projekt_phase, overview, finished:)
+    return [] unless overview && finished
+
+    approved = overview.approved_themes.any?
+    drafts = overview.themes.any? { !it.theme.approved? && it.statements_count.positive? }
+
+    EVALUATION_STATEMENTS_STEPS.zip([
+      true, approved, approved && !drafts, approved && evaluation_themes_shown?(projekt_phase)
+    ]).filter_map { |step, done| step if done }
   end
 
   # Whether visitors read the passage of the statement right now.

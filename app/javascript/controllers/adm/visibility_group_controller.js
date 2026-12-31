@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 const SUBGROUP_SELECTOR = ".evaluation-visibility-subgroup"
 const CHECKBOX_SELECTOR = "[data-adm--visibility-group-target='checkbox']"
+const NO_CHOICE_SELECTOR = "[data-adm--visibility-group-target='choice'][value='none']"
 
 export default class extends Controller {
   static targets = ["checkbox", "bulk", "groupBulk"]
@@ -22,13 +23,30 @@ export default class extends Controller {
 
   toggleAll(event) {
     event.preventDefault()
-    this.setChecked(this.checkboxTargets, !this.allChecked(this.checkboxTargets))
+    this.switchAll(this.element, this.checkboxTargets)
   }
 
   toggleGroup(event) {
     event.preventDefault()
-    const checkboxes = this.groupCheckboxes(event.currentTarget)
-    this.setChecked(checkboxes, !this.allChecked(checkboxes))
+    this.switchAll(event.currentTarget.closest(SUBGROUP_SELECTOR), this.groupCheckboxes(event.currentTarget))
+  }
+
+  switchAll(container, checkboxes) {
+    const turnAllOn = !this.allChecked(checkboxes)
+
+    this.setChecked(checkboxes, turnAllOn)
+    if (!turnAllOn) this.clearChoices(container)
+  }
+
+  // Which version visitors see is chosen by hand, but switching everything off
+  // leaves nothing of it public.
+  clearChoices(container) {
+    container?.querySelectorAll(NO_CHOICE_SELECTOR).forEach((radio) => {
+      if (radio.checked) return
+
+      radio.checked = true
+      radio.dispatchEvent(new Event("change", { bubbles: true }))
+    })
   }
 
   setChecked(checkboxes, turnAllOn) {

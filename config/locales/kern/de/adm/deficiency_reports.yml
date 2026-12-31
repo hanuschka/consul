@@ -572,6 +572,7 @@ de:
           officer_groups_hint: Nur Anliegen berücksichtigen, die diesen Gruppen zugewiesen sind. Ohne Auswahl werden alle Anliegen berücksichtigt.
           instructions_label: Hinweise für die Zusammenfassung
           instructions_hint: Optional. Schwerpunkt, Tonalität oder Länge, z. B. „Straßenbeleuchtung nicht berücksichtigen".
+          instructions_placeholder: z. B. Bitte kurz fassen und auf Spielplätze eingehen.
           frequency_label: Häufigkeit
           frequency_hint: Jeder Bericht umfasst den Zeitraum seit dem vorherigen Bericht.
           frequencies:
@@ -587,6 +588,7 @@ de:
           no_eligible_recipients: Es gibt noch keine Personen mit Zugang zum Mängelmelder.
           recipient_emails_label: Weitere E-Mail-Adressen
           recipient_emails_hint: Für Personen ohne Zugang. Eine Adresse pro Zeile. Sie erhalten den Bericht nur als PDF-Anhang.
+          recipient_emails_placeholder: name@beispiel.de
           submit: Speichern
       officer_groups:
         index:

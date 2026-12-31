@@ -2,6 +2,7 @@ class AiStats::CategoriesClusteringComponent < ApplicationComponent
   TOPIC_COLORS = %w[#D4A017 #4A7C2F #2E6B8A #7B4B94 #C75B39 #3D7A6B #8B5A2B #5C6BC0].freeze
 
   renders_one :header_actions
+  renders_one :note
   renders_one :bottom_content
 
   def initialize(clustering_data:, title_key:, projekt_phase_id:)

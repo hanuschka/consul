@@ -40,7 +40,7 @@ describe "Notices about the AI analysis", type: :request do
     expect(html).not_to have_css(".kern-alert--warning")
     expect(html).to have_css(".ai-clustering--item-header", text: "Nicht zugeordnet")
     expect(html).to have_css(".ai-clustering--resource-title", text: "Zebrastreifen")
-    expect(html.find(".ai-clustering--description").text.squish).to end_with("in 1 Themengruppen")
+    expect(html.find(".ai-clustering--description").text.squish).to end_with("in 1 Themen")
   end
 
   it "says that the last analysis failed" do
@@ -54,7 +54,7 @@ describe "Notices about the AI analysis", type: :request do
     let(:notes) { { "failed" => ["topic_clustering"] } }
 
     it "names it" do
-      expect(page).to have_css(".kern-alert--warning", text: "Nicht aktualisiert: Themengruppen.")
+      expect(page).to have_css(".kern-alert--warning", text: "Nicht aktualisiert: Themen.")
     end
   end
 

@@ -25,6 +25,10 @@ class PdfServices::EvaluationPdfSelection
   # not among the available sections: the switch of a whole tab leaves them off.
   THEMES_SECTION = "themes".freeze
 
+  # The version of the themes the analysis forms by itself. A report shows it
+  # only as long as no theme is approved.
+  AUTOMATIC_THEMES_SECTION = "topic_clustering".freeze
+
   ALL_SECTIONS = [*PHASE_SECTIONS.values.flatten, *MITMACHBOX_AI_SECTIONS, THEMES_SECTION].uniq.freeze
 
   attr_reader :phase_ids, :sections_by_phase, :include_report
@@ -108,7 +112,12 @@ class PdfServices::EvaluationPdfSelection
 
     return available_keys if visibility.nil?
 
-    available_keys & visibility.visible_sections
+    visible = visibility.visible_sections
+    themes = [THEMES_SECTION, AUTOMATIC_THEMES_SECTION]
+    # A report has one section for the themes, whichever version visitors see.
+    visible |= themes if visible.intersect?(themes)
+
+    available_keys & visible
   end
 
   def self.from_params(evaluation, raw_params)
@@ -120,9 +129,10 @@ class PdfServices::EvaluationPdfSelection
     phase_ids = Array(params_hash[:phase_ids]).map(&:to_i)
     raw_sections = params_hash[:sections] || {}
 
+    records = ProjektPhase.where(id: raw_sections.keys).index_by(&:id)
     sections_by_phase = raw_sections.each_with_object({}) do |(phase_id_key, section_list), hash|
       phase_id = phase_id_key.to_i
-      hash[phase_id] = Array(section_list).map(&:to_s) & ALL_SECTIONS
+      hash[phase_id] = with_current_themes(Array(section_list).map(&:to_s) & ALL_SECTIONS, records[phase_id])
     end
 
     include_report = ActiveModel::Type::Boolean.new.cast(params_hash[:include_report])
@@ -166,7 +176,7 @@ class PdfServices::EvaluationPdfSelection
     sections = available_sections(phase_type, phase: phase)
     return sections unless phase && ::EvaluationStatements.approved_themes?(phase)
 
-    with_themes(sections)
+    with_themes(sections) - [AUTOMATIC_THEMES_SECTION]
   end
   private_class_method :sections_with_themes
 
@@ -174,6 +184,16 @@ class PdfServices::EvaluationPdfSelection
     sections.dup.insert(sections.index("key_findings") + 1, THEMES_SECTION)
   end
   private_class_method :with_themes
+
+  # A theme may have been approved, or lost its approval, since the form was opened.
+  def self.with_current_themes(sections, phase)
+    themes = [THEMES_SECTION, AUTOMATIC_THEMES_SECTION]
+    return sections unless phase && sections.intersect?(themes)
+
+    approved = ::EvaluationStatements.approved_themes?(phase)
+    (sections - themes) << (approved ? THEMES_SECTION : AUTOMATIC_THEMES_SECTION)
+  end
+  private_class_method :with_current_themes
 
   def initialize(phase_ids:, sections_by_phase:, include_report: true)
     @phase_ids = phase_ids

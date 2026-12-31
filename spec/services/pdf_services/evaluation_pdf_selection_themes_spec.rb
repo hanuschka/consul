@@ -63,7 +63,39 @@ describe PdfServices::EvaluationPdfSelection, :evaluation_statements do
     expect(chosen.call).to be_include_section(phase.id, "themes")
   end
 
+  it "offers one version of the themes: the automatic ones only until a theme is approved" do
+    expect(offered).to include("topic_clustering")
+
+    theme.approve!(create(:user))
+    expect(offered).to include("themes")
+    expect(offered).not_to include("topic_clustering")
+    expect(selection.all(evaluation)).not_to be_include_section(phase.id, "topic_clustering")
+
+    theme.withdraw_approval!
+    expect(offered).to include("topic_clustering")
+    expect(offered).not_to include("themes")
+  end
+
+  it "keeps the section preselected when visitors see the other version" do
+    theme.approve!(create(:user))
+    phase.create_projekt_phase_evaluation_visibility!(show_topic_clustering: true)
+
+    expect(selection.defaults_for(evaluation: evaluation, phase_id: phase.id))
+      .to be_include_section(phase.id, "themes")
+  end
+
+  it "takes the version that counts now from a form that was opened before" do
+    params = ->(section) { { phase_ids: [phase.id], sections: { phase.id.to_s => [section, "tone"] }} }
+    chosen = selection.from_params(evaluation, params.call("themes"))
+    expect(chosen.sections_by_phase[phase.id]).to contain_exactly("topic_clustering", "tone")
+
+    theme.approve!(create(:user))
+    chosen = selection.from_params(evaluation, params.call("topic_clustering"))
+    expect(chosen.sections_by_phase[phase.id]).to contain_exactly("themes", "tone")
+  end
+
   it "accepts them from the form" do
+    theme.approve!(create(:user))
     chosen = selection.from_params(evaluation, phase_ids: [phase.id],
                                                sections: { phase.id.to_s => ["themes"] })
 

@@ -27,6 +27,7 @@
 
   <%= render Kern::FormFieldComponent.new(hint: t(".instructions_hint")) do %>
     <%= f.text_area :instructions, label: t(".instructions_label"), rows: 4,
+                    placeholder: t(".instructions_placeholder"),
                     maxlength: DeficiencyReport::ReportProfile::INSTRUCTIONS_MAX_LENGTH %>
   <% end %>
 
@@ -69,7 +70,8 @@
   <% end %>
 
   <%= render Kern::FormFieldComponent.new(hint: t(".recipient_emails_hint")) do %>
-    <%= f.text_area :recipient_emails_text, label: t(".recipient_emails_label"), rows: 4 %>
+    <%= f.text_area :recipient_emails_text, label: t(".recipient_emails_label"), rows: 4,
+                    placeholder: t(".recipient_emails_placeholder") %>
   <% end %>
 
   <%= form_submit_button(text: f.object.new_record? ? t("shared.create") : t(".submit")) %>

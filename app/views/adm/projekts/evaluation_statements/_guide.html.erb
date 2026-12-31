@@ -1,0 +1,14 @@
+<%# What the page is for and how to go about it, for somebody who sees it for the first time. %>
+<p class="adm-hint__text adm-hint__text--readable"><%= t(".intro") %></p>
+<p class="adm-hint__text adm-hint__text--readable">
+  <strong><%= t(".statement_title") %></strong> <%= t(".statement_text") %>
+</p>
+<p class="adm-hint__text"><strong><%= t(".steps_title") %></strong></p>
+<ol class="adm-hint__steps">
+  <% Adm::Projekts::EvaluationStatementsHelper::EVALUATION_STATEMENTS_STEPS.each do |step| %>
+    <li><strong><%= t("adm.projekts.evaluation_statements.steps.#{step}") %>:</strong> <%= t(".steps.#{step}") %></li>
+  <% end %>
+</ol>
+<p class="adm-hint__text adm-hint__text--readable">
+  <strong><%= t(".new_title") %></strong> <%= t(".new_text") %>
+</p>

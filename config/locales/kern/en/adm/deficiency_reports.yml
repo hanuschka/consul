@@ -572,6 +572,7 @@ en:
           officer_groups_hint: Only include reports assigned to these groups. Leave empty to include all.
           instructions_label: Instructions for the summary
           instructions_hint: Optional. Focus, tone or length, e.g. "Ignore anything about street lights".
+          instructions_placeholder: e.g. Please keep it short and cover playgrounds.
           frequency_label: Frequency
           frequency_hint: Each report covers the time since the previous one.
           frequencies:
@@ -587,6 +588,7 @@ en:
           no_eligible_recipients: Nobody has access to deficiency reports yet.
           recipient_emails_label: Other e-mail addresses
           recipient_emails_hint: For people without access. One address per line. They receive the report as a PDF attachment only.
+          recipient_emails_placeholder: name@example.com
           submit: Save
       officer_groups:
         index:

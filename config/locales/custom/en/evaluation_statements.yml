@@ -68,15 +68,33 @@ en:
           others: Other
           none: No theme
           dismiss: Discard
-        link:
-          text: Which statements do the contributions contain, and which themes do they belong to?
-          button: View statements
+        section:
+          button: Check and approve themes
+          automatic_note: Formed automatically, not checked
+          automatic_text: For checking, the AI forms the themes anew. They can therefore differ from these.
+          none_text: The AI finds the statements in the contributions and sorts them by theme. You check the themes and approve them.
+          approved_text: Only approved themes are shown here. You can check and approve more at any time.
+        steps:
+          find: Find statements
+          check: Check themes
+          approve: Approve
+          show: Show on the project page
+          label: Steps to the project page
+          done: done
+        guide:
+          intro: Here you see what matters to people in their contributions, and decide what of it goes into the report and onto the project page.
+          statement_title: What is a statement?
+          statement_text: A passage in a contribution where somebody names a problem, a solution, a concern or a piece of information. A contribution can contain several statements. Statements that belong together form a theme.
+          steps_title: "How to proceed:"
+          steps:
+            find: The AI reads all contributions, marks the statements and sorts them by theme. This takes a few minutes.
+            check: The AI may miss something or classify it wrongly. Open every theme and read its statements. You can rename, merge or delete themes, and move or discard statements.
+            approve: Approved themes replace the automatically formed ones in the evaluation and in the PDF report. The “Key findings” use them too as soon as you generate the AI analysis again.
+            show: Visitors only see the themes once you show them under “Visibility”. The passages from the contributions and your published answers then appear there as well.
+          new_title: Are new contributions coming in?
+          new_text: “Refresh” only reads the new and changed contributions, your corrections stay. “Evaluate everything again” starts from scratch and discards corrections, approvals and answers.
         show:
-          title: Statements
-          intro: >
-            An AI marks the single statements in every contribution and groups
-            them into themes. It may miss something or classify it wrongly.
-            Please check and correct the themes before you approve them.
+          title: Themes and statements
           restart_confirm:
             one: Evaluate the contribution again? The current statements and themes will be replaced.
             other: "Evaluate all %{count} contributions again? The current statements and themes will be replaced."
@@ -199,12 +217,14 @@ en:
           empty_text: Move statements here from other themes or from “Unassigned”.
         public_state:
           shown: Approved themes appear on the project page at once, with the passages from the contributions.
+          automatic: Visitors keep seeing the automatically formed themes. They only see approved themes once you choose the checked ones under “Visibility”.
           hidden: The themes are hidden on the project page. Only you can see approved themes.
           change: Change visibility
         response:
           label: Answer of the administration
           hint: What happens with these statements? Saving does not publish the answer.
           hint_published: The answer is published. Changes are public as soon as you save them.
+          placeholder: e.g. By summer we will check at which three places a zebra crossing is possible.
           save: Save answer
           publish: Publish answer
           publish_confirm: Publish the saved answer? Changes you have not saved yet will be lost.
@@ -223,8 +243,10 @@ en:
           public_at_once: This theme is visible on the project page. Changes to the title and the summary are public as soon as you save them.
           title: Edit, merge or delete
           theme_title: Title
+          theme_title_placeholder: e.g. Safe routes to school
           summary: Summary
           summary_hint: Once saved, “Refresh” no longer changes the title and the summary.
+          summary_placeholder: e.g. Many people want zebra crossings and a 30 km/h limit outside the schools. Some fear more traffic in the side streets.
           save: Save
           merge_label: Merge with another theme
           merge_prompt: Choose a theme
@@ -262,6 +284,7 @@ en:
           no_theme: No theme
           kind: Kind
           label: Short summary
+          label_placeholder: e.g. No zebra crossing outside the primary school
           first_sentence: First sentence of the passage
           last_sentence: Last sentence of the passage
           save: Save

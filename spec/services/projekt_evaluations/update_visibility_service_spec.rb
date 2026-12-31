@@ -19,4 +19,17 @@ describe ProjektEvaluations::UpdateVisibilityService do
     expect(comment_visibility.visible_sections).to eq []
     expect(comment_visibility.show_poll_stats).to be true
   end
+
+  it "takes the version of the themes as one choice" do
+    choose = lambda do |choice|
+      phase_params = { proposal_phase.id.to_s => { "themes_choice" => choice }}
+      ProjektEvaluations::UpdateVisibilityService.call(projekt: projekt, phase_params: phase_params)
+      proposal_phase.reload.projekt_phase_evaluation_visibility.themes_choice
+    end
+
+    expect(choose.call("automatic")).to eq "automatic"
+    expect(choose.call("approved")).to eq "approved"
+    expect(choose.call("none")).to eq "none"
+    expect(choose.call("anything")).to eq "none"
+  end
 end

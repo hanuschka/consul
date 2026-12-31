@@ -8,8 +8,10 @@
     <% end %>
     <%= form_with model: @theme, url: adm_projekts_phase_evaluation_theme_path(@projekt_phase, @theme),
                   class: "adm-theme-form" do |f| %>
-      <%= f.text_field :title, label: t(".theme_title"), maxlength: EvaluationTheme::TITLE_MAX, required: true %>
-      <%= f.text_area :summary, label: t(".summary"), hint: t(".summary_hint"), rows: 4 %>
+      <%= f.text_field :title, label: t(".theme_title"), maxlength: EvaluationTheme::TITLE_MAX, required: true,
+                               placeholder: t(".theme_title_placeholder") %>
+      <%= f.text_area :summary, label: t(".summary"), hint: t(".summary_hint"), rows: 4,
+                               placeholder: t(".summary_placeholder") %>
       <%= kern_button(text: t(".save"), type: "submit") %>
     <% end %>
 

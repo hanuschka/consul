@@ -11,6 +11,7 @@ class Adm::Projekts::EvaluationStatementsController < Adm::Projekts::BaseControl
 
   def show
     @run_status = ::EvaluationStatements::Run.status(@projekt_phase)
+    @first_run_finished = @run_status == "completed" || @projekt_phase.evaluation_themes.exists?
     load_view unless @run_status == "processing"
 
     @breadcrumbs = statement_breadcrumbs

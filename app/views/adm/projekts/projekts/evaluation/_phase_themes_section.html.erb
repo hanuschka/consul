@@ -1,0 +1,62 @@
+<%# The section "Themen" of a phase. It shows one version: the themes somebody approved or, as long as there are none, the ones the analysis formed by itself.
+    Locals: phase, accent, accent_light, tabbed, show_section, section_klass, section_toggle, only_tab (set on the projekt page),
+    optional clustering_downloads, visibility_toggle, pdf_mode, admin_tools. %>
+<%
+  downloads = local_assigns.fetch(:clustering_downloads, false)
+  toggle = local_assigns.fetch(:visibility_toggle, false)
+  projekt_phase = ProjektPhase.find_by(id: phase["phase_id"])
+  enabled = projekt_phase.present? && EvaluationStatements.enabled_for?(projekt_phase)
+
+  approved = enabled && show_section.call("themes") && EvaluationStatements.approved_themes?(projekt_phase)
+  automatic = !approved && show_section.call("topic_clustering") && phase_has_automatic_themes?(phase)
+  review = enabled && local_assigns.fetch(:admin_tools, false)
+%>
+
+<% if approved || automatic || review %>
+  <% if tabbed %><custom-tab-panel for="<%= evaluation_section_tabs("themes") %>"><% end %>
+  <% if automatic %>
+    <section
+      class="<%= section_klass.call("topic_clustering") %>"
+      data-pdf-chunk="phase:<%= phase["phase_id"] %>:topic_clustering"
+      data-phase-id="<%= phase["phase_id"] %>"
+      data-section="topic_clustering"
+      style="--cluster-accent:<%= accent %>;--cluster-accent-light:<%= accent_light %>"
+    >
+      <div data-controller="shared--collapse">
+        <%= render AiStats::CategoriesClusteringComponent.new(
+          clustering_data: phase["ai_stats"]["topic_clustering"],
+          title_key: "custom.ai_stats.topic_clustering",
+          projekt_phase_id: phase["phase_id"]
+        ) do |component| %>
+          <% if downloads || toggle %>
+            <% component.with_header_actions do %>
+              <% if downloads %>
+                <%= render "adm/projekts/projekts/evaluation/clustering_downloads",
+                  phase_id: phase["phase_id"],
+                  clustering_type: "topic" %>
+              <% end %>
+
+              <%= section_toggle.call("topic_clustering") %>
+            <% end %>
+          <% end %>
+
+          <% if only_tab.blank? %>
+            <% component.with_note do %>
+              <p class="phase-themes-note">
+                <i class="fas fa-magic" aria-hidden="true"></i>
+                <%= t("adm.projekts.evaluation_statements.section.automatic_note") %>
+              </p>
+              <% if review %>
+                <%= render "adm/projekts/projekts/evaluation/phase_themes_review", projekt_phase: projekt_phase, state: "automatic" %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+  <% else %>
+    <%= render "adm/projekts/projekts/evaluation/phase_themes",
+      projekt_phase: projekt_phase, approved: approved, review: review, accent: accent, accent_light: accent_light %>
+  <% end %>
+  <% if tabbed %></custom-tab-panel><% end %>
+<% end %>

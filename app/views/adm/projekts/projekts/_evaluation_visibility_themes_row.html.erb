@@ -1,0 +1,49 @@
+<%# Which version of the themes visitors see: one choice instead of two switches. Locals: phase, visibility. %>
+<%
+  scope = "adm.projekts.projekts.evaluation_visibility.themes_choice"
+  field_name = "projekt_phase_evaluation_visibilities[#{phase.id}][themes_choice]"
+  field_id = "projekt_phase_evaluation_visibilities_#{phase.id}_themes_choice"
+  approved = EvaluationStatements.approved_themes?(phase)
+%>
+<div class="evaluation-visibility-row evaluation-visibility-row--choice">
+  <fieldset class="evaluation-visibility-choice">
+    <legend class="evaluation-visibility-choice__legend"><%= evaluation_section_label("themes", phase.type) %></legend>
+
+    <% ["none", *ProjektPhaseEvaluationVisibility::THEMES_CHOICES.keys].each do |choice| %>
+      <% hint = t("#{scope}.hints.#{choice}", default: "") %>
+      <div class="kern-form-check evaluation-visibility-choice__option">
+        <%= radio_button_tag(
+          field_name,
+          choice,
+          visibility.themes_choice == choice,
+          id: "#{field_id}_#{choice}",
+          class: "kern-form-check__radio",
+          "aria-describedby": ("#{field_id}_#{choice}_hint" if hint.present?),
+          data: {
+            "adm--visibility-group-target": "choice",
+            action: "change->adm--visibility-autosave#save"
+          }
+        ) %>
+        <label class="kern-label" for="<%= "#{field_id}_#{choice}" %>"><%= t("#{scope}.#{choice}") %></label>
+        <% if hint.present? %>
+          <span class="evaluation-visibility-choice__hint" id="<%= "#{field_id}_#{choice}_hint" %>"><%= hint %></span>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%# Each of them stands only beside the choice it is about (see the styles). %>
+    <div role="status">
+      <% if automatic_themes_outdated?(phase) %>
+        <p class="evaluation-visibility-choice__state -automatic"><%= t("#{scope}.states.automatic") %></p>
+      <% end %>
+      <% unless approved %>
+        <p class="evaluation-visibility-choice__state -approved">
+          <%= t("#{scope}.states.approved") %>
+          <%= link_to t("adm.projekts.evaluation_statements.section.button"),
+                      adm_projekts_phase_evaluation_statements_path(phase), class: "kern-link" %>
+        </p>
+      <% end %>
+    </div>
+  </fieldset>
+  <%= render "adm/projekts/projekts/evaluation_visibility_row_status" %>
+</div>

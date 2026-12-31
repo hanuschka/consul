@@ -311,44 +311,18 @@
     <% if tabbed %></custom-tab-panel><% end %>
   <% end %>
 
-  <% if local_assigns.fetch(:pdf_mode, false) && show_section.call("themes") %>
-    <%= render "adm/projekts/projekts/evaluation/phase_themes",
-      phase_id: phase["phase_id"], accent: accent, accent_light: accent_light %>
-  <% end %>
-
-  <% if show_section.call("topic_clustering") && evaluation_section_has_data?(phase, "topic_clustering") %>
-    <% if tabbed %><custom-tab-panel for="<%= evaluation_section_tabs("topic_clustering") %>"><% end %>
-    <section
-      class="<%= section_klass.call("topic_clustering") %>"
-      data-pdf-chunk="phase:<%= phase["phase_id"] %>:topic_clustering"
-      data-phase-id="<%= phase["phase_id"] %>"
-      data-section="topic_clustering"
-      style="--cluster-accent:<%= accent %>;--cluster-accent-light:<%= accent_light %>"
-    >
-      <div data-controller="shared--collapse">
-        <%= render AiStats::CategoriesClusteringComponent.new(
-          clustering_data: phase_ai_stats["topic_clustering"] || {},
-          title_key: "custom.ai_stats.topic_clustering",
-          projekt_phase_id: phase["phase_id"]
-        ) do |component| %>
-          <% if clustering_downloads || visibility_toggle %>
-            <% component.with_header_actions do %>
-              <% if clustering_downloads %>
-                <%= render(
-                  "adm/projekts/projekts/evaluation/clustering_downloads",
-                  phase_id: phase["phase_id"],
-                  clustering_type: "topic"
-                ) %>
-              <% end %>
-
-              <%= section_toggle.call("topic_clustering") %>
-            <% end %>
-          <% end %>
-        <% end %>
-      </div>
-    </section>
-    <% if tabbed %></custom-tab-panel><% end %>
-  <% end %>
+  <%= render "adm/projekts/projekts/evaluation/phase_themes_section",
+    phase: phase,
+    accent: accent,
+    accent_light: accent_light,
+    tabbed: tabbed,
+    only_tab: only_tab,
+    show_section: show_section,
+    section_klass: section_klass,
+    section_toggle: section_toggle,
+    clustering_downloads: clustering_downloads,
+    visibility_toggle: visibility_toggle,
+    admin_tools: local_assigns.fetch(:admin_tools, false) %>
 
   <% if show_section.call("semantic_clustering") && evaluation_section_has_data?(phase, "semantic_clustering") %>
     <% if tabbed %><custom-tab-panel for="<%= evaluation_section_tabs("semantic_clustering") %>"><% end %>

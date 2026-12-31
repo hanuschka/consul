@@ -57,9 +57,18 @@ class FormularAnswersController < ApplicationController
 
     if @formular_answer.answer_errors.none? && @formular_answer.save
       @success_notification = t("custom.formular_answer.notifications.success")
-      render :update_success
+
+      respond_to do |format|
+        format.js { render :update_success }
+        format.html { redirect_back(fallback_location: root_path, notice: @success_notification) }
+      end
     else
-      render :update
+      respond_to do |format|
+        format.js { render :update }
+        format.html do
+          redirect_back(fallback_location: root_path, alert: @formular_answer.answer_errors.values.join(", "))
+        end
+      end
     end
   end
 

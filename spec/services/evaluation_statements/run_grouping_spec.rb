@@ -233,6 +233,61 @@ describe EvaluationStatements::Run, :evaluation_statements do
       .with(phase.id, kind_of(String)).twice
   end
 
+  describe "with a statement the AI left without a theme" do
+    before do
+      proposals("Eins", "Zwei", "Drei")
+      allow(EvaluationStatements::AssignThemes).to receive(:call) do |_phase, themes, statements|
+        calls << statements.map(&:label)
+        statements.where(label: left_out).update_all(assigned_at: Time.current)
+        place(statements.where.not(label: left_out), themes.first)
+      end
+      run!
+      calls.clear
+    end
+
+    let(:left_out) { ["Eins", "Zwei"] }
+
+    it "gives it another chance with new contributions" do
+      left_out.clear
+      proposals("Neu")
+
+      expect(run!).to be_evaluation_statements_completed
+      expect(calls.grep(Array).flatten).to match_array(%w[Eins Zwei Neu])
+      expect(statement("Eins").evaluation_theme).to eq(EvaluationTheme.sole)
+    end
+
+    it "leaves it alone without new contributions" do
+      left_out.clear
+
+      expect(run!).to be_evaluation_statements_completed
+      expect(calls).to be_empty
+    end
+
+    it "leaves it alone when somebody has decided so" do
+      left_out.clear
+      statement("Eins").update!(edited_at: Time.current)
+      statement("Zwei").update!(dismissed_at: Time.current)
+      proposals("Neu")
+      run!
+
+      expect(calls.grep(Array)).to eq([%w[Neu]])
+      expect(statement("Eins").evaluation_theme).to be_nil
+    end
+
+    it "builds new themes from new statements only, so that a deleted theme does not come back" do
+      EvaluationTheme.sole.destroy!
+      proposals("Neu")
+      labels = []
+      allow(EvaluationStatements::BuildThemes).to receive(:call) do |_phase, statements, **|
+        labels.concat(statements.map(&:label))
+        [{ title: "Neues Thema" }]
+      end
+      run!
+
+      expect(labels).to eq(["Neu"])
+    end
+  end
+
   it "asks once more for a statement the model has skipped, then leaves it to the next run" do
     proposals("Eins", "Zwei")
     allow(EvaluationStatements::AssignThemes).to receive(:call) do |_phase, themes, statements|

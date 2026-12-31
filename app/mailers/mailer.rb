@@ -125,6 +125,26 @@ class Mailer < ApplicationMailer
     end
   end
 
+  def draft_reminder(draft)
+    @draft = draft
+    @author = draft.author
+    @email_to = @author.email
+    @projekt = draft.draft_phase.projekt
+    @deadline = draft.draft_phase.submission_deadline_label
+    @draft_url = saved_draft_url(draft)
+
+    with_user(@author) do
+      mail_with_custom_template(draft.draft_phase, {
+        "username" => @author.username,
+        "recipient_greeting" => @author.recipient_greeting,
+        "draft_title" => @draft.title,
+        "projekt_title" => @projekt.name,
+        "deadline" => @deadline,
+        "draft_url" => @draft_url
+      }, to: @email_to, default_subject: t("mailers.draft_reminder.subject"))
+    end
+  end
+
   def proposal_official_answer(proposal)
     @proposal = proposal
     @author = @proposal.author
@@ -578,6 +598,12 @@ class Mailer < ApplicationMailer
   end
 
   private
+
+    def saved_draft_url(draft)
+      return edit_draft_proposal_url(draft) if !draft.is_a?(::Budget::Investment)
+
+      edit_draft_budget_investment_url(draft.budget, draft)
+    end
 
     def with_user(user, &block)
       I18n.with_locale(user.locale, &block)

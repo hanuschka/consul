@@ -38,6 +38,10 @@ de:
       title: Vorschlag nicht vorausgewählt
       description: 'Wird beim Übergang in die Budget-Phase „Investitionsvorschläge begutachten" (5. Phase) an den Autor eines umsetzbaren Vorschlags gesendet, wenn sein Vorschlag auf Basis der in der „Unterstützungsphase" (4. Phase) abgegebenen Stimmen nicht in die Vorauswahl aufgenommen wurde.'
       recipient: 'Der Nutzer, dessen Vorschlag (1) als umsetzbar markiert wurde, aber (2) aufgrund der in der „Unterstützungsphase" (4. Phase) abgegebenen Stimmen nicht in die Vorauswahl aufgenommen wurde.'
+    draft_reminder:
+      title: Erinnerung an einen Entwurf
+      description: Wird drei Tage vor dem Ende der Einreichung einmal an Personen gesendet, die einen Vorschlag als Entwurf gespeichert und noch nicht eingereicht haben. Voraussetzung ist die Einstellung „Entwürfe erlauben“ der Phase.
+      recipient: Der Nutzer, der den Entwurf gespeichert hat.
     proposal_created:
       title: Bestätigung nach Einreichung
       description: Wird an den Autor gesendet, wenn ein Vorschlag erfolgreich eingereicht wurde.

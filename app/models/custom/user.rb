@@ -584,9 +584,16 @@ User.class_eval do
       GraphqlUser.where(user_id: id).delete_all
       Audit.where(user_type: "User", user_id: id).update_all(remote_address: nil)
       remove_formular_answer_contact_data
+      remove_saved_drafts
       return unless User.connection.table_exists?(:visits)
 
       User.connection.delete(User.sanitize_sql(["DELETE FROM visits WHERE user_id = ?", id]))
+    end
+
+    def remove_saved_drafts
+      [::Proposal, ::Budget::Investment].each do |resource_class|
+        resource_class.saved_drafts.where(author_id: id).find_each(&:delete_saved_draft!)
+      end
     end
 
     def remove_formular_answer_contact_data

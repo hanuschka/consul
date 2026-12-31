@@ -475,6 +475,82 @@ $account-switch-on: var(--brand-color, #004a83);
     }
   }
 
+  // ---------- The drafts: the card of the notifications, a row with text and actions ----------
+  .account-drafts {
+    margin-bottom: 20px;
+  }
+
+  .account-drafts--intro {
+    margin: 0;
+    color: $dt-muted;
+    font-size: 14.5px;
+    line-height: 1.4;
+  }
+
+  .account-draft {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 24px;
+    padding: 12px 20px;
+    border-top: 1px solid #e8ebee;
+
+    @media (max-width: $mobile-viewport-start) {
+      padding: 12px 14px;
+    }
+  }
+
+  .account-draft--text {
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+
+  .account-draft--projekt,
+  .account-draft--meta {
+    margin: 2px 0 0;
+    color: $dt-muted;
+    font-size: 14.5px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .account-draft--meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+  }
+
+  .account-draft--state {
+    color: $dt-ink;
+    font-weight: 600;
+  }
+
+  .account-draft--actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 18px;
+
+    form {
+      margin: 0;
+    }
+
+    a.account-quiet-button {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .-danger {
+      color: #b3261e;
+    }
+
+    @media (max-width: $mobile-viewport-start) {
+      .account-quiet-button {
+        min-height: 44px;
+      }
+    }
+  }
+
   .account-settings-actions {
     list-style: none;
     padding: 0;

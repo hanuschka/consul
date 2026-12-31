@@ -10,6 +10,7 @@ class Budget
     include SimilarContributionsCheckable
     include MarkedAreasValidation
     include EvaluationSourceable
+    include ::SavableAsDraft
 
     default_scope { where(draft: false) }
 

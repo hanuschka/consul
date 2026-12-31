@@ -46,6 +46,7 @@
       </div>
     <% else %>
       <div style="grid-area: notifications;">
+        <%= render Users::Account::DraftsComponent.new(user: current_user) %>
         <%= render "account/notifications" %>
       </div>
 

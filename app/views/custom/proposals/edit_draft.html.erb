@@ -1,0 +1,13 @@
+<% provide :title, "#{t("custom.saved_drafts.form_title")}: #{@proposal.title}" %>
+
+<% if @landing_page.present? %>
+  <%= render "pages/brand_color_styles", page: @landing_page %>
+<% end %>
+
+<%= render UserResources::FormComponent.new(
+  @proposal,
+  url: submit_draft_proposal_path(@proposal),
+  title: t("new.start_new", scope: "proposals")
+) %>
+
+<%= render SimilarContributions::CheckSectionComponent.new(@proposal) %>

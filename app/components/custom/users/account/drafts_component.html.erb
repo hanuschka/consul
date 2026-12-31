@@ -1,0 +1,47 @@
+<section id="<%= ANCHOR %>" class="account-notifications account-drafts" aria-labelledby="account-drafts-title">
+  <div class="account-notifications--head">
+    <h2 id="account-drafts-title" class="account-notifications--title">
+      <i class="fas fa-pencil-alt" aria-hidden="true"></i>
+      <span><%= t("custom.saved_drafts.list.title") %></span>
+    </h2>
+    <p class="account-drafts--intro"><%= t("custom.saved_drafts.list.intro") %></p>
+  </div>
+
+  <ul class="account-notifications--list">
+    <% drafts.each do |draft| %>
+      <% submittable = draft.draft_submittable? %>
+      <% state = state_text(draft, submittable: submittable) %>
+      <li class="account-draft">
+        <div class="account-draft--text">
+          <h3 class="account-notification--title">
+            <%= link_to draft.title, edit_saved_draft_path(draft) %>
+          </h3>
+          <% if projekt_name(draft).present? %>
+            <p class="account-draft--projekt"><%= projekt_name(draft) %></p>
+          <% end %>
+          <p class="account-draft--meta">
+            <span><%= t("custom.saved_drafts.list.changed", date: long_date(draft.saved_as_draft_at)) %></span>
+            <% if state.present? %>
+              <span class="account-draft--state"><%= state %></span>
+            <% end %>
+          </p>
+        </div>
+
+        <div class="account-draft--actions">
+          <% if submittable %>
+            <%= link_to action_label("continue", draft), edit_saved_draft_path(draft), class: "account-quiet-button" %>
+            <%= link_to action_label("submit", draft), submit_path(draft), class: "account-quiet-button" %>
+          <% else %>
+            <%= link_to action_label("view", draft), edit_saved_draft_path(draft), class: "account-quiet-button" %>
+          <% end %>
+          <%= button_to destroy_saved_draft_path(draft),
+                method: :delete,
+                class: "account-quiet-button -danger",
+                data: { confirm: t("custom.saved_drafts.list.delete_confirm") } do %>
+            <%= action_label("delete", draft) %>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+</section>

@@ -38,6 +38,8 @@ de:
           show_user_cost_estimate_description: Fügt beim Erstellen eines Vorschlags ein Auswahlfeld für die preisliche Einschätzung hinzu. Nutzer können damit eine grobe Kostenschätzung angeben. Im Frontend wird das Feld im Formular und in der Detailansicht angezeigt. Aktivieren Sie diese Option bei Bürgerhaushalten, in denen Kostentransparenz eine wichtige Rolle spielt.
           voice_assistant: Sprachassistent
           voice_assistant_description: "Mit dieser Einstellung können Bürgerinnen und Bürger ihren Vorschlag im Formular einsprechen, statt ihn zu tippen. Der Sprachassistent erscheint im Formular nur, wenn die KI-Funktionen für Ihre Plattform freigeschaltet sind, sonst bleibt die Einstellung ohne Wirkung. Schalten Sie sie ein, wenn auch Menschen mit wenig Schreibpraxis leicht einen Vorschlag einreichen sollen."
+          allow_drafts: Entwürfe erlauben
+          allow_drafts_description: "Zeigt im Formular neben dem Absenden eine zweite Schaltfläche, mit der angemeldete Personen einen angefangenen Vorschlag speichern. Der Entwurf ist nur für sie selbst sichtbar und steht in ihrem Konto unter „Meine Entwürfe“, bis sie ihn einreichen oder löschen. Aktivieren Sie diese Funktion, wenn Vorschläge ausführlicher werden und nicht in einem Zug geschrieben werden müssen."
         resource:
           users_can_create_investment_proposals: Vorschläge einreichen
           users_can_create_investment_proposals_description: "Erlaubt es registrierten Nutzern, eigene Vorschläge im Rahmen der Budgetphase zu erstellen. Im Frontend wird ein Erstellen-Button angezeigt, über den das Formular aufgerufen wird. Deaktivieren Sie diese Option, wenn nur von der Verwaltung erstellte Vorschläge zur Abstimmung stehen sollen und keine Einreichungen durch Nutzer gewünscht."
@@ -199,6 +201,8 @@ de:
           anonimize_authors_description: "Blendet die Autorenkacheln und Nutzernamen bei Vorschlägen im Frontend vollständig aus, sodass alle Beiträge anonym erscheinen. Aktivieren Sie diese Option bei sensiblen Themen, um eine unbeeinflusste inhaltliche Bewertung der Vorschläge zu ermöglichen. Deaktivieren Sie sie, wenn Transparenz über die Verfasser gewünscht ist."
           voice_assistant: Sprachassistent
           voice_assistant_description: "Blendet im Formular ein Eingabefeld für den KI-Sprachassistenten mit Mikrofon ein. Bürgerinnen und Bürger sprechen ihren Beitrag, der Assistent überträgt ihn als Entwurf in das Formular, abgeschickt wird er erst nach Prüfung durch die Person selbst. Die Einstellung wirkt nur, wenn die KI auf Ihrer Plattform von demokratie.today freigeschaltet wurde."
+          allow_drafts: Entwürfe erlauben
+          allow_drafts_description: "Zeigt im Formular neben dem Absenden eine zweite Schaltfläche, mit der angemeldete Personen einen angefangenen Vorschlag speichern. Der Entwurf ist nur für sie selbst sichtbar und steht in ihrem Konto unter „Meine Entwürfe“, bis sie ihn einreichen oder löschen. Aktivieren Sie diese Funktion, wenn Vorschläge ausführlicher werden und nicht in einem Zug geschrieben werden müssen."
         resource:
           show_video_as_link: Videos als Link
           show_video_as_link_description: Stellt hinzugefügte Videos nicht als eingebetteten Player, sondern als anklickbaren Link dar. Im Frontend erscheint statt des Video-Players ein Textlink, der zum externen Anbieter führt. Aktivieren Sie diese Option, um die Ladezeit der Seite zu reduzieren oder wenn eingebettete Videos aus datenschutzrechtlichen Gründen vermieden werden sollen.

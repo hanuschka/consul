@@ -1,5 +1,12 @@
 // Adm::Form::ImageComponent — preview overlay actions + empty-state dropzone
 
+.kern-form-image__preview {
+  img,
+  video {
+    max-width: 100%;
+  }
+}
+
 .adm-form-image__overlay {
   position: absolute;
   top: 12px;

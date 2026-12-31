@@ -76,7 +76,15 @@ module Attachable
   end
 
   def new_cached_attachment?
-    cached_attachment.present? && (!attachment.attached? || attachment.blob.signed_id != cached_attachment)
+    return false if cached_attachment.blank? || directly_uploaded?
+
+    !attachment.attached? || attachment.blob.signed_id != cached_attachment
+  end
+
+  def directly_uploaded?
+    change = attachment_changes["attachment"]
+
+    change.respond_to?(:attachable) && !change.attachable.is_a?(String)
   end
 
   def changed_for_autosave?

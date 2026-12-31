@@ -1,0 +1,11 @@
+// A narrow window without height to spare (a page zoomed to 175 % and more, a phone held
+// sideways): the bars that otherwise stay at the edge of the screen go back to their place in
+// the page, so they cover nothing. The script that measures the bar at the bottom asks the same
+// (custom/components/mobile/fixed_bottom_action_component.js).
+// $max-width: up to where the bar is fixed, if that is not a phone.
+@mixin low-viewport($max-width: $small-tablet-viewport-start) {
+  @media (max-width: $max-width) and (max-height: $short-viewport-max-height),
+         (max-width: $max-width) and (orientation: landscape) and (max-height: $low-viewport-max-height) {
+    @content;
+  }
+}

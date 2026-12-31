@@ -124,9 +124,6 @@
     </div>
   <% end %>
 
-  <div id="comments" class="footer-anchor">
-  </div>
-
   <div class="proposal-resources-sections">
     <% if @milestones.present? %>
       <div class="proposal-resources-section">
@@ -136,8 +133,10 @@
 
     <% if comments_shown && !preview %>
       <div id="investment-comments" class="proposal-resources-section">
-        <%= render Shared::NewCommentsComponent.new(@investment, @comment_tree,
-                                                    heading_level: in_projekt_footer ? 3 : 2) %>
+        <div id="comments" class="jump-target" tabindex="-1">
+          <%= render Shared::NewCommentsComponent.new(@investment, @comment_tree,
+                                                      heading_level: in_projekt_footer ? 3 : 2) %>
+        </div>
       </div>
     <% end %>
   </div>

@@ -199,6 +199,14 @@ body.custom-new-design #klaro {
       margin: 12px;
     }
 
+    @include low-viewport {
+      position: static;
+      width: auto;
+      max-width: none;
+      max-height: none;
+      margin: 12px;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       animation: none;
     }

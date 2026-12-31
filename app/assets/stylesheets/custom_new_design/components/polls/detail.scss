@@ -721,6 +721,17 @@ body.custom-new-design main.dt-poll {
       box-shadow: none;
     }
 
+    @include low-viewport {
+      .dt-poll-nav,
+      .dt-poll-mobilebar {
+        position: static;
+        margin: 4px 0 16px;
+        padding: 0;
+        background: none;
+        box-shadow: none;
+      }
+    }
+
     // On a phone the side card would stand between the question and the bar at the lower
     // edge. The bar says where the citizen stands, the sheet says until when it runs.
     .flex-layout > .sidebar {

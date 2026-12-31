@@ -1,18 +1,17 @@
 require "rails_helper"
 
 describe "Spacing of the hint for an empty introduction of a phase", type: :system do
-  let!(:initial_window_size) { Capybara.current_window.size }
+  after { page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride") }
 
-  after { Capybara.current_window.resize_to(*initial_window_size) }
-
+  # Headless Chrome keeps a window at least 500px wide, so the viewport is emulated instead.
   def resize_viewport_to(width)
-    window = Capybara.current_window
-    window.resize_to(width, 900)
-    missing_width = width - page.evaluate_script("window.innerWidth")
-
-    if missing_width.nonzero?
-      window.resize_to(width + missing_width, 900)
-    end
+    page.driver.browser.execute_cdp(
+      "Emulation.setDeviceMetricsOverride",
+      width: width,
+      height: 900,
+      deviceScaleFactor: 1,
+      mobile: false
+    )
 
     expect(page.evaluate_script("window.innerWidth")).to eq width
   end

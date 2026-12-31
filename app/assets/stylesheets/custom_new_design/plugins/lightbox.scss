@@ -107,7 +107,8 @@ body.gscrollbar-fixer {
 
 .glightbox-clean .gclose,
 .glightbox-clean .gprev,
-.glightbox-clean .gnext {
+.glightbox-clean .gnext,
+.glightbox-clean .gslide-media img {
   &:focus-visible {
     outline: $outline-focus;
     outline-offset: 3px;

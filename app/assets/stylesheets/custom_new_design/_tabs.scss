@@ -51,6 +51,10 @@
       width: 100vw;
       margin-left: (-$mobile-side-padding);
     }
+
+    @include low-viewport {
+      position: static;
+    }
   }
 
   &.-embedded {
@@ -78,6 +82,11 @@
     &:hover {
       text-decoration: none;
       color: $slate-gray;
+    }
+
+    // Inside: the neighbours and the edge of the screen leave no room around it.
+    &:focus-visible {
+      outline-offset: -3px;
     }
 
     &:active {

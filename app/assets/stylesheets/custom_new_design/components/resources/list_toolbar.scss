@@ -460,6 +460,28 @@ body.custom-new-design {
       @include list-toolbar-stuck;
     }
 
+    @include low-viewport {
+      .list-toolbar--main {
+        position: relative;
+        top: auto;
+
+        &::before {
+          content: none;
+        }
+      }
+
+      .list-head.-stuck .list-toolbar--main {
+        box-shadow: $dt-card-shadow;
+      }
+
+      // The bar at the bottom that carried the button stands at the end of the page here, so
+      // the head of the list shows its own button again.
+      .list-toolbar--action.hide-on-small-tablet {
+        display: block !important;
+        margin-bottom: 12px;
+      }
+    }
+
     // Nothing of the head stays in view where it has neither search nor filter.
     .list-toolbar--main:not(:has(.list-toolbar--search, .list-toolbar--filter-button:not([hidden]))) {
       display: none;

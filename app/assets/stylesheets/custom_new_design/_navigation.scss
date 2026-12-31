@@ -12,7 +12,8 @@
 // so the bar has to be visible from the same width on.
 
 $nav-desktop: 640px;
-$nav-phone-max: 639px;
+// Up to the bar: a zoomed window has widths like 639.5px as well.
+$nav-phone-max: 639.98px;
 
 // ---------------------------------------------------------------------------
 // Bar

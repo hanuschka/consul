@@ -71,6 +71,7 @@ en:
         main: "Main navigation"
         mobile: "Mobile navigation"
         projekt_phases: "Project phases"
+        page_sections: "Page sections"
       complementary:
         homepage: "Additional information"
         homepage_mobile: "Additional information (mobile)"

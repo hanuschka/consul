@@ -45,6 +45,7 @@
                                   <div class="goverlay"></div>
                                   <div class="gcontainer">
                                     <div id="glightbox-slider" class="gslider"></div>
+                                    <p class="show-for-sr js-lightbox-announcement" aria-live="polite"></p>
                                     <button class="gnext gbtn" tabindex="0" aria-label="Nächste">{nextSVG}</button>
                                     <button class="gprev gbtn" tabindex="0" aria-label="Vorherige">{prevSVG}</button>
                                     <button class="gclose gbtn" tabindex="0" aria-label="Schließen (ESC)">{closeSVG}</button>
@@ -86,7 +87,8 @@
         setTimeout(() => {
           var modal = this.getLightboxContainer();
 
-          if (modal) {
+          // The picture may have loaded first and has the focus then.
+          if (modal && !modal.contains(document.activeElement)) {
             modal.focus();
           }
         }, 100);
@@ -112,6 +114,12 @@
       });
       this.lightbox.on('slide_after_load', (data) => {
         this.applySlideAccessibility(data);
+        this.focusOpenedImage(data);
+      });
+      this.lightbox.on('slide_changed', ({ prev, current }) => {
+        if (prev && prev.slideNode) {
+          this.announceSlide(current);
+        }
       });
     },
 
@@ -166,15 +174,41 @@
     SLIDE_CAPTION_FALLBACK: "Vergrößerte Ansicht",
 
     applySlideAccessibility(data) {
-      var slideEl = data.slideNode || data.slide;
-      if (!slideEl) return
-
-      var slideImg = slideEl.querySelector(".gslide-media img");
+      var slideImg = this.getSlideImage(data);
       if (!slideImg) return
 
       var sourceImg = this.getSourceImage(data.trigger);
 
       slideImg.setAttribute("alt", this.resolveSlideCaptionText(data.trigger, sourceImg));
+      slideImg.setAttribute("tabindex", "0");
+    },
+
+    // A screen reader reads what has the focus: the picture with its description, not only the
+    // window around it. While the visitor pages through, the focus stays on the arrows.
+    focusOpenedImage(data) {
+      var modal = this.getLightboxContainer();
+      var slideImg = this.getSlideImage(data);
+      var focused = document.activeElement;
+
+      if (!modal || !slideImg) return
+      if (modal.contains(focused) && focused !== modal) return
+
+      slideImg.focus({ preventScroll: true });
+    },
+
+    announceSlide(data) {
+      var modal = this.getLightboxContainer();
+      var slideImg = this.getSlideImage(data);
+
+      if (!modal) return
+
+      modal.querySelector(".js-lightbox-announcement").textContent = slideImg ? slideImg.alt : "";
+    },
+
+    getSlideImage(data) {
+      var slideEl = data.slideNode || data.slide;
+
+      return slideEl ? slideEl.querySelector(".gslide-media img") : null;
     },
 
     getSourceImage(trigger) {

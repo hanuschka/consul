@@ -41,9 +41,6 @@
     <%= auto_link_already_sanitized_html wysiwyg(@deficiency_report.description) %>
   <% end %>
 
-  <div id="comments" class="footer-anchor">
-  </div>
-
   <div class="proposal-resources-sections">
     <% if @deficiency_report.milestones.any? %>
       <div class="proposal-resources-section">
@@ -52,7 +49,7 @@
     <% end %>
 
     <% if comments_shown %>
-      <div class="proposal-resources-section">
+      <div id="comments" class="proposal-resources-section jump-target" tabindex="-1">
         <%= render Shared::NewCommentsComponent.new(@deficiency_report, @comment_tree) %>
       </div>
     <% end %>

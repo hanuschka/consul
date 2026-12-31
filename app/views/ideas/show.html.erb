@@ -41,12 +41,9 @@
     <%= auto_link_already_sanitized_html wysiwyg(@idea.description) %>
   <% end %>
 
-  <div id="comments" class="footer-anchor">
-  </div>
-
   <% if comments_shown %>
     <div class="proposal-resources-sections">
-      <div class="proposal-resources-section">
+      <div id="comments" class="proposal-resources-section jump-target" tabindex="-1">
         <%= render Shared::NewCommentsComponent.new(@idea, @comment_tree) %>
       </div>
     </div>

@@ -26,14 +26,6 @@
       display: none;
     }
 
-    // @media(max-height: 400px) {
-    //   position: static;
-    //   border-top: 1px solid #e0e0e0;
-    //   padding: 10px 0;
-    //   box-shadow: none;
-    //   z-index: 1;
-    // }
-
     .new-resource-cta {
       padding: 0 20px;
     }
@@ -84,6 +76,14 @@
     .votes .total-votes {
       margin-top: 0;
     }
+  }
+
+  @include low-viewport {
+    position: static;
+    margin-bottom: 16px;
+    padding: 5px 0;
+    background: none;
+    box-shadow: none;
   }
 }
 

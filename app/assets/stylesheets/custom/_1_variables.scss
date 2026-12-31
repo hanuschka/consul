@@ -7,6 +7,9 @@ $mobile-viewport-start: 640px;
 // A window this low (a page zoomed to 400 %, a phone held sideways) keeps no room for bars
 // that stay in place: the menu and the cookie notice scroll away with the page.
 $short-viewport-max-height: 30em;
+// A narrow window that is wider than high: a page zoomed to 175 % and more. A phone held
+// upright is not meant, its bars at the edge of the screen stay.
+$low-viewport-max-height: 40em;
 $mobile-side-padding: 20px;
 
 $main-column-max-width: 925px;

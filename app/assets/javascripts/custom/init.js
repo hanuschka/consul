@@ -12,7 +12,7 @@
       App.ImageUploadComponent.initialize();
       App.TextSearchFormComponent.initialize();
       App.CollapseComponent.initialize();
-      App.CustomTabs.initialize();
+      App.SkipLinks.initialize();
       App.Tabs.initialize();
       App.SidebarCardComponent.initialize();
       App.CkeEditorPlaceholder.initialize();

@@ -19,26 +19,25 @@
 <% end %>
 
 <main>
-  <div class="custom-fixed-tabs margin-bottom">
+  <nav class="custom-fixed-tabs margin-bottom" aria-label="<%= t("custom.accessibility.navigation.page_sections") %>">
     <div class="custom-fixed-tabs--content">
-      <div class="js-scroll-link custom-tab" data-anchor-id="debates-content">
+      <a href="#debates-content" class="custom-tab">
         <%= t("custom.common.fixed_tabs.content") %>
-      </div>
+      </a>
       <% if projekt_phase_feature?(@debate.projekt_phase, 'resource.show_comments') %>
-        <div class="js-scroll-link custom-tab" data-anchor-id="debates-comments">
+        <a href="#comments" class="custom-tab">
           <%= t("custom.common.fixed_tabs.comments") %>
-        </div>
+        </a>
       <% end %>
-      <div class="js-scroll-link custom-tab" data-anchor-id="debates-author">
+      <a href="#debates-author" class="custom-tab">
         <%= t("custom.common.fixed_tabs.author") %>
-      </div>
+      </a>
     </div>
-  </div>
+  </nav>
   <div id="<%= dom_id(@debate) %>">
     <div class="flex-layout padding-on-mobile">
       <div class="main-column">
-        <div id="debates-content"></div>
-        <h1 class="resource-page--title"><%= t("custom.debates.show.title", author_name: @debate.author_name) %></h1>
+        <h1 id="debates-content" class="resource-page--title jump-target" tabindex="-1"><%= t("custom.debates.show.title", author_name: @debate.author_name) %></h1>
         <div class="resource-page--title-subline">
           <%= render_custom_block('debate_show_welcome_text', custom_prefix: @debate.author_name , default_content: t('custom.debates.show.welcome_default_text')) %>
         </div>
@@ -66,12 +65,13 @@
         <% end %>
 
         <% if projekt_phase_feature?(@debate.projekt_phase, 'resource.show_comments') %>
-          <div id="debates-comments"></div>
-          <%= render Shared::NewCommentsComponent.new(@debate, @comment_tree) %>
+          <div id="comments" class="jump-target" tabindex="-1">
+            <%= render Shared::NewCommentsComponent.new(@debate, @comment_tree) %>
+          </div>
         <% end %>
       </div>
 
-      <aside id="debates-author" class="sidebar">
+      <aside id="debates-author" class="sidebar jump-target" tabindex="-1">
         <%= render Sidebar::ResourceAuthorComponent.new(resource: @debate) %>
 
         <% if current_user.present? && current_user.administrator? %>

@@ -145,7 +145,7 @@ describe "The detail page of a proposal" do
     expect(main).not_to have_css(".custom-fixed-tabs")
     expect(main).to have_css(".dt-detail-sheet a.dt-detail-comments-chip[href='#comments']",
                              text: I18n.t("custom.shared.detail.comment_first"))
-    expect(main).to have_css("#comments.footer-anchor")
+    expect(main).to have_css("#comments.jump-target[tabindex='-1'] .dt-comments")
   end
 
   it "offers the support with the button of the card" do

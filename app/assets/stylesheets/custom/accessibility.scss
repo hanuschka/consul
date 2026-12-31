@@ -62,7 +62,8 @@ form.button_to {
 // who switch between mouse and keyboard.
 
 .skip-link {
-  position: absolute;
+  // Fixed: after a reload the page may stand further down, the link shows there as well.
+  position: fixed;
   top: 0;
   left: 0;
   z-index: 10000;
@@ -84,11 +85,74 @@ form.button_to {
   }
 }
 
-// Programmatic skip target: full-width content wrapper should not draw a
-// page-wide focus box when reached via the skip link.
+// Targets of the skip links: they show the focus once the keyboard has moved it there. The ring
+// lies inside, the edges of the content are the edges of the window.
 
-#main-content:focus {
-  outline: none;
+#main-content,
+#main-navigation {
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: $outline-focus;
+    outline-offset: -3px;
+  }
+}
+
+#main-content {
+  scroll-margin-top: calc(var(--dt-menu-height, 0px) + var(--dt-admin-bar-height, 0px));
+}
+
+
+// Targets of the jump links inside a page (tabindex="-1"): they stop below the fixed bars and
+// show the focus. --jump-target-offset: the height of a further bar of the page.
+
+.debates-show {
+  @media (max-width: $mobile-viewport-start) {
+    --jump-target-offset: var(--mobile-custom-fixed-tabs-height);
+  }
+}
+
+.jump-target {
+  scroll-margin-top: calc(var(--dt-menu-height, 0px) + var(--dt-admin-bar-height, 0px) + var(--jump-target-offset, 0px) + 24px);
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: $outline-focus;
+    outline-offset: 4px;
+  }
+}
+
+
+// Long words (WCAG 9.1.4.10): the page breaks a word that is too long for its line, but the
+// items of a flex row stay as wide as their longest word. Here for the texts that editors and
+// citizens write; labels of the interface keep their words whole.
+
+body.custom-new-design {
+  .breadcrumbs-item,
+  .callout > :is(h2, h3, h4),
+  .card-divider > :is(h2, h3, h4),
+  .custom-collapse--body li > a,
+  .custom-content-block-body :is(h1, h2, h3, h4, h5, h6, p, li),
+  .custom-page--banner-chip,
+  .dt-card-action--label,
+  .dt-comment--name,
+  .new-resource-button,
+  .proposal-notification--title,
+  .resource-page-banner--detail,
+  .sidebar-card--title-text,
+  .sidebar-resource-author--name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .custom-page--banner-chip {
+    white-space: normal;
+  }
 }
 
 

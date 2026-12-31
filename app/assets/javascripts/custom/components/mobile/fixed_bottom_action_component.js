@@ -9,6 +9,8 @@
   // whenever a bar changes its size, e.g. when a phase tab leaves it empty.
   App.MobileFixedBottomActionComponentCustom = {
     selector: ".mobile-fixed-on-bottom-action, .dt-poll-nav, .dt-poll-mobilebar",
+    // Here the bars stand in the page (low-viewport in mixins/low_viewport.scss).
+    lowViewportQuery: "(max-height: 30em), (orientation: landscape) and (max-height: 40em)",
     mediaQuery: null,
     observer: null,
 
@@ -18,11 +20,13 @@
       if (!this.mediaQuery) {
         this.mediaQuery = window.matchMedia("(max-width: 750px)");
 
-        if (this.mediaQuery.addEventListener) {
-          this.mediaQuery.addEventListener("change", update);
-        } else if (this.mediaQuery.addListener) {
-          this.mediaQuery.addListener(update);
-        }
+        [this.mediaQuery, window.matchMedia(this.lowViewportQuery)].forEach(function(query) {
+          if (query.addEventListener) {
+            query.addEventListener("change", update);
+          } else if (query.addListener) {
+            query.addListener(update);
+          }
+        });
       }
 
       if (window.ResizeObserver) {

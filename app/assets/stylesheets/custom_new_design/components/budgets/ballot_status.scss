@@ -640,6 +640,21 @@ body.custom-new-design {
     }
   }
 
+  @include low-viewport {
+    .ballot-status {
+      position: static;
+      margin-bottom: 12px;
+      padding: 9px 14px 11px;
+      border: 1px solid $dt-card-line;
+      border-radius: $dt-card-radius;
+      box-shadow: none;
+    }
+
+    &:has(.ballot-status) {
+      padding-bottom: 0;
+    }
+  }
+
   // The own votes, read like a receipt (form A, decided 04.12.2026): the title on the left, what
   // it is worth on the right in figures of one width, fine lines between the choices, the sum
   // below a firm line, a quiet cross to take a vote back.

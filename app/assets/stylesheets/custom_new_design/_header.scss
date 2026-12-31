@@ -41,6 +41,10 @@ $homepage-image-header-max-width: 1920px;
     @media (max-height: $short-viewport-max-height) {
       position: absolute;
     }
+
+    @include low-viewport {
+      position: absolute;
+    }
   }
 
   header {
@@ -498,6 +502,10 @@ body.custom-new-design .wrapper > header .locale.locale-custom {
     box-shadow: $top-bar-banner-shadow !important;
 
     @media (max-width: 480px), (max-height: $short-viewport-max-height) {
+      position: static;
+    }
+
+    @include low-viewport {
       position: static;
     }
 
@@ -1143,8 +1151,8 @@ body.custom-new-design .wrapper > header .locale.locale-custom {
     }
 
     // Phones: the header shows only image and title. Search and buttons sit in the
-    // phone menu instead (see _navigation.scss, 639px is $nav-phone-max there).
-    @media (max-width: 639px) {
+    // phone menu instead (see _navigation.scss, 639.98px is $nav-phone-max there).
+    @media (max-width: 639.98px) {
       .homepage-search-form,
       .homepage-image-header--buttons {
         display: none;

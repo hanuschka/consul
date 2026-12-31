@@ -6,7 +6,7 @@ class Legislation::DraftVersion < ApplicationRecord
   validates_translation :title, presence: true
   validates :status, presence: true, inclusion: { in: ->(*) { VALID_STATUSES } }
 
-  delegate :projekt_phase, to: :process
+  delegate :projekt_phase, to: :process, allow_nil: true
   alias_method :legislation_phase, :projekt_phase
 
   def self.model_name

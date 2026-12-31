@@ -24,8 +24,8 @@ class Budget
       + COALESCE(budget_investments.physical_votes, 0)
     SQL
 
-    delegate :projekt, :projekt_phase, :find_or_create_stats_version, :show_percentage_values_only?,
-to: :budget
+    delegate :projekt, :find_or_create_stats_version, :show_percentage_values_only?, to: :budget
+    delegate :projekt_phase, to: :budget, allow_nil: true
 
     delegate :approximated_address, to: :map_location, allow_nil: true
 

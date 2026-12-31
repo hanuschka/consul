@@ -1,7 +1,8 @@
 load Rails.root.join("app", "models", "legislation", "annotation.rb")
 
 class Legislation::Annotation < ApplicationRecord
-  delegate :projekt_phase, :permission_problem, :comments_allowed?, to: :draft_version
+  delegate :projekt_phase, to: :draft_version, allow_nil: true
+  delegate :permission_problem, :comments_allowed?, to: :draft_version
   alias_method :legislation_phase, :projekt_phase
 
   def create_first_comment

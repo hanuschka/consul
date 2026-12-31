@@ -18,9 +18,10 @@ class EvaluationStatement < ApplicationRecord
 
   scope :kept, -> { where(dismissed_at: nil) }
   scope :dismissed, -> { where.not(dismissed_at: nil) }
-  # Nobody has looked for a theme yet. Without a theme but with assigned_at the
-  # statement was left out on purpose and is not sent to the AI again.
+  # Nobody has looked for a theme yet.
   scope :ungrouped, -> { kept.where(evaluation_theme_id: nil, assigned_at: nil) }
+  # Looked at, but no theme did fit, and nobody has decided that by hand.
+  scope :left_out, -> { kept.where(evaluation_theme_id: nil, edited_at: nil).where.not(assigned_at: nil) }
   scope :corrected, -> { where.not(edited_at: nil).or(dismissed) }
 
   validates :kind, presence: true

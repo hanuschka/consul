@@ -22,8 +22,22 @@ describe EvaluationStatements::AssignThemes, :evaluation_statements do
     expect(result).to be(true)
     expect(statements.reload.map { it.evaluation_theme&.title }).to eq(["Schatten", "Wege", nil, nil])
     expect(statements.ungrouped.map(&:label)).to eq(["Übersehen"])
-    expect(prompts.sole).to include('{"nummer":2,"text":"Weg kaputt"}', '{"nummer":1,"titel":"Schatten"}')
+    expect(prompts.sole).to include('"text":"Weg kaputt"}', '{"nummer":1,"titel":"Schatten"}')
     expect(AiUsageRecord::FEATURES).to include(described_class::FEATURE)
+  end
+
+  it "tells which contribution a statement comes from" do
+    statement("Weg kaputt").evaluation_source.source.update!(title: "Spielplatz am See")
+    comment = create(:comment, body: "<p>Die Bänke am Ufer sind morsch.</p>#{"Bitte bald. " * 30}")
+    phase.evaluation_sources.create!(source: comment, status: :done)
+         .evaluation_statements.create!(start_pos: 0, end_pos: 9, kind: :problem, label: "Morsch")
+
+    _result, prompts = assign([1, 1])
+    sent = JSON.parse(prompts.sole[/Aussagen \(JSON\): (.*)/, 1])
+
+    expect(sent.map { it["beitrag"].length }.max).to be <= described_class::CONTEXT_MAX
+    expect(sent.second).to include("text" => "Weg kaputt", "beitrag" => "Spielplatz am See")
+    expect(sent.last).to include("text" => "Morsch", "beitrag" => start_with("Die Bänke am Ufer"))
   end
 
   it "fails when nothing could be placed" do

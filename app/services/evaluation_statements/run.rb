@@ -138,6 +138,10 @@ class EvaluationStatements::Run < ApplicationService
       empty.each(&:destroy!)
     end
 
+    # Only from what is new: a theme somebody has deleted must not come back from
+    # the statements it left behind. These, and what the AI found no theme for,
+    # are assigned once more together with the new ones.
+    #
     # Without themes there is nothing to go on with, so one failure ends the run.
     # So does a restart that could not read anything: the old themes stay.
     def build_themes
@@ -151,6 +155,7 @@ class EvaluationStatements::Run < ApplicationService
       throw :ended, finish(:failed) if new_themes.nil?
 
       store(new_themes)
+      statements.left_out.update_all(assigned_at: nil)
       @themes_built = true
     end
 

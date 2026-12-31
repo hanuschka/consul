@@ -4,7 +4,7 @@ export default class extends Controller {
   static targets = ["panel"]
 
   connect() {
-    this.isOpen = false
+    this.isOpen = this.panelTarget.classList.contains("adm-hint__panel--open")
   }
 
   toggle() {

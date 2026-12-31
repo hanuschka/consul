@@ -10,6 +10,9 @@ resources :budgets, only: [:show, :index] do
       put :unflag
       get :read_stats
       patch :publish_draft
+      get :edit_draft
+      patch :submit_draft
+      delete :destroy_draft
       get :similar_contributions_status
     end
 

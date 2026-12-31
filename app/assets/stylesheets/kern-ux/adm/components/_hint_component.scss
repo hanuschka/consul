@@ -27,6 +27,11 @@
     color: var(--kern-grey-800);
   }
 
+  &:focus-visible {
+    outline: 2px solid var(--kern-color-action-default);
+    outline-offset: 2px;
+  }
+
   &[aria-expanded="true"] {
     background-color: #e8f0fe;
     color: #1a56db;
@@ -99,4 +104,21 @@
       left: 0;
     }
   }
+}
+
+.adm-hint__steps {
+  max-width: 80ch;
+  margin: 0 0 var(--kern-metric-space-default);
+  padding-left: 1.5rem;
+  font-size: var(--kern-font-size-16);
+  line-height: var(--kern-typography-line-height-static-medium, 24px);
+  list-style: decimal;
+
+  li + li {
+    margin-top: 0.35rem;
+  }
+}
+
+.adm-hint__text--readable {
+  max-width: 80ch;
 }

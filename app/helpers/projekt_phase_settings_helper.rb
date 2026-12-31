@@ -109,9 +109,11 @@ module ProjektPhaseSettingsHelper
   end
 
   # The AI questions section holds only tools for viewers who may ask, so
-  # everyone else would get its bare heading.
+  # everyone else would get its bare heading. The approved themes stand above the
+  # evaluation, with their passages, and take the place of the automatic ones.
   def footer_hidden_evaluation_sections(projekt_phase)
-    hidden_sections = projekt_phase.footer_hidden_evaluation_sections
+    hidden_sections = projekt_phase.footer_hidden_evaluation_sections + ["themes"]
+    hidden_sections += ["topic_clustering"] if projekt_phase.shown_themes_section == "themes"
     return hidden_sections if can?(:refresh_stats, projekt_phase)
 
     hidden_sections + ["ai_questions"]

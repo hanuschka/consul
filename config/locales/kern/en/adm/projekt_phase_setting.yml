@@ -38,6 +38,8 @@ en:
           show_user_cost_estimate_description: Adds a selection field for a cost estimate when creating a proposal. Users can thus provide a rough cost estimate. On the frontend the field is shown in the form and in the detail view. Enable this option for participatory budgets where cost transparency plays an important role.
           voice_assistant: Voice assistant
           voice_assistant_description: "Enables an AI-supported voice assistant that helps users create proposals. A microphone icon appears in the creation form on the frontend, allowing users to dictate their proposal. Use this feature to increase accessibility and lower the input barrier for less technically inclined users."
+          allow_drafts: Allow drafts
+          allow_drafts_description: "Shows a second button next to the submit button of the form that lets signed-in people save a proposal they have started. Only they can see the draft, and it stays in their account under “My drafts” until they submit or delete it. Enable this option when proposals are more detailed and need not be written in one go."
         resource:
           users_can_create_investment_proposals: Submit proposals
           users_can_create_investment_proposals_description: "Allows registered users to create their own proposals as part of the budget phase. A Create button is shown on the frontend opening the form. Disable this option if only proposals created by the administration should be available for voting and no submissions by users are desired."
@@ -199,6 +201,8 @@ en:
           anonimize_authors_description: "Hides author tiles and usernames on proposals on the frontend completely, so all contributions appear anonymous. Enable this option for sensitive topics to enable unbiased content evaluation of proposals. Disable it when transparency about authors is desired."
           voice_assistant: Voice assistant
           voice_assistant_description: "Enables an AI-supported dialogue assistant that guides users through the creation of a contribution in conversation. A chat interface appears on the frontend in which a bot asks targeted follow-up questions and formulates the contribution together with the user. This feature must be enabled in advance by demokratie.today."
+          allow_drafts: Allow drafts
+          allow_drafts_description: "Shows a second button next to the submit button of the form that lets signed-in people save a proposal they have started. Only they can see the draft, and it stays in their account under “My drafts” until they submit or delete it. Enable this option when proposals are more detailed and need not be written in one go."
         resource:
           show_video_as_link: Videos as link
           show_video_as_link_description: Displays added videos not as an embedded player but as a clickable link. Instead of the video player, a text link to the external provider appears on the frontend. Enable this option to reduce page load time or when embedded videos should be avoided for data-protection reasons.

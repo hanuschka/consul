@@ -231,14 +231,14 @@ en:
         pdf_no_questions: "No answered questions available."
     ai_stats:
       topic_clustering:
-        title: Topic Groups
+        title: Themes
         subtopics: subtopics
         subcategories: subcategories
         proposals: proposals
         resources: proposals
         in: in
-        topic_groups: topic groups
-        category_groups: topic groups
+        topic_groups: themes
+        category_groups: themes
         unassigned: Not assigned
       semantic_clustering:
         title: Sentiment Analysis
@@ -256,7 +256,7 @@ en:
         resource_id: ID
         resource_title: Title
         resource_url: URL
-        pdf_title_topic: Topic clustering export
+        pdf_title_topic: Themes export
         pdf_title_semantic: Semantic clustering export
         pdf_projekt: Project
         pdf_phase: Phase

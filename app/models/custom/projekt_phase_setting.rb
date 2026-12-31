@@ -109,6 +109,7 @@ class ProjektPhaseSetting < ApplicationRecord
           "feature.form.enable_external_video": "",
           "feature.form.voice_assistant": "",
           "feature.form.anonimize_authors": "",
+          "feature.form.allow_drafts": "",
           "option.form.map_features_limit": "1",
           "option.form.description_max_length": "6000",
 
@@ -169,6 +170,7 @@ class ProjektPhaseSetting < ApplicationRecord
           "feature.form.show_implementation_option_fields": "",
           "feature.form.show_user_cost_estimate": "",
           "feature.form.voice_assistant": "",
+          "feature.form.allow_drafts": "",
           "option.form.map_features_limit": "1",
           "option.form.description_max_length": "6000",
 

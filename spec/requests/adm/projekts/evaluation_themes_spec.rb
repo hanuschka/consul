@@ -173,6 +173,47 @@ describe "Themes of the statements of a phase", type: :request do
     expect(statement("Baum")).to have_attributes(evaluation_theme_id: nil, assigned_at: be_present)
   end
 
+  describe "the hint that the key findings still show what was approved before" do
+    let(:hint) { "Die „Zentralen Erkenntnisse“ zeigen noch den Stand davor" }
+    let(:other) { new_theme("Hitze", approved_at: Time.current) }
+
+    before do
+      theme.approve!(admin)
+      evaluation = phase.projekt.create_projekt_evaluation!(status: :completed)
+      evaluation.projekt_phase_evaluations.create!(
+        projekt_phase: phase, status: :completed,
+        data: { "key_findings" => [{ "title" => "Es ist zu heiß" }],
+                "key_findings_themes" => [{ "id" => theme.id, "title" => theme.title }] }
+      )
+    end
+
+    it "follows a withdrawn approval" do
+      post withdraw_approval_adm_projekts_phase_evaluation_theme_path(phase, theme)
+      expect(flash[:notice]).to start_with("Die Freigabe für „Schatten“ ist zurückgenommen. #{hint}")
+    end
+
+    it "follows a deletion" do
+      delete theme_path
+      expect(flash[:notice]).to include("„Schatten“ ist gelöscht").and include(hint)
+    end
+
+    it "follows a merge, in both directions" do
+      post merge_adm_projekts_phase_evaluation_theme_path(phase, other), params: { other_id: theme.id }
+      expect(flash[:notice]).to include(hint)
+
+      theme.approve!(admin)
+      post merge_adm_projekts_phase_evaluation_theme_path(phase, theme),
+           params: { other_id: new_theme("Neu").id }
+      expect(flash[:notice]).to include(hint)
+    end
+
+    it "does not follow a theme the key findings do not use" do
+      theme.withdraw_approval!
+      post withdraw_approval_adm_projekts_phase_evaluation_theme_path(phase, other)
+      expect(flash[:notice]).to eq("Die Freigabe für „Hitze“ ist zurückgenommen.")
+    end
+  end
+
   it "says so when somebody else has deleted the theme, or it belongs to another phase" do
     foreign = new_theme("Fremd", projekt_phase: create(:proposal_phase, active: true))
     theme.destroy!

@@ -212,8 +212,9 @@ class AiProposalFlowBaseController < ApplicationController
       @projekt_phase = ProjektPhase.find(params[:projekt_phase_id])
     end
 
+    # A draft saved from the ordinary form is finished there: it never went through this flow.
     def load_draft_resource
-      @draft_resource = resource_class.unscoped.find(params[:id])
+      @draft_resource = resource_class.unscoped.where(saved_as_draft_at: nil).find(params[:id])
       verify_ownership!
 
       if !@draft_resource.draft?

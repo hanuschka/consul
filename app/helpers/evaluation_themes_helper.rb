@@ -11,10 +11,11 @@ module EvaluationThemesHelper
     themes: "fa-layer-group"
   }.freeze
 
-  # Nil when there is nothing to show to this viewer. Whoever may edit the
-  # projekt sees the themes before they are public, because the switch is there.
+  # Nil when there is nothing to show to this viewer, or when the projekt page
+  # shows the automatic themes. Whoever may edit the projekt sees the approved
+  # ones before they are public, because the switch is there.
   def footer_evaluation_themes(projekt_phase)
-    return unless ::EvaluationStatements.enabled_for?(projekt_phase)
+    return unless projekt_phase.shown_themes_section == "themes"
 
     shown = projekt_phase.projekt_phase_evaluation_visibility&.show_themes
     return unless shown || can?(:edit, projekt_phase.projekt)

@@ -249,17 +249,6 @@
 
       <%# Inside the bar, so the notices move below the phase header with it. %>
       <custom-tab-panel for="ai">
-        <% if EvaluationStatements.enabled_for?(@projekt_phase) && policy([:adm, :projekts, @projekt]).update? %>
-          <div class="adm-statements-bar mt-4 mb-0">
-            <p class="adm-statements-bar__figures"><%= t("adm.projekts.evaluation_statements.link.text") %></p>
-            <%= kern_link_button(
-              adm_projekts_phase_evaluation_statements_path(@projekt_phase),
-              text: t("adm.projekts.evaluation_statements.link.button"),
-              icon: "format_quote",
-              class: "kern-btn--compact"
-            ) %>
-          </div>
-        <% end %>
         <% evaluation_ai_notices(phase, @projekt_phase).each do |notice| %>
           <div class="kern-alert kern-alert--warning mt-4" role="status">
             <div class="kern-alert__header">

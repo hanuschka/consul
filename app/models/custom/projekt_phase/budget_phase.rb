@@ -174,6 +174,15 @@ class ProjektPhase::BudgetPhase < ProjektPhase
     orders
   end
 
+  # Until when a proposal can be handed in: the end of the step that accepts them, not of the budget.
+  def submission_deadline
+    accepting_stage&.ends_at
+  end
+
+  def submission_deadline_label
+    accepting_stage&.end_label
+  end
+
   def resource_count
     budget&.investments&.count
   end
@@ -203,6 +212,7 @@ class ProjektPhase::BudgetPhase < ProjektPhase
       {
         key: "submission",
         templates: [
+          { mailer_class: "Mailer", mailer_action: "draft_reminder", recipient_type: "author" },
           { mailer_class: "Mailer", mailer_action: "budget_investment_created", recipient_type: "author" },
           { mailer_class: "NotificationServiceMailer", mailer_action: "new_budget_investment", recipient_type: "subscribers" }
         ]
@@ -298,6 +308,12 @@ class ProjektPhase::BudgetPhase < ProjektPhase
 
     def still_ahead?
       budget.present? && enabled_stages.first&.starts_at&.future? || false
+    end
+
+    def accepting_stage
+      stage = budget&.phases&.accepting
+
+      stage if stage&.enabled?
     end
 
     def enabled_stages

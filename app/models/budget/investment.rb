@@ -32,7 +32,7 @@ class Budget
     include Globalizable
     include MachineTranslatable
 
-    audited on: [:update, :destroy]
+    audited on: [:update, :destroy], except: [:saved_as_draft_at, :draft_reminder_sent_at]
     has_associated_audits
     translation_class.class_eval do
       audited associated_with: :globalized_model,
@@ -60,7 +60,7 @@ class Budget
 
     validates_translation :title, length: { in: 4..Budget::Investment.title_max_length }
     # validates_translation :description, presence: true, length: { maximum: Budget::Investment.description_max_length }
-    validates_translation :description, presence: true
+    validates_translation :description, presence: true, unless: -> { validation_context == :draft }
 
     validates :author, presence: true
     validates :heading_id, presence: true

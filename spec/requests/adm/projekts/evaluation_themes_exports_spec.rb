@@ -87,13 +87,11 @@ describe "Themes of the statements of a phase outside their page", type: :reques
       expect(printed(pdf_options: choice)).to have_no_css("[data-section=themes]")
     end
 
-    it "shows the section among the choices, but not on the page of the phase" do
+    it "shows the section among the choices" do
       theme.approve!(admin)
 
       expect(page(evaluation_pdf_options_adm_projekts_projekt_path(projekt)))
-        .to have_field("Themen in den Beiträgen", checked: true)
-      path = evaluation_adm_projekts_phase_path(phase, tab: "ai")
-      expect(page(path)).to have_no_css("[data-section=themes]")
+        .to have_field("Themen", checked: true, exact: true)
     end
   end
 end

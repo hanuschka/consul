@@ -1,6 +1,6 @@
 <%# Whether visitors see the approved themes of the phase, and the way to the switch. %>
 <p class="kern-body kern-body--small mb-3">
-  <%= t(evaluation_themes_shown?(@projekt_phase) ? ".shown" : ".hidden") %>
+  <%= t(".#{evaluation_themes_public_state(@projekt_phase)}") %>
   <%= link_to t(".change"), evaluation_visibility_adm_projekts_projekt_path(@projekt_phase.projekt, phase_id: @projekt_phase.id),
               class: "kern-link" %>
 </p>

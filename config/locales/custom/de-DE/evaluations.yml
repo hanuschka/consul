@@ -54,7 +54,7 @@ de:
           ai_notices:
             refresh_failed_title: Die letzte KI-Analyse ist fehlgeschlagen
             refresh_failed_text: >
-              Zusammenfassung, Tonalität und Themengruppen wurden nicht
+              Zusammenfassung, Tonalität und Themen wurden nicht
               aktualisiert, Sie sehen den vorherigen Stand. Bitte generieren
               Sie die KI-Analyse neu.
             clustering_failed_title: Ein Teil der KI-Analyse ist fehlgeschlagen
@@ -62,6 +62,16 @@ de:
               Nicht aktualisiert: %{sections}. Gab es dazu schon ein Ergebnis,
               sehen Sie den vorherigen Stand. Bitte generieren Sie die
               KI-Analyse neu.
+            outdated_findings_title: Die „Zentralen Erkenntnisse“ sind nicht mehr aktuell
+            outdated_findings_text: >
+              Sie beruhen auf Themen, die nicht mehr freigegeben sind:
+              %{themes}. Bis Sie die KI-Analyse neu generieren, stehen die
+              Erkenntnisse unverändert hier und im PDF-Bericht und, wenn sie
+              dort eingeblendet sind, auch auf der Projektseite.
+            theme_name: "„%{title}“"
+            more_themes:
+              one: 1 weiteres
+              other: "%{count} weitere"
             shortened_title: Lange Texte wurden gekürzt
             shortened_text:
               one: >
@@ -184,7 +194,7 @@ de:
               budget_segments: Kennzahlen nach Phase
               heatmap: Heatmap
               key_findings: Zentrale Erkenntnisse
-              topic_clustering: Themengruppen
+              topic_clustering: Themen
               semantic_clustering: Sentimentanalyse
               ai_questions: KI-Fragen
               channels: Erhebungsorte
@@ -193,7 +203,7 @@ de:
               crosstabs: Kreuztabellen
               rounds: Rundenvergleich
               open_answer_themes: Themen aus Freitexten
-              themes: Themen in den Beiträgen
+              themes: Themen
             section_descriptions:
               kpis: Wichtigste Kennzahlen der Phase — Teilnehmende, Vorschläge, Stimmen, Unterstützungen.
               key_metrics: Detaillierte Aufschlüsselung der Teilnahmewerte je Metrik.
@@ -209,7 +219,7 @@ de:
               budget_segments: Detaillierte Kennzahlen und Verteilungen je Bürgerhaushalts-Phase (Einreichung, Prüfung, Unterstützung, Abstimmung, Abschluss).
               heatmap: Karte mit der geografischen Verteilung der Beiträge.
               key_findings: Wichtigste Erkenntnisse aus der KI-Auswertung.
-              topic_clustering: Beiträge gruppiert nach inhaltlichen Themenclustern.
+              topic_clustering: Themen, nach denen die KI die Beiträge automatisch gruppiert hat.
               semantic_clustering: Gruppierung der Beiträge nach Stimmungslage.
               ai_questions: Auf Basis der Beiträge KI-generierte Anschlussfragen.
               channels: Antworten nach Erhebungsort, über Boxen und online.
@@ -456,6 +466,16 @@ de:
             project_summary: Snapshot der Projektseite mit Untertitel, Bild und KI-Zusammenfassung des Projektinhalts.
             settings: Überblick über die Projektkonfiguration — offene Phasen, Abstimmungen, Schlagwörter und Nachhaltigkeitsziele.
             phase_summaries: Kurze KI-generierte Zusammenfassung für jede Projektphase.
+          themes_choice:
+            none: Nicht zeigen
+            automatic: Automatisch gebildete Themen
+            approved: Geprüfte Themen
+            hints:
+              automatic: So, wie die KI die Beiträge gruppiert hat. Niemand hat sie geprüft.
+              approved: Nur die Themen, die Sie freigegeben haben, mit Textstellen aus den Beiträgen und Ihren veröffentlichten Antworten.
+            states:
+              automatic: Es gibt freigegebene Themen. Besucher sehen weiter die automatisch gebildeten Themen, bis Sie „Geprüfte Themen“ wählen.
+              approved: Noch ist kein Thema freigegeben. Bis dahin sehen Besucher hier nichts.
           bulk_all_on: Alle ein
           bulk_all_off: Alle aus
           cancel: Zurück

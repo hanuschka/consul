@@ -86,6 +86,13 @@ en:
       text2: It will therefore not be admitted to the next phase of the %{projekt_link}.
       projekt_link_text: Project
       sincerely: Kind regards
+    draft_reminder:
+      subject: Your draft is not submitted yet
+      title: Your draft is not submitted yet
+      text: "You saved a draft in the project “%{projekt_title}”: “%{draft_title}”. It is not submitted yet."
+      deadline: "You can finish and submit it until %{deadline}."
+      button: Open draft
+      afterwards: After that you can still read the draft in your account for 30 days, then it is deleted automatically. If you no longer wish to submit it, you do not need to do anything.
     proposal_created:
       text1: "Your proposal has been successfully submitted: %{proposal_title}"
     proposal_official_answer:

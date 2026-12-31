@@ -1,0 +1,30 @@
+de:
+  custom:
+    saved_drafts:
+      save_button: Als Entwurf speichern
+      form_hint: Für einen Entwurf genügt der Titel. Er steht danach in Ihrem Konto unter „Meine Entwürfe“ und ist noch nicht eingereicht.
+      form_title: Entwurf bearbeiten
+      back: Zurück zu meinen Entwürfen
+      saved: "Ihr Entwurf ist gespeichert, aber noch nicht eingereicht. Einreichen können Sie ihn bis zum %{deadline}. Sie finden ihn auf dieser Seite unter „Meine Entwürfe“."
+      saved_without_deadline: Ihr Entwurf ist gespeichert, aber noch nicht eingereicht. Sie finden ihn auf dieser Seite unter „Meine Entwürfe“.
+      not_offered: Entwürfe können hier nicht gespeichert werden. Bitte reichen Sie Ihren Vorschlag direkt ein.
+      refused: Der Vorschlag kann zurzeit nicht eingereicht werden. Ihr Text ist als Entwurf gespeichert.
+      deleted: Der Entwurf ist gelöscht.
+      list:
+        title: Meine Entwürfe
+        intro: Entwürfe sehen nur Sie. Sie sind noch nicht eingereicht.
+        changed: "Zuletzt bearbeitet am %{date}"
+        submit_until: "Einreichen bis zum %{deadline}"
+        overdue: "Die Frist ist abgelaufen. Der Entwurf ist noch bis zum %{date} hier und wird dann gelöscht."
+        not_submittable: Einreichen ist zurzeit nicht möglich.
+        continue: Weiter bearbeiten
+        submit: Einreichen
+        view: Ansehen
+        delete: Löschen
+        delete_confirm: Möchten Sie diesen Entwurf wirklich löschen? Er lässt sich nicht wiederherstellen.
+      show:
+        title: Ihr Entwurf
+        overdue: "Die Frist zum Einreichen ist abgelaufen. Sie können Ihren Entwurf noch bis zum %{date} lesen und Ihren Text kopieren. Danach wird er automatisch gelöscht."
+        not_submittable: Dieser Entwurf kann zurzeit nicht eingereicht werden. Er bleibt in Ihrem Konto gespeichert.
+        delete: Entwurf löschen
+        documents: Dokumente

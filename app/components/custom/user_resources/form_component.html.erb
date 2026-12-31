@@ -521,6 +521,17 @@
             <% if !similar_contributions_check_running? %>
               <% if actions? %>
                 <%= actions %>
+              <% elsif show_draft_button? %>
+                <%# The submit button comes first: it is the one the enter key presses. %>
+                <div class="dt-submit-row">
+                  <%= f.submit(submit_label, class: "button js-user-resource-submit") %>
+                  <%= button_tag t("custom.saved_drafts.save_button"),
+                                 type: "submit", name: "save_as_draft", value: "1", formnovalidate: true,
+                                 class: "button hollow js-save-draft",
+                                 aria: { describedby: "sheet_draft_hint" },
+                                 data: { disable_with: t("custom.saved_drafts.save_button") } %>
+                </div>
+                <p class="dt-draft-hint" id="sheet_draft_hint"><%= t("custom.saved_drafts.form_hint") %></p>
               <% else %>
                 <%= f.submit(submit_label,
                              class: "button js-user-resource-submit") %>

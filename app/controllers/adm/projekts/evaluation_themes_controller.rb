@@ -37,7 +37,7 @@ class Adm::Projekts::EvaluationThemesController < Adm::Projekts::BaseController
   def destroy
     @theme.destroy!
     redirect_to statements_page(view: "themes"),
-                notice: t(".deleted", title: @theme.title), status: :see_other
+                notice: with_findings_hint(t(".deleted", title: @theme.title), @theme), status: :see_other
   end
 
   def approve
@@ -48,7 +48,8 @@ class Adm::Projekts::EvaluationThemesController < Adm::Projekts::BaseController
 
   def withdraw_approval
     @theme.withdraw_approval!
-    redirect_to theme_page(@theme), notice: t(".withdrawn", title: @theme.title)
+    redirect_to theme_page(@theme),
+                notice: with_findings_hint(t(".withdrawn", title: @theme.title), @theme)
   end
 
   def publish_response
@@ -74,7 +75,8 @@ class Adm::Projekts::EvaluationThemesController < Adm::Projekts::BaseController
     return redirect_to theme_page(@theme), alert: t(".choose") unless other
 
     @theme.merge_into!(other)
-    redirect_to theme_page(other), notice: t(".merged", title: @theme.title)
+    redirect_to theme_page(other),
+                notice: with_findings_hint(t(".merged", title: @theme.title), @theme, other)
   end
 
   private
@@ -93,6 +95,14 @@ class Adm::Projekts::EvaluationThemesController < Adm::Projekts::BaseController
       @title = @theme.title_in_database
       @breadcrumbs = statement_breadcrumbs({ name: @title })
       @back_button_url = statements_page(view: "themes")
+    end
+
+    # The stored key findings do not follow when a theme they use loses its approval.
+    def with_findings_hint(text, *themes)
+      outdated = @projekt_phase.projekt_phase_evaluation&.outdated_key_findings_themes || []
+      return text if (outdated.pluck("id") & themes.map(&:id)).empty?
+
+      "#{text} #{t("adm.projekts.evaluation_themes.findings_hint")}"
     end
 
     def theme_page(theme)

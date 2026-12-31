@@ -1,0 +1,25 @@
+<%# Where the phase stands on the way from the contributions to the projekt page. %>
+<%
+  done = evaluation_statements_done_steps(@projekt_phase, @overview, finished: @first_run_finished)
+  current = (Adm::Projekts::EvaluationStatementsHelper::EVALUATION_STATEMENTS_STEPS - done).first
+%>
+<ol class="adm-statements-steps" aria-label="<%= t("adm.projekts.evaluation_statements.steps.label") %>">
+  <% Adm::Projekts::EvaluationStatementsHelper::EVALUATION_STATEMENTS_STEPS.each.with_index(1) do |step, number| %>
+    <li
+      class="adm-statements-steps__step <%= "-done" if done.include?(step) %> <%= "-current" if step == current %>"
+      <%= 'aria-current="step"'.html_safe if step == current %>
+    >
+      <span class="adm-statements-steps__marker" aria-hidden="true">
+        <% if done.include?(step) %>
+          <span class="material-symbols-outlined">check</span>
+        <% else %>
+          <%= number %>
+        <% end %>
+      </span>
+      <span class="adm-statements-steps__title"><%= t("adm.projekts.evaluation_statements.steps.#{step}") %></span>
+      <% if done.include?(step) %>
+        <span class="kern-sr-only">(<%= t("adm.projekts.evaluation_statements.steps.done") %>)</span>
+      <% end %>
+    </li>
+  <% end %>
+</ol>

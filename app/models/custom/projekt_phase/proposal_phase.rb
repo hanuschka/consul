@@ -82,6 +82,15 @@ class ProjektPhase::ProposalPhase < ProjektPhase
     4
   end
 
+  # Until when a proposal can be handed in; nil while the phase has no end.
+  def submission_deadline
+    end_date&.end_of_day
+  end
+
+  def submission_deadline_label
+    I18n.l(end_date, format: :long) if end_date.present?
+  end
+
   def resource_count
     proposals.base_selection.count
   end
@@ -108,6 +117,7 @@ class ProjektPhase::ProposalPhase < ProjektPhase
 
   def customizable_email_templates
     [
+      ["Mailer", "draft_reminder"],
       ["Mailer", "proposal_created"],
       ["NotificationServiceMailer", "new_proposal"]
     ]

@@ -44,8 +44,7 @@ module SimilarContributionsCheck
     # comes back -- parks another draft, because create always builds a new
     # record. The superseded ones would stay behind the draft default scope
     # forever, so they go now that a newer draft has taken over. Drafts the
-    # citizen saved on purpose never ran a check and carry no status, which is
-    # what keeps them out of this.
+    # citizen saved on purpose stay.
     def discard_superseded_similar_contributions_drafts(resource)
       superseded_similar_contributions_drafts(resource).destroy_all
     end
@@ -53,7 +52,7 @@ module SimilarContributionsCheck
     def superseded_similar_contributions_drafts(resource)
       drafts = resource.class
         .unscope(where: :draft)
-        .where(author_id: resource.author_id, draft: true)
+        .where(author_id: resource.author_id, draft: true, saved_as_draft_at: nil)
         .where.not(similar_contributions_check_status: nil)
         .where.not(id: resource.id)
 

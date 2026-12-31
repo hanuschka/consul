@@ -51,8 +51,21 @@ class ProjektEvaluations::ToggleTabVisibilityService < ApplicationService
       if @tab == "poll_stats"
         { "show_poll_stats" => @visible }
       else
-        tab_sections.index_with { @visible }.transform_keys { |key| "show_#{key}" }
+        switched_sections.index_with { @visible }.transform_keys { |key| "show_#{key}" }
       end
+    end
+
+    # The tab as a whole does not decide which version of the themes visitors see:
+    # the automatic ones stay as they are once there are approved ones.
+    def switched_sections
+      return tab_sections unless @visible && approved_themes?
+
+      tab_sections - [::PdfServices::EvaluationPdfSelection::AUTOMATIC_THEMES_SECTION]
+    end
+
+    def approved_themes?
+      @projekt_phase.projekt_phase_evaluation_visibility&.show_themes ||
+        ::EvaluationStatements.approved_themes?(@projekt_phase)
     end
 
     def tab_sections

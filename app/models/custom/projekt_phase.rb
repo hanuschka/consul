@@ -566,10 +566,17 @@ class ProjektPhase < ApplicationRecord
   # times, so whether there are any is looked up once until the next reload.
   def public_evaluation_themes?
     return false unless projekt_phase_evaluation_visibility&.show_themes
-    return false unless ::EvaluationStatements.enabled_for?(self)
 
-    @any_public_themes = ::EvaluationStatements::PublicThemes.new(self).any? if @any_public_themes.nil?
-    @any_public_themes
+    approved_evaluation_themes?
+  end
+
+  # The section with the version of the themes the projekt page shows. Whoever
+  # may edit the projekt sees it before visitors do, but never both versions.
+  def shown_themes_section
+    chosen = projekt_phase_evaluation_visibility&.themes_choice
+    return "topic_clustering" if chosen == "automatic"
+
+    approved_evaluation_themes? ? "themes" : "topic_clustering"
   end
 
   def reload(*)
@@ -584,7 +591,7 @@ class ProjektPhase < ApplicationRecord
     tabs
   end
 
-  # The same without the themes: what the stored evaluation shows to visitors.
+  # The same without the approved themes: what the stored evaluation shows to visitors.
   def publicly_visible_analysis_tabs
     visibility = projekt_phase_evaluation_visibility
     return [] if visibility.blank?
@@ -821,6 +828,14 @@ class ProjektPhase < ApplicationRecord
   end
 
   private
+
+    # Whether there are approved themes a visitor could see.
+    def approved_evaluation_themes?
+      return false unless ::EvaluationStatements.enabled_for?(self)
+
+      @any_public_themes = ::EvaluationStatements::PublicThemes.new(self).any? if @any_public_themes.nil?
+      @any_public_themes
+    end
 
     def memoized_permission_problem(cache, user, location)
       cache_key = "#{user&.id}_#{location}"

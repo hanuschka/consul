@@ -90,21 +90,98 @@ describe "Publishing themes and their answers", :evaluation_statements, type: :r
 
   describe "the page of all switches" do
     let(:page_path) { evaluation_visibility_adm_projekts_projekt_path(phase.projekt, phase_id: phase.id) }
-    let(:switch) { "input[type=checkbox][name$='[show_themes]']" }
     let(:own_switch) { "[data-adm--visibility-group-own-switch]" }
+    let(:choice) { "[name='projekt_phase_evaluation_visibilities[#{phase.id}][themes_choice]']" }
+    let(:automatic_switch) { "input[type=checkbox][name$='[show_topic_clustering]']" }
 
-    it "leaves the themes out of what is switched on together" do
-      expect(page(page_path)).to have_css("#{switch}#{own_switch}", visible: :all)
-        .and have_css(own_switch, count: 1, visible: :all)
+    def chosen
+      page(page_path).find("fieldset #{choice}[checked]", visible: :all).value
     end
 
-    it "keeps the switch without AI, with no button to switch it on together" do
+    it "offers one choice between the versions of the themes, and no other switch for them" do
+      html = page(page_path)
+      fieldset = html.find("fieldset", visible: :all)
+
+      expect(fieldset).to have_css("legend", text: "Themen", visible: :all)
+      expect(fieldset.all("label", visible: :all).map { it.text.squish })
+        .to eq ["Nicht zeigen", "Automatisch gebildete Themen", "Geprüfte Themen"]
+      expect(html).to have_no_css(automatic_switch, visible: :all)
+      expect(html).to have_no_css(own_switch, visible: :all)
+    end
+
+    it "marks what visitors see now" do
+      expect(chosen).to eq "none"
+
+      visibility = show_themes
+      expect(chosen).to eq "approved"
+
+      visibility.update!(themes_choice: "automatic")
+      expect(chosen).to eq "automatic"
+    end
+
+    it "keeps the choice without AI, with no button to switch it on together" do
       allow(Ai::Settings).to receive(:ai_available?).and_return(false)
 
       group = page(page_path).find(".evaluation-visibility-subgroup", text: "Themen", visible: :all)
 
-      expect(group).to have_css(switch, visible: :all)
+      expect(group).to have_css("input[type=radio]#{choice}", count: 3, visible: :all)
         .and have_no_css("[data-adm--visibility-group-target='groupBulk']", visible: :all)
+    end
+
+    it "says when visitors still see the automatic themes although some are approved" do
+      visibility = phase.create_projekt_phase_evaluation_visibility!(themes_choice: "automatic")
+      evaluation = phase.projekt.create_projekt_evaluation!(status: :completed)
+      evaluation.projekt_phase_evaluations.create!(
+        projekt_phase: phase, status: :completed,
+        data: { "phase_id" => phase.id, "phase_type" => phase.type,
+                "ai_stats" => { "topic_clustering" => [{ "name" => "Verkehr" }] }}
+      )
+      text = "Besucher sehen weiter die automatisch gebildeten Themen"
+      expect(page(page_path)).to have_text(text)
+      expect(page(overview_path)).to have_text(text)
+
+      theme.withdraw_approval!
+      expect(page(page_path)).to have_no_text(text)
+      expect(page(overview_path)).to have_text(text)
+
+      visibility.update!(themes_choice: "approved")
+      expect(page(overview_path)).to have_no_text(text)
+    end
+
+    it "says when the checked themes are chosen before one is approved" do
+      text = "Noch ist kein Thema freigegeben"
+      show_themes
+      expect(page(page_path)).to have_no_text(text)
+
+      theme.withdraw_approval!
+      expect(page(page_path)).to have_text(text)
+        .and have_css("a[href='#{overview_path}']", text: "Themen prüfen und freigeben")
+    end
+
+    it "has a plain switch for the automatic themes while the function is off" do
+      Setting["ai.evaluation_statements"] = ""
+      html = page(page_path)
+
+      expect(html).to have_css("label:has(#{automatic_switch})", text: /\A\s*Themen\s/, visible: :all)
+      expect(html).to have_no_css(choice, visible: :all)
+    end
+
+    it "has a switch of its own for the approved themes of a comment phase" do
+      comment_phase = create(:comment_phase, projekt: phase.projekt, active: true)
+      path = evaluation_visibility_adm_projekts_projekt_path(phase.projekt, phase_id: comment_phase.id)
+      switch = "[name='projekt_phase_evaluation_visibilities[#{comment_phase.id}][show_themes]']"
+
+      expect(page(path)).to have_css("input[type=checkbox]#{switch}#{own_switch}", count: 1, visible: :all)
+    end
+
+    it "saves the choice" do
+      patch update_evaluation_visibility_adm_projekts_projekt_path(phase.projekt), params: {
+        projekt_phase_evaluation_visibilities: { phase.id => { show_kpis: "1", themes_choice: "automatic" }}
+      }
+
+      visibility = phase.reload.projekt_phase_evaluation_visibility
+      expect(visibility.themes_choice).to eq "automatic"
+      expect(visibility.visible_sections).to contain_exactly("kpis", "topic_clustering")
     end
   end
 

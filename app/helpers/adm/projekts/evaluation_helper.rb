@@ -1,4 +1,6 @@
 module Adm::Projekts::EvaluationHelper
+  MAX_OUTDATED_THEMES = 5
+
   CHART_PALETTE = %w[
     #1E40AF #059669 #D97706 #7C3AED
     #DB2777 #0891B2 #DC2626 #65A30D
@@ -91,6 +93,8 @@ module Adm::Projekts::EvaluationHelper
     # Themes that were approved need no AI any more. Without their switch, saving
     # the page would turn them off.
     ai_sections &= [PdfServices::EvaluationPdfSelection::THEMES_SECTION] if !Ai::Settings.ai_available?
+    # The row of the themes offers both versions (see #evaluation_themes_choice?).
+    ai_sections -= ["topic_clustering"] if ai_sections.include?("themes")
 
     [
       {
@@ -106,6 +110,23 @@ module Adm::Projekts::EvaluationHelper
         sections: ai_sections
       }
     ]
+  end
+
+  # Whether visitors of the phase can get either version of the themes. A comment
+  # phase has no automatic ones, so its approved themes have a plain switch.
+  def evaluation_themes_choice?(projekt_phase)
+    available = ::PdfServices::EvaluationPdfSelection.available_sections(projekt_phase.type)
+
+    available.include?("topic_clustering") && ::EvaluationStatements.enabled_for?(projekt_phase)
+  end
+
+  # Whether visitors get the automatic themes although somebody approved others.
+  def automatic_themes_outdated?(projekt_phase)
+    data = projekt_phase.projekt_phase_evaluation&.data
+
+    return false unless data.present? && phase_has_automatic_themes?(data)
+
+    ::EvaluationStatements.approved_themes?(projekt_phase)
   end
 
   def evaluation_chart_colors(values, base_colors = nil)
@@ -211,7 +232,8 @@ module Adm::Projekts::EvaluationHelper
   end
 
   # What the admin should know about the last AI analysis of a phase: that it
-  # failed as a whole or in part, or that long texts were shortened for it.
+  # failed as a whole or in part, that long texts were shortened for it, or that
+  # its key findings rest on themes that are not approved any more.
   # Each notice has a title and its paragraphs.
   def evaluation_ai_notices(phase, projekt_phase)
     scope = "adm.projekts.projekts.evaluation.ai_notices"
@@ -235,14 +257,38 @@ module Adm::Projekts::EvaluationHelper
 
     notices << { title: t("#{scope}.shortened_title"), paragraphs: shortened } if shortened.any?
 
+    if (outdated = projekt_phase.projekt_phase_evaluation&.outdated_key_findings_themes).present?
+      text = t("#{scope}.outdated_findings_text", themes: outdated_theme_names(outdated))
+      notices << { title: t("#{scope}.outdated_findings_title"), paragraphs: [text] }
+    end
+
     notices
   end
 
-  # The evaluation of a comment phase does not show the groupings.
+  def outdated_theme_names(themes)
+    scope = "adm.projekts.projekts.evaluation.ai_notices"
+    names = themes.first(MAX_OUTDATED_THEMES).map { t("#{scope}.theme_name", title: it["title"]) }
+    more = themes.size - names.size
+
+    [*names, (t("#{scope}.more_themes", count: more) if more.positive?)].compact
+      .to_sentence(last_word_connector: t("support.array.two_words_connector"))
+  end
+
+  # The evaluation of a comment phase does not show the groupings, and approved
+  # themes take the place of the automatic ones.
   def shown_failed_groupings(notes, projekt_phase)
     return [] if projekt_phase.is_a?(ProjektPhase::CommentPhase)
 
-    Array(notes["failed"]) & %w[topic_clustering semantic_clustering]
+    failed = Array(notes["failed"]) & %w[topic_clustering semantic_clustering]
+    failed -= ["topic_clustering"] if ::EvaluationStatements.approved_themes?(projekt_phase)
+    failed
+  end
+
+  # Whether the analysis formed themes by itself that this type of phase shows.
+  def phase_has_automatic_themes?(phase)
+    available = ::PdfServices::EvaluationPdfSelection.available_sections(phase["phase_type"])
+
+    available.include?("topic_clustering") && evaluation_section_has_data?(phase, "topic_clustering")
   end
 
   def phase_has_ai_content?(phase)

@@ -9,9 +9,13 @@ class ProjektEvaluations::GeneratePhaseKeyFindings < ApplicationService
   MAX_THEMES_IN_PROMPT = 20
   EXAMPLES_PER_THEME = 3
 
+  # The approved themes the findings were written from, as { id:, title: }. Known after call.
+  attr_reader :themes
+
   def initialize(phase, projekt_phase:)
     @phase = phase
     @projekt_phase = projekt_phase
+    @themes = []
   end
 
   def call
@@ -227,6 +231,8 @@ class ProjektEvaluations::GeneratePhaseKeyFindings < ApplicationService
     overview = ::EvaluationStatements::Overview.new(@projekt_phase)
     themes = overview.approved_themes.first(MAX_THEMES_IN_PROMPT)
     return if themes.empty?
+
+    @themes = themes.map { { id: it.theme.id, title: it.theme.title } }
 
     <<~TEXT
 

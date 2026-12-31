@@ -1,0 +1,10 @@
+<%# The way from the evaluation to the page where the themes are checked. Locals: projekt_phase, state ("automatic", "none" or "approved"). %>
+<div class="adm-statements-bar phase-themes-review">
+  <p class="adm-statements-bar__figures"><%= t("adm.projekts.evaluation_statements.section.#{state}_text") %></p>
+  <%= kern_link_button(
+    adm_projekts_phase_evaluation_statements_path(projekt_phase),
+    text: t("adm.projekts.evaluation_statements.section.button"),
+    icon: "checklist",
+    class: "kern-btn--compact"
+  ) %>
+</div>

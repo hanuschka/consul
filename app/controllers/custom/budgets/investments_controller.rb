@@ -6,6 +6,7 @@ module Budgets
     include OnBehalfOfAccountLinking
     include ::SimilarContributionsCheck
     include ::PhaseSubmissionGuard
+    include ::SavedDrafts
 
     respond_to :js, only: [:stats]
 
@@ -13,8 +14,9 @@ module Budgets
     # it and CanCan keeps loading the investment through the default scope --
     # which hides the citizen's own draft and turns both actions into a 404.
     skip_load_and_authorize_resource :investment,
-                                     only: [:similar_contributions_status, :publish_draft]
-    skip_authorization_check only: [:similar_contributions_status, :publish_draft]
+                                     only: [:similar_contributions_status, :publish_draft,
+                                            *::SavedDrafts::ACTIONS]
+    skip_authorization_check only: [:similar_contributions_status, :publish_draft, *::SavedDrafts::ACTIONS]
     before_action :load_own_similarity_draft,
                   only: [:similar_contributions_status, :publish_draft]
 
@@ -37,6 +39,8 @@ module Budgets
 
       @investment.author = current_user
       @investment.heading = @budget.heading
+
+      return create_draft(@investment) if save_as_draft_requested?
 
       if @investment.invalid? || !link_on_behalf_of_account(@investment)
         return respond_with_invalid_investment
@@ -66,6 +70,10 @@ module Budgets
 
       if ai_drafted?(@investment)
         return redirect_to_ai_flow(generate_budget_investment_edit_draft_path(@investment))
+      end
+
+      if unchecked_saved_draft?(@investment)
+        return redirect_to_ai_flow(edit_draft_budget_investment_path(@budget, @investment))
       end
 
       publish_checked_investment
@@ -118,6 +126,19 @@ module Budgets
           .find(params[:id])
       end
 
+      def saved_draft
+        @investment
+      end
+
+      def find_saved_draft
+        @investment = @budget.investments.saved_drafts.where(author: current_user).find(params[:id])
+      end
+
+      # A draft stays in the budget it was started in.
+      def saved_draft_params
+        investment_params.except(:heading_id)
+      end
+
       def publish_checked_investment
         ::UserResources::PublishService.call(@investment)
       end
@@ -167,8 +188,12 @@ module Budgets
           resolve_landing_page_for_projekt(@budget.projekt)
         end
 
-        render :new
+        render(@investment&.persisted? && @investment.saved_draft? ? :edit_draft : :new)
       end
+
+      alias_method :publish_checked_resource, :publish_checked_investment
+      alias_method :respond_with_invalid_resource, :respond_with_invalid_investment
+      alias_method :respond_with_published_resource, :respond_with_published_investment
 
       def investment_params
         attributes = [:heading_id, :tag_list, :organization_name, :location, :on_behalf_of,

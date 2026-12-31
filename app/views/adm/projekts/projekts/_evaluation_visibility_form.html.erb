@@ -64,12 +64,13 @@
               <% end %>
             </div>
             <div class="evaluation-visibility-subgroup__body">
-              <%= render(
-                partial: "adm/projekts/projekts/evaluation_visibility_row",
-                collection: subgroup[:sections],
-                as: :section_key,
-                locals: { phase: phase, visibility: visibility }
-              ) %>
+              <% subgroup[:sections].each do |section_key| %>
+                <% if section_key == PdfServices::EvaluationPdfSelection::THEMES_SECTION && evaluation_themes_choice?(phase) %>
+                  <%= render "adm/projekts/projekts/evaluation_visibility_themes_row", phase: phase, visibility: visibility %>
+                <% else %>
+                  <%= render "adm/projekts/projekts/evaluation_visibility_row", phase: phase, visibility: visibility, section_key: section_key %>
+                <% end %>
+              <% end %>
             </div>
           </div>
         <% end %>

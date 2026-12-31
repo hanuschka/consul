@@ -28,7 +28,7 @@ describe ProjektEvaluations::GeneratePhaseEvaluation do
     allow(Ai::Settings).to receive(:ai_available?).and_return(true)
     allow(Mitmachbox::EvaluationAiFindings).to receive(:new).and_return(findings_service)
     allow(Mitmachbox::EvaluationAiSummary).to receive(:new).and_return(summary_service)
-    allow(ProjektEvaluations::GeneratePhaseKeyFindings).to receive(:call).and_return(["x"])
+    allow(ProjektEvaluations::GeneratePhaseKeyFindings).to receive(:new).and_call_original
     allow(ProjektEvaluations::GeneratePhaseShortSummary).to receive(:call).and_return("x")
     allow(ProjektEvaluations::GenerateProposalPhaseSummary).to receive(:call).and_return("x")
     allow(ProjektEvaluations::GenerateVotingPhaseSummary).to receive(:call).and_return("x")
@@ -62,7 +62,7 @@ describe ProjektEvaluations::GeneratePhaseEvaluation do
     it "uses none of the other phases' AI services" do
       described_class.call(row)
 
-      expect(ProjektEvaluations::GeneratePhaseKeyFindings).not_to have_received(:call)
+      expect(ProjektEvaluations::GeneratePhaseKeyFindings).not_to have_received(:new)
       expect(ProjektEvaluations::GeneratePhaseShortSummary).not_to have_received(:call)
       expect(ProjektEvaluations::GenerateProposalPhaseSummary).not_to have_received(:call)
       expect(AiAnalytics::ProjektPhaseStatsRefresh).not_to have_received(:perform_now)

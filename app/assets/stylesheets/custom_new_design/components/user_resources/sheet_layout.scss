@@ -537,6 +537,41 @@ body.custom-new-design main.user-resources-form.-sheet input.button.js-user-reso
   font-weight: 600;
 }
 
+// Submit and "save as draft" side by side, on a phone one below the other.
+body.custom-new-design main.user-resources-form.-sheet .dt-submit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+
+  .button.js-user-resource-submit,
+  .button.js-save-draft {
+    min-height: 52px;
+    margin: 0;
+    padding: 0 32px;
+    border-radius: var(--dt-field-radius);
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 640px) {
+    flex-direction: column;
+
+    .button.js-user-resource-submit,
+    .button.js-save-draft {
+      width: 100%;
+    }
+  }
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-draft-hint {
+  max-width: 60ch;
+  margin: 12px 0 0;
+  color: var(--dt-muted, #5b6470);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
 @media (max-width: 640px) {
   body.custom-new-design main.user-resources-form.-sheet .user-resources-form--title {
     font-size: 25px;

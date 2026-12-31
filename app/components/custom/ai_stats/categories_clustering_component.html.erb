@@ -17,6 +17,10 @@
     <%= total_categories_count %> <%= t(title_key + ".category_groups") %>
   </p>
 
+  <% if note? %>
+    <%= note %>
+  <% end %>
+
   <div class="ai-clustering--list">
     <% categories.each_with_index do |category, category_index| %>
       <div class="ai-clustering--item-card" style="--item-color: <%= category_color(category_index) %>">

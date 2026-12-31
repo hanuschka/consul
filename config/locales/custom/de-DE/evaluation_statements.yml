@@ -68,16 +68,33 @@ de:
           others: Sonstiges
           none: Kein Thema
           dismiss: Verwerfen
-        link:
-          text: Welche Aussagen stecken in den Beiträgen, und zu welchen Themen gehören sie?
-          button: Aussagen ansehen
+        section:
+          button: Themen prüfen und freigeben
+          automatic_note: Automatisch gebildet, nicht geprüft
+          automatic_text: Zum Prüfen bildet die KI die Themen neu. Sie können deshalb von diesen hier abweichen.
+          none_text: Die KI findet die Aussagen in den Beiträgen und ordnet sie nach Themen. Sie prüfen die Themen und geben sie frei.
+          approved_text: Hier stehen nur freigegebene Themen. Weitere können Sie jederzeit prüfen und freigeben.
+        steps:
+          find: Aussagen finden
+          check: Themen prüfen
+          approve: Freigeben
+          show: Auf der Projektseite zeigen
+          label: Schritte bis zur Projektseite
+          done: erledigt
+        guide:
+          intro: Hier sehen Sie, worum es den Menschen in ihren Beiträgen geht, und entscheiden, was davon in den Bericht und auf die Projektseite kommt.
+          statement_title: Was ist eine Aussage?
+          statement_text: Eine Stelle in einem Beitrag, an der jemand ein Problem, eine Lösung, ein Bedenken oder eine Information nennt. Ein Beitrag kann mehrere Aussagen enthalten. Aussagen, die zusammengehören, bilden ein Thema.
+          steps_title: "So gehen Sie vor:"
+          steps:
+            find: Die KI liest alle Beiträge, markiert die Aussagen und ordnet sie nach Themen. Das dauert einige Minuten.
+            check: Die KI kann etwas übersehen oder falsch einordnen. Öffnen Sie jedes Thema und lesen Sie die Aussagen dazu. Sie können Themen umbenennen, zusammenlegen oder löschen und Aussagen verschieben oder verwerfen.
+            approve: Freigegebene Themen ersetzen die automatisch gebildeten in der Auswertung und im PDF-Bericht. Auch die „Zentralen Erkenntnisse“ nutzen sie, sobald Sie die KI-Analyse neu generieren.
+            show: Besucher sehen die Themen erst, wenn Sie sie unter „Sichtbarkeit“ einblenden. Dort stehen dann auch die Textstellen aus den Beiträgen und Ihre veröffentlichten Antworten.
+          new_title: Kommen neue Beiträge dazu?
+          new_text: "„Aktualisieren“ liest nur die neuen und geänderten Beiträge, Ihre Korrekturen bleiben. „Alles neu auswerten“ beginnt von vorn: Korrekturen, Freigaben und Antworten gehen verloren."
         show:
-          title: Aussagen
-          intro: >
-            Eine KI markiert in jedem Beitrag die einzelnen Aussagen und ordnet
-            sie nach Themen. Sie kann etwas übersehen oder falsch einordnen.
-            Bitte prüfen und korrigieren Sie die Themen, bevor Sie sie
-            freigeben.
+          title: Themen und Aussagen
           restart_confirm:
             one: Den Beitrag neu auswerten? Die bisherigen Aussagen und Themen werden ersetzt.
             other: "Alle %{count} Beiträge neu auswerten? Die bisherigen Aussagen und Themen werden ersetzt."
@@ -164,6 +181,7 @@ de:
               Der Beitrag wurde seit der Auswertung geändert. Die Aussagen
               erscheinen nach dem nächsten Aktualisieren.
       evaluation_themes:
+        findings_hint: Die „Zentralen Erkenntnisse“ zeigen noch den Stand davor, auch im PDF-Bericht. Bitte generieren Sie die KI-Analyse neu.
         create:
           created: Das Thema ist angelegt.
         update:
@@ -200,12 +218,14 @@ de:
           empty_text: Verschieben Sie Aussagen aus anderen Themen oder aus „Nicht zugeordnet“ hierher.
         public_state:
           shown: Freigegebene Themen sind sofort auf der Projektseite zu sehen, mit den Textstellen aus den Beiträgen.
+          automatic: Besucher sehen weiter die automatisch gebildeten Themen. Freigegebene Themen sehen sie erst, wenn Sie unter „Sichtbarkeit“ die geprüften wählen.
           hidden: Die Themen sind auf der Projektseite ausgeblendet. Freigegebene Themen sehen nur Sie.
           change: Sichtbarkeit ändern
         response:
           label: Antwort der Verwaltung
           hint: Was passiert mit diesen Aussagen? Speichern veröffentlicht die Antwort nicht.
           hint_published: Die Antwort ist veröffentlicht. Änderungen sind mit dem Speichern sofort öffentlich.
+          placeholder: z. B. Wir prüfen bis zum Sommer, an welchen drei Stellen ein Zebrastreifen möglich ist.
           save: Antwort speichern
           publish: Antwort veröffentlichen
           publish_confirm: Die gespeicherte Antwort veröffentlichen? Änderungen, die Sie noch nicht gespeichert haben, gehen verloren.
@@ -224,8 +244,10 @@ de:
           public_at_once: Dieses Thema ist auf der Projektseite zu sehen. Änderungen an Titel und Zusammenfassung sind mit dem Speichern sofort öffentlich.
           title: Bearbeiten, zusammenlegen oder löschen
           theme_title: Titel
+          theme_title_placeholder: z. B. Sichere Schulwege
           summary: Zusammenfassung
           summary_hint: Nach dem Speichern ändert „Aktualisieren“ den Titel und die Zusammenfassung nicht mehr.
+          summary_placeholder: z. B. Viele wünschen sich Zebrastreifen und Tempo 30 vor den Schulen. Einige befürchten dadurch mehr Verkehr in den Nebenstraßen.
           save: Speichern
           merge_label: Mit einem anderen Thema zusammenlegen
           merge_prompt: Thema auswählen
@@ -263,6 +285,7 @@ de:
           no_theme: Kein Thema
           kind: Art
           label: Kurzfassung
+          label_placeholder: z. B. Zebrastreifen vor der Grundschule fehlt
           first_sentence: Erster Satz der Stelle
           last_sentence: Letzter Satz der Stelle
           save: Speichern

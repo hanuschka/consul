@@ -1,15 +1,24 @@
 class MachineTranslation::Enqueuer
-  def initialize(translation, created: false)
+  # Nothing is translated while a contribution is a draft: its text is still being written, and
+  # nobody but the author can read it. Handing it in catches up on that.
+  def self.call_for_published(resource)
+    authored = MachineTranslation.all_translations(resource).order(:created_at, :id).first
+
+    new(authored, created: true, published: true).call if authored
+  end
+
+  def initialize(translation, created: false, published: false)
     @translation = translation
     @created = created
+    @published = published
   end
 
   def call
     return unless MachineTranslation.enabled?
     return if MachineTranslation.suppressed?
     return if resource.nil?
-    return unless content_changed?
-    return if hidden_resource?
+    return unless published || content_changed?
+    return if hidden_resource? || draft_resource?
     return if added_language?
 
     target_locales.each { |target_locale| enqueue(target_locale) }
@@ -17,7 +26,7 @@ class MachineTranslation::Enqueuer
 
   private
 
-    attr_reader :translation, :created
+    attr_reader :translation, :created, :published
 
     def resource
       @resource ||= translation.globalized_model
@@ -37,6 +46,10 @@ class MachineTranslation::Enqueuer
 
     def hidden_resource?
       resource.respond_to?(:hidden?) && resource.hidden?
+    end
+
+    def draft_resource?
+      resource.has_attribute?(:draft) && resource.draft
     end
 
     # A language added to a text that was written in another one, by hand or because

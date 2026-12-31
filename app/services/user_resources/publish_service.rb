@@ -20,6 +20,7 @@ class UserResources::PublishService < ApplicationService
     resource.update!(draft: false)
 
     release
+    request_translations
     record_for_similarity_checks
     notify_author
 
@@ -55,6 +56,10 @@ class UserResources::PublishService < ApplicationService
       resource.update!(published_at: Time.current)
 
       ::NotificationServices::NewBudgetInvestmentNotifier.call(resource.id)
+    end
+
+    def request_translations
+      ::MachineTranslation::Enqueuer.call_for_published(resource)
     end
 
     # Without the embedding the contribution exists for readers but not for the

@@ -1,5 +1,7 @@
 class Adm::ImagePolicy < ApplicationPolicy
   def index?
+    return false if attached_to_draft?
+
     @user&.administrator? ||
       @user&.projekt_manager&.manage_all_projekts? ||
       @user&.projekt_manager?
@@ -16,12 +18,14 @@ class Adm::ImagePolicy < ApplicationPolicy
   end
 
   def update?
+    return false if attached_to_draft?
     return true if full_access?
 
     @user&.has_pm_permission_to?("manage", imageable_projekt)
   end
 
   def destroy?
+    return false if attached_to_draft?
     return true if full_access?
 
     @user&.has_pm_permission_to?("manage", imageable_projekt)
@@ -29,7 +33,7 @@ class Adm::ImagePolicy < ApplicationPolicy
 
   class Scope < Scope
     def resolve
-      return scope.all if full_access?
+      return scope.without_drafts if full_access?
       return scope.none if no_projekt_manager?
 
       scope.where(imageable_type: "Projekt", imageable_id: visible_projekt_ids)
@@ -58,6 +62,11 @@ class Adm::ImagePolicy < ApplicationPolicy
   end
 
   private
+
+    # The author reaches the file through the draft, the administration only once it is handed in.
+    def attached_to_draft?
+      @record.is_a?(::Image) && @record.attached_to_draft?
+    end
 
     def full_access?
       @user&.administrator? ||

@@ -2,6 +2,7 @@ require "open-uri"
 
 class Image < ApplicationRecord
   include Attachable
+  include DraftAttachment
 
   MIN_IMAGE_WIDTH = 0
   MIN_IMAGE_HEIGHT = 475
@@ -35,6 +36,10 @@ class Image < ApplicationRecord
   validate :validate_image_dimensions, if: -> { attachment.attached? && attachment.new_record? }
 
   default_scope { with_attached_attachment }
+
+  def self.attachable_name
+    :imageable
+  end
 
   def self.max_file_size
     Setting["uploads.images.max_size"].to_i.nonzero? || 10

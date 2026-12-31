@@ -62,6 +62,16 @@ de:
               Nicht aktualisiert: %{sections}. Gab es dazu schon ein Ergebnis,
               sehen Sie den vorherigen Stand. Bitte generieren Sie die
               KI-Analyse neu.
+            outdated_findings_title: Die „Zentralen Erkenntnisse“ sind nicht mehr aktuell
+            outdated_findings_text: >
+              Sie beruhen auf Themen, die nicht mehr freigegeben sind:
+              %{themes}. Bis Sie die KI-Analyse neu generieren, stehen die
+              Erkenntnisse unverändert hier und im PDF-Bericht und, wenn sie
+              dort eingeblendet sind, auch auf der Projektseite.
+            theme_name: "„%{title}“"
+            more_themes:
+              one: 1 weiteres
+              other: "%{count} weitere"
             shortened_title: Lange Texte wurden gekürzt
             shortened_text:
               one: >

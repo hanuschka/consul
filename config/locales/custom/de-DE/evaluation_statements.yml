@@ -164,6 +164,7 @@ de:
               Der Beitrag wurde seit der Auswertung geändert. Die Aussagen
               erscheinen nach dem nächsten Aktualisieren.
       evaluation_themes:
+        findings_hint: Die „Zentralen Erkenntnisse“ zeigen noch den Stand davor, auch im PDF-Bericht. Bitte generieren Sie die KI-Analyse neu.
         create:
           created: Das Thema ist angelegt.
         update:

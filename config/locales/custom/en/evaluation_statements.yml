@@ -162,6 +162,7 @@ en:
               The contribution was edited after the evaluation. The statements
               appear after the next refresh.
       evaluation_themes:
+        findings_hint: The key findings still show what was approved before, in the PDF report as well. Please regenerate the AI analysis.
         create:
           created: The theme has been created.
         update:

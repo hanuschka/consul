@@ -10,6 +10,8 @@ describe ProjektEvaluations::GeneratePhaseKeyFindings, :evaluation_statements do
                top_comments: [{ id: comment.id, body: comment.body }] }}
   end
 
+  let(:generator) { described_class.new(data, projekt_phase: phase) }
+
   before do
     allow(Ai::Settings).to receive_messages(feature_enabled?: true, ai_available?: true)
     Setting["ai.evaluation_statements"] = "active"
@@ -29,7 +31,7 @@ describe ProjektEvaluations::GeneratePhaseKeyFindings, :evaluation_statements do
       RubyLLM::Message.new(role: :assistant, content: { findings: [] }.to_json)
     end
     allow(Ai::RubyLlmFactory).to receive(:chat).and_return(chat)
-    described_class.call(data, projekt_phase: phase)
+    generator.call
     prompts.sole
   end
 
@@ -39,6 +41,13 @@ describe ProjektEvaluations::GeneratePhaseKeyFindings, :evaluation_statements do
     expect(prompt).to include("Comments: 1").and include('"Lärm" (1 statements by 1 people)')
       .and include("Der Verkehr stört.").and include("comment id=#{comment.id}: \"Es ist zu laut hier.\"")
     expect(prompt).not_to include("Tempo 30")
+  end
+
+  it "remembers which themes it has used" do
+    theme.approve!(create(:user))
+    phase.evaluation_themes.create!(title: "Entwurf")
+
+    expect { prompt }.to change(generator, :themes).from([]).to([{ id: theme.id, title: "Lärm" }])
   end
 
   it "works as before while no theme is approved" do

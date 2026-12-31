@@ -26,6 +26,8 @@ describe "Switch for statements in /adm/ai_settings" do
     expect(page).to have_content("Aussagen und Themen in Beiträgen finden")
     expect(page).to have_select("Aussagen und Themen in Beiträgen finden",
                                      options: %w[Aus Ein], selected: "Aus")
+    expect(page).to have_content("auf der Projektseite erscheinen sie nur, wenn Sie sie dort einblenden")
+    expect(page).to have_no_content("nur im Adminbereich")
   end
 
   it "names the model that reads the contributions" do

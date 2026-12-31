@@ -1,7 +1,7 @@
 class ProjektEvaluations::GeneratePhaseEvaluation < ApplicationService
   AI_DATA_KEYS = %i[
     ai_stats ai_stats_refreshed_at evaluation_summary
-    short_summary key_findings ai_generated_at open_answer_themes
+    short_summary key_findings key_findings_themes ai_generated_at open_answer_themes
   ].freeze
 
   def initialize(projekt_phase_evaluation)
@@ -226,7 +226,7 @@ class ProjektEvaluations::GeneratePhaseEvaluation < ApplicationService
       ai_stats_refreshed_at: ai_data[:ai_stats_refreshed_at],
       evaluation_summary: generate_phase_evaluation_summary(base),
       short_summary: generate_phase_short_summary(base),
-      key_findings: generate_phase_key_findings(base),
+      **generate_phase_key_findings(base),
       ai_generated_at: Time.current.iso8601
     }
   end
@@ -289,7 +289,9 @@ class ProjektEvaluations::GeneratePhaseEvaluation < ApplicationService
   end
 
   def generate_phase_key_findings(phase)
-    ProjektEvaluations::GeneratePhaseKeyFindings.call(phase, projekt_phase: @projekt_phase)
+    generator = ProjektEvaluations::GeneratePhaseKeyFindings.new(phase, projekt_phase: @projekt_phase)
+
+    { key_findings: generator.call, key_findings_themes: generator.themes }
   end
 
   def generate_phase_short_summary(phase)

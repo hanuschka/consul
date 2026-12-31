@@ -58,6 +58,16 @@ en:
             clustering_failed_text: >
               Not updated: %{sections}. If there was a result before, you see
               the previous version. Please regenerate the AI analysis.
+            outdated_findings_title: The key findings are out of date
+            outdated_findings_text: >
+              They are based on themes that are no longer approved: %{themes}.
+              Until you regenerate the AI analysis, the findings stay as they
+              are here and in the PDF report and, if they are shown there, on
+              the project page.
+            theme_name: "“%{title}”"
+            more_themes:
+              one: 1 more
+              other: "%{count} more"
             shortened_title: Long texts were shortened
             shortened_text:
               one: >

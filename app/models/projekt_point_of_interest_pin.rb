@@ -127,18 +127,11 @@ class ProjektPointOfInterestPin < ApplicationRecord
   end
 
   def validate_max_point_of_interest_pins_per_user
-    max_pins_per_user_value = projekt_phase.settings.find_by(key: "option.general.max_number_of_pins_per_user")&.value
-    max_pins_per_user_int = Integer(max_pins_per_user_value) rescue nil
+    limit = projekt_phase.max_pins_per_user
+    return if limit.zero?
+    return if projekt_phase.projekt_point_of_interest_pins.where(author_id: author_id).count < limit
 
-    if max_pins_per_user_int.present?
-      number_of_pins_created_by_author = projekt_phase.projekt_point_of_interest_pins.where(author_id: author_id).count
-
-      if number_of_pins_created_by_author >= max_pins_per_user_value.to_i
-        errors.add(
-          :base,
-          "Maximale Anzahl von Pins pro Benutzer. Sie können für den aktuellen Benutzer nicht mehr als #{max_pins_per_user_value} hinzufügen."
-        )
-      end
-    end
+    scope = "custom.projekt_phases.permission_problem.new_button_component.point_of_interest_phase"
+    errors.add(:base, I18n.t("max_pins_reached", scope: scope, max_pin_number: limit))
   end
 end

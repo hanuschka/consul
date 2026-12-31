@@ -139,7 +139,7 @@ de:
           map_features_limit_description: "Legt fest, wie viele Kartenmarkierungen eine Person bei einem einzelnen Pin setzen kann. Wird das Limit überschritten, ersetzt die neue Markierung die zuletzt gesetzte, das Setzen wird nicht blockiert. Der Standardwert beträgt 1, sodass jeweils nur die zuletzt gesetzte Markierung gilt. Erhöhen Sie den Wert, wenn ein Beitrag mehrere Orte oder Formen umfassen soll."
         general:
           max_number_of_pins_per_user: Maximale Anzahl an Pins pro Nutzer
-          max_number_of_pins_per_user_description: "Begrenzt die Gesamtanzahl an Pins, die eine einzelne Person in dieser Phase erstellen darf. Beim Speichern eines weiteren Pins nach Erreichen des Limits erscheint eine Fehlermeldung, die Schaltfläche zum Erstellen bleibt aktiv. Leer bedeutet unbegrenzt; Pins, die die Verwaltung setzt, zählen nicht. Nutzen Sie diesen Wert, um eine gleichmäßige Beteiligung sicherzustellen und zu verhindern, dass Einzelne die Karte dominieren."
+          max_number_of_pins_per_user_description: "Begrenzt die Gesamtanzahl an Pins, die eine einzelne Person in dieser Phase erstellen darf. Beim Speichern eines weiteren Pins nach Erreichen des Limits erscheint eine Fehlermeldung, die Schaltfläche zum Erstellen bleibt aktiv. Leer oder 0 bedeutet unbegrenzt; Pins, die die Verwaltung setzt, zählen nicht. Nutzen Sie diesen Wert, um eine gleichmäßige Beteiligung sicherzustellen und zu verhindern, dass Einzelne die Karte dominieren."
     milestone_phase:
       feature:
         general:

@@ -80,15 +80,39 @@ describe ProjektPointOfInterestPin do
   describe "pin limit per user" do
     let(:author) { create(:user) }
 
-    before do
+    def set_limit(value)
       phase.settings.find_or_initialize_by(key: "option.general.max_number_of_pins_per_user")
-           .update!(value: "1")
+           .update!(value: value)
+      phase.reload
     end
+
+    before { set_limit("1") }
 
     it "still stops a citizen from setting a second pin" do
       build_pin(author: author).save!
 
       expect(build_pin(author: author)).not_to be_valid
+    end
+
+    ["0", ""].each do |value|
+      it "does not limit pins when the limit is #{value.inspect}" do
+        set_limit(value)
+        build_pin(author: author).save!
+
+        expect(build_pin(author: author)).to be_valid
+      end
+    end
+
+    it "rejects the third pin with a translated message when the limit is 2" do
+      set_limit("2")
+      2.times { build_pin(author: author).save! }
+      pin = build_pin(author: author)
+
+      I18n.with_locale(:en) { pin.valid? }
+
+      expect(pin.errors[:base]).to eq [
+        "Maximum number of pins per user is limited to 2. You have already reached this number."
+      ]
     end
 
     it "lets a citizen pin at the limit be edited" do

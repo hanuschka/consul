@@ -4,6 +4,8 @@ class Formular < ApplicationRecord
   has_many :formular_answers, dependent: :destroy
   has_many :formular_follow_up_letters, dependent: :destroy
 
+  before_destroy :delete_send_log_of_letters, prepend: true
+
   def past_cutoff_date?
     return false if projekt_phase.regular_formular_cutoff_date.nil?
 
@@ -20,4 +22,10 @@ class Formular < ApplicationRecord
 
     formular_answers.where(submitter_id: user.id).count >= limit
   end
+
+  private
+
+    def delete_send_log_of_letters
+      EmailActivity.where(actionable: formular_follow_up_letters).delete_all
+    end
 end

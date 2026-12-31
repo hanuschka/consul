@@ -43,6 +43,7 @@ class Budget < ApplicationRecord
   has_many :valuators, through: :budget_valuators
 
   has_one :poll
+  has_many :linked_polls, -> { with_hidden }, class_name: "Poll", dependent: :nullify, inverse_of: :budget
 
   after_create :generate_phases
   accepts_nested_attributes_for :phases

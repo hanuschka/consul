@@ -92,7 +92,7 @@ en:
       text: "You saved a draft in the project “%{projekt_title}”: “%{draft_title}”. It is not submitted yet."
       deadline: "You can finish and submit it until %{deadline}."
       button: Open draft
-      afterwards: After that you can still read the draft in your account for 30 days, then it is deleted automatically. If you no longer wish to submit it, you do not need to do anything.
+      afterwards: After that you can no longer submit it. The draft stays in your account until you delete it.
     proposal_created:
       text1: "Your proposal has been successfully submitted: %{proposal_title}"
     proposal_official_answer:

@@ -13,15 +13,4 @@ describe "contribution_drafts tasks", :saved_drafts do
         .to have_enqueued_mail(Mailer, :draft_reminder).once
     end
   end
-
-  describe "contribution_drafts:delete_expired" do
-    it "deletes a draft whose time is long over" do
-      phase = draft_phase_for(:proposal)
-      saved_draft(phase)
-      end_submissions(phase, on: 60.days.ago.to_date)
-
-      expect { Rake::Task["contribution_drafts:delete_expired"].invoke }
-        .to change { Proposal.saved_drafts.count }.from(1).to(0)
-    end
-  end
 end

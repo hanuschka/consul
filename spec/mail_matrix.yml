@@ -2564,11 +2564,6 @@ scheduled_jobs:
     note: >-
       Every hour at 20 past; writes the current phase kind into the budget's phase column with
       update_column. Leaves out a budget whose preselection is still due.
-  "rake contribution_drafts:delete_expired":
-    sends_email: false
-    note: >-
-      Daily 3:30; deletes drafts saved with "save as draft" 30 days after their phase stopped taking
-      submissions.
   "rake contribution_drafts:send_reminders":
     sends_email: true
     mails:

@@ -14,7 +14,7 @@
     <div class="dt-notice -warning">
       <p>
         <% if resource.draft_deadline_passed? %>
-          <%= t("custom.saved_drafts.show.overdue", date: l(resource.draft_kept_until, format: :long)) %>
+          <%= t("custom.saved_drafts.show.overdue") %>
         <% else %>
           <%= t("custom.saved_drafts.show.not_submittable") %>
         <% end %>

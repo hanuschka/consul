@@ -1,11 +1,11 @@
 # A contribution its author put aside to finish and hand in later. It is stored behind the draft
 # default scope like the drafts of the similarity check and the AI flow, and saved_as_draft_at is
-# what tells it apart from them: those are leftovers of a submission, this one is kept on purpose.
+# what tells it apart from them: those are leftovers of a submission, this one is kept on purpose,
+# until its author hands it in or deletes it.
 module SavableAsDraft
   extend ActiveSupport::Concern
 
   REMINDED_BEFORE_DEADLINE = 3.days
-  KEPT_AFTER_DEADLINE = 30.days
 
   included do
     scope :saved_drafts, -> {
@@ -32,8 +32,7 @@ module SavableAsDraft
     without_change_history { save(context: :draft) }
   end
 
-  # The phase is asked past its default scope: a phase that was hidden keeps its deadline, so its
-  # drafts are still cleared away.
+  # The phase is asked past its default scope: the draft outlives a phase that was hidden.
   def draft_phase
     @draft_phase ||= projekt_phase || ::ProjektPhase.with_hidden.find_by(id: draft_phase_id)
   end
@@ -44,17 +43,6 @@ module SavableAsDraft
 
   def draft_deadline_passed?
     draft_deadline.present? && draft_deadline <= Time.current
-  end
-
-  # The last day the draft can still be read.
-  def draft_kept_until
-    (draft_deadline + KEPT_AFTER_DEADLINE - 1.second).to_date if draft_deadline.present?
-  end
-
-  def draft_expired?
-    return true if draft_phase.blank?
-
-    draft_deadline.present? && draft_deadline + KEPT_AFTER_DEADLINE <= Time.current
   end
 
   # May the author hand it in as things stand?

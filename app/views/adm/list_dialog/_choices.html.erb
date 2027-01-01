@@ -1,0 +1,59 @@
+<%# One value to choose, all options in view. Groups: { heading or nil => [list_dialog_choice, ...] }.
+    The text below names what the chosen option leads to, see adm--option-hint. %>
+<% choices = groups.values.flatten %>
+<% id = name.parameterize(separator: "_") %>
+<% explained = choices.any? { |choice| choice[:hint] } %>
+<% long = local_assigns.fetch(:filterable, true) && choices.size > 8 %>
+<%= tag.fieldset class: "kern-fieldset adm-choices",
+      aria: { describedby: ("#{id}_hint" if explained) },
+      data: { controller: token_list("adm--checkbox-filter": long, "adm--option-hint": explained).presence,
+              action: ("change->adm--option-hint#refresh" if explained) } do %>
+  <legend class="<%= local_assigns[:legend_hidden] ? "sr-only" : "kern-label adm-list-form__legend" %>"><%= legend %></legend>
+
+  <% if long %>
+    <%= label_tag "#{id}_filter", t("adm.list_dialog.choices.filter"), class: "sr-only" %>
+    <%= search_field_tag "#{id}_filter", nil, name: nil, autocomplete: "off",
+          class: "kern-form-input__input adm-list-form__filter",
+          placeholder: t("adm.list_dialog.choices.filter"),
+          data: { "adm--checkbox-filter-target": "input",
+                  action: "input->adm--checkbox-filter#filter keydown.enter->adm--checkbox-filter#filter:prevent" } %>
+  <% end %>
+
+  <div class="adm-choices__list<%= " adm-choices__list--long" if long %>">
+    <% focused = selected.presence_in(choices.pluck(:value)) || choices.first&.dig(:value) %>
+    <% groups.each do |heading, group| %>
+      <div class="adm-choices__group" <% if heading %>role="group" aria-label="<%= heading %>"<% end %>>
+        <% if heading %>
+          <p class="adm-choices__heading" aria-hidden="true"><%= heading %></p>
+        <% end %>
+        <% group.each do |choice| %>
+          <%= tag.label class: "adm-choice", data: { "adm--checkbox-filter-target": ("item" if long), **choice[:data] } do %>
+            <%= radio_button_tag name, choice[:value], choice[:value] == selected,
+                  id: "#{id}_#{choice[:value].parameterize(separator: "_").presence || "none"}",
+                  class: "adm-choice__radio", required: true,
+                  autofocus: local_assigns[:autofocus] && choice[:value] == focused,
+                  data: { hint: choice[:hint] } %>
+            <% if choice[:icon].present? || choice[:color].present? %>
+              <%= tag.span class: "adm-choice__mark", style: list_dialog_mark_style(choice[:color]), aria: { hidden: true } do %>
+                <% if choice[:icon].present? %><i class="fas fa-<%= choice[:icon] %>"></i><% end %>
+              <% end %>
+            <% end %>
+            <span class="adm-choice__label"><%= choice[:label] %></span>
+            <% if choice[:value] == selected %>
+              <span class="adm-choice__current"><%= t("adm.list_dialog.choices.current") %></span>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if long %>
+    <p class="kern-body kern-body--small mb-0" data-adm--checkbox-filter-target="empty" role="status" hidden>
+      <%= t("adm.list_dialog.choices.no_matches") %>
+    </p>
+  <% end %>
+  <% if explained %>
+    <p id="<%= id %>_hint" class="kern-body kern-body--small adm-choices__hint" role="status" data-adm--option-hint-target="text"></p>
+  <% end %>
+<% end %>

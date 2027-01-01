@@ -50,6 +50,14 @@ describe "Changing values in the list of deficiency reports", type: :request do
     Capybara.string(response.body)
   end
 
+  def choice(label)
+    page.find(".adm-choice", text: label)
+  end
+
+  def hint_of(label)
+    choice(label).find("input[type=radio]")["data-hint"]
+  end
+
   def text_of(key, **)
     I18n.t("adm.deficiency_reports.deficiency_report_values.#{key}", **)
   end
@@ -133,8 +141,9 @@ describe "Changing values in the list of deficiency reports", type: :request do
 
       open_form("status")
 
-      expect(page.find("option", text: "Open")["data-hint"]).to be_nil
-      hint = page.find("option", text: "Done")["data-hint"]
+      expect(choice("Open")).to have_css "input[checked]"
+      expect(hint_of("Open")).to be_nil
+      hint = hint_of("Done")
       expect(hint).to include text_of("edit.email_hint",
                                       names: [report.author.name, watcher.name].to_sentence)
       expect(hint).to include text_of("edit.feedback_form_hint", name: report.author.name)
@@ -161,8 +170,10 @@ describe "Changing values in the list of deficiency reports", type: :request do
     it "offers every subcategory with its category" do
       open_form("category")
 
-      expect(page.find("option", text: "Potholes")["data-category-id"]).to eq roads.id.to_s
-      expect(page.find("option", text: "Benches")["data-category-id"]).to eq parks.id.to_s
+      expect(choice("Roads")).to have_css "input[checked]"
+      expect(choice("Potholes")["data-category-id"]).to eq roads.id.to_s
+      expect(choice("Potholes")).to have_css "input[checked]"
+      expect(choice("Benches")["data-category-id"]).to eq parks.id.to_s
     end
 
     it "is saved together with a subcategory, without an email" do
@@ -196,6 +207,17 @@ describe "Changing values in the list of deficiency reports", type: :request do
     let!(:phone) { create(:deficiency_report_intake_channel, name: "Phone") }
 
     before { Setting["deficiency_reports.intake_channel_required_for_on_behalf_of"] = "active" }
+
+    it "offers a filter only for a list too long to scan" do
+      open_form("intake_channel")
+      expect(choice("Phone")).to have_css "input[checked]"
+      expect(choice(text_of("edit.no_intake_channel"))).to have_css "input[value='']"
+      expect(page).to have_no_css "input[type=search]"
+
+      8.times { |index| create(:deficiency_report_intake_channel, name: "Channel #{index}") }
+      open_form("intake_channel")
+      expect(page).to have_css "input[type=search]:not([name])"
+    end
 
     it "is saved without an email" do
       expect(mails_of { save("intake_channel", deficiency_report_intake_channel_id: phone.id) }).to be_empty
@@ -233,18 +255,18 @@ describe "Changing values in the list of deficiency reports", type: :request do
 
       open_form("responsible")
 
-      expect(page.find("option[value='Officer:#{colleague.id}']")["data-hint"]).to be_nil
-      expect(page.find("option[value='Officer:#{officer.id}']")["data-hint"])
+      expect(hint_of(colleague.name)).to be_nil
+      expect(hint_of(officer.name))
         .to eq text_of("edit.email_hint", names: [officer.name, watcher.name].to_sentence)
-      expect(page.find("option[value='']")["data-hint"]).to eq text_of("edit.email_hint", names: watcher.name)
+      expect(hint_of(text_of("edit.no_responsible"))).to eq text_of("edit.email_hint", names: watcher.name)
 
       Setting["deficiency_reports.officer_groups_only_for_assignment"] = "active"
       open_form("responsible")
 
-      expect(page.find("option[value='OfficerGroup:#{group.id}']")["data-hint"])
+      expect(hint_of("Building yard"))
         .to eq text_of("edit.email_hint",
                        names: ["Building yard (yard@example.org)", watcher.name].to_sentence)
-      expect(page).to have_no_css "option[value='Officer:#{officer.id}']"
+      expect(page).to have_no_css "input[value='Officer:#{officer.id}']"
     end
 
     it "lists several recipients in German without a comma in front of the last one" do
@@ -255,7 +277,7 @@ describe "Changing values in the list of deficiency reports", type: :request do
       get edit_adm_deficiency_reports_deficiency_report_values_path(report, part: "responsible"),
           params: { locale: "de" }, headers: frame
 
-      hint = page.find("option[value='OfficerGroup:#{group.id}']")["data-hint"]
+      hint = hint_of("Building yard")
       expect(hint).to match(/, .+ und #{Regexp.escape(watcher.name)}\.\z/)
       expect(hint).not_to include ", und"
     end

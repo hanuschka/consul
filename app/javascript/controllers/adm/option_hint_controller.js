@@ -1,16 +1,16 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Says below a select what the chosen option leads to, taken from the data-hint of the option.
+// Says below a group of radio buttons what the chosen one leads to, taken from its data-hint.
 export default class extends Controller {
-  static targets = ["select", "text"]
+  static targets = ["text"]
 
   connect() {
     this.refresh()
   }
 
   refresh() {
-    const [option] = this.selectTarget.selectedOptions
+    const chosen = this.element.querySelector("input[type=radio]:checked")
 
-    this.textTarget.textContent = (option && option.dataset.hint) || ""
+    this.textTarget.textContent = (chosen && chosen.dataset.hint) || ""
   }
 }

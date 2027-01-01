@@ -234,7 +234,8 @@ en:
             responsible: Change officer
             intake_channel: Change intake channel
           choice_missing: This value is no longer available. Please choose another one.
-          choose_category: Choose a category
+          no_intake_channel: Not specified
+          no_responsible: No officer
           email_hint: "Saving sends an email to: %{names}."
           no_email_hint: Saving does not send an email.
           feedback_form_hint: "One day later %{name} also receives the link to the feedback form."

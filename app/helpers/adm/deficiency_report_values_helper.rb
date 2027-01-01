@@ -23,39 +23,65 @@ module Adm::DeficiencyReportValuesHelper
     end
   end
 
-  def deficiency_report_status_options(deficiency_report)
+  def deficiency_report_status_choices(deficiency_report)
     notifications = deficiency_report_notifications(deficiency_report)
     recipients = notifications.status_change_recipients
-    none = "-- #{t("adm.deficiency_reports.deficiency_reports.administer.no_status")} --"
+    none = t("adm.deficiency_reports.deficiency_reports.administer.no_status")
 
-    options = [nil, *DeficiencyReport::Status.all].map do |status|
+    [nil, *DeficiencyReport::Status.all].map do |status|
       hint = deficiency_report_mail_hint(recipients) unless status == deficiency_report.status
       if hint && deficiency_report.author.email.present? && notifications.feedback_form_link_with?(status)
         hint += " #{t("adm.deficiency_reports.deficiency_report_values.edit.feedback_form_hint",
                       name: deficiency_report.author.name)}"
       end
 
-      [status&.title || none, status&.id.to_s, { data: { hint: hint }}]
+      list_dialog_choice(status&.title || none, status&.id, record: status, hint: hint)
     end
-
-    options_for_select(options, deficiency_report.deficiency_report_status_id.to_s)
   end
 
-  def deficiency_report_responsible_options(deficiency_report)
+  def deficiency_report_category_choices
+    DeficiencyReport::Category.all.map do |category|
+      list_dialog_choice(category.name, category.id, record: category)
+    end
+  end
+
+  # Every subcategory with its category, adm--subcategory-cascade shows those of the chosen one.
+  def deficiency_report_subcategory_choices
+    none = t("adm.deficiency_reports.deficiency_reports.form_fields.placeholders.subcategory")
+    subcategories = DeficiencyReport::Subcategory.all.map do |subcategory|
+      list_dialog_choice(subcategory.name, subcategory.id,
+                         data: { category_id: subcategory.deficiency_report_category_id,
+                                 "adm--subcategory-cascade-target": "choice" })
+    end
+
+    [list_dialog_choice(none, nil), *subcategories]
+  end
+
+  def deficiency_report_intake_channel_choices
+    none = t("adm.deficiency_reports.deficiency_report_values.edit.no_intake_channel")
+
+    [list_dialog_choice(none, nil),
+     *DeficiencyReport::IntakeChannel.all.map { |channel| list_dialog_choice(channel.name, channel.id) }]
+  end
+
+  def deficiency_report_responsible_choices(deficiency_report)
     notifications = deficiency_report_notifications(deficiency_report)
-    option = lambda do |responsible|
-      name = responsible&.name || t("adm.deficiency_reports.deficiency_reports.administer.no_responsible")
+    choice = lambda do |responsible|
+      name = responsible&.name || t("adm.deficiency_reports.deficiency_report_values.edit.no_responsible")
       unless responsible == deficiency_report.responsible
         hint = deficiency_report_mail_hint(notifications.new_responsible_recipients(responsible))
       end
 
-      [name, deficiency_report_responsible_value(responsible), { data: { hint: hint }}]
+      list_dialog_choice(name, deficiency_report_responsible_value(responsible), hint: hint)
     end
-    choices = deficiency_report_responsibles(deficiency_report)
-    selected = deficiency_report_responsible_value(deficiency_report.responsible)
 
-    options_for_select([option.call(nil)], selected) +
-      grouped_options_for_select(choices.transform_values { |group| group.map(&option) }, selected)
+    groups = deficiency_report_responsibles(deficiency_report)
+
+    { nil => [choice.call(nil)] }.merge(groups.transform_values { |group| group.map(&choice) })
+  end
+
+  def deficiency_report_responsible_value(responsible)
+    responsible ? "#{responsible.class.name.demodulize}:#{responsible.id}" : ""
   end
 
   private
@@ -79,10 +105,6 @@ module Adm::DeficiencyReportValuesHelper
         t("adm.deficiency_reports.deficiency_reports.administer.officers") =>
           deficiency_report_assignable_officers(deficiency_report.responsible).includes(:user).to_a
       }.compact_blank
-    end
-
-    def deficiency_report_responsible_value(responsible)
-      responsible ? "#{responsible.class.name.demodulize}:#{responsible.id}" : ""
     end
 
     def deficiency_report_notifications(deficiency_report)

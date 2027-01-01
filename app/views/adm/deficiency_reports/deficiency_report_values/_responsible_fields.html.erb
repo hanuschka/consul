@@ -1,6 +1,7 @@
-<%= render "adm/deficiency_reports/deficiency_report_values/select",
-      name: :responsible, label: t("adm.deficiency_reports.deficiency_reports.administer.responsible"),
-      options: deficiency_report_responsible_options(deficiency_report), autofocus: true, explained: true %>
+<%= render "adm/list_dialog/choices",
+      name: "deficiency_report[responsible]", legend: t("adm.deficiency_reports.deficiency_report_values.edit.title.responsible"), legend_hidden: true,
+      groups: deficiency_report_responsible_choices(deficiency_report),
+      selected: deficiency_report_responsible_value(deficiency_report.responsible), autofocus: true %>
 <% unless Adm::DeficiencyReports::DeficiencyReportPolicy.new(current_user, DeficiencyReport.new).update? %>
   <p class="kern-body kern-body--small mt-2 mb-0"><%= t("adm.deficiency_reports.deficiency_report_values.edit.handover_hint") %></p>
 <% end %>

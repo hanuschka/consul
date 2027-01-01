@@ -234,7 +234,8 @@ de:
             responsible: Sachbearbeiter ändern
             intake_channel: Eingangskanal ändern
           choice_missing: Dieser Wert steht nicht mehr zur Auswahl. Bitte wählen Sie einen anderen.
-          choose_category: Kategorie auswählen
+          no_intake_channel: Ohne Angabe
+          no_responsible: Kein Sachbearbeiter
           email_hint: "Beim Speichern geht eine E-Mail an: %{names}."
           no_email_hint: Beim Speichern wird keine E-Mail verschickt.
           feedback_form_hint: "Einen Tag später erhält %{name} außerdem den Link zum Feedback-Formular."

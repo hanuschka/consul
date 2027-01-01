@@ -1,7 +1,7 @@
-<%= turbo_frame_tag "budget_list_dialog" do %>
+<%= turbo_frame_tag "adm_list_dialog" do %>
   <%= form_with url: adm_projekts_phase_budget_reviewers_path(@projekt_phase), method: :post,
         class: "adm-list-form" do %>
-    <h2 id="budget-list-dialog-title" class="kern-title kern-title--small mb-2"><%= t("adm.projekts.budget_reviewers.new.title") %></h2>
+    <h2 id="adm-list-dialog-title" class="kern-title kern-title--small mb-2"><%= t("adm.projekts.budget_reviewers.new.title") %></h2>
     <p class="kern-body mb-4"><%= t("adm.projekts.budget_reviewers.new.description", count: @investment_ids.size) %></p>
 
     <% if @error %>
@@ -21,6 +21,6 @@
           legend: t("adm.projekts.budget_investments.people.valuator_groups"),
           empty_text: t("adm.projekts.budget_investments.people.no_valuator_groups") %>
 
-    <%= render "adm/projekts/budget_reviewers/actions", submit_text: t("adm.projekts.budget_reviewers.new.submit"), submit_icon: "group_add" %>
+    <%= render "adm/list_dialog/actions", submit_text: t("adm.projekts.budget_reviewers.new.submit"), submit_icon: "group_add" %>
   <% end %>
 <% end %>

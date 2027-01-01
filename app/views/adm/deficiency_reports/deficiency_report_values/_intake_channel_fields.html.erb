@@ -1,0 +1,4 @@
+<%= render "adm/list_dialog/choices",
+      name: "deficiency_report[deficiency_report_intake_channel_id]", legend: t("adm.deficiency_reports.deficiency_report_values.edit.title.intake_channel"), legend_hidden: true,
+      groups: { nil => deficiency_report_intake_channel_choices },
+      selected: deficiency_report.deficiency_report_intake_channel_id.to_s, autofocus: true %>

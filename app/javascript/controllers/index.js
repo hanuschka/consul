@@ -211,6 +211,12 @@ application.register("adm-column-selector", AdmColumnSelectorController)
 import AdmBudgetInvestmentsListEditingController from "./adm/budget_investments/list_editing_controller"
 application.register("adm--budget-investments--list-editing", AdmBudgetInvestmentsListEditingController)
 
+import AdmListDialogController from "./adm/list_dialog_controller"
+application.register("adm--list-dialog", AdmListDialogController)
+
+import AdmOptionHintController from "./adm/option_hint_controller"
+application.register("adm--option-hint", AdmOptionHintController)
+
 import AdmTableModeController from "./adm/table_mode_controller"
 application.register("adm-table-mode", AdmTableModeController)
 

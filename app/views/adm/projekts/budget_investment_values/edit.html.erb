@@ -1,15 +1,15 @@
-<%= turbo_frame_tag "budget_list_dialog" do %>
+<%= turbo_frame_tag "adm_list_dialog" do %>
   <%= form_with model: @investment, scope: :budget_investment,
         url: adm_projekts_phase_budget_investment_values_path(@projekt_phase, @investment, part: @part),
         method: :patch, class: "adm-list-form" do |f| %>
-    <h2 id="budget-list-dialog-title" class="kern-title kern-title--small mb-2"><%= t(".title.#{@part}") %></h2>
+    <h2 id="adm-list-dialog-title" class="kern-title kern-title--small mb-2"><%= t(".title.#{@part}") %></h2>
     <p class="kern-body mb-4"><%= @investment.title %></p>
 
     <% if !@investment.part_editable?(@part) %>
       <%= kern_alert(title: t(".locked"), style: :warning) %>
       <div class="adm-list-form__actions">
-        <%= kern_button text: t("adm.projekts.budget_reviewers.cancel"), style: :secondary,
-              data: { action: "adm--budget-investments--list-editing#close" } %>
+        <%= kern_button text: t("shared.cancel"), style: :secondary,
+              data: { action: "adm--list-dialog#close" } %>
       </div>
     <% else %>
       <% if @value_missing %>
@@ -33,7 +33,7 @@
         <p class="kern-body kern-body--small mb-0"><%= t(".email_hint.#{@part}") %></p>
       <% end %>
 
-      <%= render "adm/projekts/budget_reviewers/actions", submit_text: t("shared.submit"), submit_icon: "save" %>
+      <%= render "adm/list_dialog/actions", submit_text: t("shared.submit"), submit_icon: "save" %>
     <% end %>
   <% end %>
 <% end %>

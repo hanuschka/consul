@@ -1,0 +1,17 @@
+<div data-controller="adm--subcategory-cascade" data-action="change->adm--subcategory-cascade#refresh">
+  <%= render "adm/list_dialog/choices",
+        name: "deficiency_report[deficiency_report_category_id]",
+        legend: t("adm.deficiency_reports.deficiency_reports.form_fields.labels.category"),
+        groups: { nil => deficiency_report_category_choices },
+        selected: deficiency_report.deficiency_report_category_id.to_s, autofocus: true %>
+
+  <% if DeficiencyReport::Subcategory.exists? %>
+    <div class="mt-4" data-adm--subcategory-cascade-target="wrapper">
+      <%= render "adm/list_dialog/choices",
+            name: "deficiency_report[deficiency_report_subcategory_id]",
+            legend: t("adm.deficiency_reports.deficiency_reports.form_fields.labels.subcategory"),
+            groups: { nil => deficiency_report_subcategory_choices }, filterable: false,
+            selected: deficiency_report.deficiency_report_subcategory_id.to_s %>
+    </div>
+  <% end %>
+</div>

@@ -23,8 +23,6 @@
   </div>
 </div>
 
-<dialog class="adm-list-dialog" aria-labelledby="budget-list-dialog-title"
-        data-adm--budget-investments--list-editing-target="dialog"
-        data-action="click->adm--budget-investments--list-editing#backdrop close->adm--budget-investments--list-editing#reset focusin->adm--budget-investments--list-editing#moveEditorPanels turbo:frame-load->adm--budget-investments--list-editing#show turbo:submit-end->adm--budget-investments--list-editing#submitted">
-  <%= turbo_frame_tag "budget_list_dialog", data: { "adm--budget-investments--list-editing-target": "form" } %>
-</dialog>
+<%= render "adm/list_dialog/dialog",
+      actions: "turbo:submit-end->adm--budget-investments--list-editing#submitted close->adm--budget-investments--list-editing#dialogClosed",
+      frame_data: { "adm--budget-investments--list-editing-target": "form" } %>

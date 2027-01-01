@@ -226,6 +226,27 @@ de:
           title: Feedback-Formular
           created_at: Erstellt am
           for_report: Für
+      deficiency_report_values:
+        edit:
+          title:
+            status: Status ändern
+            category: Kategorie ändern
+            responsible: Sachbearbeiter ändern
+            intake_channel: Eingangskanal ändern
+          choice_missing: Dieser Wert steht nicht mehr zur Auswahl. Bitte wählen Sie einen anderen.
+          no_intake_channel: Ohne Angabe
+          no_responsible: Kein Sachbearbeiter
+          email_hint: "Beim Speichern geht eine E-Mail an: %{names}."
+          no_email_hint: Beim Speichern wird keine E-Mail verschickt.
+          feedback_form_hint: "Einen Tag später erhält %{name} außerdem den Link zum Feedback-Formular."
+          handover_hint: Geben Sie das Anliegen ab, können Sie es danach möglicherweise nicht mehr bearbeiten.
+        not_allowed:
+          title: Änderung nicht möglich
+          text: Sie dürfen dieses Anliegen nicht bearbeiten. Möglicherweise ist inzwischen jemand anderes dafür zuständig.
+          close: Schließen
+        handed_over:
+          readable: "Gespeichert. Sie haben „%{title}“ abgegeben und können das Anliegen nur noch ansehen."
+          gone: "Gespeichert. Sie haben „%{title}“ abgegeben, das Anliegen steht nicht mehr in Ihrer Liste."
       subcategories:
         index:
           title: Unterkategorien

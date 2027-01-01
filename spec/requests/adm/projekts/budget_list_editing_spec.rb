@@ -6,7 +6,7 @@ describe "Changing values in the list of budget proposals", type: :request do
   let!(:first) { create(:budget_investment, heading: budget.heading, title: "Benches by the pond") }
   let!(:second) { create(:budget_investment, heading: budget.heading, title: "Trees in the yard") }
   let!(:third) { create(:budget_investment, heading: budget.heading, title: "Lights in the park") }
-  let(:frame) { { "Turbo-Frame" => "budget_list_dialog" } }
+  let(:frame) { { "Turbo-Frame" => "adm_list_dialog" } }
 
   before do
     allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)

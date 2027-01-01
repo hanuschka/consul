@@ -170,6 +170,22 @@
 }
 
 
+// The buttons, filters and downloads above a list. On small screens they wrap, so that they do not
+// make the page wider than the screen.
+.adm-list-toolbar__spacer {
+  flex-grow: 1;
+}
+
+@media (max-width: 991px) {
+  .adm-list-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .adm-list-toolbar__spacer {
+    display: none;
+  }
+}
+
 .no-horizontal-scroll {
   overflow-x: auto;
   scrollbar-width: none;

@@ -1,7 +1,9 @@
+<%# The pencil next to a value. With an id it gets the focus back when its row is drawn again. %>
 <%= link_to url,
+      id: local_assigns[:id],
       class: "adm-table-people__edit",
       title: label,
       aria: { label: "#{label}: #{title}", haspopup: "dialog" },
-      data: { turbo_frame: "budget_list_dialog" } do %>
+      data: { turbo_frame: "adm_list_dialog" } do %>
   <span class="material-symbols-outlined" aria-hidden="true">edit</span>
 <% end %>

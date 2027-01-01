@@ -1,18 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Changing proposals in the list of budget proposals: keeps the ticked proposals while staff move
-// through the pages of the list, and shows the form of one row or of the selection in a dialog.
+// through the pages of the list, and opens the form for the selection in the dialog of the list.
 export default class extends Controller {
-  static targets = ["box", "pageBox", "bar", "count", "all", "dialog", "form"]
+  static targets = ["box", "pageBox", "bar", "count", "all", "form"]
   static values = { countText: String, allText: String }
 
   initialize() {
     this.selected = new Set()
     this.allQuery = null
-  }
-
-  disconnect() {
-    if (this.hasDialogTarget && this.dialogTarget.open) this.dialogTarget.close()
   }
 
   // The list comes in a Turbo Frame, so every page, search or filter brings new boxes.
@@ -83,45 +79,16 @@ export default class extends Controller {
     this.formTarget.src = `${url}?${query}`
   }
 
-  show() {
-    if (!this.dialogTarget.open) this.dialogTarget.showModal()
-  }
-
-  // The editor puts its link and image panels at the end of the page, where an open dialog covers them.
-  moveEditorPanels() {
-    const panels = document.querySelector("body > .ck-body-wrapper")
-    if (panels && this.hasEditor) this.dialogTarget.append(panels)
-  }
-
   submitted({ detail }) {
-    if (!detail.success) return
+    if (!detail.success || !this.bulk) return
 
-    const bulk = this.bulk
-    this.close()
-    if (!bulk) return
-
+    this.bulk = false
     this.clear()
     if (this.hasPageBoxTarget) this.pageBoxTarget.focus()
   }
 
-  close() {
-    this.dialogTarget.close()
-  }
-
-  // A click beside the dialog must not throw away a text somebody is writing.
-  backdrop({ target }) {
-    if (target === this.dialogTarget && !this.hasEditor) this.close()
-  }
-
-  // Emptied, so that the same row can be opened again and never shows an old state.
-  reset() {
+  dialogClosed() {
     this.bulk = false
-    this.formTarget.removeAttribute("src")
-    this.formTarget.replaceChildren()
-  }
-
-  get hasEditor() {
-    return this.formTarget.querySelector("[data-controller~='ckeditor']") !== null
   }
 
   get allSelected() {

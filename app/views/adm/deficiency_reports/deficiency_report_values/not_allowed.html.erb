@@ -1,0 +1,9 @@
+<%= turbo_frame_tag "adm_list_dialog" do %>
+  <div class="adm-list-form">
+    <h2 id="adm-list-dialog-title" class="kern-title kern-title--small mb-4"><%= t(".title") %></h2>
+    <%= kern_alert(title: t(".text"), style: :warning) %>
+    <div class="adm-list-form__actions">
+      <%= kern_button text: t(".close"), style: :secondary, data: { action: "adm--list-dialog#close" } %>
+    </div>
+  </div>
+<% end %>

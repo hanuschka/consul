@@ -1,0 +1,7 @@
+<%# The dialog in which a list changes its rows. The forms arrive as the Turbo Frame "adm_list_dialog".
+    A list that has to react to the dialog as well passes its own actions and data for the frame. %>
+<dialog class="adm-list-dialog" aria-labelledby="adm-list-dialog-title"
+        data-controller="adm--list-dialog"
+        data-action="click->adm--list-dialog#backdrop close->adm--list-dialog#reset focusin->adm--list-dialog#moveEditorPanels turbo:frame-load->adm--list-dialog#show turbo:submit-end->adm--list-dialog#submitted <%= local_assigns[:actions] %>">
+  <%= turbo_frame_tag "adm_list_dialog", data: { "adm--list-dialog-target": "form" }.merge(local_assigns.fetch(:frame_data, {})) %>
+</dialog>

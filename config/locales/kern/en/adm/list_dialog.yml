@@ -1,0 +1,7 @@
+en:
+  adm:
+    list_dialog:
+      choices:
+        filter: Filter the list
+        no_matches: No entry matches the filter.
+        current: current

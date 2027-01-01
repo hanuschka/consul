@@ -1363,10 +1363,16 @@ mails:
     summary: The reporter of an Anliegen learns that its status changed.
     status: active
     sites:
-      - file: app/controllers/adm/deficiency_reports/deficiency_reports_controller.rb
+      - file: app/services/deficiency_reports/change_notifications.rb
+        unit: DeficiencyReports::ChangeNotifications
+        # the base controller tells the watchers only, the helper names the recipients in the dialogs
+        callers:
+          app/controllers/adm/deficiency_reports/base_controller.rb: unreachable
+          app/controllers/concerns/deficiency_report_changes.rb: spec/requests/adm/deficiency_report_author_notifications_spec.rb
+          app/helpers/adm/deficiency_report_values_helper.rb: unreachable
         trigger: >-
           A manager or a responsible officer saves the edit form or the "administer" form of an Anliegen in
-          /adm with another status.
+          /adm, or the dialog in the list of Anliegen, with another status.
         recipient: The reporter (the author account of the Anliegen).
         condition: >-
           Only when the status changes. There is no check whether the reporter has an address or whether
@@ -1414,10 +1420,16 @@ mails:
     summary: The shared mailbox of an officer group learns that an Anliegen was assigned to the group.
     status: active
     sites:
-      - file: app/controllers/adm/deficiency_reports/deficiency_reports_controller.rb
+      - file: app/services/deficiency_reports/change_notifications.rb
+        unit: DeficiencyReports::ChangeNotifications
+        # the base controller tells the watchers only, the helper names the recipients in the dialogs
+        callers:
+          app/controllers/adm/deficiency_reports/base_controller.rb: unreachable
+          app/controllers/concerns/deficiency_report_changes.rb: spec/requests/adm/deficiency_report_assignment_notifications_spec.rb
+          app/helpers/adm/deficiency_report_values_helper.rb: unreachable
         trigger: >-
           A manager or a responsible officer saves the edit form or the "administer" form of an Anliegen in
-          /adm with an officer group as the new responsible.
+          /adm, or the dialog in the list of Anliegen, with an officer group as the new responsible.
         recipient: The group address (default_email) of the officer group, in German.
         condition: Only when the responsible changes to a group, and only when the group has a group address.
         timing: immediate
@@ -1454,10 +1466,16 @@ mails:
     summary: An officer learns that an Anliegen was assigned to them or to their group.
     status: active
     sites:
-      - file: app/controllers/adm/deficiency_reports/deficiency_reports_controller.rb
+      - file: app/services/deficiency_reports/change_notifications.rb
+        unit: DeficiencyReports::ChangeNotifications
+        # the base controller tells the watchers only, the helper names the recipients in the dialogs
+        callers:
+          app/controllers/adm/deficiency_reports/base_controller.rb: unreachable
+          app/controllers/concerns/deficiency_report_changes.rb: spec/requests/adm/deficiency_report_assignment_notifications_spec.rb
+          app/helpers/adm/deficiency_report_values_helper.rb: unreachable
         trigger: >-
           A manager or a responsible officer saves the edit form or the "administer" form of an Anliegen in
-          /adm with a new responsible officer or officer group.
+          /adm, or the dialog in the list of Anliegen, with a new responsible officer or officer group.
         recipient: >-
           The new responsible officer, or every officer of the new responsible group. The mail links to /adm,
           and to the public page only while the Anliegen is publicly visible.
@@ -1521,10 +1539,16 @@ mails:
     summary: People who follow an Anliegen in /adm learn that something changed on it.
     status: active
     sites:
-      - file: app/controllers/adm/deficiency_reports/base_controller.rb
+      - file: app/services/deficiency_reports/change_notifications.rb
+        unit: DeficiencyReports::ChangeNotifications
+        # the helper names the recipients in the dialogs of the list, it sends nothing
+        callers:
+          app/controllers/adm/deficiency_reports/base_controller.rb: spec/requests/adm/deficiency_report_watcher_mails_spec.rb
+          app/controllers/concerns/deficiency_report_changes.rb: spec/requests/adm/deficiency_report_watcher_mails_spec.rb
+          app/helpers/adm/deficiency_report_values_helper.rb: unreachable
         trigger: >-
           In /adm: the responsible of an Anliegen changes (also when it is removed), its status changes (edit
-          form or "administer" form), its public answer or answer for the reporter changes, or somebody adds
+          form, "administer" form or the list of Anliegen), its public answer or answer for the reporter changes, or somebody adds
           an internal note or a reply to one.
         recipient: Every watcher of the Anliegen (users who switched on the bell or with whom it was shared).
         condition: >-
@@ -1540,10 +1564,16 @@ mails:
     summary: The reporter is asked a day after the Anliegen was closed to fill in the feedback form.
     status: active
     sites:
-      - file: app/controllers/adm/deficiency_reports/deficiency_reports_controller.rb
+      - file: app/services/deficiency_reports/change_notifications.rb
+        unit: DeficiencyReports::ChangeNotifications
+        # the base controller tells the watchers only, the helper names the recipients in the dialogs
+        callers:
+          app/controllers/adm/deficiency_reports/base_controller.rb: unreachable
+          app/controllers/concerns/deficiency_report_changes.rb: spec/requests/adm/deficiency_report_author_notifications_spec.rb
+          app/helpers/adm/deficiency_report_values_helper.rb: unreachable
         trigger: >-
           A manager or a responsible officer saves the edit form or the "administer" form of an Anliegen in
-          /adm with a status that archives Anliegen.
+          /adm, or the dialog in the list of Anliegen, with a status that archives Anliegen.
         recipient: The reporter (the author account of the Anliegen).
         condition: >-
           Only while "deficiency_reports.send_feedback_form_link" is on, only when the status changes and the

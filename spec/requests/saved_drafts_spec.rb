@@ -92,6 +92,21 @@ describe "Saving a contribution as a draft", :saved_drafts, type: :request do
         expect(response.body).not_to include "save_as_draft"
       end
 
+      it "is translated when it is handed in, not while it is a draft" do
+        allow(Deepl).to receive(:configured?).and_return(true)
+        allow_any_instance_of(RemoteTranslation).to receive(:enqueue_remote_translation)
+        draft = saved_draft(phase, author: user)
+
+        expect(RemoteTranslation.where(remote_translatable_id: draft.id)).to be_empty
+
+        UserResources::PublishService.call(draft)
+
+        requested = RemoteTranslation.where(remote_translatable_type: record_class.name,
+                                            remote_translatable_id: draft.id)
+        expected = MachineTranslation.translatable_locales_from(I18n.default_locale)
+        expect(requested.pluck(:locale)).to match_array expected.map(&:to_s)
+      end
+
       context "with a saved draft" do
         let!(:draft) { saved_draft(phase, author: user) }
 

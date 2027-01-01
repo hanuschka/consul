@@ -1,5 +1,6 @@
 class Document < ApplicationRecord
   include Attachable
+  include DraftAttachment
 
   belongs_to :user
   belongs_to :documentable, polymorphic: true, touch: true
@@ -10,6 +11,10 @@ class Document < ApplicationRecord
   validates :documentable_type, presence: true,       if: -> { persisted? && !admin? }
 
   scope :admin, -> { where(admin: true) }
+
+  def self.attachable_name
+    :documentable
+  end
 
   def self.accepted_content_types
     Setting["uploads.documents.content_types"]&.split(" ") || %w[application/pdf]

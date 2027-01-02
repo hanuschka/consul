@@ -13,6 +13,9 @@ class Budget < ApplicationRecord
 
   accepts_nested_attributes_for :heading
 
+  # The association above leaves saved drafts out, so they would stay behind without a place.
+  before_destroy :delete_saved_drafts, prepend: true
+
   def investments_filters
     [
       ("all" if selecting? || valuating? || publishing_prices? || balloting? || reviewing_ballots? || finished?),
@@ -142,6 +145,10 @@ class Budget < ApplicationRecord
   end
 
   private
+
+    def delete_saved_drafts
+      Budget::Investment.saved_drafts.where(budget_id: id).find_each(&:delete_saved_draft!)
+    end
 
     def any_investment_for?(filter)
       filter_investments(investments, filter).any?

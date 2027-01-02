@@ -70,10 +70,6 @@ every 1.day, at: "3:30 am", roles: [:cron] do
 end
 
 every 1.day, at: "3:30 am", roles: [:cron] do
-  rake "-s contribution_drafts:delete_expired"
-end
-
-every 1.day, at: "3:30 am", roles: [:cron] do
   rake "-s newsletter_subscribers:remove_expired"
 end
 

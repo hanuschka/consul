@@ -12,10 +12,10 @@ en:
       deleted: The draft has been deleted.
       list:
         title: My drafts
-        intro: Only you can see your drafts. They are not submitted yet.
+        intro: Only you can see your drafts. They are not submitted yet and stay here until you submit or delete them.
         changed: "Last edited on %{date}"
         submit_until: "Submit until %{deadline}"
-        overdue: "The deadline has passed. The draft stays here until %{date} and is then deleted."
+        overdue: The deadline for submitting has passed.
         not_submittable: It cannot be submitted at the moment.
         continue: Continue editing
         submit: Submit
@@ -24,7 +24,7 @@ en:
         delete_confirm: Do you really want to delete this draft? It cannot be restored.
       show:
         title: Your draft
-        overdue: "The deadline for submitting has passed. You can still read your draft and copy your text until %{date}. After that it is deleted automatically."
+        overdue: The deadline for submitting has passed. You can still read your draft and copy your text. It stays in your account until you delete it.
         not_submittable: This draft cannot be submitted at the moment. It stays saved in your account.
         delete: Delete draft
         documents: Documents

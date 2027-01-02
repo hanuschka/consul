@@ -239,17 +239,40 @@ draft: draft)
           expect(response).to redirect_to member_path(:edit_draft, record_class.saved_drafts.sole)
         end
 
-        it "can still be read and deleted after the end of the phase" do
-          end_submissions(phase, on: Date.yesterday)
+        it "can still be read and deleted long after the end of the phase" do
+          end_submissions(phase, on: 2.years.ago.to_date)
 
           get member_path(:edit_draft, draft)
 
           expect(response).to have_http_status(:ok)
           expect(page).to have_css("h1", text: "A bench by the river")
           expect(page).to have_content "Somewhere to sit."
-          expect(page).to have_content text("show.overdue", date: I18n.l(Date.yesterday + 30, format: :long))
+          expect(page).to have_content text("show.overdue")
           expect(page).to have_button(text("show.delete"))
           expect(page).not_to have_css("form[action='#{member_path(:submit_draft, draft)}']")
+
+          delete member_path(:destroy_draft, draft)
+
+          expect(record_class.unscoped.where(id: draft.id)).to be_empty
+        end
+
+        { "phase" => ->(phase) { phase }, "project" => ->(phase) { phase.projekt }}.each do |place, gone|
+          it "stays with its author after its #{place} was removed" do
+            path = member_path(:edit_draft, draft)
+            gone.call(phase).hide
+
+            get account_path
+            section = page.find("#meine-entwuerfe")
+            expect(section).to have_link("A bench by the river", href: path)
+            expect(section).to have_content text("list.not_submittable")
+
+            get path
+            expect(response).to have_http_status(:ok)
+            expect(Capybara.string(response.body)).to have_content "Somewhere to sit."
+
+            delete member_path(:destroy_draft, draft)
+            expect(record_class.unscoped.where(id: draft.id)).to be_empty
+          end
         end
 
         it "does not count towards the limit of submissions, handing it in does" do
@@ -317,14 +340,14 @@ draft: draft)
       expect(page.find("#meine-entwuerfe")).to have_content "Weiter bearbeiten"
     end
 
-    it "names the day an overdue draft goes and offers no more than reading and deleting" do
+    it "keeps an overdue draft and offers no more than reading and deleting" do
       saved_draft(phase, author: user)
-      end_submissions(phase, on: Date.yesterday)
+      end_submissions(phase, on: 2.years.ago.to_date)
 
       get account_path
 
       section = page.find("#meine-entwuerfe")
-      expect(section).to have_content text("list.overdue", date: I18n.l(Date.yesterday + 30, format: :long))
+      expect(section).to have_content text("list.overdue")
       expect(section).to have_link(text("list.view"), exact: false)
       expect(section).to have_button(text("list.delete"), exact: false)
       expect(section).not_to have_link(text("list.submit"), exact: false)

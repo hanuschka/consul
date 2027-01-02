@@ -92,7 +92,7 @@ de:
       text: "Sie haben im Projekt „%{projekt_title}“ einen Entwurf gespeichert: „%{draft_title}“. Er ist noch nicht eingereicht."
       deadline: "Sie können ihn bis zum %{deadline} fertig schreiben und einreichen."
       button: Entwurf öffnen
-      afterwards: Danach können Sie den Entwurf noch 30 Tage in Ihrem Konto lesen, dann wird er automatisch gelöscht. Wenn Sie ihn nicht mehr einreichen möchten, müssen Sie nichts tun.
+      afterwards: Danach können Sie ihn nicht mehr einreichen. Der Entwurf bleibt in Ihrem Konto, bis Sie ihn löschen.
     proposal_created:
       text1: "Ihr Vorschlag ist erfolgreich eingegangen: %{proposal_title}"
     formular_answer_created:

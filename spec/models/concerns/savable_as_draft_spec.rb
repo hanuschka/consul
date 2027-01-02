@@ -34,18 +34,11 @@ describe SavableAsDraft, :saved_drafts do
         at(Time.zone.local(2027, 5, 17, 0, 1)) { |record| expect(record).not_to be_draft_submittable }
       end
 
-      it "is kept for thirty days after that" do
-        expect(draft.draft_kept_until).to eq Date.new(2027, 6, 15)
-        at(Time.zone.local(2027, 6, 15, 12)) { |record| expect(record).not_to be_draft_expired }
-        at(Time.zone.local(2027, 6, 16, 0, 1)) { |record| expect(record).to be_draft_expired }
-      end
-
       it "has no end where the phase has none" do
         end_submissions(phase, on: nil)
         record = draft.class.saved_drafts.find(draft.id)
 
-        expect(record).not_to be_draft_expired
-        expect(record.draft_kept_until).to be_nil
+        expect(record).not_to be_draft_deadline_passed
         expect(record).not_to be_draft_reminder_due
       end
 
@@ -63,5 +56,14 @@ describe SavableAsDraft, :saved_drafts do
         expect(draft.class.saved_drafts).to include draft
       end
     end
+  end
+
+  it "goes with its budget, which would leave it without a place" do
+    draft = saved_draft(draft_phase_for(:budget_investment))
+    other = saved_draft(draft_phase_for(:budget_investment))
+
+    draft.budget.destroy!
+
+    expect(Budget::Investment.saved_drafts).to eq [other]
   end
 end

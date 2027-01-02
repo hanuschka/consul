@@ -12,11 +12,9 @@ class Users::Account::DraftsComponent < ApplicationComponent
     drafts.any?
   end
 
-  # A draft past its time waits for the nightly job and is not shown any more.
   def drafts
     @drafts ||= [::Proposal, ::Budget::Investment]
       .flat_map { |resource_class| resource_class.saved_drafts.where(author: @user).to_a }
-      .reject(&:draft_expired?)
       .sort_by(&:saved_as_draft_at)
       .reverse
   end
@@ -27,12 +25,12 @@ class Users::Account::DraftsComponent < ApplicationComponent
   end
 
   def projekt_name(draft)
-    draft.draft_phase.projekt&.name
+    draft.draft_phase&.projekt&.name
   end
 
   def state_text(draft, submittable:)
     if draft.draft_deadline_passed?
-      t("custom.saved_drafts.list.overdue", date: long_date(draft.draft_kept_until))
+      t("custom.saved_drafts.list.overdue")
     elsif !submittable
       t("custom.saved_drafts.list.not_submittable")
     elsif draft.draft_phase.submission_deadline_label.present?

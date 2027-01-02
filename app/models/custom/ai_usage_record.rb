@@ -13,6 +13,10 @@ class AiUsageRecord < ApplicationRecord
     content_blocks.generate_with_prompt
     deficiency_reports.categorization
     deficiency_reports.management_report
+    evaluation_statements.assign
+    evaluation_statements.extract
+    evaluation_statements.summary
+    evaluation_statements.themes
     mitmachbox.easy_language
     mitmachbox.open_answer_themes
     mitmachbox.open_answer_tone

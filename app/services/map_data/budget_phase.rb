@@ -34,7 +34,7 @@ class MapData::BudgetPhase < ApplicationService
         resources = apply_sentiment_filter(resources)
       end
 
-      resources.send(resolved_filter(budget))
+      budget.filter_investments(resources, resolved_filter(budget))
     end
 
     def apply_label_filter(resources)

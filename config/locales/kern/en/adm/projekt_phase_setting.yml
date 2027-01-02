@@ -61,6 +61,10 @@ en:
           show_video_as_link_description: Displays added videos not as an embedded player but as a clickable link. Instead of the video player, a text link to the external provider appears on the frontend. Enable this option to reduce page load time or when embedded videos should be avoided for data-protection reasons.
           hide_ballots_count: Hide vote count during proposal voting
           hide_ballots_count_description: Hides the current vote count during the ongoing voting phase, so users cannot see the current vote distribution. The counter is hidden on the frontend. Enable this option to prevent influence from visible results and ensure unbiased voting.
+          show_ballot_finish_button: "Show the button “Finish voting”"
+          show_ballot_finish_button_description: "Shows the button “Finish voting” below the chosen proposals during the vote. After the click a confirmation with the chosen proposals appears on the frontend; the votes are already saved before that and can be changed until the vote ends. Enable this option if participants should be sure that their choice is complete."
+          authors_can_edit_during_review: "Allow editing during the review"
+          authors_can_edit_during_review_description: "Allows authors to edit their proposal during the internal review (phase 3) as well, as long as the valuation is not finished. On the frontend the link “Edit” stays visible on their own proposal page. Enable this option if authors should improve their proposals themselves after questions from the review."
           hide_comments_count_order: Hide the "most comments" sort option
           hide_comments_count_order_description: Removes sorting by number of comments from the selector. The option no longer appears on the frontend, and requesting it through the URL falls back to the default order. Enable this when contributions should be judged on quality rather than on how much discussion they attracted.
       option:

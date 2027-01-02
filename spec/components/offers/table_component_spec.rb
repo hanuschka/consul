@@ -5,9 +5,9 @@ describe Offers::TableComponent, type: :component do
   let(:north) { create(:offer_category, :social_area, name: "Nord") }
 
   def render_table(offers, **options)
-    categories_by_kind = Offer::Category.includes(:translations).group_by(&:kind)
+    category_groups = Offer::CategoryGroup.filled
     with_request_url("/offers") do
-      render_inline(Offers::TableComponent.new(offers: offers, categories_by_kind: categories_by_kind,
+      render_inline(Offers::TableComponent.new(offers: offers, category_groups: category_groups,
                                                caption: "Liste der Angebote", **options))
     end
   end

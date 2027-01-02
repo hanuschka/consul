@@ -128,6 +128,21 @@
             <% end %>
           <% end %>
         <% end %>
+
+        <% address_groupings = RegisteredAddress::Grouping.order(:id).to_a %>
+        <% if address_groupings.any? %>
+          <%= render layout: "adm/projekts/projekts/evaluation/export_dropdown",
+            locals: { title: t("adm.projekts.phases.poll_questions.download_individual_answers_with_address_grouping") } do %>
+            <% address_groupings.each do |grouping| %>
+              <%= link_to poll_questions_adm_projekts_phase_path(phase["phase_id"], format: :csv, address_grouping: grouping.key),
+                data: { turbo: false } do %>
+                <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">download</span>
+                <i class="fas fa-download projekt-evaluation-icon-fa" aria-hidden="true"></i>
+                <%= grouping.name.presence || grouping.key %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
       <% end %>
 
       <%= section_toggle.call("kpis") %>

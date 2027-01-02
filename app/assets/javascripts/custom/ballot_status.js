@@ -36,6 +36,8 @@
 
       $(document).on("ajax:error", ".supports.-counter form", () => this.dropFlight());
 
+      $(document).on("click", ".js-ballot-finish", (event) => this.finish(event.currentTarget));
+
       // After a click the list is drawn anew under a resting pointer: no preview until the
       // pointer really moves.
       document.addEventListener("click", (event) => {
@@ -82,6 +84,16 @@
           this.hide();
         }
       });
+    },
+
+    // The confirmation takes the place of the sheet it was opened from, so that closing it leads
+    // straight back to the list.
+    finish: function(button) {
+      if (button.closest("dialog")) {
+        App.SharedModal.close(button);
+      }
+
+      App.SharedModal.open("ballot_finished");
     },
 
     root: function() {

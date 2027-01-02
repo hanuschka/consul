@@ -39,8 +39,8 @@ class Adm::Offers::MenuComponent < Adm::BaseMenuComponent
       {
         label: t("adm.offers.menu.items.categories"),
         icon: "category",
-        path: adm_offers_categories_path,
-        active_prefix: "/adm/offers/categories"
+        path: adm_offers_category_groups_path,
+        active_prefix: "/adm/offers/categor"
       }
     end
 

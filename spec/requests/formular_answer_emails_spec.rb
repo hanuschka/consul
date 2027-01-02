@@ -106,4 +106,49 @@ describe "Emails after a citizen submits a form", type: :request do
         .to eq I18n.t("mailers.formular_answer_created.subject")
     end
   end
+
+  context "staff of the projekt" do
+    let(:staff_subject) { I18n.t("custom.notification_service_mailers.new_formular_answer.subject") }
+
+    def staff_member(flag:)
+      user = create(:user, adm_email_on_new_formular_answer: flag)
+      manager = create(:projekt_manager, user: user)
+      create(:projekt_manager_assignment, :get_notifications,
+             projekt: phase.projekt, projekt_manager: manager)
+      user
+    end
+
+    def staff_mails
+      ActionMailer::Base.deliveries.select { |mail| mail.subject == staff_subject }
+    end
+
+    it "get no email when nobody switched on emails for new form entries" do
+      staff_member(flag: false)
+
+      submit(name_field.key => "Lena Vogt")
+
+      expect(FormularAnswer.count).to eq 1
+      expect(staff_mails).to be_empty
+      expect(delivered_to).to eq [["lena@consul.dev"]]
+    end
+
+    it "get one email per entry when they switched on emails for new form entries" do
+      notified = staff_member(flag: true)
+
+      submit(name_field.key => "Lena Vogt")
+
+      expect(staff_mails.map(&:to)).to eq [[notified.email]]
+      expect(staff_mails.first.body.decoded).not_to include "Lena Vogt"
+      expect(delivered_to).to include ["lena@consul.dev"]
+    end
+
+    it "get no email when the answer is not saved" do
+      staff_member(flag: true)
+
+      submit({})
+
+      expect(FormularAnswer.count).to eq 0
+      expect(staff_mails).to be_empty
+    end
+  end
 end

@@ -33,8 +33,12 @@
 
 <%= render ResourcePage::DetailComponent.new(resource: @projekt_event, html_class: "dt-detail-event") do |detail| %>
   <% detail.with_intro do %>
+    <% if projekt_open %>
+      <% phase_path = page_path(projekt.page.slug, projekt_phase_id: @projekt_event.projekt_phase_id,
+                                                   anchor: "filter-subnav") %>
+    <% end %>
     <%= resources_back_link(
-          fallback_path: @events_list_path || (page_path(projekt.page.slug) if projekt_open),
+          fallback_path: @events_list_path || phase_path,
           projekt: (projekt if projekt_open),
           list_name: (t("custom.projekts.projekt_events.index.title") if @events_list_path)
         ) %>

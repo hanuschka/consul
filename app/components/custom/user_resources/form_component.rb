@@ -318,10 +318,23 @@ class UserResources::FormComponent < ApplicationComponent
     end
   end
 
-  # The controller of reports takes no one to post for.
   def show_on_behalf_of?
-    !@embbeded_in_ai_flow && !resource.is_a?(DeficiencyReport) &&
-      helpers.allowed_to_post_on_behalf_of?(current_user, resource)
+    !@embbeded_in_ai_flow && helpers.allowed_to_post_on_behalf_of?(current_user, resource)
+  end
+
+  def show_intake_channel_select?
+    resource.is_a?(DeficiencyReport) &&
+      Setting["deficiency_reports.intake_channel_required_for_on_behalf_of"].present? &&
+      DeficiencyReport::IntakeChannel.exists?
+  end
+
+  def intake_channel_options
+    DeficiencyReport::IntakeChannel.all.map { |channel| [channel.name, channel.id] }
+  end
+
+  def intake_channel_error
+    @intake_channel_error ||= resource.errors.full_messages_for(:deficiency_report_intake_channel_id)
+                                             .to_sentence.presence
   end
 
   # The card is a line until it holds something: a name, or an address the

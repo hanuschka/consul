@@ -34,8 +34,10 @@ de:
           voted_info_geozone_restricted_html: Ihr Konto wurde verifiziert. Ihre Stimmen wurden jedoch nicht gezählt, da die Geo-Restriktion Ihre Stimme ausschließt.
   custom:
     budgets:
+      phase_moment: "%{date}, %{time} Uhr"
       phase_head:
         step: "Schritt %{number} von %{total}: %{name}"
+        starts: "Beginnt am %{date}: %{name}"
         amount: "%{amount} zu vergeben"
         amount_total: "%{amount} Gesamtbudget"
         note:
@@ -109,6 +111,13 @@ de:
             one: "%{spent} von 1 Stimme"
             other: "%{spent} von %{count} Stimmen"
           close: Schließen
+        finish:
+          button: Abstimmung abschließen
+          title: Ihre Abstimmung ist abgeschlossen
+          saved:
+            one: "Ihre Stimme für diesen Vorschlag ist gespeichert:"
+            other: "Ihre Stimmen für diese %{count} Vorschläge sind gespeichert:"
+          done: Fertig
       investments:
         index:
           informing:
@@ -201,6 +210,8 @@ de:
             Die Karte hilft Ihnen dabei, den Beitrag in der Stadt zu verorten, des Weiteren haben Sie die Möglichkeit, den Beitrag zu kommentieren."
           feasibility_explanation: Einschätzung der Verwaltung
           read_feasibility_explanation: Einschätzung der Verwaltung lesen
+          review_result: Prüfergebnis der Verwaltung
+          read_review_result: Prüfergebnis lesen
           changes_explanation: Änderungen der Verwaltung
           implementation_city_text: "Umsetzung: Soll von Stadtverwaltung umgesetzt werden"
           implementation_user_text: "Umsetzung: %{author} unterstützt bei der Durchführung"

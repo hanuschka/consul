@@ -97,7 +97,7 @@ class Adm::Projekts::BudgetInvestmentsController < Adm::Projekts::BaseController
     @breadcrumbs = breadcrumbs_for_action(t(".title"))
   end
 
-  ADMIN_FORM_EDITORS = %w[feasibility pricing selection winner].freeze
+  ADMIN_FORM_EDITORS = %w[feasibility review_result pricing selection winner].freeze
 
   def update
     authorize [:adm, :projekts, @investment], policy_class: Adm::Projekts::BudgetPolicy
@@ -227,10 +227,10 @@ class Adm::Projekts::BudgetInvestmentsController < Adm::Projekts::BaseController
     end
 
     def investment_params
-      params.require(:budget_investment).permit(
+      permitted = params.require(:budget_investment).permit(
         :title, :description, :heading_id,
         :price, :price_first_year, :duration, :feasibility, :selected, :winner, :incompatible,
-        :visible_to_valuators, :valuator_explanation, :valuation_finished,
+        :visible_to_valuators, :valuator_explanation, :valuation_finished, :review_result,
         :video_url, :on_behalf_of,
         :implementation_performer, :implementation_contribution,
         :user_cost_estimate, :sentiment_id,
@@ -242,6 +242,9 @@ class Adm::Projekts::BudgetInvestmentsController < Adm::Projekts::BaseController
         map_location_attributes: map_location_attributes,
         documents_attributes: [document_attributes]
       )
+
+      # The form locks the review result until the budget reaches the valuating step.
+      @projekt_phase.budget.valuating_or_later? ? permitted : permitted.except(:review_result)
     end
 
     def set_tabs

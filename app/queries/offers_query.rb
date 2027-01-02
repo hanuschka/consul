@@ -30,8 +30,8 @@ class OffersQuery < ApplicationQuery
     end
 
     def apply_categories(scope)
-      Offer::Category::KINDS.reduce(scope) do |result, kind|
-        ids = Array(params[kind.to_sym]).map(&:to_i).select(&:positive?)
+      Offer::CategoryGroup.all.reduce(scope) do |result, group|
+        ids = Array(params[group.param_key.to_sym]).map(&:to_i).select(&:positive?)
         next result if ids.empty?
 
         result.where(id: Offer::CategoryAssignment.where(offer_category_id: ids).select(:offer_id))

@@ -1,8 +1,17 @@
 class OfferSerializer < BaseSerializer
   attr_reader :offer
 
-  def initialize(offer)
+  def self.serialize_collection(resources, **settings)
+    super(resources, category_groups: category_groups, **settings)
+  end
+
+  def self.category_groups
+    Offer::CategoryGroup.active.includes(:translations).to_a
+  end
+
+  def initialize(offer, category_groups: self.class.category_groups)
     @offer = offer
+    @category_groups = category_groups
   end
 
   def serialize
@@ -23,6 +32,7 @@ class OfferSerializer < BaseSerializer
       updated_at: offer.updated_at,
       provider: serialize_provider,
       categories: serialize_categories,
+      category_groups: serialize_category_groups,
       map_location: serialize_map_location,
       image: serialize_image
     }
@@ -41,9 +51,17 @@ class OfferSerializer < BaseSerializer
     end
 
     def serialize_categories
-      Offer::Category::KINDS.index_with do |kind|
-        offer.categories_of(kind).map { |category| { id: category.id, name: category.name } }
+      @category_groups.to_h { |group| [group.param_key, category_list(group)] }
+    end
+
+    def serialize_category_groups
+      @category_groups.map do |group|
+        { id: group.id, key: group.key, name: group.name, categories: category_list(group) }
       end
+    end
+
+    def category_list(group)
+      offer.categories_of(group).map { |category| { id: category.id, name: category.name } }
     end
 
     def serialize_map_location

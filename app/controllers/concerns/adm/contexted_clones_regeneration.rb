@@ -3,14 +3,14 @@ module Adm::ContextedClonesRegeneration
 
   private
 
-    # Rebuilds the contexted clones for the given contextualised questions after a
-    # /adm edit, unless the poll already has voters (regeneration destroys and
+    # Rebuilds the contexted clones of the given questions after a /adm edit, for a
+    # sub-question those of its bundle, unless the poll already has voters (regeneration destroys and
     # recreates the clone questions, discarding any votes cast on them). Sets a
     # warning flash when it had to skip, pointing admins to the manual regenerate
     # action. A poll in test mode is rebuilt even when test votes sit on the clones;
     # they go with the clones and the flash says so.
     def regenerate_contexted_clones_for(*questions)
-      targets = questions.flatten.compact.select(&:contextualize_by_question)
+      targets = questions.flatten.compact.filter_map(&:contexted_template).uniq
       return if targets.none?
 
       votes_discarded = contexted_clone_votes_to_discard?(targets)

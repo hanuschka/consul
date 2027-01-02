@@ -134,14 +134,24 @@ describe DeficiencyReportMailer do
     end
 
     it "summarizes the period and the figures in both parts" do
-      incoming = "#{I18n.t("adm.deficiency_reports.management_reports.figures.incoming", locale: :de)}: 4"
+      incoming = I18n.t("adm.deficiency_reports.management_reports.figures.incoming", locale: :de)
 
       [mail.html_part, mail.text_part].each do |part|
         expect(part.decoded).to include "Weekly north"
         expect(part.decoded).to include "02.11.2026"
         expect(part.decoded).to include "09.11.2026"
-        expect(part.decoded).to include incoming
       end
+
+      expect(mail.text_part.decoded).to include "#{incoming}: 4"
+      expect(Nokogiri::HTML(mail.html_part.decoded).text.squish).to include "4 #{incoming}"
+    end
+
+    it "compares the figures with the previous period in both parts" do
+      management_report.figures["incoming_and_closed"]["incoming_previous_period"] = 1
+      change = I18n.t("adm.deficiency_reports.management_reports.figures.changed", difference: "+3", locale: :de)
+
+      expect(mail.text_part.decoded).to include ": 4 (#{change})"
+      expect(Nokogiri::HTML(mail.html_part.decoded).text.squish).to include change
     end
 
     it "greets an account recipient by name" do

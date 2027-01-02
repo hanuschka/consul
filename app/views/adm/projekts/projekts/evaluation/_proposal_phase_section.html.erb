@@ -311,6 +311,11 @@
     <% if tabbed %></custom-tab-panel><% end %>
   <% end %>
 
+  <% if local_assigns.fetch(:pdf_mode, false) && show_section.call("themes") %>
+    <%= render "adm/projekts/projekts/evaluation/phase_themes",
+      phase_id: phase["phase_id"], accent: accent, accent_light: accent_light %>
+  <% end %>
+
   <% if show_section.call("topic_clustering") && evaluation_section_has_data?(phase, "topic_clustering") %>
     <% if tabbed %><custom-tab-panel for="<%= evaluation_section_tabs("topic_clustering") %>"><% end %>
     <section

@@ -29,7 +29,7 @@
     </div>
   <% end %>
 
-  <%= render Kern::FormFieldComponent.new(label: t(".editable_by_valuators_label"), hint: t(".editable_by_valuators_hint"), form: f, attribute: :editable_by_valuators) do %>
+  <%= render Kern::FormFieldComponent.new(label: t(".editable_by_valuators_label"), hint: t(".editable_by_valuators_hint"), stacked: true, form: f, attribute: :editable_by_valuators) do %>
     <%= f.check_box :editable_by_valuators, label: false %>
   <% end %>
 

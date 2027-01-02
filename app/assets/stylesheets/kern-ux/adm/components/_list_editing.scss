@@ -29,6 +29,16 @@
   color: var(--kern-grey-600);
 }
 
+.adm-table-fields {
+  display: grid;
+  gap: 4px;
+  min-width: 12rem;
+}
+
+.adm-table-fields__name {
+  color: var(--kern-color-layout-text-subtle, #666);
+}
+
 .adm-table-people__edit {
   display: inline-flex;
   flex-shrink: 0;

@@ -1,0 +1,4 @@
+<%= render "adm/projekts/budget_field_values/selects",
+      fields: investment.budget.valuator_editable_fields, focused: focused do |field| %>
+  <%= options_from_collection_for_select(field.values, :id, :name, investment.assigned_value(field)&.id) %>
+<% end %>

@@ -1,0 +1,21 @@
+<% fields = @investment.budget.valuator_editable_fields %>
+
+<%= turbo_frame_tag "adm_list_dialog" do %>
+  <%= form_with url: adm_valuation_investment_field_values_path(@investment), method: :patch, class: "adm-list-form" do %>
+    <h2 id="adm-list-dialog-title" class="kern-title kern-title--small mb-2">
+      <%= t("adm.projekts.budget_investments.field_assignments.title") %>
+    </h2>
+    <p class="kern-body mb-4"><%= @investment.title %></p>
+
+    <% if fields.any? %>
+      <%= render "problem", problem: @problem %>
+      <%= render "selects", investment: @investment, focused: fields.first.id %>
+      <%= render "adm/list_dialog/actions", submit_text: t("shared.submit"), submit_icon: "save" %>
+    <% else %>
+      <%= render "problem", problem: :not_editable %>
+      <div class="adm-list-form__actions">
+        <%= kern_button text: t("shared.cancel"), style: :secondary, data: { action: "adm--list-dialog#close" } %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_31_100000) do
+ActiveRecord::Schema[7.2].define(version: 2027_01_02_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -374,6 +374,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_31_100000) do
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "editable_by_valuators", default: false, null: false
     t.index ["budget_id"], name: "index_budget_assignment_fields_on_budget_id"
   end
 

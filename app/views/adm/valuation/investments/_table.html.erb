@@ -1,3 +1,5 @@
+<% show_fields = @investments.any? { |investment| investment.budget.valuator_editable_fields.any? } %>
+
 <% if @investments.any? %>
   <div class="kern-table-responsive" tabindex="0">
     <table class="kern-table">
@@ -8,6 +10,9 @@
           <th scope="col" class="kern-table__header"><%= t("adm.valuation.investments.index.table.title") %></th>
           <th scope="col" class="kern-table__header" style="width: 12rem;"><%= t("adm.valuation.investments.index.table.budget") %></th>
           <th scope="col" class="kern-table__header" style="width: 12rem;"><%= t("adm.valuation.investments.index.table.valuator") %></th>
+          <% if show_fields %>
+            <th scope="col" class="kern-table__header"><%= t("adm.projekts.budget_investments.field_assignments.title") %></th>
+          <% end %>
           <th scope="col" class="kern-table__header" style="width: 5rem;"><%= t("shared.table.actions") %></th>
         </tr>
       </thead>
@@ -29,6 +34,20 @@
             </td>
             <td class="kern-table__cell"><%= truncate(investment.budget.name, length: 25) %></td>
             <td class="kern-table__cell"><%= truncate(investment.valuators.map(&:name).join(", "), length: 30) %></td>
+            <% if show_fields %>
+              <td class="kern-table__cell adm-table-cell--wrap">
+                <% if investment.budget.valuator_editable_fields.any? %>
+                  <div class="adm-table-people">
+                    <div id="<%= dom_id(investment, :field_values) %>" class="adm-table-fields">
+                      <%= render "adm/valuation/field_values/values", investment: investment %>
+                    </div>
+                    <%= render "adm/list_dialog/edit_link",
+                          url: edit_adm_valuation_investment_field_values_path(investment),
+                          label: t("adm.valuation.field_values.edit_link"), title: investment.title %>
+                  </div>
+                <% end %>
+              </td>
+            <% end %>
             <td class="kern-table__cell">
               <%= render Kern::Table::ActionsComponent.new do |actions| %>
                 <% actions.with_action(label: t("adm.valuation.investments.index.table.edit"), url: edit_adm_valuation_investment_path(investment), icon: "edit", style: :edit) %>
@@ -39,6 +58,8 @@
       </tbody>
     </table>
   </div>
+
+  <%= render "adm/list_dialog/dialog" if show_fields %>
 
   <div class="my-5">
     <%== @pagy.series_nav if @pagy.pages > 1 %>

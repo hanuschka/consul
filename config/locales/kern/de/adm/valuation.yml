@@ -23,6 +23,9 @@ de:
         tabs:
           dashboard: Dashboard-Einstellungen
           contact_persons: Ansprechpartner
+      field_values:
+        edit_link: Zuordnungsfelder ändern
+        not_editable: "Ein Feld ist inzwischen nicht mehr für Gutachter freigegeben, es wurde nichts gespeichert."
       investments:
         index:
           title: Budget-Begutachtung

@@ -1,0 +1,5 @@
+<% if problem == :value_missing %>
+  <%= kern_alert(title: t("adm.projekts.budget_investments.field_assignments.value_missing"), style: :danger) %>
+<% elsif problem == :not_editable %>
+  <%= kern_alert(title: t("adm.valuation.field_values.not_editable"), style: :danger) %>
+<% end %>

@@ -5,7 +5,9 @@ class Adm::Valuation::HomeController < Adm::Valuation::BaseController
     @team_members = Valuator.includes(user: :image).order(:id)
 
     investments = policy_scope(Budget::Investment, policy_scope_class: Adm::Valuation::BudgetInvestmentPolicy::Scope)
-    @pagy, @investments = pagy(investments.includes(:budget, :valuators).order(id: :desc))
+    investments = investments.includes(:translations, :image, :valuators,
+                                       field_assignments: :value, budget: :assignment_fields)
+    @pagy, @investments = pagy(investments.order(id: :desc))
 
     @intro_text = Setting["adm.valuation.intro_text"].presence ||
                   I18n.t("adm.section_settings.intro_text_defaults.valuation", default: nil)

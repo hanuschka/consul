@@ -668,6 +668,20 @@ form:has(> .adm-detail-media-card__action) {
   }
 }
 
+.adm-detail-facts__form {
+  padding: var(--kern-metric-space-default, 16px);
+
+  // The card is narrow, a long value needs its whole width.
+  .adm-list-form__fields {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 16px;
+  }
+
+  .adm-detail-facts__list + & {
+    border-top: var(--kern-metric-border-width-light, 1px) solid var(--kern-color-layout-border, #e0e0e0);
+  }
+}
+
 .adm-detail-facts__note {
   display: block;
   font-size: var(--kern-font-size-14, 14px);

@@ -1,0 +1,7 @@
+<% investment.budget.valuator_editable_fields.each do |field| %>
+  <% value = investment.assigned_value(field) %>
+  <div>
+    <span class="adm-table-fields__name"><%= field.name %>:</span>
+    <%= value&.name || tag.span(t("adm.valuation.investments.details.without_assignment"), class: "adm-table-people__none") %>
+  </div>
+<% end %>

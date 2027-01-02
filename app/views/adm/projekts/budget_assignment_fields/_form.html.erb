@@ -29,5 +29,9 @@
     </div>
   <% end %>
 
+  <%= render Kern::FormFieldComponent.new(label: t(".editable_by_valuators_label"), hint: t(".editable_by_valuators_hint"), form: f, attribute: :editable_by_valuators) do %>
+    <%= f.check_box :editable_by_valuators, label: false %>
+  <% end %>
+
   <%= form_submit_button(text: @field.new_record? ? t("shared.create") : t("shared.submit")) %>
 <% end %>

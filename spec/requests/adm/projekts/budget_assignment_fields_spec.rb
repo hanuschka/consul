@@ -106,6 +106,21 @@ describe "Adm assignment fields of a budget", type: :request do
       expect(investment.reload.field_assignments).to be_empty
     end
 
+    it "opens a field to valuators only when asked to, and the list of fields tells so" do
+      get edit_adm_projekts_phase_budget_assignment_field_path(projekt_phase, field)
+      label = I18n.t("adm.projekts.budget_assignment_fields.form.editable_by_valuators_label")
+      expect(html).to have_field label, unchecked: true
+      get settings_path
+      expect(html).to have_css "#assignment-fields td", exact_text: I18n.t("shared.false")
+
+      patch adm_projekts_phase_budget_assignment_field_path(projekt_phase, field),
+            params: { budget_assignment_field: { editable_by_valuators: "1" }}
+
+      expect(field.reload).to be_editable_by_valuators
+      get settings_path
+      expect(html).to have_css "#assignment-fields td", exact_text: I18n.t("shared.true")
+    end
+
     it "does not reach the fields of another budget" do
       foreign = create(:budget_assignment_field)
 

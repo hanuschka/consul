@@ -538,6 +538,7 @@ en:
             hint: "Defines fields of your own for sorting submitted proposals internally, for example by responsible department or by how they were submitted. The fields do not appear in the public view, only in the proposal overview of the administration and its CSV export. Create assignment fields if you have been keeping such information about proposals in a separate list outside the platform."
             name: Name
             values: Values
+            editable_by_valuators: Changeable by valuators
             actions: Actions
             add: Add field
             limit_reached: "No more than %{count} assignment fields are possible."

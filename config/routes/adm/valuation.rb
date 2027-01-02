@@ -13,6 +13,8 @@ namespace :adm do
       post :search, on: :collection
     end
 
-    resources :investments, only: [:edit, :update]
+    resources :investments, only: [:edit, :update] do
+      resource :field_values, only: [:edit, :update]
+    end
   end
 end

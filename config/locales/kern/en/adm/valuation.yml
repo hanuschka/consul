@@ -23,6 +23,9 @@ en:
         tabs:
           dashboard: Dashboard settings
           contact_persons: Contact persons
+      field_values:
+        edit_link: Change assignment fields
+        not_editable: "A field is no longer open to valuators, nothing was saved."
       investments:
         index:
           title: Budget Assessment

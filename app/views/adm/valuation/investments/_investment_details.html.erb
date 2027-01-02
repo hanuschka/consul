@@ -1,6 +1,5 @@
 <% scope = "adm.valuation.investments.details" %>
 <% budget = investment.budget %>
-<% fields = budget.assignment_fields %>
 
 <section class="adm-detail-section">
   <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
@@ -77,22 +76,8 @@
       </dl>
     </div>
 
-    <% if fields.any? %>
-      <div class="adm-detail-facts__card">
-        <h3 class="adm-detail-facts__title">
-          <span class="material-symbols-outlined" aria-hidden="true">label</span>
-          <%= t("adm.projekts.budget_investments.field_assignments.title") %>
-        </h3>
-        <dl class="adm-detail-facts__list">
-          <% fields.each do |field| %>
-            <% value = investment.assigned_value(field) %>
-            <div>
-              <dt><%= field.name %></dt>
-              <dd class="<%= "-empty" if value.nil? %>"><%= value&.name || t("#{scope}.without_assignment") %></dd>
-            </div>
-          <% end %>
-        </dl>
-      </div>
+    <% if budget.assignment_fields.any? %>
+      <%= render "adm/valuation/field_values/card", investment: investment %>
     <% end %>
   </div>
 </section>

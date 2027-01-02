@@ -19,6 +19,8 @@ en:
           values_label: Values
           values_hint: "These values can be chosen, one per proposal. Renaming a value keeps its assignments, removing it deletes them."
           add_value: Add value
+          editable_by_valuators_label: Valuators may change the value
+          editable_by_valuators_hint: "Defines whether assigned valuators can set the value of this field themselves. The field then appears in their list of proposals and can be changed there and on the page of the proposal. Activate this option if valuators are to keep interim states such as \"waiting for feedback\" up to date themselves."
         value_fields:
           name: Value
           remove: Remove value

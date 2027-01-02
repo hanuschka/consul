@@ -16,6 +16,11 @@ class Budget < ApplicationRecord
   # The association above leaves saved drafts out, so they would stay behind without a place.
   before_destroy :delete_saved_drafts, prepend: true
 
+  # The fields whose value an assigned valuator may set, the others are for reading only.
+  def valuator_editable_fields
+    assignment_fields.select(&:editable_by_valuators?)
+  end
+
   def investments_filters
     [
       ("all" if selecting? || valuating? || publishing_prices? || balloting? || reviewing_ballots? || finished?),

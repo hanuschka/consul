@@ -8,6 +8,7 @@
         <tr class="kern-table__row">
           <th scope="col" class="kern-table__header"><%= t(".name") %></th>
           <th scope="col" class="kern-table__header"><%= t(".values") %></th>
+          <th scope="col" class="kern-table__header"><%= t(".editable_by_valuators") %></th>
           <th scope="col" class="kern-table__header"><%= t(".actions") %></th>
         </tr>
       </thead>
@@ -18,6 +19,7 @@
           <tr id="<%= dom_id(field) %>" class="kern-table__row">
             <th scope="row" class="kern-table__header adm-table-cell--wrap"><%= field.name %></th>
             <td class="kern-table__cell adm-table-cell--wrap"><%= field.values.map(&:name).join(", ") %></td>
+            <td class="kern-table__cell"><%= human_boolean(field.editable_by_valuators) %></td>
             <td class="kern-table__cell">
               <%= render Kern::Table::ActionsComponent.new do |actions| %>
                 <% actions.with_action(label: t("shared.edit"), url: edit_adm_projekts_phase_budget_assignment_field_path(projekt_phase, field), icon: "edit", style: :edit) %>

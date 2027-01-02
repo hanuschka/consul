@@ -538,6 +538,7 @@ de:
             hint: "Legt eigene Felder fest, mit denen eingereichte Vorschläge intern eingeordnet werden können, zum Beispiel nach zuständigem Fachreferat oder Einreichungsweg. Die Felder erscheinen nicht in der öffentlichen Ansicht, sondern in der Vorschlagsübersicht der Verwaltung und in deren CSV-Export. Legen Sie Zuordnungsfelder an, wenn Sie Angaben zu Vorschlägen bisher außerhalb der Plattform in einer eigenen Liste pflegen."
             name: Name
             values: Werte
+            editable_by_valuators: Durch Gutachter änderbar
             actions: Aktionen
             add: Feld hinzufügen
             limit_reached: "Es sind höchstens %{count} Zuordnungsfelder möglich."

@@ -55,7 +55,8 @@ class Adm::Projekts::BudgetAssignmentFieldsController < Adm::Projekts::BaseContr
     end
 
     def field_params
-      params.require(:budget_assignment_field).permit(:name, values_attributes: %i[id name _destroy])
+      params.require(:budget_assignment_field)
+            .permit(:name, :editable_by_valuators, values_attributes: %i[id name _destroy])
     end
 
     def budget_edit_path

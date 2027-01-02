@@ -1,0 +1,36 @@
+<% editable = investment.budget.valuator_editable_fields %>
+<% read_only = investment.budget.assignment_fields - editable %>
+
+<div id="<%= dom_id(investment, :field_values_card) %>" class="adm-detail-facts__card">
+  <h3 class="adm-detail-facts__title">
+    <span class="material-symbols-outlined" aria-hidden="true">label</span>
+    <%= t("adm.projekts.budget_investments.field_assignments.title") %>
+  </h3>
+
+  <% if read_only.any? %>
+    <dl class="adm-detail-facts__list">
+      <% read_only.each do |field| %>
+        <% value = investment.assigned_value(field) %>
+        <div>
+          <dt><%= field.name %></dt>
+          <dd class="<%= "-empty" if value.nil? %>"><%= value&.name || t("adm.valuation.investments.details.without_assignment") %></dd>
+        </div>
+      <% end %>
+    </dl>
+  <% end %>
+
+  <% if editable.any? || local_assigns[:problem] %>
+    <div class="adm-detail-facts__form">
+      <%= render "adm/valuation/field_values/problem", problem: local_assigns[:problem] %>
+
+      <% if editable.any? %>
+        <%= form_with url: adm_valuation_investment_field_values_path(investment), method: :patch do %>
+          <%= render "adm/valuation/field_values/selects", investment: investment, focused: nil %>
+          <%= form_submit_button %>
+        <% end %>
+      <% end %>
+
+      <%= render "adm/projekts/budget_investments/form_success_message", show_success: local_assigns[:saved] %>
+    </div>
+  <% end %>
+</div>

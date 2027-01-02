@@ -19,6 +19,8 @@ de:
           values_label: Werte
           values_hint: "Diese Werte stehen zur Auswahl, je Vorschlag lässt sich einer wählen. Beim Umbenennen bleiben die Zuordnungen erhalten, beim Entfernen gehen sie verloren."
           add_value: Wert hinzufügen
+          editable_by_valuators_label: Gutachter dürfen den Wert ändern
+          editable_by_valuators_hint: "Legt fest, ob zugewiesene Gutachter den Wert dieses Feldes selbst setzen können. Das Feld erscheint dann in ihrer Vorschlagsliste und lässt sich dort und auf der Seite des Vorschlags ändern. Aktivieren Sie diese Option, wenn Gutachter Zwischenstände wie „wartet auf Rückmeldung“ selbst pflegen sollen."
         value_fields:
           name: Wert
           remove: Wert entfernen

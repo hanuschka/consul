@@ -1,0 +1,9 @@
+<% phase.projekt_livestreams.each do |livestream| %>
+  <div class="archive-entry">
+    <h3><%= livestream.title %></h3>
+    <% if livestream.starts_at %><p class="archive-entry--meta"><%= archive.time(livestream.starts_at) %></p><% end %>
+    <%= archive.rich(livestream.description) %>
+    <%= render "adm/projekts/projekts/archive/note", kind: :video, url: livestream.url, title: nil %>
+  </div>
+<% end %>
+<%= render "adm/projekts/projekts/archive/phases/questions", archive: archive, phase: phase %>

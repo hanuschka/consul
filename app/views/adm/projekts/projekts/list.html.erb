@@ -2,7 +2,7 @@
 
 <%= render Adm::HeaderComponent.new(title: t("adm.projekts.home.title")) %>
 
-<div class="kern-container my-5">
+<div class="kern-container my-5" data-controller="adm--archive-pdf-download">
   <% if policy([:adm, :projekts, Projekt]).create? %>
     <div class="d-flex justify-content-end mb-3">
       <%= render Adm::Projekts::Imports::SourcePickerComponent.new(
@@ -55,4 +55,6 @@
       <% end %>
     <% end %>
   <% end %>
+
+  <%= render "adm/projekts/projekts/archive/dialog" %>
 </div>

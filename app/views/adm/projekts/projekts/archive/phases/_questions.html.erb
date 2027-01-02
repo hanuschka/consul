@@ -1,0 +1,15 @@
+<% questions = phase.questions.root_questions %>
+<% if questions.any? %>
+  <ol class="archive-questions">
+    <% questions.each do |question| %>
+      <li class="archive-question">
+        <p class="archive-question--title"><%= question.title %></p>
+        <% if question.question_options.any? %>
+          <ul class="archive-choices">
+            <% question.question_options.each do |option| %><li><%= option.value %></li><% end %>
+          </ul>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+<% end %>

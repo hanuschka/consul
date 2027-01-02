@@ -1,0 +1,11 @@
+<% uri = archive.image_uri(image) %>
+<% if uri %>
+  <figure class="archive-image <%= css_class %>">
+    <img src="<%= uri %>" alt="<%= image.title %>">
+    <% notes = [image.credits.presence,
+                (t("components.shared.ai_image_label_component.text") if image.ai_generated?)].compact %>
+    <% if notes.any? %>
+      <figcaption><%= notes.join(", ") %></figcaption>
+    <% end %>
+  </figure>
+<% end %>

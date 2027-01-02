@@ -1,0 +1,101 @@
+/* The archive PDF of a project (views adm/projekts/projekts/archive). Inlined into the document
+   by PdfServices::ProjektArchive; the content blocks bring their own inline styles. */
+* { box-sizing: border-box; }
+
+html { font-size: 14px; }
+
+body.archive {
+  margin: 0;
+  color: #1b1f24;
+  font: 400 1rem/1.5 "Fira Sans", Arial, sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.archive-body { overflow-wrap: break-word; }
+.archive-body * { max-width: 100%; }
+
+h1, h2, h3, h4, h5, h6 { margin: 1.2em 0 0.4em; line-height: 1.25; font-weight: 600; break-after: avoid; }
+h1 { margin-top: 0; font-size: 2rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1.05rem; }
+p { margin: 0 0 0.7em; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 0.9em; padding-left: 1.5em; }
+img { height: auto; break-inside: avoid; }
+a { color: inherit; }
+figure { margin: 0 0 1em; }
+hr { border: 0; border-top: 1px solid #c9ced4; margin: 1.2em 0; }
+blockquote { margin: 0 0 1em; padding-left: 1em; border-left: 3px solid #c9ced4; }
+table { width: 100%; border-collapse: collapse; margin: 0 0 1em; }
+th, td { padding: 5px 8px; border: 1px solid #c9ced4; text-align: left; vertical-align: top; }
+tr { break-inside: avoid; }
+
+/* Head */
+.archive-head { margin-bottom: 1.5em; }
+.archive-head--subtitle { font-size: 1.2rem; color: #3b4148; }
+.archive-facts { margin: 0 0 1em; padding: 0.7em 0; border-top: 2px solid var(--archive-accent); border-bottom: 1px solid #c9ced4; }
+.archive-facts div { display: flex; gap: 1em; }
+.archive-facts dt { flex: 0 0 9em; font-weight: 600; }
+.archive-facts dd { margin: 0; overflow-wrap: anywhere; }
+.archive-hint { padding: 0.6em 0.8em; border: 1px solid #1b1f24; font-weight: 600; }
+.archive-scope { font-size: 0.86rem; color: #3b4148; }
+
+.archive-image { break-inside: avoid; }
+.archive-image img { display: block; width: auto; max-height: 110mm; border-radius: 4px; }
+.archive-image.-wide img { width: 100%; object-fit: cover; }
+.archive-image.-small img { max-width: 70mm; max-height: 60mm; }
+.archive-image figcaption, .archive-credit { display: block; margin-top: 3px; font-size: 0.8rem; color: #3b4148; }
+
+/* Blocks and phases */
+.archive-block { margin-bottom: 1.4em; }
+/* A card, a box or a button moves to the next page as a whole when it fits on one. */
+.archive-block [style*="border-radius"],
+.archive-block [style*="background"],
+.archive-block [style*="display: flex"],
+.archive-block .button { break-inside: avoid; }
+/* Except what holds the slides of a slider: they would leave an empty page behind. */
+.archive-block .archive-row,
+.archive-block :has(> .archive-row) { break-inside: auto; }
+.archive-section { margin-top: 2em; }
+.archive-section > h2 { margin-top: 0; }
+.archive-phase { padding-top: 1em; border-top: 2px solid var(--archive-accent); }
+.archive-phase > h2 { margin-bottom: 0.2em; }
+.archive-phase--kind { margin: 0; font-size: 0.86rem; font-weight: 600; color: var(--archive-accent); break-after: avoid; }
+.archive-phase--period { color: #3b4148; break-after: avoid; }
+.archive-phase--period + .archive-block { break-before: avoid; }
+
+.archive-entry p { orphans: 2; widows: 2; }
+.archive-entry > :last-child { break-before: avoid; }
+.archive-entry { margin: 0 0 1em; padding-left: 0.9em; border-left: 2px solid #dde1e6; }
+.archive-entry h3 { margin-top: 0; }
+.archive-entry--meta { margin-bottom: 0.3em; color: #3b4148; break-after: avoid; }
+
+.archive-questions { padding-left: 1.6em; }
+.archive-question { margin-bottom: 1em; }
+.archive-question--title { margin-bottom: 0.2em; font-weight: 600; break-after: avoid; }
+.archive-question--kind { margin-bottom: 0.3em; font-size: 0.9rem; color: #3b4148; break-after: avoid; }
+.archive-choices, .archive-places { margin-bottom: 0.5em; }
+.archive-places li { margin-bottom: 0.5em; break-inside: avoid; }
+.archive-table td { text-align: center; }
+
+.archive-legal-text :is(h1, h2, h3, h4) { font-size: 1.1rem; }
+
+.archive-note { margin: 0 0 1em; padding: 0.6em 0.8em; border: 1px dashed #6b737c; background: #fff; color: #1b1f24; font-size: 0.93rem; break-inside: avoid; }
+.archive-note strong { display: block; }
+.archive-note a { overflow-wrap: anywhere; }
+
+/* Content blocks: what a click opens on the page is open, in the order of the page */
+.archive-expanded { display: block; position: static !important; opacity: 1 !important; visibility: visible !important; }
+.archive-tab-title, .accordion-title, .mj_accordion_item { display: block; margin: 0 0 0.3em; font-weight: 600; text-decoration: none; break-after: avoid; }
+.accordion, .mj_accordion, .orbit-container { margin: 0 0 1em; padding: 0; list-style: none; }
+.accordion-item, .mj_accordion > li { margin-bottom: 0.8em; list-style: none; }
+.accordion-content, .mj_accordion_content { margin-bottom: 0.8em; }
+.archive-row { flex-wrap: wrap; }
+.archive-row > * { flex: 1 1 45% !important; width: auto !important; min-width: 45% !important; break-inside: avoid; }
+.button { display: inline-block; padding: 0.45em 0.9em; border-radius: 4px; background: var(--brand-color); color: #fff; text-decoration: none; }
+.button.hollow { border: 1px solid currentcolor; background: none; color: var(--archive-accent); }
+.hide, .is-hidden, .show-for-small-only, .hide-for-medium, .hide-for-large { display: none; }
+.row, .grid-x { display: flex; flex-wrap: wrap; gap: 1em; }
+.row > .column, .row > .columns, .grid-x > .cell { flex: 1 1 30%; }
+.text-center { text-align: center; }

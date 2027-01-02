@@ -66,6 +66,12 @@
           <% actions.with_action(label: t("adm.projekts.projekts.projekt.images"), url: images_adm_projekts_projekt_path(projekt), icon: "image", data: { turbo_frame: "_top" }) %>
           <% actions.with_action(label: t("adm.projekts.projekts.projekt.documents"), url: documents_adm_projekts_projekt_path(projekt), icon: "description", data: { turbo_frame: "_top" }) %>
           <% actions.with_action(label: t(".evaluation"), url: evaluation_adm_projekts_projekt_path(projekt), icon: "assessment", data: { turbo_frame: "_top" }) %>
+          <% actions.with_action(
+            label: t("adm.projekts.projekts.archive.action"),
+            url: archive_pdf_adm_projekts_projekt_path(projekt),
+            icon: "picture_as_pdf",
+            data: { turbo: false, action: "adm--archive-pdf-download#start" }
+          ) %>
 
           <% actions.with_action(
             label: t("adm.projekts.projekts.copy.action"),

@@ -1,0 +1,74 @@
+de:
+  adm:
+    projekts:
+      projekts:
+        archive:
+          action: Archiv-PDF herunterladen
+          tooltip:
+            title: Projektseite als PDF ablegen
+            text: >
+              Erstellt ein PDF der Projektseite für Ihre Akte, mit Projektbeschreibung und allen
+              sichtbaren Beteiligungsphasen. Ausklappbare Inhalte sind vollständig enthalten, der
+              Text ist durchsuchbar. Das PDF zeigt den Stand im Moment des Herunterladens.
+            note_label: 'Nicht enthalten:'
+            note: Ausgeblendete Inhalte, Beiträge, Kommentare und Ergebnisse.
+          dialog:
+            title: Archiv-PDF
+            working: Das PDF wird erstellt. Bei großen Projekten kann das einen Moment dauern. Der Download startet von selbst.
+            failed: Das PDF konnte nicht erstellt werden. Bitte versuchen Sie es in einigen Minuten noch einmal.
+            cancel: Abbrechen
+            close: Schließen
+          duration: Laufzeit
+          address: Adresse
+          state: Stand
+          created: 'Stand: %{time}'
+          page: Seite %{number} von %{total}
+          date_and_time: "%{date}, %{time} Uhr"
+          date_and_times: "%{date}, %{from} bis %{to} Uhr"
+          period:
+            range: "%{from} bis %{to}"
+            from: ab %{from}
+            until: bis %{to}
+          scope: >
+            Dieses Dokument gibt die öffentliche Projektseite zum genannten Zeitpunkt wieder.
+            Beiträge, Kommentare und Ergebnisse sind nicht enthalten. An der Stelle von Karten,
+            Videos und eingebetteten Seiten steht ein Link.
+          unpublished: Dieses Projekt ist zum genannten Zeitpunkt nicht veröffentlicht.
+          phase: Beteiligungsphase
+          phase_period: Zeitraum
+          notes:
+            map: Karte
+            video: Video
+            embed: Eingebettete Seite
+            image: Bild
+            newsfeed: Neuigkeiten aus einer externen Quelle
+            survey: Fragen der Umfrage
+          votes:
+            unique: Eine Antwort möglich
+            multiple: Mehrere Antworten möglich
+            multiple_with_weight: Mehrere Antworten möglich, mit Gewichtung
+            rating_scale: Bewertung auf einer Skala
+            map_points: Punkte auf einer Karte setzen
+            matrix: Eine Antwort je Zeile
+            at_most: ", höchstens %{count}"
+            open_answer: mit Freitext
+          fields:
+            required: Pflichtfeld
+            string: Kurzer Text
+            textarea: Langer Text
+            email: E-Mail-Adresse
+            date: Datum
+            dropdown: Eine Auswahl möglich
+            checkbox: Mehrere Auswahlen möglich
+            image: Bild hochladen
+            document: Dokument hochladen
+          progress: Fortschritt
+          arguments:
+            pro: Dafür
+            cons: Dagegen
+          budget: Budget
+          places:
+            unnamed: Ort ohne Namen
+            more:
+              one: Ein weiterer Ort ist auf der Karte der Projektseite zu sehen.
+              other: "%{count} weitere Orte sind auf der Karte der Projektseite zu sehen."

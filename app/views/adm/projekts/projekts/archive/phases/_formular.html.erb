@@ -1,0 +1,22 @@
+<% scope = "adm.projekts.projekts.archive.fields" %>
+<% fields = phase.formular ? phase.formular.formular_fields.primary : [] %>
+<% if fields.any? %>
+  <ol class="archive-questions">
+    <% fields.each do |field| %>
+      <li class="archive-question">
+        <p class="archive-question--title">
+          <%= field.name %><%= " (#{t("#{scope}.required")})" if field.required? %>
+        </p>
+        <% if field.kind != "description" %>
+          <p class="archive-question--kind"><%= t("#{scope}.#{field.kind}") %></p>
+        <% end %>
+        <%= archive.rich(field.description) %>
+        <% if field.kind.in?(FormularField::CHOICE_KINDS) %>
+          <ul class="archive-choices">
+            <% field.choices.each do |choice| %><li><%= choice %></li><% end %>
+          </ul>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+<% end %>

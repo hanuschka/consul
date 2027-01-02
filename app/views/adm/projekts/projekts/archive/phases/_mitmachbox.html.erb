@@ -1,0 +1,19 @@
+<%= archive.rich(phase.description) %>
+
+<%# The questions live on the platform of the Mitmachbox; without an answer the link remains. %>
+<% survey = Mitmachbox::PublicSurveyService.call(phase) %>
+<% language = I18n.locale %>
+<% if survey && survey["questions"].present? %>
+  <ol class="archive-questions">
+    <% survey["questions"].each do |question| %>
+      <li class="archive-question">
+        <p class="archive-question--title"><%= Mitmachbox::FormLanguage.text(question, language) %></p>
+        <ul class="archive-choices">
+          <% Array(question["options"]).each do |option| %><li><%= Mitmachbox::FormLanguage.text(option, language) %></li><% end %>
+        </ul>
+      </li>
+    <% end %>
+  </ol>
+<% else %>
+  <%= render "adm/projekts/projekts/archive/note", kind: :survey, url: archive.phase_url(phase), title: nil %>
+<% end %>

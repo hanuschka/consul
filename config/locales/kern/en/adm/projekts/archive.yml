@@ -1,0 +1,73 @@
+en:
+  adm:
+    projekts:
+      projekts:
+        archive:
+          action: Download archive PDF
+          tooltip:
+            title: File the project page as a PDF
+            text: >
+              Creates a PDF of the project page for your records, with the project description and
+              all visible participation phases. Collapsible content is included in full and the
+              text is searchable. The PDF shows the state at the moment of the download.
+            note_label: 'Not included:'
+            note: Hidden content, contributions, comments and results.
+          dialog:
+            title: Archive PDF
+            working: The PDF is being created. This may take a moment for large projects. The download starts by itself.
+            failed: The PDF could not be created. Please try again in a few minutes.
+            cancel: Cancel
+            close: Close
+          duration: Duration
+          address: Address
+          state: As of
+          created: 'As of %{time}'
+          page: Page %{number} of %{total}
+          date_and_time: "%{date}, %{time}"
+          date_and_times: "%{date}, %{from} to %{to}"
+          period:
+            range: "%{from} to %{to}"
+            from: from %{from}
+            until: until %{to}
+          scope: >
+            This document shows the public project page at the time stated. Contributions, comments
+            and results are not included. Maps, videos and embedded pages are replaced by a link.
+          unpublished: This project is not published at the time stated.
+          phase: Participation phase
+          phase_period: Period
+          notes:
+            map: Map
+            video: Video
+            embed: Embedded page
+            image: Image
+            newsfeed: News from an external source
+            survey: Questions of the survey
+          votes:
+            unique: One answer possible
+            multiple: Several answers possible
+            multiple_with_weight: Several answers possible, with weighting
+            rating_scale: Rating on a scale
+            map_points: Set points on a map
+            matrix: One answer per row
+            at_most: ", at most %{count}"
+            open_answer: with free text
+          fields:
+            required: required
+            string: Short text
+            textarea: Long text
+            email: Email address
+            date: Date
+            dropdown: One choice possible
+            checkbox: Several choices possible
+            image: Image upload
+            document: Document upload
+          progress: Progress
+          arguments:
+            pro: In favour
+            cons: Against
+          budget: Budget
+          places:
+            unnamed: Place without a name
+            more:
+              one: One more place is shown on the map of the project page.
+              other: "%{count} more places are shown on the map of the project page."

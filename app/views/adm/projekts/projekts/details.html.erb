@@ -7,11 +7,31 @@
 
   <% if policy([:adm, :projekts, @projekt]).update? %>
     <% header.with_actions do %>
-      <div class="ml-auto d-flex gap-2">
+      <div class="ml-auto d-flex flex-wrap gap-2" data-controller="adm--archive-pdf-download">
         <% if @projekt.copy_unfinished? %>
           <%# A stalled or failed copy renders as failed inside the partial. %>
           <%= render "adm/projekts/projekts/copy_status", projekt: @projekt %>
         <% else %>
+          <rich-tooltip delay="550" body-class="-wide">
+            <%= kern_link_button(
+              archive_pdf_adm_projekts_projekt_path(@projekt),
+              icon: "picture_as_pdf",
+              text: t("adm.projekts.projekts.archive.action"),
+              data: { turbo: false, action: "adm--archive-pdf-download#start" }
+            ) %>
+            <template>
+              <span class="rich-tooltip-content">
+                <span class="rich-tooltip-content--title"><%= t("adm.projekts.projekts.archive.tooltip.title") %></span>
+                <span class="rich-tooltip-content--text"><%= t("adm.projekts.projekts.archive.tooltip.text") %></span>
+                <span class="rich-tooltip-content--note">
+                  <span class="rich-tooltip-content--note-label"><%= t("adm.projekts.projekts.archive.tooltip.note_label") %></span>
+                  <%= t("adm.projekts.projekts.archive.tooltip.note") %>
+                </span>
+              </span>
+            </template>
+          </rich-tooltip>
+          <%= render "adm/projekts/projekts/archive/dialog" %>
+
           <rich-tooltip delay="550" body-class="-wide">
             <%= kern_link_button(
               copy_adm_projekts_projekt_path(@projekt),

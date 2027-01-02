@@ -1,0 +1,21 @@
+<%= render "adm/projekts/projekts/archive/note", kind: :map, url: archive.phase_url(phase), title: nil %>
+
+<% places = phase.projekt_point_of_interest_pins.staff_created %>
+<% limit = PdfServices::ProjektArchive::MAX_PLACES %>
+<% total = places.count %>
+<% if total.positive? %>
+  <ul class="archive-places">
+    <% places.includes(:translations, :projekt_point_of_interest_category).ordered.limit(limit).each do |place| %>
+      <% category = place.projekt_point_of_interest_category&.name %>
+      <% name = place.title.presence || place.address.presence || category || t("adm.projekts.projekts.archive.places.unnamed") %>
+      <li>
+        <strong><%= name %></strong><%= " (#{category})" if category && category != name %>
+        <% if place.address.present? && place.address != name %><br><%= place.address %><% end %>
+        <%= archive.rich(place.description) %>
+      </li>
+    <% end %>
+  </ul>
+  <% if total > limit %>
+    <p><%= t("adm.projekts.projekts.archive.places.more", count: total - limit) %></p>
+  <% end %>
+<% end %>

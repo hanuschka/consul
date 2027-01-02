@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class BlobsController < ActionController::Base
+  PUBLIC_RECORD_TYPES = %w[AdminAsset AdminImage Document Image ProjektPointOfInterestCategory SDG::Goal].freeze
   SVG_CONTENT_SECURITY_POLICY = "default-src 'none'; style-src 'unsafe-inline'; sandbox".freeze
 
   rescue_from ActionController::MissingFile, ActiveStorage::FileNotFoundError, with: :render_file_missing
@@ -70,11 +71,7 @@ class BlobsController < ActionController::Base
     end
 
     def publicly_accessible?(blob)
-      ActiveStorage::Attachment.exists?(blob_id: blob.id, record_type: allowed_record_types)
-    end
-
-    def allowed_record_types
-      %w[AdminAsset AdminImage Document Image ProjektPointOfInterestCategory SDG::Goal]
+      ActiveStorage::Attachment.exists?(blob_id: blob.id, record_type: PUBLIC_RECORD_TYPES)
     end
 
     def sandbox_svg(blob)

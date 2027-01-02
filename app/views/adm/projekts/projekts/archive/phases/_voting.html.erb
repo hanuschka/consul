@@ -1,0 +1,25 @@
+<%= archive.rich(phase.description) %>
+
+<%# Every phase starts with an empty poll; one without content is no part of the page. %>
+<% polls = phase.polls.for_public_render.order(:id).select do |poll|
+     poll.questions.any? || poll.summary.present? || poll.description.present?
+   end %>
+<% polls.each do |poll| %>
+  <% if polls.size > 1 %>
+    <h3><%= poll.name %></h3>
+  <% end %>
+  <%= archive.rich(poll.summary) %>
+  <%= archive.rich(poll.description) %>
+
+  <%# A question asked once per answer of an earlier one exists as a copy per answer: the
+      document shows the original. %>
+  <% questions = poll.questions.root_questions.in_configured_order
+                     .where(contexted_clone_of_poll_question_id: nil) %>
+  <% if questions.any? %>
+    <ol class="archive-questions">
+      <% questions.each do |question| %>
+        <%= render "adm/projekts/projekts/archive/phases/poll_question", archive: archive, question: question %>
+      <% end %>
+    </ol>
+  <% end %>
+<% end %>

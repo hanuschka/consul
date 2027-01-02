@@ -1,0 +1,14 @@
+<% budget = phase.budget %>
+<% if budget %>
+  <% if budget.show_money? && budget.heading&.price.to_i.positive? %>
+    <p><strong><%= t("adm.projekts.projekts.archive.budget") %>:</strong> <%= budget.formatted_heading_price(budget.heading) %></p>
+  <% end %>
+  <% budget.published_phases.each do |step| %>
+    <div class="archive-entry">
+      <h3><%= step.name %></h3>
+      <p class="archive-entry--meta"><%= [step.start_label, step.end_label].compact_blank.join(" – ") %></p>
+      <%= archive.rich(step.summary) %>
+      <%= archive.rich(step.description) %>
+    </div>
+  <% end %>
+<% end %>

@@ -429,6 +429,7 @@ namespace :adm do
       get :phase_evaluation_status, on: :member
       get :evaluation_pdf_options, on: :member
       get :evaluation_pdf, on: :member
+      get :archive_pdf, on: :member
       post :copy, on: :member
       get :copy_status, on: :member
       patch :toggle_activated, on: :member

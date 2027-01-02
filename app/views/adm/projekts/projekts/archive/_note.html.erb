@@ -1,0 +1,6 @@
+<div class="archive-note">
+  <strong><%= [t("adm.projekts.projekts.archive.notes.#{kind}"), title.presence].compact.join(": ") %></strong>
+  <% if url.present? %>
+    <a href="<%= url %>"><%= url %></a>
+  <% end %>
+</div>

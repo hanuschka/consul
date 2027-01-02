@@ -1,0 +1,11 @@
+<% { pro: phase.projekt_arguments.pro, cons: phase.projekt_arguments.cons }.each do |side, entries| %>
+  <% next if entries.none? %>
+  <h3><%= t("adm.projekts.projekts.archive.arguments.#{side}") %></h3>
+  <% entries.each do |argument| %>
+    <div class="archive-entry">
+      <p class="archive-question--title"><%= [argument.name, argument.party].compact_blank.join(", ") %></p>
+      <p class="archive-entry--meta"><%= argument.position %></p>
+      <%= archive.rich(argument.note) %>
+    </div>
+  <% end %>
+<% end %>

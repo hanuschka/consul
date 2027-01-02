@@ -1,0 +1,7 @@
+<%# The version the public page opens with. %>
+<% version = phase.legislation_process&.draft_versions&.published&.last %>
+<% if version %>
+  <h3><%= version.title %></h3>
+  <%= archive.rich(version.changelog) %>
+  <div class="archive-legal-text"><%= archive.rich(AdminLegislationSanitizer.new.sanitize(version.body_html)) %></div>
+<% end %>

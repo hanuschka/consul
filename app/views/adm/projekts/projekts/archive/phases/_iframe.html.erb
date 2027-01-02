@@ -1,0 +1,2 @@
+<% address = phase.settings.find_by(key: "option.general.iframe_url")&.value %>
+<%= render "adm/projekts/projekts/archive/note", kind: :embed, url: address.presence || archive.phase_url(phase), title: nil %>

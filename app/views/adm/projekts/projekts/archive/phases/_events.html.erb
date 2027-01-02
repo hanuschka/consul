@@ -1,0 +1,12 @@
+<% phase.projekt_events.each do |event| %>
+  <div class="archive-entry">
+    <h3><%= event.title %></h3>
+    <p class="archive-entry--meta">
+      <%= archive.time_span(event.datetime, event.end_datetime) %>
+      <% if event.location.present? %><br><%= event.location %><% end %>
+    </p>
+    <%= render "adm/projekts/projekts/archive/image", archive: archive, image: event.image, css_class: "-small" %>
+    <%= archive.rich(event.description) %>
+    <% if event.weblink.present? %><p><a href="<%= event.weblink %>"><%= event.weblink %></a></p><% end %>
+  </div>
+<% end %>

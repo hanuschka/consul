@@ -1,0 +1,56 @@
+<% scope = "adm.projekts.projekts.archive.votes" %>
+<% kind = question.votation_type&.vote_type %>
+<% most = question.votation_type&.max_votes %>
+<li class="archive-question">
+  <%= archive.rich(question.intro) %>
+  <p class="archive-question--title"><%= question.title %></p>
+  <%= archive.rich(question.description) %>
+
+  <% if question.nested_questions.any? %>
+    <ol class="archive-questions" type="a">
+      <% question.nested_questions.each do |nested| %>
+        <%= render "adm/projekts/projekts/archive/phases/poll_question", archive: archive, question: nested %>
+      <% end %>
+    </ol>
+  <% else %>
+    <% if kind %>
+      <p class="archive-question--kind">
+        <%= t("#{scope}.#{kind}") %><%= t("#{scope}.at_most", count: most) if most.to_i > 1 && kind != "matrix" %>
+      </p>
+    <% end %>
+
+    <% if question.matrix_question? %>
+      <table class="archive-table">
+        <thead>
+          <tr>
+            <td></td>
+            <% question.question_answers.each do |answer| %><th scope="col"><%= answer.title %></th><% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% question.rows.each do |row| %>
+            <tr>
+              <th scope="row"><%= row.title %></th>
+              <% question.question_answers.each do %><td aria-hidden="true">○</td><% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <% if kind == "rating_scale" && (question.min_rating_scale_label.present? || question.max_rating_scale_label.present?) %>
+        <p><%= [question.min_rating_scale_label, question.max_rating_scale_label].compact_blank.join(" – ") %></p>
+      <% end %>
+      <ul class="archive-choices">
+        <% question.question_answers.each do |answer| %>
+          <li>
+            <%= answer.title %><%= " (#{t("#{scope}.open_answer")})" if answer.open_answer %>
+            <%= archive.rich(answer.description) %>
+            <% answer.images.each do |image| %>
+              <%= render "adm/projekts/projekts/archive/image", archive: archive, image: image, css_class: "-small" %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+</li>

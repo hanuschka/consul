@@ -1,0 +1,17 @@
+<% scope = "adm.projekts.projekts.archive" %>
+<section class="archive-section archive-phase">
+  <p class="archive-phase--kind"><%= t("#{scope}.phase") %></p>
+  <h2><%= phase.title %></h2>
+  <% if archive.phase_period(phase) %>
+    <p class="archive-phase--period"><%= t("#{scope}.phase_period") %>: <%= archive.phase_period(phase) %></p>
+  <% end %>
+
+  <%= archive.phase_intro(phase) %>
+
+  <% if archive.phase_partial(phase) %>
+    <%= render "adm/projekts/projekts/archive/phases/#{archive.phase_partial(phase)}", archive: archive, phase: phase %>
+  <% end %>
+
+  <%= archive.phase_outro(phase) %>
+  <%= archive.phase_information(phase) %>
+</section>

@@ -280,6 +280,9 @@ application.register("adm--checkbox-filter", AdmCheckboxFilterController)
 import AdmEvaluationPdfDownloadController from "./adm/evaluation_pdf_download_controller"
 application.register("adm--evaluation-pdf-download", AdmEvaluationPdfDownloadController)
 
+import AdmArchivePdfDownloadController from "./adm/archive_pdf_download_controller"
+application.register("adm--archive-pdf-download", AdmArchivePdfDownloadController)
+
 import AdmEvaluationTabsController from "./adm/evaluation_tabs_controller"
 application.register("adm--evaluation-tabs", AdmEvaluationTabsController)
 

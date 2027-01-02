@@ -1,0 +1,29 @@
+<% order = phase.settings.find_by(key: "feature.general.newest_first")&.value.present? ? :desc : :asc %>
+<% primary = phase.primary_progress_bar %>
+<% if primary %>
+  <ul class="archive-choices">
+    <li><%= t("adm.projekts.projekts.archive.progress") %>: <%= number_to_percentage(primary.percentage, precision: 0) %></li>
+    <% phase.secondary_progress_bars.each do |bar| %>
+      <li><%= bar.title %>: <%= number_to_percentage(bar.percentage, precision: 0) %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<% phase.milestones.order_by_publication_date(order).each do |milestone| %>
+  <div class="archive-entry">
+    <p class="archive-entry--meta">
+      <%= [milestone.custom_date.presence || archive.date(milestone.publication_date),
+           milestone.status&.name.presence].compact.join(", ") %>
+    </p>
+    <% if milestone.title.present? %><h3><%= milestone.title %></h3><% end %>
+    <%= render "adm/projekts/projekts/archive/image", archive: archive, image: milestone.image, css_class: "-small" %>
+    <%= archive.rich(milestone.description) %>
+    <% if milestone.documents.any? %>
+      <ul class="archive-choices">
+        <% milestone.documents.each do |document| %>
+          <li><%= link_to document.title, polymorphic_url(document.attachment) %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+<% end %>

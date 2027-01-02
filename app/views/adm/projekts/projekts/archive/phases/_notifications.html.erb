@@ -1,0 +1,7 @@
+<% phase.projekt_notifications.order(created_at: :desc, id: :desc).each do |notification| %>
+  <div class="archive-entry">
+    <p class="archive-entry--meta"><%= archive.date(notification.created_at) %></p>
+    <h3><%= notification.title %></h3>
+    <%= archive.rich(notification.body) %>
+  </div>
+<% end %>

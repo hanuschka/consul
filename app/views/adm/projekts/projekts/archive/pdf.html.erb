@@ -1,0 +1,65 @@
+<%# The archive PDF of a project (PdfServices::ProjektArchive): header, content blocks, project
+    information, then every visible phase. Kept apart from the look of the public page: a plain
+    A4 document with the real texts and images. %>
+<% body = capture do %>
+  <header class="archive-head">
+    <h1><%= archive.title %></h1>
+    <% if archive.page&.subtitle.present? %>
+      <p class="archive-head--subtitle"><%= sanitize(archive.page.subtitle, tags: ["br"]) %></p>
+    <% end %>
+
+    <dl class="archive-facts">
+      <% if archive.duration %>
+        <div><dt><%= t("adm.projekts.projekts.archive.duration") %></dt><dd><%= archive.duration %></dd></div>
+      <% end %>
+      <div>
+        <dt><%= t("adm.projekts.projekts.archive.address") %></dt>
+        <dd><a href="<%= archive.page_url %>"><%= archive.page_url %></a></dd>
+      </div>
+      <div>
+        <dt><%= t("adm.projekts.projekts.archive.state") %></dt>
+        <dd><%= archive.time(archive.created_at) %></dd>
+      </div>
+    </dl>
+
+    <% if archive.unpublished? %>
+      <p class="archive-hint"><%= t("adm.projekts.projekts.archive.unpublished") %></p>
+    <% end %>
+    <p class="archive-scope"><%= t("adm.projekts.projekts.archive.scope") %></p>
+
+    <%= render "adm/projekts/projekts/archive/image", archive: archive, image: archive.page&.image,
+                                                      css_class: "-wide" %>
+  </header>
+
+  <% archive.content_bodies.each do |content| %>
+    <div class="archive-block"><%= content %></div>
+  <% end %>
+
+  <% municipal_plan = archive.projekt.public_municipal_plan %>
+  <% if archive.information.present? || archive.tags.any? || municipal_plan || archive.map? %>
+    <section class="archive-section">
+      <h2><%= t("custom.projekts.page.sidebar.projekt_information.title") %></h2>
+      <%= archive.information %>
+      <% if municipal_plan %>
+        <p><strong><%= t("custom.municipal_plans.projekt_sidebar.title") %>:</strong>
+          <%= link_to municipal_plan.title, municipal_plan_url(municipal_plan) %></p>
+      <% end %>
+      <% if archive.tags.any? %>
+        <p><strong><%= t("custom.projekts.page.sidebar.tags.title") %>:</strong> <%= archive.tags.join(", ") %></p>
+      <% end %>
+      <% if archive.map? %>
+        <%= render "adm/projekts/projekts/archive/note", kind: :map, url: archive.page_url, title: nil %>
+      <% end %>
+    </section>
+  <% end %>
+
+  <% archive.phases.each do |phase| %>
+    <%= render "adm/projekts/projekts/archive/phase", archive: archive, phase: phase %>
+  <% end %>
+<% end %>
+
+<% content_for :title, archive.title %>
+<% content_for :stylesheet, archive.stylesheet(body).html_safe %>
+<div class="archive-body" style="--brand-color: <%= archive.palette["primary"] %>; --archive-accent: <%= archive.palette["kicker"] %>;">
+  <%= body %>
+</div>

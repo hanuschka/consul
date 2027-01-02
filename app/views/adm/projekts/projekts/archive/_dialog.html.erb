@@ -1,0 +1,31 @@
+<%# Shown while the archive PDF is made; inside an element with the controller
+    adm--archive-pdf-download. %>
+<%= render Shared::ModalComponent.new(
+  id: "archive-pdf-dialog",
+  title: t("adm.projekts.projekts.archive.dialog.title"),
+  closeable: false,
+  labelledby: nil,
+  aria: { label: t("adm.projekts.projekts.archive.dialog.title") },
+  data: { "adm--archive-pdf-download-target": "dialog", action: "close->adm--archive-pdf-download#cancel" }
+) do %>
+  <div data-adm--archive-pdf-download-target="working">
+    <div class="d-flex align-items-center gap-3 mb-4" role="status">
+      <span class="kern-loader kern-loader--visible" aria-hidden="true"></span>
+      <p class="mb-0"><%= t("adm.projekts.projekts.archive.dialog.working") %></p>
+    </div>
+    <div class="d-flex justify-content-end">
+      <button type="button" class="kern-btn kern-btn--secondary" data-action="adm--archive-pdf-download#close">
+        <span class="kern-label"><%= t("adm.projekts.projekts.archive.dialog.cancel") %></span>
+      </button>
+    </div>
+  </div>
+
+  <div data-adm--archive-pdf-download-target="failed" role="alert" hidden>
+    <p class="mb-4"><%= t("adm.projekts.projekts.archive.dialog.failed") %></p>
+    <div class="d-flex justify-content-end">
+      <button type="button" class="kern-btn kern-btn--primary" data-action="adm--archive-pdf-download#close">
+        <span class="kern-label"><%= t("adm.projekts.projekts.archive.dialog.close") %></span>
+      </button>
+    </div>
+  </div>
+<% end %>

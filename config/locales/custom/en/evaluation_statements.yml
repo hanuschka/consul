@@ -322,3 +322,30 @@ en:
       more_of: 'on the theme “%{title}”'
       mark: marked passage
       comment: Comment of %{date}
+      own:
+        title: What became of my contribution
+        back: See all results
+        intro: Here you can see which themes your words went into and what the administration says about them. Only you can see this page.
+        empty: You have not submitted a contribution here that is evaluated.
+        hint:
+          one: 1 of these contributions is yours.
+          other: "%{count} of these contributions are yours."
+        received: "Received on %{date}"
+        approved: "Evaluated with the help of AI and approved by the editorial team on %{date}"
+        themes:
+          one: "Part of 1 theme:"
+          other: "Part of %{count} themes:"
+        no_response: There is no answer yet.
+        states:
+          unread: Your contribution has not been evaluated yet.
+          edited: The contribution was changed after the evaluation. The new version has not been evaluated yet.
+          no_statement: No single statement was found in this contribution. The editorial team has it in full.
+          not_public: Your contribution has been evaluated, but is not part of a published theme yet.
+          partly: Your contribution contains further statements that are not part of a published theme yet.
+        account:
+          title: Results on my contributions
+          intro: For these participations you can see what became of your contributions.
+          view: View results
+          count:
+            one: 1 contribution by you
+            other: "%{count} contributions by you"

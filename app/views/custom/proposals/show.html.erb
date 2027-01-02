@@ -81,6 +81,11 @@
             </div>
           <% end %>
 
+          <% if (results_path = own_contribution_results_path(@proposal)) %>
+            <div class="sidebar-divider"></div>
+            <%= link_to t("custom.evaluation_themes.own.title"), results_path, class: "button hollow expanded" %>
+          <% end %>
+
           <% if can?(:publish, @proposal) %>
             <%= link_to t("dashboard.index.publish"),
                         publish_proposal_path(@proposal),

@@ -187,6 +187,10 @@
       <% end %>
     <% end %>
 
+    <% if (results_path = own_contribution_results_path(@investment)) %>
+      <% aside.with_own_link(url: results_path, text: t("custom.evaluation_themes.own.title"),
+                             icon: "fas fa-layer-group") %>
+    <% end %>
     <% if can?(:edit, @investment) %>
       <% aside.with_own_link(url: edit_budget_investment_path(@investment.budget, @investment),
                              text: t("custom.shared.detail.edit"), icon: "fas fa-pen") %>

@@ -7,7 +7,7 @@
 # so the user view of the studio hides it.
 class Comments::SheetActionsComponent < ApplicationComponent
   attr_reader :comment
-  delegate :can?, :current_user, to: :helpers
+  delegate :can?, :current_user, :own_contribution_results_path, to: :helpers
 
   def initialize(comment)
     @comment = comment

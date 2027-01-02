@@ -1,0 +1,33 @@
+<%# One contribution and its way. Locals: entry (EvaluationStatements::OwnContributions::Entry). %>
+<% heading_id = "own-contribution-#{entry.contribution.id}" %>
+<article class="own-contribution" aria-labelledby="<%= heading_id %>">
+  <h2 class="own-contribution__title" id="<%= heading_id %>">
+    <%= link_to public_evaluation_passage_label(entry), public_evaluation_contribution_path(entry.contribution) %>
+  </h2>
+
+  <ol class="own-contribution__steps">
+    <li class="own-contribution__step -done">
+      <%= t("custom.evaluation_themes.own.received", date: l(entry.contribution.created_at.to_date, format: :date_only)) %>
+    </li>
+
+    <% if entry.themes.any? %>
+      <li class="own-contribution__step -done">
+        <%= t("custom.evaluation_themes.own.approved", date: l(entry.approved_on, format: :date_only)) %>
+      </li>
+
+      <li class="own-contribution__step -done">
+        <%= t("custom.evaluation_themes.own.themes", count: entry.themes.size) %>
+        <ul class="own-contribution__themes">
+          <%= render partial: "evaluation_own_contributions/theme", collection: entry.themes, as: :theme %>
+        </ul>
+        <% if entry.state == :partly %>
+          <p class="own-contribution__note"><%= t("custom.evaluation_themes.own.states.partly") %></p>
+        <% end %>
+      </li>
+    <% else %>
+      <li class="<%= class_names("own-contribution__step", "-done": entry.state == :no_statement) %>">
+        <%= t("custom.evaluation_themes.own.states.#{entry.state}") %>
+      </li>
+    <% end %>
+  </ol>
+</article>

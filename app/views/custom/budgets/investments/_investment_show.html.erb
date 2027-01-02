@@ -39,6 +39,11 @@
 
       <%= render "/budgets/investments/author_actions", investment: investment %>
 
+      <% if (results_path = own_contribution_results_path(investment)) %>
+        <div class="sidebar-divider"></div>
+        <%= link_to t("custom.evaluation_themes.own.title"), results_path, class: "button hollow expanded" %>
+      <% end %>
+
       <% if investment.should_show_aside? %>
         <% if investment.should_show_votes? %>
           <div class="sidebar-divider"></div>

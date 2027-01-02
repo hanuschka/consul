@@ -187,3 +187,166 @@
     outline-offset: 2px;
   }
 }
+
+// The way from "Worum ging es?" to the own contributions, for who made some.
+.evaluation-themes .evaluation-themes__own {
+  margin: 1.25rem 0 0;
+  padding: 0.75rem 1rem;
+  background: #f1f5f9;
+  border-radius: var(--er-radius, 8px);
+
+  a {
+    font-weight: 700;
+    text-decoration: underline;
+  }
+}
+
+.own-contribution-link {
+  margin-left: 0.5rem;
+  text-decoration: underline;
+}
+
+// "Was aus meinem Beitrag wurde": one card for each contribution, its steps
+// below each other on a line.
+main.own-contributions {
+  overflow-wrap: anywhere;
+
+  > * {
+    max-width: 800px;
+  }
+
+  p,
+  li {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+}
+
+body:not(.custom-new-design) main.own-contributions {
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 3rem;
+}
+
+.own-contributions__header {
+  margin: 1rem 0 1.5rem;
+}
+
+.own-contributions .own-contributions__projekt {
+  margin: 0 0 0.25rem;
+  color: #475569;
+}
+
+.own-contributions .own-contributions__title {
+  margin: 0 0 0.5rem;
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+
+  @media (max-width: 480px) {
+    font-size: 1.5rem;
+  }
+}
+
+.own-contributions .own-contributions__intro {
+  margin: 0;
+}
+
+.own-contributions__empty,
+.own-contribution {
+  margin: 0 0 1rem;
+  padding: 1.5rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+
+  @media (max-width: 480px) {
+    padding: 1rem;
+  }
+}
+
+.own-contributions .own-contribution__title {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+
+  a {
+    text-decoration: underline;
+  }
+}
+
+.own-contribution__steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.own-contribution__step {
+  position: relative;
+  padding: 0 0 1rem 2rem;
+
+  // The line to the next step, and the dot: filled once the step is behind.
+  &:not(:last-child)::after {
+    position: absolute;
+    top: 1.25rem;
+    bottom: -0.25rem;
+    left: 7px;
+    width: 2px;
+    background: #cbd5e1;
+    content: "";
+  }
+
+  &::before {
+    position: absolute;
+    top: 0.3rem;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    background: #ffffff;
+    border: 2px solid var(--dt-brand, #004a83);
+    border-radius: 50%;
+    content: "";
+  }
+
+  &.-done::before {
+    background: var(--dt-brand, #004a83);
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.own-contribution__themes {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.own-contribution__theme {
+  margin-bottom: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+.own-contributions .own-contribution__theme-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.own-contribution .evaluation-theme__excerpt {
+  margin-bottom: 0.75rem;
+}
+
+.own-contribution .own-contribution__note {
+  margin: 0;
+  color: #475569;
+}

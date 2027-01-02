@@ -1,0 +1,26 @@
+<%# What became of the contributions of the person who is signed in. %>
+<% provide :title, t("custom.evaluation_themes.own.title") %>
+
+<% if @landing_page.present? %>
+  <%= render "pages/brand_color_styles", page: @landing_page %>
+<% end %>
+
+<main class="own-contributions">
+  <%= link_to public_evaluation_themes_path(@projekt_phase), class: "back dt-back-link" do %>
+    <span class="icon-angle-left" aria-hidden="true"></span><%= t("custom.evaluation_themes.own.back") %>
+  <% end %>
+
+  <div class="own-contributions__header">
+    <p class="own-contributions__projekt"><%= @projekt.title %> · <%= @projekt_phase.title %></p>
+    <h1 class="own-contributions__title"><%= t("custom.evaluation_themes.own.title") %></h1>
+    <% if @own_contributions.any? %>
+      <p class="own-contributions__intro"><%= t("custom.evaluation_themes.own.intro") %></p>
+    <% end %>
+  </div>
+
+  <% if @own_contributions.any? %>
+    <%= render partial: "evaluation_own_contributions/entry", collection: @own_contributions.entries, as: :entry %>
+  <% else %>
+    <p class="own-contributions__empty"><%= t("custom.evaluation_themes.own.empty") %></p>
+  <% end %>
+</main>

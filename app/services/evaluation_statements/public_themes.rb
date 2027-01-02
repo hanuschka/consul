@@ -37,6 +37,15 @@ class EvaluationStatements::PublicThemes
     end
   end
 
+  # What the themes show of the given contributions, in the order of their texts.
+  def passages_in(contributions)
+    sources = EvaluationStatements.sources_in(contributions).select(:id)
+
+    overview.passages(
+      statements.where(evaluation_source_id: sources).preload(:evaluation_theme).order(:start_pos, :id)
+    )
+  end
+
   def statements_count
     figures[:statements]
   end

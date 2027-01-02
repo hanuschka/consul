@@ -1,0 +1,31 @@
+<section class="account-notifications account-drafts" aria-labelledby="account-contribution-results-title">
+  <div class="account-notifications--head">
+    <h2 id="account-contribution-results-title" class="account-notifications--title">
+      <i class="fas fa-layer-group" aria-hidden="true"></i>
+      <span><%= t("custom.evaluation_themes.own.account.title") %></span>
+    </h2>
+    <p class="account-drafts--intro"><%= t("custom.evaluation_themes.own.account.intro") %></p>
+  </div>
+
+  <ul class="account-notifications--list">
+    <% results.each do |result| %>
+      <li class="account-draft">
+        <div class="account-draft--text">
+          <h3 class="account-notification--title">
+            <%= link_to result.projekt_phase.projekt.title, projekt_phase_own_contributions_path(result.projekt_phase) %>
+          </h3>
+          <p class="account-draft--projekt"><%= result.projekt_phase.title %></p>
+          <p class="account-draft--meta">
+            <%= t("custom.evaluation_themes.own.account.count", count: result.count) %>
+          </p>
+        </div>
+
+        <div class="account-draft--actions">
+          <%= link_to projekt_phase_own_contributions_path(result.projekt_phase), class: "account-quiet-button" do %>
+            <%= t("custom.evaluation_themes.own.account.view") %><span class="show-for-sr">: <%= result.projekt_phase.projekt.title %>, <%= result.projekt_phase.title %></span>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+</section>

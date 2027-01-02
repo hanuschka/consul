@@ -4,6 +4,7 @@
   <div class="row account">
     <div class="small-12 column">
       <%= render Users::Account::DraftsComponent.new(user: current_user) %>
+      <%= render Users::Account::ContributionResultsComponent.new(user: current_user) %>
 
       <ul class="account-settings-actions float-right text-right">
         <% unless @account.phone_account? %>

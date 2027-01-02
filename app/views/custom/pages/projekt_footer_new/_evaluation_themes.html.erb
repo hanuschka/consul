@@ -38,6 +38,14 @@
           </li>
         <% end %>
       </ul>
+
+      <%# Only for the viewer: stays outside the cache below. %>
+      <% if (own_count = own_contributions_count(projekt_phase)) %>
+        <p class="evaluation-themes__own">
+          <%= t("custom.evaluation_themes.own.hint", count: own_count) %>
+          <%= link_to t("custom.evaluation_themes.own.title"), projekt_phase_own_contributions_path(projekt_phase) %>
+        </p>
+      <% end %>
     </div>
 
     <ol class="evaluation-themes__list">

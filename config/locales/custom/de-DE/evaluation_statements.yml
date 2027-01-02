@@ -323,3 +323,30 @@ de:
       more_of: 'zum Thema „%{title}“'
       mark: markierte Textstelle
       comment: Kommentar vom %{date}
+      own:
+        title: Was aus meinem Beitrag wurde
+        back: Alle Ergebnisse ansehen
+        intro: Hier sehen Sie, in welche Themen Ihre Worte eingeflossen sind und was die Verwaltung dazu sagt. Diese Seite sehen nur Sie.
+        empty: Sie haben hier keinen Beitrag eingereicht, der ausgewertet wird.
+        hint:
+          one: 1 Beitrag ist von Ihnen.
+          other: "%{count} Beiträge sind von Ihnen."
+        received: "Eingegangen am %{date}"
+        approved: "Mit KI ausgewertet und von der Redaktion freigegeben am %{date}"
+        themes:
+          one: "Eingeflossen in 1 Thema:"
+          other: "Eingeflossen in %{count} Themen:"
+        no_response: Die Antwort steht noch aus.
+        states:
+          unread: Ihr Beitrag ist noch nicht ausgewertet.
+          edited: Der Beitrag wurde nach der Auswertung geändert. Die neue Fassung ist noch nicht ausgewertet.
+          no_statement: In diesem Beitrag wurde keine einzelne Aussage erkannt. Er liegt der Redaktion vollständig vor.
+          not_public: Ihr Beitrag ist ausgewertet, steht aber noch in keinem veröffentlichten Thema.
+          partly: Ihr Beitrag enthält weitere Aussagen, die noch in keinem veröffentlichten Thema stehen.
+        account:
+          title: Ergebnisse zu meinen Beiträgen
+          intro: Zu diesen Beteiligungen sehen Sie, was aus Ihren Beiträgen wurde.
+          view: Ergebnisse ansehen
+          count:
+            one: 1 Beitrag von Ihnen
+            other: "%{count} Beiträge von Ihnen"

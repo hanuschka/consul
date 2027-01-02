@@ -1,0 +1,17 @@
+<%# A theme the contribution went into. Locals: theme (EvaluationStatements::OwnContributions::Theme). %>
+<li class="own-contribution__theme">
+  <h3 class="own-contribution__theme-title"><%= theme.title %></h3>
+
+  <% theme.passages.each do |passage| %>
+    <p class="evaluation-theme__excerpt"><%= public_evaluation_passage_excerpt(passage) %></p>
+  <% end %>
+
+  <% if theme.response.present? %>
+    <div class="evaluation-theme__response">
+      <h4 class="evaluation-theme__subtitle"><%= t("custom.evaluation_themes.response") %></h4>
+      <%= simple_format(h(theme.response)) %>
+    </div>
+  <% else %>
+    <p class="own-contribution__note"><%= t("custom.evaluation_themes.own.no_response") %></p>
+  <% end %>
+</li>

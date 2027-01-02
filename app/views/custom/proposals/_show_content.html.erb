@@ -89,6 +89,7 @@
     <% end %>
   </div>
 
+  <% results_path = own_contribution_results_path(proposal) %>
   <% detail.with_aside(
     resource: proposal,
     date: proposal.published_at,
@@ -97,7 +98,7 @@
               { title: proposal.title, url: proposal_url(proposal), description: proposal.title, mobile: proposal.title }
             end),
     community: can?(:show, proposal.community),
-    own_staff_only: !citizen_can?(:dashboard, proposal),
+    own_staff_only: results_path.blank? && !citizen_can?(:dashboard, proposal),
     video_link: video_as_link,
     documents: feature?(:allow_attached_documents),
     follow: projekt_phase_feature?(phase, "resource.show_follow_button_in_proposal_sidebar"),
@@ -109,6 +110,10 @@
       <% end %>
     <% end %>
 
+    <% if results_path %>
+      <% aside.with_own_link(url: results_path, text: t("custom.evaluation_themes.own.title"),
+                             icon: "fas fa-layer-group") %>
+    <% end %>
     <% if current_editable?(proposal) %>
       <% aside.with_own_link(url: edit_proposal_path(proposal), text: t("custom.shared.detail.edit"), icon: "fas fa-pen") %>
     <% end %>

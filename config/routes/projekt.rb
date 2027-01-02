@@ -43,4 +43,6 @@ resources :projekt_phases, only: [] do
     get :download_all_stat_answers
     get :download_clustering
   end
+
+  resource :own_contributions, only: [:show], controller: "evaluation_own_contributions"
 end

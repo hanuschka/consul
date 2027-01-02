@@ -2,6 +2,10 @@
   <%= render "shared/flag_actions", flaggable: comment %>
 </span>
 
+<% if (results_path = own_contribution_results_path(comment)) %>
+  <%= link_to t("custom.evaluation_themes.own.title"), results_path, class: "own-contribution-link" %>
+<% end %>
+
 <% if removable? %>
   <span class="js-moderation-actions">
     <%= button_to hide_comment_path(comment), method: :put, remote: true, class: "delete-comment link_to_button",

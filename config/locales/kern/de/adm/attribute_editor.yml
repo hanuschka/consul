@@ -196,18 +196,18 @@ Dieses Logo sollte gut auf hellem und dunklem Hintergrund lesbar sein, da es üb
           Wählen Sie eine klare Bezeichnung, die den Ablaufschritt eindeutig beschreibt – z. B. „Vorschläge
           einreichen", „Interne Prüfung" oder „Abstimmung". Der Name hilft Nutzern, den aktuellen Stand
           des Bürgerhaushalts einzuordnen.
-        starts_at_label: Startdatum
+        starts_at_label: Beginn
         starts_at_description: >
-          Legt fest, ab wann diese Budget-Phase aktiv ist. Ab diesem Datum wird die Phase im Frontend als
-          aktuell markiert und die zugehörigen Funktionen (z. B. Einreichung, Abstimmung) werden freigeschaltet.
-          Das Startdatum sollte chronologisch nach dem Ende der vorherigen Phase liegen, um einen lückenlosen
-          Ablauf zu gewährleisten.
-        ends_at_label: Enddatum
+          Legt Tag und Uhrzeit fest, ab denen diese Budget-Phase läuft. Ab dieser Minute gilt sie im Frontend
+          als aktuell und ihre Funktionen (z. B. Einreichung, Abstimmung) sind freigeschaltet. Mit 00:00 Uhr
+          beginnt sie zum Tagesanfang, im Frontend steht dann nur das Datum. Der Beginn ist zugleich das Ende
+          der vorherigen aktiven Phase und wird dort übernommen.
+        ends_at_label: Ende
         ends_at_description: >
-          Legt fest, wann diese Budget-Phase endet. Nach diesem Datum wird die Phase im Frontend als
-          abgeschlossen markiert und die zugehörigen Funktionen werden deaktiviert. Das System wechselt
-          automatisch zur nächsten aktiven Phase. Stellen Sie sicher, dass das Enddatum vor dem Startdatum
-          der folgenden Phase liegt.
+          Legt Tag und Uhrzeit fest, zu denen diese Budget-Phase endet. Ab dieser Minute läuft die nächste
+          aktive Phase, deren Beginn übernommen wird. Endet die Phase um 00:00 Uhr, ist der Tag davor ihr
+          letzter Tag. Für eine Phase von wenigen Stunden legen Sie Beginn und Ende auf denselben Tag.
+          E-Mails zu Vorauswahl und Auswahl folgen innerhalb einer Stunde nach dem Wechsel.
       budget:
         voting_style_label: Abstimmungsstil
         voting_style_description: "Legt fest, wie Nutzer in der Abstimmungsphase ihre Stimmen abgeben. 'Knapsack' erlaubt mehrere Stimmen, bis das verfügbare Budget aufgebraucht ist. 'Zustimmung' beschränkt auf eine Stimme pro Vorschlag. 'Mehrere Stimmen' erlaubt eine feste Anzahl an Stimmen, unabhängig vom Budget."
@@ -223,7 +223,7 @@ Dieses Logo sollte gut auf hellem und dunklem Hintergrund lesbar sein, da es üb
           "£": "£ (Pfund)"
           "¥": "¥ (Yen)"
         max_preselected_label: Bestenliste
-        max_preselected_description: "Begrenzt die Anzahl der bestbewerteten Vorschläge, die nach der Unterstützungsphase in die Prüfungsphase übernommen werden. Übernommen werden die Vorschläge mit den meisten Unterstützungen. Lassen Sie das Feld leer, wenn alle Vorschläge ohne Vorauswahl in die Prüfung gehen sollen.<br><br><strong>Wichtig:</strong> Sobald Sie hier eine Zahl größer als 0 eintragen, wird beim Abschluss der Unterstützungsphase automatisch eine System-E-Mail an alle Einreichenden versendet – eine Zusage an diejenigen, deren Vorschlag übernommen wurde, und eine Absage an alle übrigen."
+        max_preselected_description: "Begrenzt die Anzahl der bestbewerteten Vorschläge, die nach der Unterstützungsphase in die Prüfungsphase übernommen werden. Übernommen werden die Vorschläge mit den meisten Unterstützungen, bei Gleichstand auf dem letzten Platz alle gleichauf liegenden, auch wenn es dadurch mehr werden als angegeben. Berücksichtigt werden nur Vorschläge, die den Kriterien entsprechen und deren Gutachten abgeschlossen ist. Lassen Sie das Feld leer, wenn alle Vorschläge ohne Vorauswahl in die Prüfung gehen sollen.<br><br><strong>Wichtig:</strong> Sobald Sie hier eine Zahl größer als 0 eintragen, wird beim Abschluss der Unterstützungsphase automatisch eine System-E-Mail an die Einreichenden aller berücksichtigten Vorschläge versendet – eine Zusage an diejenigen, deren Vorschlag übernommen wurde, und eine Absage an alle übrigen."
         hide_money_label: Geld ausblenden
         hide_money_description: "Blendet sämtliche Geldbeträge im gesamten Bürgerhaushalt aus – sowohl bei einzelnen Vorschlägen als auch in Übersichten und Ergebnissen. Diese Option eignet sich, wenn das Budget nicht in Geldwerten gemessen wird oder wenn die Kosten der Vorschläge für die Teilnehmer nicht relevant sein sollen."
         max_number_of_winners_label: Maximale Anzahl an Gewinnern

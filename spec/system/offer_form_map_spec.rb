@@ -49,6 +49,20 @@ describe "Offer form in the browser", type: :system do
     expect(page).to have_css(toolbar_button, minimum: 1)
   end
 
+  it "shows the values of a group added by an admin in the preview of the card" do
+    group = create(:offer_category_group, name: "Raumart")
+    create(:offer_category, group: group, name: "Saal")
+    visit new_offer_path
+    fieldset = find("fieldset[data-offer-kind='#{group.param_key}']")
+    expect(page).to have_css(".js-offer-preview-group", visible: :hidden)
+
+    fieldset.find("label", text: "Saal").click
+    expect(page).to have_css(".js-offer-preview-group", text: "Raumart: Saal")
+
+    fieldset.find("label", text: "Saal").click
+    expect(page).to have_no_css(".js-offer-preview-group", visible: :visible)
+  end
+
   it "shows no cancel action before a marker is being placed" do
     expect(page).not_to have_css(".offer-form .leaflet-pm-actions-container .leaflet-pm-action")
   end

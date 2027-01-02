@@ -1,5 +1,18 @@
+<% investment_policy = Adm::Projekts::BudgetPolicy.new(current_user, investment) %>
+<% can_assign = investment_policy.update? %>
+<% cell_options = { investment: investment, projekt_phase: projekt_phase, can_edit: can_assign } %>
 <% public_linkable = !investment.hidden? && !investment.draft? %>
 <tr id="<%= dom_id(investment) %>" class="kern-table__row">
+  <% if can_assign %>
+    <td class="kern-table__cell adm-table-select-cell">
+      <% unless investment.hidden? %>
+        <input type="checkbox" class="adm-table-select" value="<%= investment.id %>"
+               aria-label="<%= t("adm.projekts.budget_reviewers.select_row", title: investment.title) %>"
+               data-adm--budget-investments--list-editing-target="box"
+               data-action="adm--budget-investments--list-editing#toggle">
+      <% end %>
+    </td>
+  <% end %>
   <td class="kern-table__cell" data-field="id">
     <%= link_to_if public_linkable, investment.id, budget_investment_path(budget, investment),
           class: "kern-link",
@@ -34,27 +47,36 @@
       )
     ) %>
   </th>
+  <td class="kern-table__cell" data-field="valuator">
+    <div class="adm-table-people">
+      <span id="<%= dom_id(investment, :reviewers) %>"><%= render "adm/projekts/budget_reviewers/reviewer_names", investment: investment %></span>
+      <%= render "adm/projekts/budget_reviewers/edit_link", investment: investment, projekt_phase: projekt_phase if can_assign && !investment.hidden? %>
+    </div>
+  </td>
   <td class="kern-table__cell" data-field="moderation_status"><%= moderation_status(investment) %></td>
-  <td class="kern-table__cell" data-field="feasibility"><%= Budget::Investment.human_attribute_name("feasibility_#{investment.feasibility}") %></td>
-  <td class="kern-table__cell" data-field="valuation_finished"><%= human_boolean(investment.valuation_finished?) %></td>
+  <td class="kern-table__cell" data-field="feasibility"><%= render "adm/projekts/budget_investment_values/cell", column: :feasibility, part: :feasibility, label: t("adm.projekts.phases.budget_investments.table.feasibility"), **cell_options %></td>
+  <td class="kern-table__cell" data-field="valuation_finished"><%= render "adm/projekts/budget_investment_values/cell", column: :valuation_finished, part: :feasibility, label: t("adm.projekts.phases.budget_investments.table.valuation_finished"), **cell_options %></td>
   <td class="kern-table__cell" data-field="total_votes"><%= investment.total_votes %></td>
   <td class="kern-table__cell" data-field="preselected"><%= human_boolean(investment.preselected?) %></td>
-  <td class="kern-table__cell" data-field="selected"><%= human_boolean(investment.selected?) %></td>
+  <td class="kern-table__cell" data-field="selected"><%= render "adm/projekts/budget_investment_values/cell", column: :selected, part: :selection, label: t("adm.projekts.phases.budget_investments.table.selected"), **cell_options %></td>
   <% if budget.show_money? %>
-    <td class="kern-table__cell" data-field="price"><%= investment.formatted_price %></td>
+    <td class="kern-table__cell" data-field="price" id="<%= dom_id(investment, :price_cell) %>"><%= render "adm/projekts/budget_investment_values/cell", column: :price, part: :pricing, label: t("adm.projekts.phases.budget_investments.table.price"), **cell_options %></td>
   <% end %>
   <td class="kern-table__cell" data-field="balloters"><%= investment.ballot_lines_count %></td>
   <td class="kern-table__cell" data-field="total_ballot_votes"><%= investment.total_ballot_votes %></td>
   <td class="kern-table__cell" data-field="district"><%= investment.district&.name %></td>
   <td class="kern-table__cell" data-field="winner"><%= human_boolean(investment.winner?) %></td>
-  <td class="kern-table__cell" data-field="admin"><%= investment.administrator&.description_or_name %></td>
-  <td class="kern-table__cell" data-field="author"><%= investment.author&.name %></td>
-  <td class="kern-table__cell" data-field="valuator">
-    <% valuators = [investment.assigned_valuation_groups, investment.assigned_valuators].compact.presence %>
-    <%= valuators ? valuators.join(", ") : "" %>
+  <td class="kern-table__cell" data-field="admin">
+    <div class="adm-table-people">
+      <span id="<%= dom_id(investment, :administrator) %>"><%= render "adm/projekts/budget_reviewers/administrator_name", investment: investment %></span>
+      <%= render "adm/projekts/budget_reviewers/edit_link", investment: investment, projekt_phase: projekt_phase if can_assign && !investment.hidden? %>
+    </div>
   </td>
+  <td class="kern-table__cell" data-field="author"><%= investment.author&.name %></td>
+  <% budget.assignment_fields.each do |field| %>
+    <td class="kern-table__cell" data-field="assignment_field_<%= field.id %>"><%= render "adm/projekts/budget_investment_values/cell", column: field, part: :field_assignments, label: field.name, **cell_options %></td>
+  <% end %>
   <td class="kern-table__cell">
-    <% investment_policy = Adm::Projekts::BudgetPolicy.new(current_user, investment) %>
     <%= render Kern::Table::ActionsComponent.new do |actions| %>
       <% if investment_policy.show? %>
         <% unless investment.hidden? %>

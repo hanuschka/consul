@@ -78,6 +78,7 @@ class PagesController < ApplicationController
 
           params[:projekt_phase_id] = @default_projekt_phase.id
           params[:projekt_id] ||= @projekt.id
+          remember_list
           reset_unavailable_footer_section
           auto_sign_in_guest_for(@projekt_phase)
           send("set_#{@default_projekt_phase.name}_footer_tab_variables")
@@ -130,6 +131,7 @@ class PagesController < ApplicationController
 
     params[:projekt_phase_id] = @projekt_phase.id
     params[:projekt_id] ||= @projekt.id
+    remember_list unless request.format.csv?
     reset_unavailable_footer_section
     auto_sign_in_guest_for(@projekt_phase)
 
@@ -158,6 +160,21 @@ class PagesController < ApplicationController
   end
 
   private
+
+    LIST_CHOICES = %w[page filter order search section sentiment_id my_posts_filter
+                      projekt_label_ids category_ids].freeze
+    private_constant :LIST_CHOICES
+
+    # What the visitor chose in the list of the phase, for the way back from an entry
+    # (CustomNewHelper#resources_back_link). Only a choice is kept: the session is a cookie.
+    def remember_list
+      if request.query_parameters.slice(*LIST_CHOICES).values.any?(&:present?)
+        list_path = helpers.url_to_footer_tab(extras: { anchor: "filter-subnav" })
+        session[:list_path] = SessionUrlTruncator.truncate(list_path)
+      else
+        session.delete(:list_path)
+      end
+    end
 
     # An address without a page: for a person the error page of the platform, as for any other
     # missing page (ErrorsController), for a picture or file the status alone.
@@ -414,7 +431,7 @@ class PagesController < ApplicationController
 
       if params[:section] == "results" && can?(:read_results, @budget)
         @investments = Budget::Result.new(@budget, @budget.heading).investments
-      elsif params[:section].in?(["key_metrics", "analysis", "evaluation", "ai_evaluation"]) && can?(:read_stats, @budget) && can_view_stats_section?(params[:section], @projekt_phase)
+      elsif params[:section].in?(["key_metrics", "analysis", "evaluation", "ai_evaluation"]) && can_view_budget_stats_section?(params[:section])
         @stats = @projekt_phase
         @investments = @budget.investments
       else
@@ -428,7 +445,7 @@ class PagesController < ApplicationController
         take_by_projekt_labels
         take_by_sentiment
 
-        @investments = @resources.send(@current_filter)
+        @investments = @budget.filter_investments(@resources, @current_filter)
         @investment_ids = @investments.ids
         @investment_coordinates = MapLocation.with_investment_associations
   .where(mappable_id: @investment_ids).map(&:features_json_data)
@@ -635,12 +652,6 @@ class PagesController < ApplicationController
     end
 
     def footer_evaluation_section_available?(evaluation_tab)
-      budget_phase = @projekt_phase.is_a?(ProjektPhase::BudgetPhase)
-
-      if budget_phase && cannot?(:read_stats, @projekt_phase.budget)
-        return false
-      end
-
       if evaluation_tab == "poll_stats" && !footer_poll_stats_present?
         return false
       end
@@ -675,6 +686,13 @@ class PagesController < ApplicationController
       @projekt_phase.user_status == "verified" &&
         current_user.verified_at.nil? &&
         helpers.projekt_phase_feature?(@projekt_phase, "resource.conditional_balloting")
+    end
+
+    # The themes also show while the statistics of the budget are off.
+    def can_view_budget_stats_section?(section)
+      return true if section == "ai_evaluation" && @projekt_phase.public_evaluation_themes?
+
+      can?(:read_stats, @budget) && can_view_stats_section?(section, @projekt_phase)
     end
 
     def can_view_stats_section?(section, phase)

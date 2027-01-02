@@ -117,6 +117,8 @@ module SimilarContributions::Scopes
   # A budget investment is answered by its valuator, a proposal by an admin, so
   # the text a match was already given comes from a different column per class.
   def answer_of(resource)
-    resource.is_a?(::Budget::Investment) ? resource.valuator_explanation : resource.official_answer
+    return resource.official_answer unless resource.is_a?(::Budget::Investment)
+
+    resource.review_result.presence || resource.valuator_explanation
   end
 end

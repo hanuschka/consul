@@ -120,6 +120,17 @@
                     <% end %>
                   <% end %>
 
+                  <% @category_groups.select { |group| group.key.blank? }.each do |group| %>
+                    <% names = offer.categories_of(group).map(&:name).select(&:present?) %>
+                    <% next if names.none? %>
+                    <% item.with_additional_body_section do %>
+                      <span class="offer-category-group">
+                        <i class="fas fa-<%= group.icon_name %>" aria-hidden="true"></i>
+                        <%= group.name %>: <%= names.to_sentence %>
+                      </span>
+                    <% end %>
+                  <% end %>
+
                   <% item.with_footer_section do %>
                     <%# The title is the link of the card for keyboard and screen reader; this line
                         says the same to the eye and takes the click, as on the card of a project. %>

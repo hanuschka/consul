@@ -129,8 +129,8 @@ RSpec.describe 'Budget Phases API', type: :request, openapi_spec: 'v1/swagger.ya
           budget_phase: {
             type: :object,
             properties: {
-              starts_at: { type: :string, nullable: true, description: 'Phase start date (YYYY-MM-DD)' },
-              ends_at: { type: :string, nullable: true, description: 'Phase end date (YYYY-MM-DD)' },
+              starts_at: { type: :string, nullable: true, description: 'Start of the phase: a date (YYYY-MM-DD, midnight) or a date and time (YYYY-MM-DDTHH:MM, time zone of the instance unless an offset is given)' },
+              ends_at: { type: :string, nullable: true, description: 'End of the phase: a date (YYYY-MM-DD, midnight) or a date and time (YYYY-MM-DDTHH:MM, time zone of the instance unless an offset is given)' },
               enabled: { type: :boolean, nullable: true, description: 'Enable or disable this phase' },
               name: { type: :string, nullable: true, description: 'Phase name (current language)' },
               summary: { type: :string, nullable: true, description: 'Short summary (current language)' },
@@ -268,8 +268,8 @@ RSpec.describe 'Budget Phases API', type: :request, openapi_spec: 'v1/swagger.ya
               type: :object,
               properties: {
                 kind: { type: :string, description: 'Phase kind to update (e.g. informing, accepting, balloting, finished)' },
-                starts_at: { type: :string, nullable: true, description: 'Phase start date (YYYY-MM-DD)' },
-                ends_at: { type: :string, nullable: true, description: 'Phase end date (YYYY-MM-DD)' },
+                starts_at: { type: :string, nullable: true, description: 'Start of the phase: a date (YYYY-MM-DD, midnight) or a date and time (YYYY-MM-DDTHH:MM, time zone of the instance unless an offset is given)' },
+                ends_at: { type: :string, nullable: true, description: 'End of the phase: a date (YYYY-MM-DD, midnight) or a date and time (YYYY-MM-DDTHH:MM, time zone of the instance unless an offset is given)' },
                 enabled: { type: :boolean, nullable: true, description: 'Enable or disable this phase' }
               },
               required: ['kind']

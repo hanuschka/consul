@@ -8,27 +8,33 @@ class SiteCustomization::EmailTemplate < ApplicationRecord
       preview_aliases: { "budget" => "investment_url" }
     },
     "Mailer#budget_investment_feasible" => {
-      variables: %w[recipient_greeting investment_title projekt_title feasibility_explanation investment_url],
-      hidden_variables: %w[username]
+      variables: %w[recipient_greeting investment_title projekt_title feasibility_explanation review_result
+                    investment_url],
+      hidden_variables: %w[username],
+      preview_aliases: { "valuator_explanation" => "feasibility_explanation" }
     },
     "Mailer#budget_investment_feasible_with_changes" => {
-      variables: %w[recipient_greeting investment_title projekt_title changes_explanation investment_url],
-      hidden_variables: %w[username]
+      variables: %w[recipient_greeting investment_title projekt_title changes_explanation review_result
+                    investment_url],
+      hidden_variables: %w[username],
+      preview_aliases: { "valuator_explanation" => "changes_explanation" }
     },
     "Mailer#budget_investment_unfeasible" => {
       variables: %w[recipient_greeting investment_title projekt_title unfeasibility_explanation
-                    investment_url],
+                    review_result investment_url],
       hidden_variables: %w[username],
       preview_aliases: { "valuator_explanation" => "unfeasibility_explanation" }
     },
     "Mailer#budget_investment_selected" => {
-      variables: %w[recipient_greeting investment_title investment_url],
+      variables: %w[recipient_greeting investment_title feasibility_explanation review_result investment_url],
       hidden_variables: %w[username],
-      preview_aliases: { "budget" => "investment_url" }
+      preview_aliases: { "budget" => "investment_url", "valuator_explanation" => "feasibility_explanation" }
     },
     "Mailer#budget_investment_unselected" => {
-      variables: %w[recipient_greeting investment_title investment_url projekt_title],
-      hidden_variables: %w[username]
+      variables: %w[recipient_greeting investment_title feasibility_explanation review_result investment_url
+                    projekt_title],
+      hidden_variables: %w[username],
+      preview_aliases: { "valuator_explanation" => "feasibility_explanation" }
     },
     "Mailer#budget_investment_preselected" => {
       variables: %w[recipient_greeting investment_title investment_url projekt_title],

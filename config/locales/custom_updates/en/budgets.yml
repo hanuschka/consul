@@ -37,6 +37,7 @@ en:
             distributed: You can change your vote at any time until the end of this phase. There is no need to spend all available budget.
   custom:
     budgets:
+      phase_moment: "%{date}, %{time}"
       phase_head:
         step: "Step %{number} of %{total}: %{name}"
         starts: "Starts on %{date}: %{name}"
@@ -113,6 +114,13 @@ en:
             one: "%{spent} of 1 vote"
             other: "%{spent} of %{count} votes"
           close: Close
+        finish:
+          button: Finish voting
+          title: You have finished voting
+          saved:
+            one: "Your vote for this proposal is saved:"
+            other: "Your votes for these %{count} proposals are saved:"
+          done: Done
       investments:
         index:
           informing:
@@ -198,6 +206,8 @@ en:
           price: Cost estimation by the administration
           feasibility_explanation: Assessment of the administration
           read_feasibility_explanation: Read the assessment of the administration
+          review_result: Review result of the administration
+          read_review_result: Read the review result
           changes_explanation: Changes by the administration
           implementation_city_text: "Implementation: Should be implemented by the city administration"
           implementation_user_text: "Implementation: %{author} will assist with the implementation"

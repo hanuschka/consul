@@ -10,13 +10,18 @@ module CsvServices
     end
 
     def call
+      investments = @budget_investments
+        .includes(:image)
+        .preload(budget: { projekt_phase: [:projekt, :settings] }, field_assignments: :value,
+                 administrator: :user, valuators: :user, valuator_groups: [])
+        .to_a
+      @assignment_fields = Budget::AssignmentField.where(budget_id: investments.map(&:budget_id).uniq)
+                                                  .order(:id).to_a
+
       CSV.generate(headers: true, col_sep: ";", force_quotes: true, encoding: "UTF-8") do |csv|
         csv << headers
 
-        @budget_investments
-          .includes(:image)
-          .preload(budget: { projekt_phase: [:projekt, :settings] })
-          .to_a.each_slice(COUNT_BATCH_SIZE) do |batch|
+        investments.each_slice(COUNT_BATCH_SIZE) do |batch|
           @similar_contributions_counts = SimilarContributions::StoredCounts.call(batch)
 
           batch.each { |budget_investment| csv << row(budget_investment) }
@@ -46,7 +51,12 @@ module CsvServices
           "KI-generiertes Bild",
           "Bildnachweis",
           "URL",
-          "Ähnliche Beiträge"
+          "Ähnliche Beiträge",
+          I18n.t("adm.projekts.budget_investments.people.administrator"),
+          I18n.t("adm.projekts.budget_investments.people.valuator_groups"),
+          I18n.t("adm.projekts.budget_investments.people.valuators"),
+          Budget::Investment.human_attribute_name(:review_result),
+          *@assignment_fields.map { |field| sanitize_for_csv(field.name) }
         ]
       end
 
@@ -70,20 +80,17 @@ module CsvServices
           investment.image&.ai_generated,
           sanitize_for_csv(investment.image&.credits),
           Rails.application.routes.url_helpers.budget_investment_url(investment.budget, investment, host: @host),
-          similar_contributions_count(investment)
+          similar_contributions_count(investment),
+          sanitize_for_csv(investment.administrator&.description_or_name),
+          sanitize_for_csv(investment.assigned_valuation_groups),
+          sanitize_for_csv(investment.assigned_valuators),
+          sanitize_for_csv(strip_tags(investment.review_result)),
+          *@assignment_fields.map { |field| sanitize_for_csv(investment.assigned_value(field)&.name) }
         ]
       end
 
       def similar_contributions_count(resource)
         @similar_contributions_counts.fetch(resource.id, 0)
-      end
-
-      def admin(investment)
-        if investment.administrator.present?
-          investment.administrator.name
-        else
-          I18n.t("admin.budget_investments.index.no_admin_assigned")
-        end
       end
   end
 end

@@ -233,6 +233,21 @@ class Budget
       feasibility == "undecided"
     end
 
+    def editable_by_author?
+      return undecided? && budget.accepting? unless authors_can_edit_during_review?
+
+      !valuation_finished? && (budget.accepting? || budget.reviewing?)
+    end
+
+    # Which sentence in the review forms says until when the author can edit.
+    def author_editing_rule
+      authors_can_edit_during_review? ? "during_review" : "until_first_result"
+    end
+
+    def authors_can_edit_during_review?
+      projekt_phase&.feature?("resource.authors_can_edit_during_review") || false
+    end
+
     def feasible?
       feasibility.in?(FEASIBLE_VALUES)
     end
@@ -404,6 +419,10 @@ class Budget
 
     def assigned_valuators
       valuators.map(&:description_or_name).compact.join(", ").presence
+    end
+
+    def assigned_reviewers
+      [assigned_valuation_groups, assigned_valuators].compact.join(", ").presence
     end
 
     def assigned_valuation_groups

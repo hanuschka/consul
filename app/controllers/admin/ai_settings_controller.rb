@@ -4,7 +4,7 @@ class Admin::AiSettingsController < Admin::BaseController
   def index
     @ai_settings = Setting
       .where("key LIKE ?", "ai.%")
-      .where.not(key: ::Ai::Settings::WHATSAPP_MODEL_TIER_SETTING_KEY)
+      .where.not(key: [::Ai::Settings::WHATSAPP_MODEL_TIER_SETTING_KEY, ::EvaluationStatements::SETTING_KEY])
       .order(:key)
   end
 

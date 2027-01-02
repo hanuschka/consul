@@ -37,13 +37,13 @@ module DocxServices
       end
 
       def summary
-        "#{@report.topics_count} #{I18n.t("custom.ai_stats.topic_clustering.category_groups")}    " \
-          "#{@report.resources_count} #{I18n.t("custom.ai_stats.topic_clustering.resources")}"
+        @report.summary.map { |number, label| "#{number} #{label}" }.join("    ")
       end
 
       def add_category(category, index)
         @document.add_heading("#{index + 1}. #{category.name}", 2)
         @document.add_paragraph(category.counts_label)
+        category.notes.each { @document.add_paragraph(it) }
 
         category.subcategories.each do |subcategory|
           add_subcategory(subcategory)
@@ -60,6 +60,7 @@ module DocxServices
 
       def add_resource(resource)
         @document.add_paragraph(resource.title, :bold)
+        @document.add_paragraph(resource.quote) if resource.quote.present?
 
         if resource.url.present?
           @document.add_link(resource.url, resource.url)

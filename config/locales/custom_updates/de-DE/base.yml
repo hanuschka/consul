@@ -199,6 +199,8 @@ de:
       dates:
         ends_on: Abgeschlossen am %{date}
         ends_today: Endet heute
+        ends_today_at: "Endet heute um %{time} Uhr"
+        starts_today_at: "Startet heute um %{time} Uhr"
         days_left:
           one: Noch 1 Tag
           other: Noch %{count} Tage

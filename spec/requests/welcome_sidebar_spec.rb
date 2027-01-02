@@ -64,6 +64,43 @@ describe "The homepage users card", type: :request do
     expect(page).not_to have_css(".sidebar-users-list--count")
   end
 
+  def shown_profiles
+    links = Capybara.string(response.body).all(".homepage-users-list .sidebar-users-list--image")
+    links.map { |link| link[:href] }
+  end
+
+  it "replaces an account that opted out of the overview of users with the next newest one" do
+    users = User.actual.order(:id).last(4)
+    users.last.update!(show_in_users_overview: false)
+
+    get root_path
+
+    expect(shown_profiles).to match_array(users.first(3).map { |user| user_path(user) })
+    expect(Capybara.string(response.body))
+      .to have_css(".homepage-users-list--summary strong", text: User.actual.size.to_s)
+  end
+
+  it "leaves out guests and accounts that are unconfirmed or blocked" do
+    newest = User.actual.order(:id).last(3)
+    create(:user, guest: true)
+    create(:user, confirmed_at: nil)
+    create(:user).block
+
+    get root_path
+
+    expect(shown_profiles).to match_array(newest.map { |user| user_path(user) })
+  end
+
+  it "shows only the sentence when every account opted out" do
+    User.update_all(show_in_users_overview: false)
+
+    get root_path
+
+    page = Capybara.string(response.body)
+    expect(page).not_to have_css(".sidebar-users-list")
+    expect(page).to have_css(".homepage-users-list--summary strong", text: User.actual.size.to_s)
+  end
+
   it "links the sentence to the overview of users when that page is on" do
     set_setting("extended_feature.general.users_overview_page", true)
 

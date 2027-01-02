@@ -24,7 +24,7 @@
       <% users_count = User.actual.size %>
       <% users_summary = t("custom.welcome.sidebar.users.summary_html", count: users_count, number: number_with_delimiter(users_count, delimiter: ".")) %>
       <div class="homepage-users-list">
-        <%= render(Sidebar::UsersListComponent.new(users: User.actual, limit: 3)) %>
+        <%= render(Sidebar::UsersListComponent.new(users: User.actual.where(show_in_users_overview: true), limit: 3)) %>
 
         <% if setting["extended_feature.general.users_overview_page"].present? %>
           <%= link_to users_summary, users_path, class: "homepage-users-list--summary" %>

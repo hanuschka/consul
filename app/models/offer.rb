@@ -135,7 +135,7 @@ class Offer < ApplicationRecord
     {
       provider&.name => "B",
       address => "C"
-    }.merge!(searchable_category_values).merge!(searchable_globalized_values)
+    }.merge!(searchable_globalized_values).merge!(searchable_category_values)
   end
 
   def searchable_translations_definitions

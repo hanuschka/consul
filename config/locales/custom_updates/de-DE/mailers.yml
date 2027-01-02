@@ -4,6 +4,8 @@ de:
       sincerely: Mit freundlichen Grüßen
       signature: Ihr Beteiligungs-Team
       greeting_without_name: "Guten Tag,"
+      criteria_explanation: "Erläuterung zur Prüfung der Kriterien:"
+      review_result: "Prüfergebnis der Verwaltung:"
     budget_investment_unfeasible:
       subject: "Ihr Vorschlag entspricht leider nicht den Kriterien."
       title: "Ihr Vorschlag entspricht leider nicht den Kriterien."
@@ -92,6 +94,13 @@ de:
     new_valuator_assignment:
       subject: Ihnen wurde ein Vorschlag zur Begutachtung zugewiesen
       text1: "Ihnen wurde ein Vorschlag zur Begutachtung zugewiesen: %{valuation_link}"
+    new_valuator_assignments:
+      subject:
+        one: Ihnen wurde ein Vorschlag zur Begutachtung zugewiesen
+        other: "Ihnen wurden %{count} Vorschläge zur Begutachtung zugewiesen"
+      text1:
+        one: "Ihnen wurde ein Vorschlag zur Begutachtung zugewiesen:"
+        other: "Ihnen wurden %{count} Vorschläge zur Begutachtung zugewiesen:"
     existing_stamp_notify_existing_user:
       subject: Verifizierungsversuch über eine andere E-Mail-Adresse
       p1: "soeben wurde ein Verifizierungsversuch mit Ihren Daten über eine andere E-Mail-Adresse unternommen. Bitte verwenden Sie weiterhin diese E-Mail-Adresse für Ihren Zugang zur Beteiligungsplattform."

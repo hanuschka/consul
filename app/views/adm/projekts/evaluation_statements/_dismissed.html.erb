@@ -1,0 +1,5 @@
+<% if @passages.empty? %>
+  <%= empty_state(title: t(".empty_title"), description: t(".empty_text"), icon: "delete") %>
+<% else %>
+  <%= render "adm/projekts/statements/list", passages: @passages, targets: nil %>
+<% end %>

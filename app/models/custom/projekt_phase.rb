@@ -158,6 +158,8 @@ class ProjektPhase < ApplicationRecord
   has_many :sentiments, dependent: :destroy
   has_one :projekt_phase_evaluation_visibility, dependent: :destroy
   has_one :projekt_phase_evaluation, dependent: :destroy
+  has_many :evaluation_sources, dependent: :destroy
+  has_many :evaluation_themes, dependent: :destroy
 
   has_many :age_range_projekt_phases_for_stats, -> {
  where("used_for" => "stats") }, class_name: "AgeRangeProjektPhase", dependent: :destroy
@@ -229,6 +231,13 @@ class ProjektPhase < ApplicationRecord
     completed: "completed",
     failed: "failed"
   }, prefix: :similar_search_recheck
+
+  # Nil until the phase is evaluated for statements for the first time.
+  enum :evaluation_statements_status, {
+    processing: "processing",
+    completed: "completed",
+    failed: "failed"
+  }, prefix: :evaluation_statements
 
   enum :masterportal_import_status, {
     pending: "pending",
@@ -552,7 +561,31 @@ class ProjektPhase < ApplicationRecord
     projekt_phase_evaluation.present? && projekt_phase_evaluation.completed?
   end
 
+  # The themes of the statements that visitors see. Independent of the stored
+  # evaluation: they also show where nobody has created one. A page asks many
+  # times, so whether there are any is looked up once until the next reload.
+  def public_evaluation_themes?
+    return false unless projekt_phase_evaluation_visibility&.show_themes
+    return false unless ::EvaluationStatements.enabled_for?(self)
+
+    @any_public_themes = ::EvaluationStatements::PublicThemes.new(self).any? if @any_public_themes.nil?
+    @any_public_themes
+  end
+
+  def reload(*)
+    @any_public_themes = nil
+    super
+  end
+
   def publicly_visible_evaluation_tabs
+    tabs = publicly_visible_analysis_tabs
+    tabs |= ["ai"] if public_evaluation_themes?
+
+    tabs
+  end
+
+  # The same without the themes: what the stored evaluation shows to visitors.
+  def publicly_visible_analysis_tabs
     visibility = projekt_phase_evaluation_visibility
     return [] if visibility.blank?
 
@@ -575,8 +608,13 @@ class ProjektPhase < ApplicationRecord
   end
 
   def evaluation_tab_publicly_visible?(tab)
+    analysis_tab_publicly_visible?(tab) || (tab == "ai" && public_evaluation_themes?)
+  end
+
+  # The same without the themes.
+  def analysis_tab_publicly_visible?(tab)
     if evaluation_completed?
-      publicly_visible_evaluation_tabs.include?(tab)
+      publicly_visible_analysis_tabs.include?(tab)
     elsif tab == "ai"
       feature?("general.public_ai_stats")
     else

@@ -1,0 +1,7 @@
+<%= link_to url,
+      class: "adm-table-people__edit",
+      title: label,
+      aria: { label: "#{label}: #{title}", haspopup: "dialog" },
+      data: { turbo_frame: "budget_list_dialog" } do %>
+  <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+<% end %>

@@ -1,0 +1,14 @@
+<%# One select per assignment field, the block gives its options. %>
+<div class="adm-list-form__fields">
+  <% fields.each do |field| %>
+    <% input_id = dom_id(field, :list_select) %>
+    <div class="kern-form-input">
+      <%= label_tag input_id, field.name, class: "kern-label" %>
+      <div class="kern-form-input__select-wrapper">
+        <%= select_tag "field_assignments[#{field.id}]", capture { yield field },
+              id: input_id, class: "kern-form-input__select", autofocus: field.id.to_s == focused.to_s,
+              include_blank: local_assigns.fetch(:blank, t("adm.projekts.budget_investments.field_assignments.without_value")) %>
+      </div>
+    </div>
+  <% end %>
+</div>

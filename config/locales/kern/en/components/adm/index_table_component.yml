@@ -3,3 +3,6 @@ en:
     adm:
       index_table_component:
         columns: Columns
+        table_mode_start: Table mode
+        table_mode_end: Exit table mode
+        table_mode_hint: Hides the left menu and shows the table in full width

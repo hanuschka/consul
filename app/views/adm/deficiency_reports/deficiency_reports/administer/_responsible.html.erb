@@ -2,7 +2,14 @@
   <% assignable_officers = deficiency_report_assignable_officers(deficiency_report.responsible) %>
   <% has_officers = assignable_officers.any? || DeficiencyReport::OfficerGroup.any? %>
   <% if has_officers %>
-    <%= form_with model: deficiency_report, url: update_administer_adm_deficiency_reports_deficiency_report_path(deficiency_report), method: :patch do |form| %>
+    <% keeps_edit_right = Adm::DeficiencyReports::DeficiencyReportPolicy.new(current_user, DeficiencyReport.new).update? %>
+    <% handover_data = {
+      controller: "adm-deficiency-reports--handover",
+      action: "submit->adm-deficiency-reports--handover#confirm",
+      adm_deficiency_reports__handover_answer_id_value: dom_id(deficiency_report, :official_answer),
+      adm_deficiency_reports__handover_message_value: t("adm.deficiency_reports.deficiency_reports.administer.unsaved_answer_confirm")
+    } %>
+    <%= form_with model: deficiency_report, url: update_administer_adm_deficiency_reports_deficiency_report_path(deficiency_report), method: :patch, data: (keeps_edit_right ? {} : handover_data) do |form| %>
       <% grouped_options = {
         t("adm.deficiency_reports.deficiency_reports.administer.officer_groups") => DeficiencyReport::OfficerGroup.all.order(:name).map { |g| [g.name, "OfficerGroup:#{g.id}"] }
       } %>

@@ -1,23 +1,12 @@
 <% show_success = local_assigns.fetch(:show_success, false) %>
-<% phase_early_access = !budget.valuating_or_later? && investment.feasible_in_database? %>
-<% phase_enabled = budget.valuating_or_later? || phase_early_access %>
+<% phase_enabled = investment.part_editable?(:pricing) %>
 
 <%= form_with model: investment,
       url: adm_projekts_phase_budget_investment_path(projekt_phase, investment),
       method: :patch do |f| %>
   <%= hidden_field_tag :editor, "pricing" %>
 
-  <div class="mb-3">
-    <%= f.number_field :price, class: "kern-input", max: 1000000000000000, disabled: !phase_enabled %>
-  </div>
-
-  <div class="mb-3">
-    <%= f.number_field :price_first_year, class: "kern-input", max: 1000000000000000, disabled: !phase_enabled %>
-  </div>
-
-  <div class="mb-3">
-    <%= f.text_field :duration, class: "kern-input", disabled: !phase_enabled %>
-  </div>
+  <%= render "adm/projekts/budget_investments/pricing_fields", f: f, disabled: !phase_enabled %>
 
   <%= form_submit_button(disabled: !phase_enabled) %>
 <% end %>

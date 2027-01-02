@@ -58,6 +58,51 @@ describe "Notices about the AI analysis", type: :request do
     end
   end
 
+  context "when the key findings come from approved themes" do
+    let(:themes) do
+      %w[Schatten Lärm].map { phase.evaluation_themes.create!(title: it, approved_at: Time.current) }
+    end
+
+    before do
+      row = phase.projekt_phase_evaluation
+      row.update!(data: row.data.merge("key_findings" => [{ "title" => "Es ist zu heiß" }],
+                                       "key_findings_themes" => themes.map { it.slice(:id, :title) }))
+    end
+
+    it "says nothing while they are approved" do
+      expect(page).not_to have_css(".kern-alert--warning")
+    end
+
+    it "names the ones that are not approved any more, deleted ones included" do
+      themes.first.withdraw_approval!
+      expect(page.find(".kern-alert--warning").text.squish)
+        .to include("Die „Zentralen Erkenntnisse“ sind nicht mehr aktuell")
+        .and include("nicht mehr freigegeben sind: „Schatten“.")
+
+      themes.last.destroy!
+      expect(page.find(".kern-alert--warning")).to have_text("„Schatten“ und „Lärm“")
+
+      themes.first.approve!(admin)
+      expect(page.find(".kern-alert--warning")).to have_text("freigegeben sind: „Lärm“.")
+    end
+
+    it "says nothing when there are no key findings" do
+      themes.each(&:withdraw_approval!)
+      row = phase.projekt_phase_evaluation
+      row.update!(data: row.data.merge("key_findings" => []))
+
+      expect(page).not_to have_css(".kern-alert--warning")
+    end
+
+    context "with many themes" do
+      let(:themes) { Array.new(7) { |n| phase.evaluation_themes.create!(title: "T#{n + 1}") } }
+
+      it "names five and counts the rest" do
+        expect(page.find(".kern-alert--warning")).to have_text("„T5“ und 2 weitere").and have_no_text("T6")
+      end
+    end
+  end
+
   context "when texts were shortened" do
     let(:notes) do
       { "shortened" => { "count" => 1, "limit" => 4000 },

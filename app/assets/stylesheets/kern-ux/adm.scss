@@ -3,6 +3,7 @@
 
 @use "adm/components/header_component";
 @use "adm/components/hint_component";
+@use "adm/components/locked_text";
 @use "adm/components/menu_component";
 @use "adm/components/attribute_editor_component";
 @use "adm/components/tabs_component";
@@ -29,6 +30,8 @@
 @use "adm/components/similar_search_projekts";
 @use "adm/components/memos";
 @use "adm/components/column_selector";
+@use "adm/components/table_mode";
+@use "adm/components/budget_list_editing";
 @use "adm/components/icon_rail";
 @use "adm/components/table";
 @use "adm/components/scroll_to_top";
@@ -68,6 +71,7 @@
 @use "cross_pack/components/shared_spinner";
 @use "adm/components/evaluation_report_icon_overrides";
 @use "adm/components/evaluation_view_tabs";
+@use "adm/components/evaluation_statements";
 @use "cross_pack/components/evaluation_poll_stats";
 @use "cross_pack/components/shared_accordion";
 @use "cross_pack/components/shared_tabs";

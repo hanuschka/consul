@@ -61,12 +61,12 @@ module PdfServices
 
         pdf.move_down 12
         pdf.indent(15) do
-          pdf.formatted_text [
-            { text: "#{@report.topics_count} ", size: 16, styles: [:bold], color: "1a5490" },
-            { text: "#{I18n.t("custom.ai_stats.topic_clustering.category_groups")}    ", size: 11, color: "4a5568" },
-            { text: "#{@report.resources_count} ", size: 16, styles: [:bold], color: "1a5490" },
-            { text: I18n.t("custom.ai_stats.topic_clustering.resources"), size: 11, color: "4a5568" }
-          ]
+          pdf.formatted_text(@report.summary.flat_map do |number, label|
+            [
+              { text: "#{number} ", size: 16, styles: [:bold], color: "1a5490" },
+              { text: "#{label}    ", size: 11, color: "4a5568" }
+            ]
+          end)
         end
         pdf.move_down 12
       end
@@ -82,20 +82,25 @@ module PdfServices
           pdf.start_new_page
         end
 
+        heading = [
+          { text: "#{index + 1}. ", size: 16, styles: [:bold], color: "1a5490" },
+          { text: printable(pdf, category.name), size: 16, styles: [:bold], color: "1a5490" }
+        ]
+        extra_lines = pdf.height_of_formatted(heading, width: pdf.bounds.width - 10) -
+          pdf.height_of_formatted(heading.first(1))
+
         pdf.fill_color "e8f4f8"
-        pdf.fill_rectangle [0, pdf.cursor], pdf.bounds.width, 45
+        pdf.fill_rectangle [0, pdf.cursor], pdf.bounds.width, 45 + extra_lines
         pdf.fill_color "000000"
 
         pdf.move_down 8
         pdf.indent(10) do
-          pdf.formatted_text [
-            { text: "#{index + 1}. ", size: 16, styles: [:bold], color: "1a5490" },
-            { text: printable(pdf, category.name), size: 16, styles: [:bold], color: "1a5490" }
-          ]
+          pdf.formatted_text heading
           pdf.move_down 3
           pdf.text category.counts_label, size: 10, color: "4a5568"
         end
         pdf.move_down 10
+        render_notes(pdf, category.notes)
 
         category.subcategories.each do |subcategory|
           render_subcategory(pdf, subcategory)
@@ -104,7 +109,21 @@ module PdfServices
         pdf.move_down 15
       end
 
+      def render_notes(pdf, notes)
+        return if notes.empty?
+
+        pdf.indent(10) do
+          notes.each do |note|
+            pdf.text printable(pdf, note), size: 11, color: "333333"
+            pdf.move_down 8
+          end
+        end
+      end
+
       def render_subcategory(pdf, subcategory)
+        # Keeps the heading together with its first quote.
+        pdf.start_new_page if subcategory.resources.first&.quote.present? && pdf.cursor < 100
+
         pdf.indent(10) do
           pdf.formatted_text [
             { text: printable(pdf, subcategory.name), size: 12, styles: [:bold], color: "333333" },
@@ -120,7 +139,23 @@ module PdfServices
         pdf.move_down 8
       end
 
+      # A quote may run over several lines or pages, so it gets no box.
+      def render_quoted_resource(pdf, resource)
+        pdf.start_new_page if pdf.cursor < 50
+
+        pdf.indent(25) do
+          pdf.text printable(pdf, resource.title), size: 12, style: :bold, color: "333333"
+          pdf.move_down 2
+          pdf.text printable(pdf, resource.quote), size: 11, color: "333333"
+          pdf.move_down 2
+          pdf.formatted_text [{ text: resource.url, size: 10, link: resource.url, color: "2563eb" }]
+        end
+        pdf.move_down 10
+      end
+
       def render_resource(pdf, resource)
+        return render_quoted_resource(pdf, resource) if resource.quote.present?
+
         if pdf.cursor < 50
           pdf.start_new_page
         end

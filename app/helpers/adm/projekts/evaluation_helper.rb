@@ -1,4 +1,6 @@
 module Adm::Projekts::EvaluationHelper
+  MAX_OUTDATED_THEMES = 5
+
   CHART_PALETTE = %w[
     #1E40AF #059669 #D97706 #7C3AED
     #DB2777 #0891B2 #DC2626 #65A30D
@@ -14,6 +16,7 @@ module Adm::Projekts::EvaluationHelper
     semantic_clustering
     ai_questions
     open_answer_themes
+    themes
   ].freeze
 
   MITMACHBOX_PHASE_TYPE = "ProjektPhase::MitmachboxPhase".freeze
@@ -86,7 +89,10 @@ module Adm::Projekts::EvaluationHelper
   end
 
   def evaluation_visibility_subgroups(available_sections)
-    ai_sections = Ai::Settings.ai_available? ? (available_sections & EVALUATION_AI_SECTIONS) : []
+    ai_sections = available_sections & EVALUATION_AI_SECTIONS
+    # Themes that were approved need no AI any more. Without their switch, saving
+    # the page would turn them off.
+    ai_sections &= [PdfServices::EvaluationPdfSelection::THEMES_SECTION] if !Ai::Settings.ai_available?
 
     [
       {
@@ -207,7 +213,8 @@ module Adm::Projekts::EvaluationHelper
   end
 
   # What the admin should know about the last AI analysis of a phase: that it
-  # failed as a whole or in part, or that long texts were shortened for it.
+  # failed as a whole or in part, that long texts were shortened for it, or that
+  # its key findings rest on themes that are not approved any more.
   # Each notice has a title and its paragraphs.
   def evaluation_ai_notices(phase, projekt_phase)
     scope = "adm.projekts.projekts.evaluation.ai_notices"
@@ -231,7 +238,21 @@ module Adm::Projekts::EvaluationHelper
 
     notices << { title: t("#{scope}.shortened_title"), paragraphs: shortened } if shortened.any?
 
+    if (outdated = projekt_phase.projekt_phase_evaluation&.outdated_key_findings_themes).present?
+      text = t("#{scope}.outdated_findings_text", themes: outdated_theme_names(outdated))
+      notices << { title: t("#{scope}.outdated_findings_title"), paragraphs: [text] }
+    end
+
     notices
+  end
+
+  def outdated_theme_names(themes)
+    scope = "adm.projekts.projekts.evaluation.ai_notices"
+    names = themes.first(MAX_OUTDATED_THEMES).map { t("#{scope}.theme_name", title: it["title"]) }
+    more = themes.size - names.size
+
+    [*names, (t("#{scope}.more_themes", count: more) if more.positive?)].compact
+      .to_sentence(last_word_connector: t("support.array.two_words_connector"))
   end
 
   # The evaluation of a comment phase does not show the groupings.

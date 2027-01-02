@@ -58,6 +58,16 @@ en:
             clustering_failed_text: >
               Not updated: %{sections}. If there was a result before, you see
               the previous version. Please regenerate the AI analysis.
+            outdated_findings_title: The key findings are out of date
+            outdated_findings_text: >
+              They are based on themes that are no longer approved: %{themes}.
+              Until you regenerate the AI analysis, the findings stay as they
+              are here and in the PDF report and, if they are shown there, on
+              the project page.
+            theme_name: "“%{title}”"
+            more_themes:
+              one: 1 more
+              other: "%{count} more"
             shortened_title: Long texts were shortened
             shortened_text:
               one: >
@@ -187,6 +197,7 @@ en:
               crosstabs: Cross tabs
               rounds: Round comparison
               open_answer_themes: Themes from free texts
+              themes: Themes in the contributions
             section_descriptions:
               kpis: Headline figures for the phase — participation count, proposals, votes, supports.
               key_metrics: Detailed breakdown of participation numbers per metric.
@@ -211,6 +222,7 @@ en:
               crosstabs: Responses to one question, split by a feature.
               rounds: Change compared with earlier rounds for questions worded exactly the same.
               open_answer_themes: AI themes and tone of the free texts.
+              themes: 'Shows the approved themes of a phase with summary, figures and passages from the contributions. On the public site they appear in the AI evaluation of the phase under “What was it about?”, together with the published answers of the administration. Turn this on to show the participants what became of their contributions.'
           votes_label: Votes
           map_points:
             pin_count:

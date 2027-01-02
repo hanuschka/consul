@@ -1,0 +1,42 @@
+de:
+  adm:
+    projekts:
+      budget_assignment_fields:
+        new:
+          title: Neues Zuordnungsfeld
+          limit_reached: "Es sind höchstens %{count} Zuordnungsfelder möglich."
+        edit:
+          title: Zuordnungsfeld bearbeiten
+        create:
+          success: Zuordnungsfeld wurde angelegt.
+        update:
+          success: Zuordnungsfeld wurde gespeichert.
+        destroy:
+          success: Zuordnungsfeld wurde gelöscht.
+        form:
+          name_label: Name
+          name_hint: "Der Name steht als Spalte in der Vorschlagsübersicht, zum Beispiel „Fachreferat“ oder „Einreichungsweg“. Sie können ihn jederzeit ändern, die Zuordnungen bleiben erhalten."
+          values_label: Werte
+          values_hint: "Diese Werte stehen zur Auswahl, je Vorschlag lässt sich einer wählen. Beim Umbenennen bleiben die Zuordnungen erhalten, beim Entfernen gehen sie verloren."
+          add_value: Wert hinzufügen
+        value_fields:
+          name: Wert
+          remove: Wert entfernen
+          confirm_used:
+            one: 'Der Wert „%{name}“ ist %{count} Vorschlag zugeordnet. Beim Speichern geht diese Zuordnung verloren, der Vorschlag bleibt erhalten. Wert entfernen?'
+            other: 'Der Wert „%{name}“ ist %{count} Vorschlägen zugeordnet. Beim Speichern gehen diese Zuordnungen verloren, die Vorschläge bleiben erhalten. Wert entfernen?'
+  activerecord:
+    attributes:
+      budget/assignment_field:
+        name: Name
+        values: Werte
+      budget/assignment_field/values:
+        name: Wert
+      budget/assignment_value:
+        name: Wert
+    errors:
+      models:
+        budget/assignment_field:
+          attributes:
+            base:
+              too_many_fields: "Es sind höchstens %{count} Zuordnungsfelder möglich."

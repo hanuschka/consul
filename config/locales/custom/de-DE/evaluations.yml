@@ -62,6 +62,16 @@ de:
               Nicht aktualisiert: %{sections}. Gab es dazu schon ein Ergebnis,
               sehen Sie den vorherigen Stand. Bitte generieren Sie die
               KI-Analyse neu.
+            outdated_findings_title: Die „Zentralen Erkenntnisse“ sind nicht mehr aktuell
+            outdated_findings_text: >
+              Sie beruhen auf Themen, die nicht mehr freigegeben sind:
+              %{themes}. Bis Sie die KI-Analyse neu generieren, stehen die
+              Erkenntnisse unverändert hier und im PDF-Bericht und, wenn sie
+              dort eingeblendet sind, auch auf der Projektseite.
+            theme_name: "„%{title}“"
+            more_themes:
+              one: 1 weiteres
+              other: "%{count} weitere"
             shortened_title: Lange Texte wurden gekürzt
             shortened_text:
               one: >
@@ -193,6 +203,7 @@ de:
               crosstabs: Kreuztabellen
               rounds: Rundenvergleich
               open_answer_themes: Themen aus Freitexten
+              themes: Themen in den Beiträgen
             section_descriptions:
               kpis: Wichtigste Kennzahlen der Phase — Teilnehmende, Vorschläge, Stimmen, Unterstützungen.
               key_metrics: Detaillierte Aufschlüsselung der Teilnahmewerte je Metrik.
@@ -217,6 +228,7 @@ de:
               crosstabs: Antworten einer Frage, aufgeteilt nach einem Merkmal.
               rounds: Veränderung gegenüber früheren Runden bei wörtlich gleich gestellten Fragen.
               open_answer_themes: KI-Themen und Tonalität der Freitexte.
+              themes: 'Zeigt die freigegebenen Themen einer Phase mit Zusammenfassung, Anzahl und Textstellen aus den Beiträgen. Im Frontend erscheinen sie in der KI-Auswertung der Phase unter „Worum ging es?“, zusammen mit den veröffentlichten Antworten der Verwaltung. Aktivieren Sie diese Funktion, um den Teilnehmenden zu zeigen, was aus ihren Beiträgen geworden ist.'
           votes_label: Stimmen
           map_points:
             pin_count:

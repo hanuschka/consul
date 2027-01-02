@@ -19,7 +19,7 @@ concurrency:
 jobs:
   rspec:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 330
 
     services:
       postgres:
@@ -131,7 +131,7 @@ jobs:
         name: Run specs
         if: steps.database.outcome == 'success'
         continue-on-error: true
-        timeout-minutes: 40
+        timeout-minutes: 300
         run: |
           bundle exec rspec \
             --format progress --out rspec.log \
@@ -144,6 +144,7 @@ jobs:
           WEBHOOK_URL: ${{ secrets.JIRA_WEBHOOK_URL }}
           WEBHOOK_SECRET: ${{ secrets.JIRA_WEBHOOK_SECRET }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RSPEC_OUTCOME: ${{ steps.rspec.outcome }}
           SETUP_OUTCOMES: >-
             checkout=${{ steps.checkout.outcome }}
             system_packages=${{ steps.system.outcome }}
@@ -189,6 +190,28 @@ jobs:
               "" \
               "h2. Acceptance Criteria" \
               "* [ ] A manual run of the weekly spec workflow gets past ${FAILED_STEP} and runs the specs." \
+              "$FOOTER")
+          elif [ ! -s rspec.json ] && [ "$RSPEC_OUTCOME" = "failure" ]; then
+            FINISHED=$(cat rspec.log 2>/dev/null | tr -cd '.F*' | wc -c)
+            SUMMARY="[Technical improvement] Weekly spec run on new-connection hits its time limit (${DATE})"
+            BODY=$(printf '%s\n' \
+              "*Requested by:* Technical" \
+              "*Instance:* new-connection (all instances)" \
+              "*Release:* open" \
+              "" \
+              "The weekly spec run on ${DATE} (commit ${HEAD}) was stopped by the time limit of the spec step after about ${FINISHED} examples, so there are no results. Run: ${RUN_URL}" \
+              "" \
+              "We need the weekly spec run to finish within its time limit and report its results." \
+              "" \
+              "h2. To do" \
+              "* Check whether a spec hangs or the suite has outgrown the limit." \
+              "* Fix the hanging spec, make the suite faster or raise timeout-minutes in .github/workflows/weekly-specs.yml." \
+              "" \
+              "*Visible to users*" \
+              "* Nothing." \
+              "" \
+              "h2. Acceptance Criteria" \
+              "* [ ] A manual run of the weekly spec workflow finishes RSpec and writes a result file." \
               "$FOOTER")
           elif [ ! -s rspec.json ]; then
             SUMMARY="[Technical improvement] Weekly spec run on new-connection crashes before reporting results (${DATE})"

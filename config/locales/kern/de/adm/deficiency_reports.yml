@@ -217,6 +217,7 @@ de:
           officers: Sachbearbeiter
           officer_groups: Sachbearbeitergruppen
           no_responsible: "-- Kein Sachbearbeiter --"
+          unsaved_answer_confirm: Ihre offizielle Antwort ist noch nicht gespeichert. Wenn Sie das Anliegen abgeben, können Sie es danach möglicherweise nicht mehr bearbeiten und der Text geht verloren. Trotzdem fortfahren?
           no_officers_title: Keine Sachbearbeiter vorhanden
           no_officers_description: Erstellen Sie zunächst Sachbearbeiter unter „Sachbearbeiter", um Meldungen zuweisen zu können.
         audits:

@@ -195,6 +195,7 @@ en:
         valuator_ids: "Groups"
         valuation_tag_list: "Tags"
         valuator_explanation: Valuator Explanation
+        review_result: Review result
       budget/investment/translation:
         title: "Title"
         description: "Description"

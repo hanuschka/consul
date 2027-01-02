@@ -27,6 +27,16 @@ describe SearchableQuery do
     expect(names("Weg")).to eq ["Weg am Fluss", "Radweg an der Ach"]
   end
 
+  it "ranks by the number of words found in the title first" do
+    create(:proposal, title: "Bänke", description: "<p>Ein neuer Spielplatz im Park</p>")
+    create(:proposal, title: "Kinderspielplatz", description: "<p>Neben dem Park</p>")
+    create(:proposal, title: "Parkspielplätze", description: "<p>Für alle</p>")
+
+    expect(Proposal.search("Spielplatz").map(&:title).last).to eq "Bänke"
+    expect(Proposal.search("Spielplatz Park").map(&:title))
+      .to eq ["Parkspielplätze", "Kinderspielplatz", "Bänke"]
+  end
+
   it "ignores stop words but finds nothing for a short stop word alone" do
     create(:projekt, name: "Spielplatz am Stadtpark")
 

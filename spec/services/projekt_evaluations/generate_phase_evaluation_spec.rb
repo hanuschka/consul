@@ -16,7 +16,10 @@ describe ProjektEvaluations::GeneratePhaseEvaluation do
     allow(AiAnalytics::ProjektPhaseStatsRefresh).to receive(:perform_now)
     allow(ProjektEvaluations::GenerateProposalPhaseSummary).to receive(:call).and_return("Phase summary")
     allow(ProjektEvaluations::GeneratePhaseShortSummary).to receive(:call).and_return("Short summary")
-    allow(ProjektEvaluations::GeneratePhaseKeyFindings).to receive(:call).and_return(["Shade matters"])
+    allow(ProjektEvaluations::GeneratePhaseKeyFindings).to receive(:new).and_return(
+      instance_double(ProjektEvaluations::GeneratePhaseKeyFindings,
+                      call: ["Shade matters"], themes: [{ id: 7, title: "Shade" }])
+    )
   end
 
   it "completes the row with the phase stats and the full stats" do
@@ -35,11 +38,14 @@ describe ProjektEvaluations::GeneratePhaseEvaluation do
   end
 
   it "keeps the AI texts of the previous run when no AI is available" do
-    row.update!(data: { evaluation_summary: "Old summary", key_findings: ["Old finding"] })
+    row.update!(data: { evaluation_summary: "Old summary", key_findings: ["Old finding"],
+                        key_findings_themes: [{ id: 7, title: "Shade" }] })
 
     described_class.call(row)
 
-    expect(row.reload.data).to include("evaluation_summary" => "Old summary", "key_findings" => ["Old finding"])
+    expect(row.reload.data).to include("evaluation_summary" => "Old summary",
+                                       "key_findings" => ["Old finding"],
+                                       "key_findings_themes" => [{ "id" => 7, "title" => "Shade" }])
   end
 
   it "adds the AI texts when AI is available" do
@@ -50,7 +56,8 @@ describe ProjektEvaluations::GeneratePhaseEvaluation do
     expect(row.reload.data).to include(
       "evaluation_summary" => "Phase summary",
       "short_summary" => "Short summary",
-      "key_findings" => ["Shade matters"]
+      "key_findings" => ["Shade matters"],
+      "key_findings_themes" => [{ "id" => 7, "title" => "Shade" }]
     )
     expect(row.data["ai_generated_at"]).to be_present
   end

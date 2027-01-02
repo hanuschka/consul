@@ -749,6 +749,13 @@ body.custom-new-design main.dt-detail {
       --dt-answer-edge: var(--dt-error-line, #e6bab7);
       --dt-answer-icon: #{$dt-notice-icon-error};
     }
+
+    &.-neutral {
+      --dt-answer-tone: #3b5b7a;
+      --dt-answer-tint: #f1f5f9;
+      --dt-answer-edge: #c9d6e2;
+      --dt-answer-icon: #{$dt-notice-icon-info};
+    }
   }
 
   .dt-detail-answer--title {

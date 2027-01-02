@@ -40,6 +40,15 @@ describe Budgets::Ballot::MineComponent, type: :component do
                              text: words("hint", date: I18n.l(last_day, format: :long)), exact_text: true)
   end
 
+  it "says the time as well where the vote ends during the day" do
+    ends_at = last_day.in_time_zone.change(hour: 14)
+    budget.phases.where(kind: "balloting").update_all(ends_at: ends_at)
+
+    render_mine
+
+    expect(page).to have_css(".ballot-mine--hint", text: "14:00")
+  end
+
   it "lists what is chosen with its price and a way to take it back" do
     investment = vote(title: "Fruit trees", price: 12_000)
 

@@ -36,6 +36,8 @@ class Projekts::Copying::AttributeReader
     Budget::Group,
     Budget::Heading,
     Budget::Phase,
+    Budget::AssignmentField,
+    Budget::AssignmentValue,
     Formular,
     FormularField,
     FormularFollowUpLetter,

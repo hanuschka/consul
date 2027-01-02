@@ -1,6 +1,65 @@
 de:
   adm:
     projekts:
+      budget_reviewers:
+        assign: Gutachter zuweisen
+        cancel: Abbrechen
+        clear: Auswahl aufheben
+        edit_link: Gutachter und Administrator ändern
+        filter: Nach Namen filtern
+        filter_no_matches: Kein Name passt zum Filter.
+        group_option: "%{name} (Gruppe)"
+        nobody: Nicht zugewiesen
+        select_all: "Alle %{count} Treffer auswählen"
+        select_page: Alle Vorschläge auf dieser Seite auswählen
+        select_row: "Vorschlag auswählen: %{title}"
+        selected: "%{count} ausgewählt"
+        without_reviewer: Ohne Gutachter
+        new:
+          title: Gutachter zuweisen
+          description:
+            one: "Für einen Vorschlag. Bestehende Zuweisungen bleiben erhalten. Neu zugewiesene Gutachter erhalten eine E-Mail."
+            other: "Für %{count} Vorschläge. Bestehende Zuweisungen bleiben erhalten. Jeder neu zugewiesene Gutachter erhält eine einzige E-Mail mit allen seinen Vorschlägen."
+          submit: Zuweisen
+        create:
+          no_proposals: Die ausgewählten Vorschläge gibt es nicht mehr. Bitte wählen Sie neu.
+          no_reviewers: Bitte wählen Sie mindestens einen Gutachter oder eine Gutachtergruppe.
+          success:
+            zero: Die ausgewählten Vorschläge waren bereits so zugewiesen.
+            one: Ein Vorschlag wurde neu zugewiesen.
+            other: "%{count} Vorschläge wurden neu zugewiesen."
+      budget_field_values:
+        edit: Zuordnungsfelder setzen
+        new:
+          title: Zuordnungsfelder setzen
+          description:
+            one: "Für einen Vorschlag. Felder mit „Nicht ändern“ behalten ihren Wert."
+            other: "Für %{count} Vorschläge. Felder mit „Nicht ändern“ behalten ihren Wert."
+          keep: Nicht ändern
+          submit: Speichern
+        create:
+          no_proposals: Die ausgewählten Vorschläge gibt es nicht mehr. Bitte wählen Sie neu.
+          no_values: Bitte wählen Sie mindestens einen Wert.
+          success:
+            zero: Die ausgewählten Vorschläge hatten bereits diese Werte.
+            one: Ein Vorschlag wurde geändert.
+            other: "%{count} Vorschläge wurden geändert."
+      budget_investment_values:
+        edit_link: "%{name} ändern"
+        edit:
+          title:
+            feasibility: Kriterien und Bewertung
+            pricing: Preis
+            selection: Zulassung zur Abstimmung
+            field_assignments: Zuordnungsfelder
+          locked: Dieser Wert lässt sich in der aktuellen Budgetphase nicht ändern.
+          email_hint:
+            feasibility: "Ist die Begutachtung abgeschlossen, wird das Ergebnis veröffentlicht und die einreichende Person erhält einmalig eine E-Mail dazu."
+            feasibility_sent: Die einreichende Person hat bereits eine E-Mail zum Ergebnis erhalten. Es geht keine weitere raus.
+            selection: "Speichern kann eine E-Mail an die einreichende Person auslösen. Sie geht raus, sobald die Begutachtung abgeschlossen ist und das Ergebnis der Auswahl bekannt gegeben werden darf."
+      budget_investment_reviewers:
+        edit:
+          email_hint: Neu zugewiesene Gutachter erhalten eine E-Mail.
       budget_investments:
         tabs:
           show: Verwalten
@@ -15,12 +74,17 @@ de:
           administrator: Administrator
           administrator_hint: Wählen Sie den Administrator aus, der für diesen Vorschlag zuständig ist.
           valuator_groups: Gutachtergruppen
-          valuator_groups_hint: Wählen Sie die Gutachtergruppen aus, die für die Bewertung dieses Vorschlags zuständig sind.
+          valuator_groups_hint: Wählen Sie die Gutachtergruppen aus, die für die Bewertung dieses Vorschlags zuständig sind. Alle Mitglieder erhalten einmalig eine E-Mail und können den Vorschlag begutachten.
           no_administrators: Keine Administratoren für dieses Budget vorhanden.
           no_valuator_groups: Keine Gutachtergruppen vorhanden.
           no_valuators: Keine Gutachter für dieses Budget vorhanden.
           valuators: Gutachter
           valuators_hint: Wählen Sie die Gutachter aus, die für die Bewertung dieses Vorschlags zuständig sind.
+        field_assignments:
+          title: Zuordnungsfelder
+          hint: "Diese Angaben sehen nur die Verwaltung und die zuständigen Gutachter, sie erscheinen nicht auf der Vorschlagsseite."
+          without_value: Nicht zugeordnet
+          value_missing: "Ein gewählter Wert wurde inzwischen gelöscht, es wurde nichts gespeichert. Bitte wählen Sie neu."
         milestones:
           title: Meilensteine
         progress_bars:
@@ -36,6 +100,7 @@ de:
           author: Autor
           heading: Überschrift
           created_at: Eingereicht
+          edited_by_author_at: Zuletzt vom Autor bearbeitet
           feasibility: Kriterien
           valuation_finished: Bewertung beendet
           valuation_short: Bewertung
@@ -83,12 +148,17 @@ de:
         administer:
           title: Administrieren
           phase_2_3_title: "Phase 2 & 3: Prüfung auf Kriterienerfüllung"
-          phase_2_3_hint: "Prüfen Sie, ob der Vorschlag den Kriterien entspricht. Sobald ein Ergebnis gespeichert ist, kann die einreichende Person ihren Vorschlag nicht mehr bearbeiten. Vorschläge, die den Kriterien nicht entsprechen, können in der Unterstützungsphase nicht unterstützt werden. Wenn Sie „Gutachten abgeschlossen“ setzen, wird das Ergebnis mit Ihrer Erläuterung im Frontend veröffentlicht, die einreichende Person erhält einmalig eine E-Mail dazu, und Gutachter*innen können ihr Gutachten nicht mehr ändern. Bei Vorschlägen, die den Kriterien nicht entsprechen, ist dann eine Erläuterung Pflicht, und die Kommentare werden geschlossen. Zur Abstimmung zugelassen werden Vorschläge erst mit der Auswahl in Phase 6."
+          phase_2_3_hint: "Prüfen Sie, ob der Vorschlag den Kriterien entspricht. %{author_editing} Vorschläge, die den Kriterien nicht entsprechen, können in der Unterstützungsphase nicht unterstützt werden. Wenn Sie „Gutachten abgeschlossen“ setzen, wird das Ergebnis mit Ihrer Erläuterung im Frontend veröffentlicht, die einreichende Person erhält einmalig eine E-Mail dazu, und Gutachter*innen können ihr Gutachten nicht mehr ändern. Bei Vorschlägen, die den Kriterien nicht entsprechen, ist dann eine Erläuterung Pflicht, und die Kommentare werden geschlossen. Zur Abstimmung zugelassen werden Vorschläge erst mit der Auswahl in Phase 6."
+          author_editing:
+            until_first_result: "Die einreichende Person kann ihren Vorschlag nur in der Einreichungsphase bearbeiten und nur, bis ein Ergebnis gespeichert ist."
+            during_review: "Die einreichende Person kann ihren Vorschlag bis zum Ende der Phase 3 bearbeiten, solange „Gutachten abgeschlossen“ nicht gesetzt ist."
+          review_result_title: "Phase 5: Prüfergebnis"
+          review_result_hint: "Halten Sie fest, was die fachliche Prüfung des Vorschlags ergeben hat. Der Text steht auf der Vorschlagsseite in einem eigenen Bereich „Prüfergebnis der Verwaltung“, sobald Sie ihn speichern. Die Erläuterung aus der Prüfung auf Kriterienerfüllung bleibt daneben unverändert stehen. Ohne Text erscheint kein Prüfergebnis."
           phase_5_title: "Phase 5: Preisgestaltung"
           phase_5_hint: "Definieren Sie den Preis, der ab der Phase 6 öffentlich im Frontend angezeigt wird. Ergänzend dazu können die fortlaufenden Kosten und der Zeitrahmen festgelegt werden, welche ausschließlich für interne Informationen bestimmt sind. Hinweis: Die Preisgestaltung kann auch vor Phase 5 vorgenommen werden, sofern der Vorschlag die Kriterienprüfung bestanden hat."
           phase_5_early_access: Vorzeitig möglich (Entspricht den Kriterien)
           phase_6_title: "Phase 6: Zulassung zur Abstimmung"
-          phase_6_hint: "Legen Sie fest, ob dieser Vorschlag für die Phase 7 (Abstimmungsphase) berücksichtigt werden soll."
+          phase_6_hint: "Legen Sie fest, ob dieser Vorschlag für die Phase 7 (Abstimmungsphase) berücksichtigt werden soll. Treffen Sie die Auswahl vor Beginn der Phase 6, ohne Phase 6 vor Beginn der Abstimmung: Dann erhalten die Einreichenden aller nicht ausgewählten Vorschläge, die den Kriterien entsprechen, automatisch einmalig eine Absage per E-Mail, auch wenn hier nichts gespeichert wurde. Wer schon die Absage zur Vorauswahl bekommen hat, erhält keine zweite. Wählen Sie einen abgelehnten Vorschlag später doch noch aus, geht die Zusage trotzdem raus. Solange noch kein Vorschlag ausgewählt ist, wird keine automatische Absage verschickt."
           phase_8_title: "Phase 8: Gewinnerliste"
           phase_8_hint: "Definieren Sie, ob dieser Vorschlag bei der Berechnung der Gewinnervorschläge (Phase 9) unberücksichtigt bleiben soll. In diesem Fall wird der Vorschlag möglicherweise von der Gewinnerliste ausgeschlossen."
           selected_true: Vorschlag soll für die Abstimmung berücksichtigt werden

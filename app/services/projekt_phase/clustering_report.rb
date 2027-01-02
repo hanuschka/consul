@@ -2,6 +2,9 @@ class ProjektPhase::ClusteringReport
   TYPES = %w[topic semantic].freeze
 
   Category = Struct.new(:name, :subcategories) do
+    # Paragraphs below the heading; these topics have none.
+    def notes = []
+
     def resources_count
       subcategories.sum(&:resources_count)
     end
@@ -16,7 +19,9 @@ class ProjektPhase::ClusteringReport
       resources.size
     end
   end
-  Resource = Struct.new(:id, :title, :url, :author_name, :author_url)
+  Resource = Struct.new(:id, :title, :url, :author_name, :author_url) do
+    def quote = nil
+  end
 
   attr_reader :projekt_phase, :clustering_type
 
@@ -69,6 +74,14 @@ class ProjektPhase::ClusteringReport
     @categories ||= raw_categories.map do |category|
       Category.new(category["name"].to_s, subcategories_for(category))
     end
+  end
+
+  # The figures at the top of the documents as [number, label].
+  def summary
+    [
+      [topics_count, I18n.t("custom.ai_stats.topic_clustering.category_groups")],
+      [resources_count, I18n.t("custom.ai_stats.topic_clustering.resources")]
+    ]
   end
 
   # The topics the AI found, without the group of contributions it left out.

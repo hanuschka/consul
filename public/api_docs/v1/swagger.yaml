@@ -1101,7 +1101,8 @@ paths:
         in: query
         required: false
         description: 'Filter by feasibility assessment: "feasible" (includes "feasible_with_changes"),
-          "feasible_with_changes", "unfeasible", or "undecided"'
+          "feasible_with_changes", "unfeasible", or "undecided". Read-only clients:
+          "undecided" until the valuation is finished'
         schema:
           type: string
       - name: selected
@@ -1310,6 +1311,12 @@ paths:
                         because ...</p>"). Required when feasibility is "unfeasible"
                         or "feasible_with_changes" and valuation_finished is true;
                         can be sent in the same request.'
+                    review_result:
+                      type: string
+                      nullable: true
+                      description: 'Admin-only: Review result of the administration,
+                        shown on the public proposal page with a heading of its own,
+                        separate from valuator_explanation. HTML, stored as-is.'
                     valuation_finished:
                       type: boolean
                       nullable: true
@@ -1771,6 +1778,12 @@ paths:
                         because ...</p>"). Required when feasibility is "unfeasible"
                         or "feasible_with_changes" and valuation_finished is true;
                         can be sent in the same request.'
+                    review_result:
+                      type: string
+                      nullable: true
+                      description: 'Admin-only: Review result of the administration,
+                        shown on the public proposal page with a heading of its own,
+                        separate from valuator_explanation. HTML, stored as-is.'
                     valuation_finished:
                       type: boolean
                       nullable: true
@@ -2301,11 +2314,15 @@ paths:
                     starts_at:
                       type: string
                       nullable: true
-                      description: Phase start date (YYYY-MM-DD)
+                      description: 'Start of the phase: a date (YYYY-MM-DD, midnight)
+                        or a date and time (YYYY-MM-DDTHH:MM, time zone of the instance
+                        unless an offset is given)'
                     ends_at:
                       type: string
                       nullable: true
-                      description: Phase end date (YYYY-MM-DD)
+                      description: 'End of the phase: a date (YYYY-MM-DD, midnight)
+                        or a date and time (YYYY-MM-DDTHH:MM, time zone of the instance
+                        unless an offset is given)'
                     enabled:
                       type: boolean
                       nullable: true
@@ -2491,11 +2508,15 @@ paths:
                       starts_at:
                         type: string
                         nullable: true
-                        description: Phase start date (YYYY-MM-DD)
+                        description: 'Start of the phase: a date (YYYY-MM-DD, midnight)
+                          or a date and time (YYYY-MM-DDTHH:MM, time zone of the instance
+                          unless an offset is given)'
                       ends_at:
                         type: string
                         nullable: true
-                        description: Phase end date (YYYY-MM-DD)
+                        description: 'End of the phase: a date (YYYY-MM-DD, midnight)
+                          or a date and time (YYYY-MM-DDTHH:MM, time zone of the instance
+                          unless an offset is given)'
                       enabled:
                         type: boolean
                         nullable: true
@@ -29777,12 +29798,14 @@ components:
           type: string
           format: date_time
           nullable: true
-          description: Phase start date
+          description: Start of the phase as date and time; midnight where only a
+            date was set
         ends_at:
           type: string
           format: date_time
           nullable: true
-          description: Phase end date
+          description: End of the phase as date and time; the next phase starts at
+            this moment
         enabled:
           type: boolean
           description: Whether this phase is active
@@ -29935,7 +29958,8 @@ components:
           - unfeasible
           - undecided
           -
-          description: Feasibility assessment
+          description: 'Feasibility assessment. Read-only clients: undecided until
+            the valuation is finished.'
         feasible:
           type: boolean
           description: Meets the criteria, with or without changes by the administration.
@@ -29962,6 +29986,12 @@ components:
             clients: where the public page shows it (price, unfeasibility, feasibility
             or changes explanation). Omitted when empty.'
           example: "<p>Does not meet the criteria.</p>"
+        review_result:
+          type: string
+          nullable: true
+          description: Review result of the administration as HTML, separate from the
+            explanation of the criteria check. Omitted when empty.
+          example: "<p>The office for parks can build it in spring.</p>"
         selected:
           type: boolean
           nullable: true
@@ -34282,6 +34312,12 @@ components:
           type: boolean
           description: boolean (projekt_phase)
         feature.resource.hide_ballots_count:
+          type: boolean
+          description: boolean (projekt_phase)
+        feature.resource.show_ballot_finish_button:
+          type: boolean
+          description: boolean (projekt_phase)
+        feature.resource.authors_can_edit_during_review:
           type: boolean
           description: boolean (projekt_phase)
         feature.resource.hide_comments_count_order:
